@@ -9,7 +9,7 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/ui-b2` (créée depuis `main`, **non fusionnée**, non poussée)
+- **Branche** : `phase-1/ui-b2`, fusionnée dans `main` le 14/12/2026, non poussée
 - **Phase / lot** : phase 1, lot B2 — onglets, notifications, palette, raccourcis, composants (terminé, avec deux restes planifiés)
 
 ### Ce qui a été fait
@@ -30,7 +30,7 @@
 - T-029 : écran de modification des raccourcis au lot C1 (`ShortcutRegistry.set` puis `MainWindow.bind_shortcuts()`).
 
 ### Prochaine étape
-- Ketan relit et fusionne `phase-1/ui-b2`.
+- Branche `phase-1/ui-b2` fusionnée dans `main` à la demande de Ketan.
 - Lot C1 : écrans Paramètres (dont raccourcis et réglages dans la palette), Confidentialité, Diagnostic, assistant de premier démarrage (qui remplira la carte profil).
 
 ### Message pour Claude Code
@@ -44,7 +44,6 @@
 
 ### À vérifier par Ketan
 - Lancer `uv run aerostudy`, essayer Ctrl+K, F1, la cloche ; couper Ollama pour voir le toast « L'IA locale ne répond plus » (sous 30 s).
-- Relire et fusionner `phase-1/ui-b2`.
 - Confirmer l'identité Git des commits (adresse noreply GitHub).
 
 ---
