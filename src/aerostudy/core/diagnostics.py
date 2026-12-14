@@ -132,6 +132,18 @@ def data_sizes(paths: AppPaths) -> dict[str, int]:
     return sizes
 
 
+def human_size(size: int, english: bool) -> str:
+    """Size in o / Ko / Mo / Go (B / KB / MB / GB), with the language's decimal sign."""
+    units = ("B", "KB", "MB", "GB", "TB") if english else ("o", "Ko", "Mo", "Go", "To")
+    value = float(size)
+    for unit in units:
+        if value < 1024 or unit == units[-1]:
+            text = f"{value:.0f}" if unit == units[0] else f"{value:.1f}"
+            return f"{text if english else text.replace('.', ',')} {unit}"
+        value /= 1024
+    raise AssertionError("unreachable")
+
+
 def disk_free(path: Path) -> int | None:
     try:
         return shutil.disk_usage(path).free

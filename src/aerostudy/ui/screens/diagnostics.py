@@ -21,6 +21,7 @@ from aerostudy.core.diagnostics import (
     CpuMeter,
     data_sizes,
     disk_free,
+    human_size,
     process_memory,
     versions,
 )
@@ -36,19 +37,6 @@ if TYPE_CHECKING:
 _log = logging.getLogger(__name__)
 
 SAMPLE_MS: Final = 2000
-
-
-def human_size(size: int, english: bool) -> str:
-    """Size in o / Ko / Mo / Go (B / KB / MB / GB), with the locale's decimal sign."""
-    units = ("B", "KB", "MB", "GB", "TB") if english else ("o", "Ko", "Mo", "Go", "To")
-    value = float(size)
-    for unit in units:
-        if value < 1024 or unit == units[-1]:
-            decimals = 0 if unit == units[0] else 1
-            locale = QLocale(QLocale.Language.English if english else QLocale.Language.French)
-            return f"{locale.toString(value, 'f', decimals)} {unit}"
-        value /= 1024
-    raise AssertionError("unreachable")
 
 
 class _Rows:
