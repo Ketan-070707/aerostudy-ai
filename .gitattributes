@@ -12,3 +12,9 @@
 *.otf binary
 *.png binary
 *.ico binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
+# Test fixtures are kept byte for byte (broken files on purpose).
+tests/fixtures/corpus/** binary
+tests/fixtures/corpus_edge/** binary
