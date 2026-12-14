@@ -1,0 +1,11 @@
+FICHE DE RÉVISION — THERMODYNAMIQUE
+
+Premier principe : pour un système fermé, ΔU = W + Q.
+W est le travail reçu et Q la chaleur reçue, en joules.
+
+Gaz parfait : p · V = n · R · T, avec R = 8,314 J/(mol·K).
+
+Exemple : n = 1 mol, T = 300 K et V = 0,0249 m³
+donnent p = 100 169 Pa, soit environ 1 bar.
+
+Transformation isotherme d'un gaz parfait : ΔU = 0, donc Q = −W.

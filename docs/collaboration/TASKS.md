@@ -84,7 +84,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-060 | 2 | SECU | Protection contre l'injection (passages délimités, document piégé sans effet) | P1 | Claude Code | à faire | Test avec document piégé |
 | T-061 | 2 | IA | Rendu KaTeX local dans une vue QtWebEngine partagée, chargée à la demande | P1 | Claude Code | à faire | Capture ; RAM mesurée |
 | T-062 | 2 | IA | Modes de prompt (rapide, détaillé, professeur, socratique…) et vue côte à côte document + conversation | P2 | Claude Code | à faire | Captures comparées à la maquette 2 |
-| T-063 | 2 | RAG | Corpus de cours fictifs + jeu de questions → rappel à 5 mesuré | P1 | Claude Code | à faire | Chiffre réel dans `TEST_REPORT.md` |
+| T-063 | 2 | RAG | Corpus de cours fictifs + jeu de questions → rappel à 5 mesuré | P1 | Claude Code | en cours (corpus et jeu de 43 questions faits, lot 2-A ; rappel à mesurer quand la recherche existera, lot 2-D) | Chiffre réel dans `TEST_REPORT.md` |
 
 ## Phase 3 — Moteurs scientifiques et laboratoires
 

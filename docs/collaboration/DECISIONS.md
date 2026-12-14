@@ -174,3 +174,16 @@
   - identité Windows propre (`AppUserModelID`) et icône de fenêtre, pour que la barre des tâches n'affiche pas celle de Python ;
   - depuis l'app Claude desktop, l'installateur doit être lancé dans un vrai terminal : sinon `%LOCALAPPDATA%` est redirigé vers la copie privée de l'app (constaté au premier essai).
 - **Statut** : acceptée (14/12/2026).
+
+## ADR-019 — Lot 2-A : corpus d'exemple et jeu d'évaluation
+
+- **Contexte** : phase 2, lot A (T-063). Le RAG doit être mesuré sur des cours réalistes sans utiliser de vrais cours (droit d'auteur, données personnelles).
+- **Décision** :
+  - corpus **fictif et généré** par `scripts/make_corpus.py` dans `tests/fixtures/corpus/` (PDF, Word, PowerPoint, Excel, Markdown, texte, scan simulé) ; tous les chiffres sont calculés par le script, jamais tapés ;
+  - les fichiers générés sont versionnés (≈ 750 Ko) pour que les tests et la CI n'aient pas à les reconstruire ; le contenu est stable d'une génération à l'autre, pas les octets (dates et identifiants des PDF et fichiers Office) ;
+  - unité de référence par format : page (PDF), diapositive (PPTX), feuille (XLSX), titre de section (DOCX), fichier entier (MD, TXT, image) ;
+  - `tests/fixtures/rag_eval.json` est produit par le même script (37 questions dans le corpus, 6 hors corpus, une question sur le document piégé) ; un test vérifie que le fichier suit le script et que chaque extrait attendu est bien dans son unité, relu avec python-docx, python-pptx et openpyxl ;
+  - python-docx, python-pptx et openpyxl ajoutés en **dépendances de développement** (MIT / MIT / MIT, roues Windows pour 3.12 et 3.13) ; ils passeront en dépendances d'exécution avec l'import (lot 2-B) ;
+  - les PDF sont dessinés par Qt (`QPdfWriter`, plateforme hors écran) avec Inter, et Cambria Math pour « ∧ » qu'Inter ne contient pas.
+- **Statut** : acceptée (14/12/2026).
+
