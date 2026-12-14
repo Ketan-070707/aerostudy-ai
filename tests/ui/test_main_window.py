@@ -131,3 +131,19 @@ def test_overview_shows_services(ui: Ui, qtbot: QtBot) -> None:
     assert "IA locale active" in joined
     assert "dernière sauvegarde" in joined  # the start-up backup was made
     assert str(ui.services.paths.data_dir) in joined
+
+
+def test_no_control_has_focus_frame_at_start(ui: Ui, qtbot: QtBot) -> None:
+    ui.window.show()
+    qtbot.waitExposed(ui.window)
+    focus = ui.window.focusWidget()
+    assert focus is not None and focus.objectName() == "ContentArea"
+
+
+def test_collapsed_sidebar_keeps_toggle_visible(ui: Ui, qtbot: QtBot) -> None:
+    ui.window.show()
+    qtbot.waitExposed(ui.window)
+    sidebar = ui.window.sidebar
+    sidebar.set_collapsed(True, animate=False)
+    qtbot.waitUntil(lambda: sidebar.toggle_button.geometry().right() < sidebar.width())
+    assert not sidebar.logo.isVisible() and sidebar.toggle_button.isVisible()

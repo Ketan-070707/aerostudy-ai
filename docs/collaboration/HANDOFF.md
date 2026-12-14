@@ -5,6 +5,15 @@
 
 ---
 
+## Session en cours (interrompue : limite d'usage)
+
+- **Branche** : `phase-1/ui-shell` (non fusionnée, non poussée), lot B1.
+- **Fait et testé** : thème clair/sombre/système (QSS depuis les jetons), Inter + Lucide embarqués avec licences, fenêtre qui mémorise son état (`window.ini`), barre latérale repliable (Ctrl+B), badge IA réel (`GET /api/tags`), vue d'ensemble minimale, point d'entrée `aerostudy` / `python -m aerostudy`, messages Qt vers le journal (fin de T-009), `scripts/screenshots.py`. 220 tests passent, ruff et pyright OK.
+- **Corrigé** : vert « succès » du thème clair `#18805A` → `#167A55` (4,37:1 sur son badge, sous AA).
+- **Reste à faire** : TASKS (T-009, T-019 à T-025), PROJECT_STATE, TEST_REPORT, THIRD_PARTY_LICENSES (PySide6-Essentials, pytest-qt utilisés), ADR-014 (ressources dans `src/aerostudy/assets/` pour qu'elles soient dans le paquet) ; lancement réel sous Windows (pas seulement offscreen) ; rapport de fin de session.
+
+---
+
 ## Dernière session
 
 - **Date** : 14/12/2026

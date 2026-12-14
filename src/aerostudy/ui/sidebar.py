@@ -186,6 +186,7 @@ class Sidebar(QWidget):
     def _update_texts(self) -> None:
         compact = self._collapsed
         self.brand.setVisible(not compact)
+        self.logo.setVisible(not compact)  # 64 px: only the expand button fits
         for label in self.section_labels:
             label.setVisible(not compact)
         for button in self.buttons.values():

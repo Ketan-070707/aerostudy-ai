@@ -1,0 +1,111 @@
+"""Capture every screen, light and dark, at 1280x800 and 1920x1080, into ``screenshots/``.
+
+Usage::
+
+    uv run python scripts/screenshots.py            # real Ollama check
+    uv run python scripts/screenshots.py --ai-states  # also the badge in each state
+
+The application runs on a throw-away data folder (never ``%APPDATA%\\AeroStudy``) and on
+Qt's offscreen platform, so no window appears. With ``--ai-states`` the badge states are
+simulated and the file names say so (``ai-<state>``): they are design checks, not facts.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "screenshots"
+SIZES = ((1280, 800), (1920, 1080))
+THEMES = ("light", "dark")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Capture every screen in both themes.")
+    parser.add_argument("--ai-states", action="store_true", help="capture each AI badge state")
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    args = parser.parse_args()
+
+    data_dir = Path(tempfile.mkdtemp(prefix="aerostudy-screens-"))
+    os.environ["AEROSTUDY_DATA_DIR"] = str(data_dir)
+    # Relative path: Qt splits platform arguments on ":" (the drive letter would break it).
+    config = Path(os.path.relpath(ROOT / "tests" / "ui" / "offscreen.json")).as_posix()
+    os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={config}"
+
+    from PySide6.QtWidgets import QApplication
+
+    from aerostudy.ai.status import AiState, AiStatus, check_ollama
+    from aerostudy.app import bootstrap
+    from aerostudy.app.gui import build_ui
+    from aerostudy.ui.screens import SCREENS
+
+    app = QApplication(sys.argv[:1])
+    services = bootstrap.start()
+    try:
+        if services.startup_backup is not None:
+            services.startup_backup.wait(10)
+        real = check_ollama(services.config.settings.ai.ollama_url)
+        current = {"status": real}
+        ctx, window = build_ui(app, services, lambda: current["status"])
+        ctx.theme.reduce_animations = True
+        window.show()
+
+        def refresh(status: AiStatus) -> None:
+            current["status"] = status
+            ctx.ai.refresh()
+            deadline = time.monotonic() + 5
+            while ctx.ai.status != status and time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.01)
+
+        def grab(name: str) -> Path:
+            app.processEvents()
+            path = args.output / f"{name}.png"
+            if not window.grab().save(str(path)):
+                raise RuntimeError(f"could not save {path}")
+            return path
+
+        args.output.mkdir(parents=True, exist_ok=True)
+        refresh(real)
+        saved: list[Path] = []
+        for theme in THEMES:
+            ctx.theme.apply(theme)
+            for width, height in SIZES:
+                window.resize(width, height)
+                for spec in SCREENS:
+                    window.show_screen(spec.screen_id)
+                    for collapsed in (False, True):
+                        window.sidebar.set_collapsed(collapsed, animate=False)
+                        suffix = "-collapsed" if collapsed else ""
+                        saved.append(grab(f"{spec.screen_id}-{theme}-{width}x{height}{suffix}"))
+                window.sidebar.set_collapsed(False, animate=False)
+        if args.ai_states:
+            window.resize(1280, 800)
+            window.show_screen(SCREENS[0].screen_id)
+            for theme in THEMES:
+                ctx.theme.apply(theme)
+                for state in AiState:
+                    if state is AiState.CHECKING:
+                        continue
+                    refresh(AiStatus(state, ("modele:exemple",), "modele:exemple"))
+                    saved.append(grab(f"ai-{state.value}-{theme}"))
+        ctx.ai.stop()
+        ctx.events.close()
+        window.close()
+        print(f"Ollama (real check): {real.state.value}")
+        for path in saved:
+            print(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path)
+    finally:
+        services.shutdown()
+        shutil.rmtree(data_dir, ignore_errors=True)  # throw-away folder created above
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

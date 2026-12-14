@@ -70,6 +70,10 @@ class MainWindow(QMainWindow):
         self.show_ai_status(ctx.ai.status)
 
         self._restore_state()
+        # Start with the focus on the content, so no button shows a focus frame before the
+        # user presses Tab (keyboard navigation still reaches every control).
+        content.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        content.setFocus()
 
     @property
     def current_screen(self) -> str:
