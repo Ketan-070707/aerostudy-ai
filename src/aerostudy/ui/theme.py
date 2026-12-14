@@ -160,6 +160,77 @@ QLabel[tone="success"] {{ color: {t.success}; }}
 QLabel[tone="warning"] {{ color: {t.warning}; }}
 QLabel[tone="danger"] {{ color: {t.danger}; }}
 QLabel[tone="secondary"] {{ color: {t.text_secondary}; }}
+#KpiValue {{ font-size: 26px; font-weight: 700; }}
+#EmptyTitle {{ font-size: 15px; font-weight: 600; }}
+#Kbd {{
+    background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 5px;
+    padding: 2px 6px; font-size: 12px; font-weight: 600;
+}}
+#ExampleTag {{
+    background: {t.bg_elevated}; color: {t.warning}; border-radius: 6px; padding: 2px 8px;
+    font-size: 11px; font-weight: 600;
+}}
+
+/* Buttons and fields */
+#PrimaryButton {{
+    background: {t.primary}; color: {t.on_primary}; border: none; border-radius: 7px;
+    padding: 8px 16px; font-weight: 600;
+}}
+#PrimaryButton:hover {{ background: {t.accent}; color: {t.on_primary}; }}
+#PrimaryButton:focus {{ border: 2px solid {t.text_primary}; }}
+#PrimaryButton:disabled {{ background: {t.bg_elevated}; color: {t.text_secondary}; }}
+#SecondaryButton {{
+    background: transparent; color: {t.text_primary}; border: 1px solid {t.border};
+    border-radius: 7px; padding: 7px 14px;
+}}
+#SecondaryButton:hover {{ background: {t.bg_hover}; }}
+#SecondaryButton:focus {{ border: 1px solid {t.accent}; }}
+QLineEdit {{
+    background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 7px;
+    padding: 7px 10px; selection-background-color: {t.primary};
+    selection-color: {t.on_primary};
+}}
+QLineEdit:focus {{ border: 1px solid {t.accent}; }}
+QProgressBar {{
+    background: {t.border}; border: none; border-radius: 3px; max-height: 6px;
+    min-height: 6px;
+}}
+QProgressBar::chunk {{ background: {t.accent}; border-radius: 3px; }}
+QProgressBar[tone="success"]::chunk {{ background: {t.success}; }}
+QProgressBar[tone="warning"]::chunk {{ background: {t.warning}; }}
+QProgressBar[tone="danger"]::chunk {{ background: {t.danger}; }}
+
+/* Menus, dialogs, palette */
+QMenu {{
+    background: {t.bg_card}; border: 1px solid {t.border}; border-radius: 8px; padding: 4px;
+}}
+QMenu::item {{ padding: 6px 24px 6px 12px; border-radius: 5px; }}
+QMenu::item:selected {{ background: {t.bg_hover}; }}
+QMenu::item:disabled {{ color: {t.text_secondary}; }}
+QMenu::separator {{ height: 1px; background: {t.border}; margin: 4px 8px; }}
+QDialog {{ background: {t.bg_card}; }}
+#Palette, #NotificationPanel {{
+    background: {t.bg_card}; border: 1px solid {t.border}; border-radius: 10px;
+}}
+#PaletteInput {{ font-size: 15px; padding: 10px 12px; }}
+#PaletteList {{ background: transparent; border: none; }}
+#PaletteList::item {{ padding: 8px 10px; border-radius: 6px; color: {t.text_primary}; }}
+#PaletteList::item:selected {{ background: {t.bg_elevated}; color: {t.text_primary}; }}
+
+/* Notifications */
+#Toast {{
+    background: {t.bg_card}; border: 1px solid {t.border}; border-radius: 10px;
+}}
+#NotificationTitle {{ font-weight: 600; }}
+
+/* Work tabs */
+QTabWidget::pane {{ border: none; }}
+QTabBar::tab {{
+    background: transparent; color: {t.text_secondary}; padding: 7px 14px;
+    border-bottom: 2px solid transparent;
+}}
+QTabBar::tab:selected {{ color: {t.text_primary}; border-bottom: 2px solid {t.accent}; }}
+QTabBar::tab:hover {{ color: {t.text_primary}; }}
 QScrollArea {{ background: transparent; border: none; }}
 QScrollArea > QWidget > QWidget {{ background: transparent; }}
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}

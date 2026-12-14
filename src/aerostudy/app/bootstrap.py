@@ -19,6 +19,7 @@ from aerostudy.core.events import EventBus
 from aerostudy.core.i18n import Translator
 from aerostudy.core.logs import LoggingSession, setup_logging
 from aerostudy.core.paths import AppPaths
+from aerostudy.core.shortcuts import ShortcutRegistry
 from aerostudy.core.tasks import TaskHandle, TaskManager
 from aerostudy.database.backups import BackupInfo
 from aerostudy.database.service import DatabaseService
@@ -37,6 +38,7 @@ class Services:
     events: EventBus
     tasks: TaskManager
     database: DatabaseService
+    shortcuts: ShortcutRegistry
     notices: list[str] = field(default_factory=list[str])
     startup_backup: TaskHandle[BackupInfo | None] | None = None
     _stopped: bool = False
@@ -86,6 +88,8 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
             paths.database_file, paths.backups_dir, keep_auto=settings.data.backups_to_keep
         )
         database.open()
+        shortcuts = ShortcutRegistry(paths.shortcuts_file)
+        shortcuts.load()
         events = EventBus()
         tasks = TaskManager(events, max_workers=max_workers)
     except BaseException:
@@ -94,7 +98,9 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
             database.close()
         log_session.close()
         raise
-    services = Services(paths, log_session, config, translator, events, tasks, database, notices)
+    services = Services(
+        paths, log_session, config, translator, events, tasks, database, shortcuts, notices
+    )
     interval = timedelta(hours=settings.data.backup_interval_hours)
     services.startup_backup = tasks.submit(
         translator.t("task.backup_auto"), lambda ctx: database.backup_if_due(interval)

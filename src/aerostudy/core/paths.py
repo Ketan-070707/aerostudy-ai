@@ -81,6 +81,10 @@ class AppPaths:
         return self.data_dir / "window.ini"
 
     @property
+    def shortcuts_file(self) -> Path:
+        return self.data_dir / "shortcuts.json"
+
+    @property
     def log_file(self) -> Path:
         return self.logs_dir / "aerostudy.log"
 

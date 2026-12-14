@@ -83,3 +83,9 @@ class InvalidBackupError(BackupError):
     """The chosen file is not a valid AeroStudy backup."""
 
     default_message_key = "error.backup_invalid"
+
+
+class ShortcutError(ConfigError):
+    """Invalid or conflicting keyboard shortcut."""
+
+    default_message_key = "error.shortcut"
