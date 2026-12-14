@@ -89,3 +89,9 @@ class ShortcutError(ConfigError):
     """Invalid or conflicting keyboard shortcut."""
 
     default_message_key = "error.shortcut"
+
+
+class DataControlError(AeroStudyError):
+    """Export or deletion of the user's data refused or failed."""
+
+    default_message_key = "error.data_control"

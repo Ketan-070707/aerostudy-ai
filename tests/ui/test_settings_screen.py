@@ -52,6 +52,7 @@ def test_settings_is_at_the_bottom_and_opens_by_shortcut(ui: Ui, qtbot: QtBot) -
         "Confidentialité",
         "Données et sauvegardes",
         "Raccourcis",
+        "Diagnostic",
     ]
 
 

@@ -95,6 +95,7 @@ class MainWindow(QMainWindow):
         self.shortcuts: dict[str, QShortcut] = {}
         self.bind_shortcuts()
         ctx.settings.shortcuts_changed.connect(self.bind_shortcuts)
+        ctx.settings.deletion_requested.connect(self.close)
         self.command_palette: CommandPalette | None = None
         self.show_ai_status(ctx.ai.status)
 
@@ -296,5 +297,6 @@ class MainWindow(QMainWindow):
         self._state.sync()
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt override
-        self.save_state()
+        if not self._ctx.settings.delete_requested:  # nothing may be written any more
+            self.save_state()
         super().closeEvent(event)

@@ -49,10 +49,24 @@ def parse_backup_name(path: Path) -> BackupInfo | None:
     return BackupInfo(path, created, match["reason"], match["tag"] or "")
 
 
-def _copy_database(source: Path, target: Path) -> None:
-    """Consistent copy of a live SQLite database (WAL included)."""
+SIDECARS: Final = ("-wal", "-shm", "-journal")
+
+
+def copy_database(source: Path, target: Path) -> None:
+    """Consistent copy of a live SQLite database (WAL included), as one self-contained file.
+
+    The copy leaves WAL mode: a WAL database opened read-only (backup check) creates
+    ``-wal``/``-shm`` files it can never clean up.
+    """
     with closing(sqlite3.connect(source)) as src, closing(sqlite3.connect(target)) as dst:
         src.backup(dst)
+        dst.execute("PRAGMA journal_mode=DELETE")
+
+
+def remove_sidecars(database: Path) -> None:
+    """Delete the journal files SQLite may leave next to ``database``."""
+    for suffix in SIDECARS:
+        database.with_name(database.name + suffix).unlink(missing_ok=True)
 
 
 def check_backup(path: Path) -> None:
@@ -112,7 +126,7 @@ class BackupManager:
             self.backups_dir.mkdir(parents=True, exist_ok=True)
             if target.exists():
                 raise BackupError(f"backup {target} already exists")
-            _copy_database(self.database_file, target)
+            copy_database(self.database_file, target)
             check_backup(target)
         except (OSError, sqlite3.Error, InvalidBackupError) as exc:
             target.unlink(missing_ok=True)
@@ -137,10 +151,22 @@ class BackupManager:
             for info in [i for i in self.list() if i.reason == reason][keep:]:
                 try:
                     info.path.unlink()
+                    remove_sidecars(info.path)
                     deleted.append(info.path)
                 except OSError:
                     _log.exception("Cannot delete old backup %s", info.path)
+        self._tidy_sidecars()
         return deleted
+
+    def _tidy_sidecars(self) -> None:
+        """Remove the empty journal files left by backups made before they were single-file."""
+        for info in self.list():
+            wal = info.path.with_name(info.path.name + "-wal")
+            try:
+                if wal.exists() and wal.stat().st_size == 0:
+                    remove_sidecars(info.path)
+            except OSError:
+                _log.warning("Cannot tidy the journal files of %s", info.path.name)
 
     def restore(self, backup: Path) -> BackupInfo | None:
         """Replace the database content with ``backup``.
@@ -152,7 +178,7 @@ class BackupManager:
         check_backup(backup)
         safety = self.create("pre-restore") if self.database_file.is_file() else None
         try:
-            _copy_database(backup, self.database_file)
+            copy_database(backup, self.database_file)
         except (OSError, sqlite3.Error) as exc:
             _log.exception("Restore from %s failed", backup)
             raise BackupError(f"restore failed: {exc}") from exc
