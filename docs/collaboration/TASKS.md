@@ -23,18 +23,18 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
-| T-007 | 1-A1 | SOC | `core.paths` : `%APPDATA%\AeroStudy`, `AEROSTUDY_DATA_DIR`, dossiers créés à la demande (repris de Noor, ADR-006) | P1 | Claude Code | à faire | Tests : surcharge, chemins avec espaces et accents |
-| T-008 | 1-A1 | SOC | `core.config` : configuration typée, persistante (JSON UTF-8), écriture atomique, copie gardée si fichier corrompu, réinitialisation par section | P1 | Claude Code | à faire | Tests : aller-retour, fichier corrompu, réinitialisation |
-| T-009 | 1-A1 | SOC | `core.logging` : rotation dans `logs\`, `crash.log` (exceptions Python, threads et messages Qt), jamais de secret journalisé | P1 | Claude Code | à faire | Tests : rotation, exception non rattrapée écrite dans `crash.log` |
-| T-010 | 1-A1 | SOC | Test d'architecture : sens des dépendances de `docs/ARCHITECTURE.md` §3 vérifié par analyse des imports | P1 | Claude Code | à faire | Test qui échoue si un moteur importe Qt ou `ai` |
-| T-011 | 1-A1 | SOC | `core.i18n` : `fr.json` / `en.json`, repli sur la clé, test des clés identiques et des paramètres `{nom}` cohérents | P1 | Claude Code | à faire | Test des clés fr/en |
-| T-012 | 1-A1 | SOC | `core.tasks` : service de tâches de fond (progression, annulation coopérative, erreurs remontées, pas de blocage du thread UI) | P1 | Claude Code | à faire | Tests : annulation < 1 s, erreur propagée, progression |
-| T-013 | 1-A1 | SOC | `core.events` : bus d'événements simple et typé | P2 | Claude Code | à faire | Tests d'abonnement / désabonnement |
-| T-014 | 1-A1 | SOC | `core.errors` : hiérarchie `AeroStudyError` avec message utilisateur i18n | P1 | Claude Code | à faire | Utilisée par T-007 à T-012 |
+| T-007 | 1-A1 | SOC | `core.paths` : `%APPDATA%\AeroStudy`, `AEROSTUDY_DATA_DIR`, dossiers créés à la demande (repris de Noor, ADR-006) | P1 | Claude Code | terminé | Tests : surcharge, chemins avec espaces et accents |
+| T-008 | 1-A1 | SOC | `core.config` : configuration typée, persistante (JSON UTF-8), écriture atomique, copie gardée si fichier corrompu, réinitialisation par section | P1 | Claude Code | terminé | Tests : aller-retour, fichier corrompu, réinitialisation |
+| T-009 | 1-A1 | SOC | `core.logging` : rotation dans `logs\`, `crash.log` (exceptions Python, threads et messages Qt). Fait : fichier, rotation, `crash.log`, masquage des secrets, `log_qt_message`. Reste : brancher `qInstallMessageHandler` sur `log_qt_message` (lot B1), jamais de secret journalisé | P1 | Claude Code | en cours (Claude Code) | Tests : rotation, exception non rattrapée écrite dans `crash.log` |
+| T-010 | 1-A1 | SOC | Test d'architecture : sens des dépendances de `docs/ARCHITECTURE.md` §3 vérifié par analyse des imports | P1 | Claude Code | terminé | Test qui échoue si un moteur importe Qt ou `ai` |
+| T-011 | 1-A1 | SOC | `core.i18n` : `fr.json` / `en.json`, repli sur la clé, test des clés identiques et des paramètres `{nom}` cohérents | P1 | Claude Code | terminé | Test des clés fr/en |
+| T-012 | 1-A1 | SOC | `core.tasks` : service de tâches de fond (progression, annulation coopérative, erreurs remontées, pas de blocage du thread UI) | P1 | Claude Code | terminé | Tests : annulation < 1 s, erreur propagée, progression |
+| T-013 | 1-A1 | SOC | `core.events` : bus d'événements simple et typé | P2 | Claude Code | terminé | Tests d'abonnement / désabonnement |
+| T-014 | 1-A1 | SOC | `core.errors` : hiérarchie `AeroStudyError` avec message utilisateur i18n | P1 | Claude Code | terminé | Utilisée par T-007 à T-012 |
 | T-015 | 1-A2 | SOC | `database` : moteur SQLAlchemy 2, SQLite WAL, clés étrangères actives, session par unité de travail | P1 | Claude Code | à faire | Test : `PRAGMA journal_mode` = wal |
 | T-016 | 1-A2 | SOC | Alembic : configuration embarquée, première migration (réglages, journal des sauvegardes) | P1 | Claude Code | à faire | Tests : base vide → tête ; montée depuis la révision précédente |
 | T-017 | 1-A2 | SECU | Sauvegarde automatique avant migration + sauvegardes régulières avec rotation + restauration | P1 | Claude Code | à faire | Tests : sauvegarde avant migration, rotation, restauration identique |
-| T-018 | 1-A1 | SOC | `app` : démarrage, assemblage des services, fermeture propre (tâches annulées, base fermée) | P1 | Claude Code | à faire | Test de démarrage / arrêt sans fenêtre |
+| T-018 | 1-A1 | SOC | `app` : démarrage, assemblage des services, fermeture propre (tâches annulées, base fermée) | P1 | Claude Code | terminé | Test de démarrage / arrêt sans fenêtre |
 | T-019 | 1-B1 | SOC | Thème : jetons de `docs/design/README.md` → QSS clair et sombre, « suivre Windows », « Réduire les animations », changement sans redémarrage | P1 | Claude Code | à faire | Test pytest-qt du changement de thème ; captures |
 | T-020 | 1-B1 | SOC | Police Inter et icônes Lucide embarquées avec leurs fichiers de licence | P1 | Claude Code | à faire | Police chargée (test) ; licences dans `assets/` |
 | T-021 | 1-B1 | SOC | Fenêtre principale qui mémorise taille, position, écran et état de la barre latérale | P1 | Claude Code | à faire | Test : fermer / rouvrir restaure l'état |

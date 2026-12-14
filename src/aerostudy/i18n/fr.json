@@ -1,0 +1,10 @@
+{
+  "app.name": "AeroStudy AI",
+  "error.generic": "Une erreur inattendue s'est produite. Le détail est dans le journal.",
+  "error.paths": "Impossible de créer le dossier de données « {path} ». Vérifie les droits d'accès et l'espace disque.",
+  "error.config": "Impossible de lire ou d'enregistrer les réglages. Les réglages par défaut sont utilisés.",
+  "error.i18n": "Les traductions de la langue « {language} » sont introuvables ou abîmées.",
+  "error.task_failed": "La tâche « {title} » a échoué. Le détail est dans le journal.",
+  "settings.corrupted": "Le fichier de réglages était illisible. Une copie a été gardée dans « {path} » et les réglages par défaut sont utilisés.",
+  "task.cancelled": "Tâche annulée."
+}
