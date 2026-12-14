@@ -28,6 +28,7 @@ class SettingsController(QObject):
     changed = Signal(object, object)  # old Settings, new Settings
     failed = Signal(str)  # translated error message
     shortcuts_changed = Signal()  # the shortcut registry was changed by the user
+    deletion_requested = Signal()  # the user confirmed: close, then delete every data file
 
     def __init__(
         self,
@@ -43,6 +44,7 @@ class SettingsController(QObject):
         # Shortcut actions that have a target in this version (set by the main window);
         # the others are shown as reserved and cannot be edited yet.
         self.bound_actions: frozenset[str] = frozenset()
+        self.delete_requested = False
 
     @property
     def settings(self) -> Settings:
@@ -91,6 +93,12 @@ class SettingsController(QObject):
             self._ai.refresh()  # the URL or the model may have changed
         _log.info("Settings changed")
         self.changed.emit(old, new)
+
+    def request_data_deletion(self) -> None:
+        """Mark the data for deletion once everything is closed (see ``app.gui``)."""
+        self.delete_requested = True
+        _log.warning("The user asked to delete all data: it will be deleted on exit")
+        self.deletion_requested.emit()
 
     @property
     def restart_needed(self) -> bool:

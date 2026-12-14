@@ -104,3 +104,12 @@ def test_crash_log_write_failure_does_not_raise(tmp_path: Path) -> None:
 
 def test_redact_keeps_normal_text() -> None:
     assert logs.redact("Modèle qwen3.5:4b chargé") == "Modèle qwen3.5:4b chargé"
+
+
+def test_safe_url_drops_credentials_and_query() -> None:
+    from aerostudy.core.logs import safe_url
+
+    assert safe_url("http://user:pass@host:11434/api?token=abc#x") == "http://host:11434/api"
+    assert safe_url("http://127.0.0.1:11434") == "http://127.0.0.1:11434"
+    assert safe_url("http://[::1]:11434/") == "http://[::1]:11434/"
+    assert safe_url("http://host:notaport") == "***"

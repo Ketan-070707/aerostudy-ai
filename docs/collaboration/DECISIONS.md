@@ -149,3 +149,14 @@
   - **Paramètres** est placé en bas de la barre latérale (§7.1) ; Ctrl+1…9 ne visent que les écrans de navigation ;
   - flèches des listes déroulantes et des compteurs : deux petits SVG dessinés pour le projet (`assets/ui/`), aux couleurs de chaque thème (pas de nouvelle icône téléchargée).
 - **Statut** : acceptée (14/12/2026).
+
+## ADR-017 — Lot C2 : confidentialité, export, suppression, diagnostic
+
+- **Contexte** : lot C2 (phase 1), docs/SPEC.md §8.1, §8.19, §8.20.
+- **Décision** :
+  - Confidentialité et Diagnostic sont deux **sections de Paramètres** (§7.1 « Réglages avancés »), pas des écrans de la barre latérale ; la palette Ctrl+K y mène directement ;
+  - **export** : `security/data_control.py` (sans Qt) ; tout le dossier de données sauf la base vivante (remplacée par une copie cohérente via l'API de sauvegarde SQLite) et les anciens exports ; écrit dans un fichier temporaire puis renommé ; refusé à l'intérieur du dossier de données (il serait supprimé avec lui) ;
+  - **suppression** : confirmation par un mot tapé (« SUPPRIMER »), puis l'application se ferme sans rien écrire, arrête tous les services (base et journal fermés) et supprime le dossier ; refus de tout dossier qui ne ressemble pas à un dossier AeroStudy (dossier personnel, racine, `%APPDATA%`…) ; s'il reste des fichiers verrouillés, le message dit lesquels ;
+  - **diagnostic** : mesures Windows réelles via `ctypes` (`GetProcessMemoryInfo`) et `os.times()` pour le processeur, sans nouvelle dépendance (pas de `psutil`) ; échantillonnage seulement quand la section est visible ; le rapport copié masque les secrets et remplace le dossier personnel par `%USERPROFILE%` ; rien n'est envoyé ;
+  - les **sauvegardes** deviennent des fichiers uniques (B-002).
+- **Statut** : acceptée (14/12/2026).

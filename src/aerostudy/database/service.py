@@ -17,7 +17,7 @@ from sqlalchemy import select
 import aerostudy
 from aerostudy.core.errors import MigrationError
 from aerostudy.database import migrate
-from aerostudy.database.backups import BackupInfo, BackupManager, check_backup
+from aerostudy.database.backups import BackupInfo, BackupManager, check_backup, copy_database
 from aerostudy.database.engine import Database
 from aerostudy.database.models import AppMeta
 
@@ -107,6 +107,10 @@ class DatabaseService:
         # The online backup API copies a consistent snapshot while connections stay open,
         # so this can run in a background task.
         return self.backups.create("auto")
+
+    def snapshot(self, target: Path) -> None:
+        """Consistent copy of the live database into ``target`` (used by the data export)."""
+        copy_database(self.database_file, target)
 
     def restore(self, backup: Path) -> BackupInfo | None:
         """Restore ``backup``; returns the safety copy of the database it replaced."""

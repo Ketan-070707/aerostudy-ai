@@ -39,13 +39,15 @@ from aerostudy.core.shortcuts import ACTIONS
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskState
 from aerostudy.database.backups import BackupInfo
 from aerostudy.ui.components import Card, form_row, secondary_button, set_tone
+from aerostudy.ui.screens.diagnostics import DiagnosticsPanel
+from aerostudy.ui.screens.privacy import PrivacyPanel
 
 if TYPE_CHECKING:
     from aerostudy.ui.context import UiContext
 
 _log = logging.getLogger(__name__)
 
-SECTIONS: Final = ("general", "appearance", "ai", "privacy", "data", "shortcuts")
+SECTIONS: Final = ("general", "appearance", "ai", "privacy", "data", "shortcuts", "diagnostics")
 RESETTABLE: Final = frozenset({"general", "appearance", "ai", "data"})
 MAX_TEXT: Final = 60  # same limit as the settings file (core.config)
 
@@ -118,6 +120,7 @@ class SettingsScreen(QWidget):
             "privacy": self._build_privacy,
             "data": self._build_data,
             "shortcuts": self._build_shortcuts,
+            "diagnostics": self._build_diagnostics,
         }
         for section in SECTIONS:
             card = Card(ctx.t(f"settings.{section}"))
@@ -253,9 +256,12 @@ class SettingsScreen(QWidget):
         card.body.addWidget(_caption(t("settings.ai_note")))
 
     def _build_privacy(self, card: Card) -> None:
-        t = self._ctx.t
-        for key in ("settings.privacy_local", "settings.privacy_telemetry", "settings.privacy_api"):
-            card.body.addWidget(_caption(t(key)))
+        self.privacy = PrivacyPanel(self._ctx)
+        card.body.addWidget(self.privacy)
+
+    def _build_diagnostics(self, card: Card) -> None:
+        self.diagnostics = DiagnosticsPanel(self._ctx)
+        card.body.addWidget(self.diagnostics)
 
     def _build_data(self, card: Card) -> None:
         t = self._ctx.t

@@ -254,7 +254,7 @@ class NotificationButton(QToolButton):
         self.setObjectName("IconButton")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.panel = NotificationPanel(ctx, center)
+        self.panel = NotificationPanel(ctx, center, self)
         self.clicked.connect(self.open_panel)
         center.changed.connect(self._refresh)
         ctx.theme.changed.connect(self._on_theme)
@@ -287,8 +287,11 @@ class NotificationButton(QToolButton):
 class NotificationPanel(QFrame):
     """Pop-up list of the session's notifications."""
 
-    def __init__(self, ctx: UiContext, center: NotificationCenter) -> None:
-        super().__init__(None, Qt.WindowType.Popup)
+    def __init__(
+        self, ctx: UiContext, center: NotificationCenter, parent: QWidget | None = None
+    ) -> None:
+        # Still its own pop-up window, but owned by the bell: freed together with it.
+        super().__init__(parent, Qt.WindowType.Popup)
         self._ctx = ctx
         self._center = center
         self.setObjectName("NotificationPanel")

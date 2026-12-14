@@ -141,3 +141,20 @@ def test_restore_invalid_file_changes_nothing(manager: BackupManager, tmp_path: 
         manager.restore(bad)
     assert marker_of(manager.database_file) == "original"
     assert manager.list() == []
+
+
+def test_backup_is_a_single_file(tmp_path: Path) -> None:
+    from aerostudy.database.service import DatabaseService
+
+    service = DatabaseService(tmp_path / "aerostudy.db", tmp_path / "backups")
+    service.open()
+    try:
+        info = service.backups.create("manual")
+        assert sorted(p.name for p in (tmp_path / "backups").iterdir()) == [info.path.name]
+        # Leftovers of the older two-file backups are tidied at the next rotation.
+        for suffix in ("-wal", "-shm"):
+            info.path.with_name(info.path.name + suffix).write_bytes(b"")
+        BackupManager(tmp_path / "aerostudy.db", tmp_path / "backups").rotate()
+        assert sorted(p.name for p in (tmp_path / "backups").iterdir()) == [info.path.name]
+    finally:
+        service.close()

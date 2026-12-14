@@ -50,9 +50,9 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-031 | 1-C1 | DASH | Vue d'ensemble minimale et honnête : salutation, date, état des services, actions réellement disponibles, aucun chiffre sans données | P1 | Claude Code | terminé | Captures ; test : aucun KPI affiché sans données |
 | T-032 | 1-C1 | SOC | Paramètres : général, apparence, IA (modèle parmi ceux installés), confidentialité, données et sauvegardes, raccourcis ; réinitialisation par section | P1 | Claude Code | terminé | Tests de persistance ; captures |
 | T-033 | 1-C1 | SOC | Assistant de premier démarrage : langue, thème, prénom, année et filière, détection d'Ollama et de Tesseract | P1 | Claude Code | terminé | Test pytest-qt du parcours complet |
-| T-034 | 1-C2 | SECU | Écran Confidentialité : données stockées, où, traitements, ce qui peut sortir de la machine | P1 | Claude Code | à faire | Captures ; textes fr/en |
-| T-035 | 1-C2 | SECU | Export ZIP de toutes les données ; suppression complète avec confirmation | P1 | Claude Code | à faire | Tests : archive complète ; dossier vide après suppression confirmée |
-| T-036 | 1-C2 | PERF | Écran Diagnostic minimal : RAM / CPU de l'app, taille des données, Ollama, Tesseract, versions | P1 | Claude Code | à faire | Captures ; tests avec services absents |
+| T-034 | 1-C2 | SECU | Écran Confidentialité : données stockées, où, traitements, ce qui peut sortir de la machine | P1 | Claude Code | terminé | Captures ; textes fr/en |
+| T-035 | 1-C2 | SECU | Export ZIP de toutes les données ; suppression complète avec confirmation | P1 | Claude Code | terminé | Tests : archive complète ; dossier vide après suppression confirmée |
+| T-036 | 1-C2 | PERF | Écran Diagnostic minimal : RAM / CPU de l'app, taille des données, Ollama, Tesseract, versions | P1 | Claude Code | terminé | Captures ; tests avec services absents |
 | T-037 | 1-D | INST | `installer/install.ps1` + `Installer_AeroStudy.bat` : `py -3.13` explicite, venv, dépendances figées, raccourcis, données conservées | P1 | Claude Code | à faire | Installation depuis un clone neuf, lancement par le raccourci sans console |
 | T-038 | 1-D | INST | `Demarrer_`, `Desinstaller_` (conserve les données sauf choix confirmé), `Diagnostic_AeroStudy.bat` (sans secret) | P1 | Claude Code | à faire | Essais réels notés dans `TEST_REPORT.md` |
 | T-039 | 1-D | INST | Icône dessinée en SVG par le projet, convertie en `.ico` par un script | P2 | Claude Code | à faire | Icône visible sur le raccourci |

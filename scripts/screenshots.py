@@ -90,7 +90,15 @@ def main() -> int:
             saved.append(grab(f"notifications-empty-{theme}", window.notification_button.panel))
             window.notification_button.panel.close()
             for section in SECTIONS[1:]:  # the first one is in the screen captures
-                window.open_settings(section)
+                screen = window.open_settings(section)
+                if section == "diagnostics":  # wait for the sizes measured in the background
+                    rows = screen.diagnostics.data_rows.values
+                    deadline = time.monotonic() + 10
+                    while rows["total"][1].text() == ctx.t("diag.measuring"):
+                        if time.monotonic() > deadline:
+                            break
+                        app.processEvents()
+                        time.sleep(0.01)
                 saved.append(grab(f"settings-{section}-{theme}"))
             wizard = FirstRunWizard(ctx)
             wizard.saved = True  # captures only: never write the answers

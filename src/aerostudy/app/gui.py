@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from PySide6.QtCore import QMessageLogContext, QtMsgType, qInstallMessageHandler
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -16,6 +17,7 @@ from aerostudy.core.errors import AeroStudyError
 from aerostudy.core.i18n import Translator
 from aerostudy.core.logs import log_qt_message
 from aerostudy.core.paths import AppPaths
+from aerostudy.security.data_control import delete_all_data
 from aerostudy.ui.ai_status import AiStatusWatcher, Checker, ollama_checker
 from aerostudy.ui.bridge import EventBridge
 from aerostudy.ui.context import UiContext
@@ -113,4 +115,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     finally:
         qInstallMessageHandler(None)
         services.shutdown()
+    if ctx.settings.delete_requested:
+        report_deletion(services.translator, delete_data_after_shutdown(services))
     return code
+
+
+def delete_data_after_shutdown(services: Services) -> list[Path]:
+    """Delete the whole data folder; the services must be shut down (files closed).
+    Returns what could not be removed."""
+    services.shutdown()  # safe twice: makes sure the database and the log are closed
+    try:
+        return delete_all_data(services.paths.data_dir)
+    except AeroStudyError:
+        _log.exception("Data deletion refused")
+        return [services.paths.data_dir]
+
+
+def report_deletion(translator: Translator, leftovers: list[Path]) -> None:
+    if leftovers:
+        QMessageBox.warning(
+            None,
+            translator.t("privacy.deleted_title"),
+            translator.t("privacy.deleted_partly", path=str(leftovers[0])),
+        )
+    else:
+        QMessageBox.information(
+            None, translator.t("privacy.deleted_title"), translator.t("privacy.deleted_text")
+        )

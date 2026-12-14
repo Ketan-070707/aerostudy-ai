@@ -194,6 +194,13 @@ QLabel[tone="secondary"] {{ color: {t.text_secondary}; }}
     border-radius: 7px; padding: 7px 14px;
 }}
 #SecondaryButton:hover {{ background: {t.bg_hover}; }}
+#DangerButton {{
+    background: transparent; color: {t.danger}; border: 1px solid {t.danger};
+    border-radius: 7px; padding: 7px 14px;
+}}
+#DangerButton:hover {{ background: {t.bg_hover}; }}
+#DangerButton:focus {{ border: 2px solid {t.danger}; }}
+#DangerButton:disabled {{ color: {t.text_secondary}; border: 1px dashed {t.border}; }}
 #SecondaryButton:focus {{ border: 1px solid {t.accent}; }}
 QLineEdit {{
     background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 7px;
