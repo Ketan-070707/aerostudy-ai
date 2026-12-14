@@ -9,48 +9,41 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/settings`, fusionnée dans `main` le 14/12/2026, non poussée
-- **Phase / lot** : phase 1, lot C1 — Paramètres, premier démarrage, vue d'ensemble (T-031, T-032, T-033 terminés ; T-029 terminé)
+- **Branche** : `main` (toutes les branches `phase-1/*` étaient déjà fusionnées)
+- **Phase / lot** : publication d'une première version « en cours de développement » (T-109, en cours)
 
 ### Ce qui a été fait
-- `ui/settings_controller.py` : seul point d'entrée pour modifier les réglages (vérification, enregistrement immédiat, application à chaud sauf la langue) ; signaux `changed`, `failed`, `shortcuts_changed` ; `bound_actions` (raccourcis qui ont une cible).
-- `ui/screens/settings.py` : écran Paramètres, en bas de la barre latérale, Ctrl+, ; six sections ; réinitialisation par section avec confirmation ; sauvegarde et restauration en tâche de fond ; modification des raccourcis (conflits refusés).
-- `ui/first_run.py` : assistant affiché une fois avant la fenêtre (`app/gui.py: start_interface`) ; langue appliquée tout de suite ; Ollama et Tesseract seulement détectés.
-- `documents/tesseract.py` : recherche de `tesseract.exe` (PATH et dossiers habituels), sans rien lancer.
-- Vue d'ensemble : carte « Actions disponibles » (profil, modèle, sauvegardes, palette), boutons affichés seulement s'ils servent.
-- Palette : « Aller à : Paramètres » et une commande par section ; les thèmes choisis dans la palette sont maintenant gardés.
-- Style des listes déroulantes, compteurs, cases à cocher, listes ; deux chevrons SVG dessinés pour le projet (`assets/ui/`).
-- ADR-016.
+- Contrôle de tout l'historique Git avant publication : aucun secret, `.env`, base, journal, cours protégé ni donnée personnelle ; 26 commits, tous avec l'adresse noreply GitHub de Ketan. Le PDF `docs/design/` (maquettes de Ketan, données fictives) est gardé.
+- `README.md` (anglais) et `README.fr.md` réécrits : bandeau « Work in progress — phase 1 of 7 », ce qui marche vraiment, feuille de route 2 à 7 présentée comme prévue, lancement, méthode de travail.
+- Trois captures réelles copiées dans `docs/screenshots/` (vue d'ensemble sombre, Paramètres clair, palette sombre).
+- `LICENSE` (MIT, Ketan) existait déjà.
 
 ### État des tests
-- ruff OK, pyright strict 0 erreur, pytest **282 réussis** (deux passages), Python 3.13. Python 3.12 et la CI non exécutés.
-- 46 captures vérifiées ; défauts corrigés (détail dans `TEST_REPORT.md`).
-- Lancement natif sur un dossier neuf : pas d'erreur en 12 s, mais l'assistant n'a pas été regardé à l'écran.
+- ruff OK, pyright 0 erreur, pytest **282 réussis** en mode `offscreen` (Python 3.13). Un premier lancement sans `offscreen` a bloqué (B-001).
 
 ### En cours / interrompu
-- Rien d'interrompu.
+- Dépôt GitHub pas encore créé : `gh` n'est pas installé sur la machine. Ketan installe `gh` et se connecte, puis Claude Code crée `aerostudy-ai` (public) et pousse `main`.
+- CI GitHub Actions jamais exécutée : à suivre au premier push.
 
 ### Prochaine étape
-- Branche `phase-1/settings` fusionnée dans `main` à la demande de Ketan.
-- Lot C2 : écran Confidentialité complet (T-034), export ZIP et suppression des données (T-035), Diagnostic (T-036).
+- Créer le dépôt, pousser `main`, suivre la CI (3.12 et 3.13) ; corriger sur `fix/ci` si besoin, après accord de Ketan.
+- Puis lot C2 : écran Confidentialité (T-034), export et suppression des données (T-035), Diagnostic (T-036).
 
 ### Message pour Claude Code
-- Modifier un réglage depuis l'interface = `ctx.settings.update_section(section, **values)` ; jamais `services.config.update` directement depuis un écran.
-- Un écran qui affiche des réglages se met à jour sur `ctx.settings.changed`.
-- Pour tester une confirmation : remplacer `screen.confirm` (aucune boîte de dialogue dans les tests).
-- Pour revoir l'assistant : un `AEROSTUDY_DATA_DIR` neuf, ou `general.first_run_done` à `false` dans `settings.json`.
+- Lancer les tests avec `QT_QPA_PLATFORM=offscreen` et jamais en même temps que `scripts/screenshots.py` (B-001).
+- Si l'interface change, regénérer les captures de `docs/screenshots/` pour que le README reste vrai.
 
 ### Message pour ChatGPT
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Essayer l'assistant sur un dossier neuf, puis les Paramètres ; changer un raccourci ; faire une sauvegarde puis une restauration.
-- Confirmer l'identité Git des commits (adresse noreply GitHub).
+- Relire `README.md` et `README.fr.md` avant le push (la capture de la vue d'ensemble montre un chemin temporaire contenant le nom d'utilisateur Windows `ketan`).
 
 ---
 
 ## Sessions précédentes (archive)
 
+- 14/12/2026 — Claude Code — phase 1, lot C1 : Paramètres (six sections), assistant de premier démarrage, actions réelles de la vue d'ensemble, fusionné dans `main`.
 - 14/12/2026 — Claude Code — phase 1, lot B2 : palette Ctrl+K, aide F1, notifications, registre de raccourcis, composants, onglets cachés, fusionné dans `main`.
 - 14/12/2026 — Claude Code — phase 1, lot B1 : thème, fenêtre, barre latérale, badge IA réel, captures, fusionné dans `main`.
 - 14/12/2026 — Claude Code — phase 1, lot A2 : base SQLite WAL, migrations Alembic, sauvegardes et restauration, fusionné dans `main`.

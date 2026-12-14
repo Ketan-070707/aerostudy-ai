@@ -27,6 +27,14 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `main` — préparation de la publication GitHub
+
+- `uv run ruff check .` : OK ; `uv run ruff format --check .` : 126 fichiers déjà formatés ; `uv run pyright` : 0 erreur.
+- `uv run pytest -q` (sans `offscreen`, en même temps que les captures) : bloqué plus de 2 h, arrêté (B-001).
+- `QT_QPA_PLATFORM=offscreen`, `PYTHONUTF8=1`, `uv run pytest -q` : **282 réussis**, 0 échoué, 66 s, Python 3.13.
+- `uv run python scripts/screenshots.py` : toutes les captures produites ; vérifiées à l'œil : `overview-dark-1280x800`, `settings-light-1280x800`, `palette-dark` (copiées dans `docs/screenshots/`). Aucun défaut vu.
+- Historique Git complet contrôlé avant publication : aucun secret (les seules correspondances sont des faux secrets de test dans `tests/` et des empreintes de `uv.lock`), aucun `.env`, base, journal ou cours ; 26 commits, tous avec l'adresse noreply GitHub.
+
 ### 14/12/2026 — Claude Code — branche `phase-1/settings` — phase 1, lot C1
 
 Environnement : Windows 11 build 26300, Python 3.13.17, PySide6-Essentials 6.12.1, pytest-qt 4.5.0.

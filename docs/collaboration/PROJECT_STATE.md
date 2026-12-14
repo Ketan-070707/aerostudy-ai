@@ -12,7 +12,7 @@
 Une première fenêtre s'ouvre (`uv run aerostudy`) : thème clair ou sombre, barre latérale repliable (Ctrl+B), badge qui dit vraiment si l'IA locale (Ollama) répond, vue d'ensemble minimale (salutation, date, état des services). Aucune fonctionnalité de révision encore.
 
 Ce qui existe et est vérifié (14/12/2026) :
-- dépôt Git initialisé sur `main` (pas encore poussé sur GitHub) ;
+- dépôt Git initialisé sur `main` ; première version publique « en cours de développement » préparée le 14/12/2026 (README.md en anglais, README.fr.md, captures dans `docs/screenshots/`) ;
 - décisions techniques validées par Ketan (`DECISIONS.md`, ADR-001 à ADR-012) : Python 3.13 compatible 3.12, licence MIT, cohabitation avec Noor dans Ollama ;
 - `docs/ARCHITECTURE.md`, `docs/THIRD_PARTY_LICENSES.md`, backlog T-001 à T-109 dans `TASKS.md` ;
 - squelette `src/aerostudy/` (18 sous-paquets vides et documentés), `tests/` en miroir, `pyproject.toml` (ruff, pyright strict, pytest), environnement `uv` ;

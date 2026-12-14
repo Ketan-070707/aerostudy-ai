@@ -155,4 +155,4 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-106 | 7 | INST | Paquet PyInstaller (mode dossier) et installateur Windows si stable | P2 | Claude Code | à faire | Installation et lancement réels |
 | T-107 | 7 | — | README anglais et français, captures réelles, démonstration, guide utilisateur, ROADMAP, CHANGELOG, CONTRIBUTING, SECURITY | P1 | Claude Code | à faire | Relu par Ketan |
 | T-108 | 7 | — | Audit final : licences, secrets, données personnelles, fichiers protégés | P1 | Claude Code | à faire | Rapport d'audit |
-| T-109 | 7 | — | Publication du dépôt sur GitHub | P1 | Ketan | à faire | Dépôt public, CI verte |
+| T-109 | 7 | — | Publication du dépôt sur GitHub. 14/12/2026 : première version « en cours de développement » préparée sur `main` (README.md, README.fr.md, captures dans `docs/screenshots/`, contrôle de l'historique) ; dépôt public `aerostudy-ai` à créer et CI à suivre | P1 | Ketan | en cours | Dépôt public, CI verte |
