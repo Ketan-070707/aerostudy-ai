@@ -27,6 +27,27 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `phase-1/core` — phase 1, lot A1
+
+Environnement : Windows 11 build 26300, Python 3.13.17 (`.venv` uv). Noor lancé pendant la session.
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed! |
+| Formatage | `uv run ruff format --check .` | OK (après `ruff format`) |
+| Types | `uv run pyright` | 0 errors, 0 warnings, 0 informations (strict) |
+| Tests | `uv run pytest -q` | 136 passés, 0 échoué, 0 ignoré (≈ 2,3 s) |
+| Stabilité | `uv run pytest -q tests/core` ×3 | 65 passés à chaque fois |
+| Paquet | `uv build --wheel` | les catalogues `i18n/fr.json` et `en.json` sont bien dans la roue |
+| Python 3.12 | — | non exécuté (non installé ; prévu en CI) |
+| CI GitHub | — | non poussée |
+
+**Vérification visuelle** : sans objet (aucune interface dans ce lot).
+
+**Mesures** : aucune.
+
+**Remarques** : tests ajoutés : `tests/core/` (chemins, réglages, journaux, i18n, tâches, événements), `tests/app/test_bootstrap.py`, `tests/test_architecture.py`. Annulation d'une tâche en cours mesurée par test : < 1 s.
+
 ### 14/12/2026 — Claude Code — branche `main` — phase 0
 
 Environnement : Windows 11 Famille build 26300, Python 3.13.17 (`.venv` créé par `uv sync --python 3.13 --no-python-downloads`), uv 0.13.5. Noor lancé pendant la session.

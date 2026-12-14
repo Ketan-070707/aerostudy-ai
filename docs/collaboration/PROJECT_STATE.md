@@ -2,8 +2,8 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — fin de la phase 0 (Claude Code)
-- **Phase en cours** : 0 terminée ; prochaine : 1 (socle), lot A1
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot A1 (Claude Code, branche `phase-1/core`, non fusionnée)
+- **Phase en cours** : 1 (socle) ; lot A1 terminé, prochain : A2 (base de données)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
 
@@ -17,7 +17,10 @@ Ce qui existe et est vérifié (14/12/2026) :
 - `docs/ARCHITECTURE.md`, `docs/THIRD_PARTY_LICENSES.md`, backlog T-001 à T-109 dans `TASKS.md` ;
 - squelette `src/aerostudy/` (18 sous-paquets vides et documentés), `tests/` en miroir, `pyproject.toml` (ruff, pyright strict, pytest), environnement `uv` ;
 - CI GitHub Actions écrite (`windows-latest`, Python 3.12 et 3.13) mais **jamais exécutée** (aucun push) ;
-- ruff, pyright et pytest (39 tests) passent en local sous Python 3.13.
+- ruff, pyright et pytest passent en local sous Python 3.13.
+
+Lot A1 (branche `phase-1/core`) : services du noyau utilisables par le code et testés (136 tests), **sans interface** :
+chemins de données, réglages typés et persistants, journaux avec `crash.log` et masquage des secrets, traductions fr/en, tâches de fond annulables, bus d'événements, démarrage et arrêt des services (`aerostudy.app.bootstrap`), test d'architecture qui vérifie le sens des dépendances.
 
 ## État des modules
 
@@ -25,7 +28,7 @@ Ce qui existe et est vérifié (14/12/2026) :
 
 | Code | Module | Phase prévue | État | Remarques |
 |---|---|---|---|---|
-| SOC | Socle de l'application | 1 | non commencé | |
+| SOC | Socle de l'application | 1 | en cours | Lot A1 fait (noyau sans interface) ; A2, B1-B2, C1-C2, D restants |
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
 | INST | Installation | 1 → 7 | non commencé | |
 | BIB | Bibliothèque | 2 | non commencé | |
