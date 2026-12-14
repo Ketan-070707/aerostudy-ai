@@ -7,7 +7,7 @@
 
 | Paquet | Version vérifiée | Licence | Phase | Usage | Statut |
 |---|---|---|---|---|---|
-| PySide6 (+ Essentials, Addons, shiboken6) | 6.12.1 | LGPL-3.0-only (ou GPL-2.0 / GPL-3.0) | 1 | Interface | Prévue ; liaison dynamique, paquet en mode dossier |
+| PySide6-Essentials + shiboken6 | 6.12.1 | LGPL-3.0-only (ou GPL-2.0 / GPL-3.0) | 1 | Interface | **Utilisée** (lot B1) ; liaison dynamique ; Addons non installés tant qu'inutiles |
 | PySide6-Pdf | 6.12.1.140 | LGPL-3.0-only | 2 | Aperçu PDF | Prévue |
 | PySide6-WebEngine | 6.12.1.140 | LGPL-3.0-only | 2 | Rendu KaTeX, export PDF | Prévue ; chargée à la demande |
 | SQLAlchemy | 2.1.10 | MIT | 1 | ORM | **Utilisée** (lot A2) |
@@ -42,7 +42,7 @@
 | Paquet | Version vérifiée | Licence | Statut |
 |---|---|---|---|
 | pytest | 9.2.0 | MIT | Utilisé (phase 0) |
-| pytest-qt | 4.5.0 | MIT | Prévu (phase 1, lot B1) |
+| pytest-qt | 4.5.0 | MIT | **Utilisé** (lot B1) |
 | hypothesis | 6.173.3 | MPL-2.0 | Prévu (phase 3) ; outil de test, non distribué |
 | ruff | 0.17.7 | MIT | Utilisé (phase 0) |
 | pyright | 1.1.414 | MIT | Utilisé (phase 0) |
@@ -50,11 +50,11 @@
 
 ## Ressources embarquées
 
-| Ressource | Version vérifiée | Licence | Phase |
-|---|---|---|---|
-| KaTeX | 0.19.1 | MIT | 2 |
-| Lucide (icônes SVG, `lucide-static`) | 1.91.0 | ISC | 1 |
-| Inter (police) | v4.1 | SIL OFL 1.1 | 1 |
+| Ressource | Version vérifiée | Licence | Phase | État |
+|---|---|---|---|---|
+| KaTeX | 0.19.1 | MIT | 2 | Prévue |
+| Lucide (icônes SVG, `lucide-static`) | 1.91.0 | ISC | 1 | **Embarquées** : 4 icônes + `src/aerostudy/assets/icons/LICENSE-Lucide-ISC.txt` |
+| Inter (police) | v4.1 | SIL OFL 1.1 | 1 | **Embarquée** : `InterVariable.ttf` + `src/aerostudy/assets/fonts/LICENSE-Inter-OFL.txt` |
 
 ## Logiciels externes (installés à part par l'utilisateur, jamais distribués)
 

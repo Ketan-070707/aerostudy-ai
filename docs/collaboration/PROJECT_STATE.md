@@ -2,14 +2,14 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 1, lot A2 (Claude Code, fusionné dans `main`)
-- **Phase en cours** : 1 (socle) ; lots A1 et A2 terminés, prochain : B1 (design et coque de l'interface)
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot B1 (Claude Code, branche `phase-1/ui-shell`, non fusionnée)
+- **Phase en cours** : 1 (socle) ; lots A1, A2 et B1 terminés, prochain : B2 (onglets, notifications, palette Ctrl+K, raccourcis)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
 
 ## Ce qui marche aujourd'hui (du point de vue de Ketan)
 
-Rien encore côté application : il n'y a ni interface ni fonctionnalité.
+Une première fenêtre s'ouvre (`uv run aerostudy`) : thème clair ou sombre, barre latérale repliable (Ctrl+B), badge qui dit vraiment si l'IA locale (Ollama) répond, vue d'ensemble minimale (salutation, date, état des services). Aucune fonctionnalité de révision encore.
 
 Ce qui existe et est vérifié (14/12/2026) :
 - dépôt Git initialisé sur `main` (pas encore poussé sur GitHub) ;
@@ -24,13 +24,15 @@ chemins de données, réglages typés et persistants, journaux avec `crash.log` 
 
 Lot A2 (fusionné dans `main`) : base SQLite en WAL, migrations Alembic tout-ou-rien, refus d'une base plus récente, sauvegarde avant chaque migration, sauvegarde automatique quotidienne en tâche de fond, rotation, restauration avec copie de sécurité. Toujours **sans interface** (175 tests).
 
+Lot B1 (branche `phase-1/ui-shell`, non fusionnée) : thème depuis les jetons de design, police Inter et icônes Lucide embarquées, fenêtre qui mémorise son état, barre latérale (seuls les écrans existants), badge IA réel, vue d'ensemble minimale, messages Qt dans le journal, `scripts/screenshots.py`, tests pytest-qt (219 tests). Lancement natif vérifié sous Windows 11.
+
 ## État des modules
 
 États possibles : `non commencé` · `en cours` · `v1 terminée` (Définition de terminé respectée) · `v1 vérifiée` (testée par Ketan).
 
 | Code | Module | Phase prévue | État | Remarques |
 |---|---|---|---|---|
-| SOC | Socle de l'application | 1 | en cours | Lots A1 et A2 faits (noyau et base, sans interface) ; B1-B2, C1-C2, D restants |
+| SOC | Socle de l'application | 1 | en cours | Lots A1, A2 et B1 faits (noyau, base, fenêtre et thème) ; B2, C1-C2, D restants |
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
 | INST | Installation | 1 → 7 | non commencé | |
 | BIB | Bibliothèque | 2 | non commencé | |
