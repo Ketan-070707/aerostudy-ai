@@ -2,14 +2,22 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — création du kit (aucun code encore)
-- **Phase en cours** : 0 — inspection et architecture (pas commencée)
-- **Version** : —
+- **Dernière mise à jour** : 14/12/2026 — fin de la phase 0 (Claude Code)
+- **Phase en cours** : 0 terminée ; prochaine : 1 (socle), lot A1
+- **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
 
 ## Ce qui marche aujourd'hui (du point de vue de Ketan)
 
-Rien encore : le dépôt contient le cahier des charges, les règles et les prompts.
+Rien encore côté application : il n'y a ni interface ni fonctionnalité.
+
+Ce qui existe et est vérifié (14/12/2026) :
+- dépôt Git initialisé sur `main` (pas encore poussé sur GitHub) ;
+- décisions techniques validées par Ketan (`DECISIONS.md`, ADR-001 à ADR-012) : Python 3.13 compatible 3.12, licence MIT, cohabitation avec Noor dans Ollama ;
+- `docs/ARCHITECTURE.md`, `docs/THIRD_PARTY_LICENSES.md`, backlog T-001 à T-109 dans `TASKS.md` ;
+- squelette `src/aerostudy/` (18 sous-paquets vides et documentés), `tests/` en miroir, `pyproject.toml` (ruff, pyright strict, pytest), environnement `uv` ;
+- CI GitHub Actions écrite (`windows-latest`, Python 3.12 et 3.13) mais **jamais exécutée** (aucun push) ;
+- ruff, pyright et pytest (39 tests) passent en local sous Python 3.13.
 
 ## État des modules
 
@@ -41,4 +49,7 @@ Rien encore : le dépôt contient le cahier des charges, les règles et les prom
 
 ## Mesures réelles
 
-Aucune pour l'instant. Chaque mesure est datée et décrite dans `TEST_REPORT.md` ou `docs/PERFORMANCE.md`.
+- 14/12/2026 — surcoût mémoire de QtWebEngine (PySide6 6.12.1, venv de Noor, une vue avec une page simple) : +95 à +120 Mo de mémoire privée (USS), 3 mesures. **Noor lancé** pendant la mesure.
+- 14/12/2026 — RAM libre avec Noor lancé et `qwen3.5:4b` chargé : 1,5 Go sur 15,5 Go.
+
+Chaque mesure est datée, précise si Noor tournait, et est décrite dans `TEST_REPORT.md` ou `docs/PERFORMANCE.md`.
