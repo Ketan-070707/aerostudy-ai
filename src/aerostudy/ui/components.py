@@ -22,6 +22,7 @@ from typing import Final
 
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import (
+    QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -154,16 +155,16 @@ class ProgressBar(QProgressBar):
         set_tone(self, tone)
 
 
-def primary_button(text: str, on_click: Callable[[], None] | None = None) -> QPushButton:
+def primary_button(text: str, on_click: Callable[[], object] | None = None) -> QPushButton:
     """Main action. Without ``on_click`` the button is disabled: never a dead button."""
     return _button("PrimaryButton", text, on_click)
 
 
-def secondary_button(text: str, on_click: Callable[[], None] | None = None) -> QPushButton:
+def secondary_button(text: str, on_click: Callable[[], object] | None = None) -> QPushButton:
     return _button("SecondaryButton", text, on_click)
 
 
-def _button(name: str, text: str, on_click: Callable[[], None] | None) -> QPushButton:
+def _button(name: str, text: str, on_click: Callable[[], object] | None) -> QPushButton:
     button = QPushButton(text)
     button.setObjectName(name)
     button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -247,3 +248,11 @@ def attach_context_menu(widget: QWidget, entries: Callable[[], Sequence[MenuEntr
         build_menu(entries(), widget).exec(widget.mapToGlobal(position))
 
     widget.customContextMenuRequested.connect(show)
+
+
+def form_row(form: QFormLayout, text: str, field: QWidget) -> None:
+    """Form row whose label is centred on the field (QFormLayout aligns it to the top)."""
+    label = QLabel(text)
+    label.setMinimumHeight(field.sizeHint().height())
+    label.setBuddy(field)
+    form.addRow(label, field)

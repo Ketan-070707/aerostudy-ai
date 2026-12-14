@@ -43,8 +43,10 @@ def main() -> int:
     from aerostudy.ai.status import AiState, AiStatus, check_ollama
     from aerostudy.app import bootstrap
     from aerostudy.app.gui import build_ui
+    from aerostudy.ui.first_run import PAGES, FirstRunWizard
     from aerostudy.ui.gallery import ComponentGallery
     from aerostudy.ui.screens import SCREENS
+    from aerostudy.ui.screens.settings import SECTIONS
 
     app = QApplication(sys.argv[:1])
     services = bootstrap.start()
@@ -87,6 +89,17 @@ def main() -> int:
             window.notification_button.open_panel()
             saved.append(grab(f"notifications-empty-{theme}", window.notification_button.panel))
             window.notification_button.panel.close()
+            for section in SECTIONS[1:]:  # the first one is in the screen captures
+                window.open_settings(section)
+                saved.append(grab(f"settings-{section}-{theme}"))
+            wizard = FirstRunWizard(ctx)
+            wizard.saved = True  # captures only: never write the answers
+            wizard.resize(720, 560)
+            wizard.show()
+            for index, page in enumerate(PAGES):
+                wizard.show_page(index)
+                saved.append(grab(f"first-run-{page}-{theme}", wizard))
+            wizard.close()
             gallery = ComponentGallery(ctx)
             gallery.resize(1280, 800)
             gallery.show()

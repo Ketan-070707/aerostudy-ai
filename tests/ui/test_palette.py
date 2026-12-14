@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QLabel
 from pytestqt.qtbot import QtBot
 
 from aerostudy.ui.palette import Command, fold, search
+from aerostudy.ui.screens.settings import SECTIONS
 from aerostudy.ui.theme import DARK, LIGHT
 from tests.ui.conftest import Ui
 
@@ -83,6 +84,8 @@ def test_palette_lists_only_real_commands(ui: Ui) -> None:
         "sidebar.toggle",
         "notifications.open",
         "shortcuts.help",
+        "screen.settings",
+        *(f"settings.{section}" for section in SECTIONS),
     }
 
 
@@ -95,6 +98,7 @@ def test_f1_lists_bound_shortcuts_only(ui: Ui, qtbot: QtBot) -> None:
         "Replier ou déplier la barre latérale": "Ctrl+B",
         "Aller à : Vue d'ensemble": "Ctrl+1",
         "Aide des raccourcis": "F1",
+        "Ouvrir les paramètres": "Ctrl+,",
     }
     assert "Nouvel onglet" not in rows  # reserved, not bound yet
     dialog = ui.window.findChild(type(ui.window.show_shortcut_help()))

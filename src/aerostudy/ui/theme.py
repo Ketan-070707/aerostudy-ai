@@ -11,6 +11,7 @@ import logging
 from dataclasses import dataclass, fields
 from importlib.resources import files
 from importlib.resources.abc import Traversable
+from pathlib import Path
 from typing import Final
 
 from PySide6.QtCore import QByteArray, QObject, QRectF, QSize, Qt, Signal
@@ -88,6 +89,15 @@ def tokens_for(theme_setting: str, system_scheme: Qt.ColorScheme) -> Tokens:
     if theme_setting == "dark":
         return DARK
     return LIGHT if system_scheme == Qt.ColorScheme.Light else DARK
+
+
+def chevron(direction: str, t: Tokens) -> str:
+    """Path of the arrow drawn in combo and spin boxes (QSS needs a file, in posix form).
+
+    The SVG files are drawn for this project, in each theme's secondary text colour.
+    """
+    path = ASSETS / "ui" / f"chevron-{direction}-{t.name}.svg"
+    return Path(str(path)).as_posix()
 
 
 def build_qss(t: Tokens) -> str:
@@ -191,6 +201,57 @@ QLineEdit {{
     selection-color: {t.on_primary};
 }}
 QLineEdit:focus {{ border: 1px solid {t.accent}; }}
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled {{
+    color: {t.text_secondary}; background: transparent; border: 1px dashed {t.border};
+}}
+QComboBox, QSpinBox {{
+    background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 7px;
+    padding: 6px 10px; min-height: 20px; color: {t.text_primary};
+}}
+QComboBox:focus, QSpinBox:focus {{ border: 1px solid {t.accent}; }}
+QComboBox {{ padding-right: 28px; }}
+QComboBox::drop-down {{
+    subcontrol-origin: padding; subcontrol-position: center right; width: 24px; border: none;
+}}
+QComboBox::down-arrow {{ image: url("{chevron("down", t)}"); width: 14px; height: 14px; }}
+QSpinBox {{ padding-right: 22px; }}
+QSpinBox::up-button, QSpinBox::down-button {{
+    subcontrol-origin: border; width: 20px; border: none; background: transparent;
+}}
+QSpinBox::up-button {{ subcontrol-position: top right; margin: 3px 4px 0 0; }}
+QSpinBox::down-button {{ subcontrol-position: bottom right; margin: 0 4px 3px 0; }}
+QSpinBox::up-arrow {{ image: url("{chevron("up", t)}"); width: 11px; height: 11px; }}
+QSpinBox::down-arrow {{ image: url("{chevron("down", t)}"); width: 11px; height: 11px; }}
+QSpinBox::up-button:hover, QSpinBox::down-button:hover {{
+    background: {t.bg_hover}; border-radius: 4px;
+}}
+QComboBox QAbstractItemView {{
+    background: {t.bg_card}; border: 1px solid {t.border}; padding: 4px;
+    selection-background-color: {t.bg_hover}; selection-color: {t.text_primary};
+    color: {t.text_primary}; outline: none;
+}}
+QCheckBox {{ spacing: 8px; }}
+QCheckBox::indicator {{
+    width: 16px; height: 16px; border: 1px solid {t.border}; border-radius: 4px;
+    background: {t.bg_elevated};
+}}
+QCheckBox::indicator:checked {{ background: {t.primary}; border: 1px solid {t.primary}; }}
+QCheckBox::indicator:focus {{ border: 1px solid {t.accent}; }}
+#SettingsNav {{ background: transparent; border: none; outline: none; }}
+#SettingsNav::item {{
+    padding: 9px 12px; border-radius: 7px; color: {t.text_secondary}; margin-bottom: 2px;
+}}
+#SettingsNav::item:hover {{ background: {t.bg_hover}; color: {t.text_primary}; }}
+#SettingsNav::item:selected {{
+    background: {t.bg_elevated}; color: {t.text_primary}; font-weight: 600;
+}}
+#BackupList {{
+    background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 7px;
+    padding: 4px; outline: none;
+}}
+#BackupList::item {{ padding: 6px 8px; border-radius: 5px; color: {t.text_primary}; }}
+#BackupList::item:selected {{ background: {t.bg_hover}; color: {t.text_primary}; }}
+#SettingsScroll, #SettingsScroll > QWidget > QWidget {{ background: transparent; }}
 QProgressBar {{
     background: {t.border}; border: none; border-radius: 3px; max-height: 6px;
     min-height: 6px;
