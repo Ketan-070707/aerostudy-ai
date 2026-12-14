@@ -2,8 +2,8 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 1, lot D (Claude Code, branche `phase-1/installer`, non fusionnée)
-- **Phase en cours** : 1 (socle) ; tous les lots (A1 à D) terminés sur leurs branches ; D attend la fusion. Reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair). Prochaine phase : 2
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot D (Claude Code, fusionné dans `main`)
+- **Phase en cours** : 1 (socle) ; tous les lots (A1 à D) terminés et fusionnés. Reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair). Prochaine phase : 2
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
 
@@ -32,7 +32,7 @@ Lot C1 (fusionné dans `main`) : écran Paramètres en bas de la barre latérale
 
 Lot C2 (fusionné dans `main`) : Paramètres > Confidentialité (ce qui est enregistré et où, ce qui est traité, ce qui peut sortir, alerte si Ollama n'est pas local), export ZIP de toutes les données (base copiée de façon cohérente), suppression complète (confirmation tapée, l'application se ferme puis efface son dossier de données), Paramètres > Diagnostic (mémoire et processeur réels, tailles par catégorie, services, versions, rapport copiable sans secrets). Sauvegardes désormais en un seul fichier (307 tests).
 
-Lot D (branche `phase-1/installer`) : `Installer_AeroStudy.bat` (Python 3.13 via `py -3.13`, environnement dans `%LOCALAPPDATA%\AeroStudy\venv`, dépendances figées avec empreintes, raccourcis Bureau et menu Démarrer avec l'icône du projet), `Demarrer_`, `Diagnostic_` (rapport texte sans secret) et `Desinstaller_AeroStudy.bat` (données gardées par défaut). Essai réel depuis un clone neuf : installation 45 s, fenêtre en 2,4 à 2,8 s, environ 170 Mo de mémoire au repos (Noor et Ollama arrêtés).
+Lot D (fusionné dans `main`) : `Installer_AeroStudy.bat` (Python 3.13 via `py -3.13`, environnement dans `%LOCALAPPDATA%\AeroStudy\venv`, dépendances figées avec empreintes, raccourcis Bureau et menu Démarrer avec l'icône du projet), `Demarrer_`, `Diagnostic_` (rapport texte sans secret) et `Desinstaller_AeroStudy.bat` (données gardées par défaut). Essai réel depuis un clone neuf : installation 45 s, fenêtre en 2,4 à 2,8 s, environ 170 Mo de mémoire au repos (Noor et Ollama arrêtés).
 
 ## État des modules
 

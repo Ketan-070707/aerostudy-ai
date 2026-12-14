@@ -9,7 +9,7 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/installer` (**non fusionnée**, non poussée)
+- **Branche** : `phase-1/installer`, fusionnée dans `main` (non poussée)
 - **Phase / lot** : phase 1, lot D (T-037 à T-041)
 
 ### Ce qui a été fait
@@ -26,7 +26,7 @@
 - Rien. L'installation d'essai a été entièrement retirée.
 
 ### Prochaine étape
-- Fusion de `phase-1/installer` si Ketan l'accepte ; puis phase 2 (`docs/prompts/PHASE_2_bibliotheque_assistant.md`), en commençant par T-043 (Tesseract et modèles, à installer par Ketan).
+- Phase 2 (`docs/prompts/PHASE_2_bibliotheque_assistant.md`), en commençant par T-043 (Tesseract et modèles, à installer par Ketan).
 
 ### Message pour Claude Code
 - Lancer l'installateur dans un vrai terminal (outil terminal), jamais par l'outil PowerShell de l'app : `%LOCALAPPDATA%` y est redirigé.
