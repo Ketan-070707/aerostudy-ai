@@ -27,6 +27,28 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `phase-1/privacy-diagnostics` — phase 1, lot C2
+
+Environnement : Windows 11 build 26300, Python 3.13.17, PySide6-Essentials 6.12.1, pytest-qt 4.5.0.
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed! |
+| Formatage | `uv run ruff format --check .` | 134 files already formatted |
+| Types | `uv run pyright` | 0 errors, 0 warnings, 0 informations (strict) |
+| Tests | `uv run pytest -q` | 307 passés, 0 échoué, 0 ignoré (deux passages : 59,7 s et 55,2 s) |
+| Python 3.12 / CI | — | non exécutés sur cette branche (la CI de `main` est verte) |
+
+**Nouveaux tests** : export (archive complète, base cohérente vérifiée par `integrity_check`, sans fichiers `-wal`, anciens exports exclus, refus dans le dossier de données, dossier absent, annulation sans reste), suppression (dossier entier supprimé après arrêt des services ; refus d'un dossier étranger, du dossier personnel, d'un dossier absent), interface (alerte Ollama distant, export depuis l'écran, mot de confirmation exigé, refus sans effet, fermeture sans écrire `window.ini` puis suppression), diagnostic (mémoire réelle, processeur par différence, tailles par catégorie, rapport sans secrets ni nom d'utilisateur, échantillonnage arrêté quand la section est cachée), `safe_url`, sauvegarde en un seul fichier.
+
+**Vérification visuelle** : `uv run python scripts/screenshots.py` → 48 PNG, dont Confidentialité et Diagnostic en clair et sombre. Défauts corrigés : chemin du dossier coupé après « C: » ; capture du Diagnostic prise avant la fin des mesures ; formulation de la mémoire ambiguë (« réservés »).
+
+**Revue de sécurité automatique** (après le premier commit) : le rapport copiable contenait l'adresse d'Ollama telle quelle (identifiants possibles) → corrigé (`safe_url`, `redact`, `%USERPROFILE%`) et testé.
+
+**Durée de la suite** : 32 s au lot C1, 85 s au début de C2 ; cause trouvée (B-003), 57 s après correction. Le reste de l'écart n'a pas été mesuré plus finement. Noor et Ollama tournaient pendant la session.
+
+**Non vérifié** : la suppression complète n'a été exécutée que dans des dossiers temporaires de test, jamais sur le vrai `%APPDATA%\AeroStudy` ; l'export et la suppression n'ont pas été essayés à la main dans la vraie fenêtre.
+
 ### 14/12/2026 — Claude Code — branche `main` — préparation de la publication GitHub
 
 - `uv run ruff check .` : OK ; `uv run ruff format --check .` : 126 fichiers déjà formatés ; `uv run pyright` : 0 erreur.
