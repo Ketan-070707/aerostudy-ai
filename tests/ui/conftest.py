@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 import pytest
+from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
@@ -61,7 +62,11 @@ def make_ui(
         ui.ctx.ai.stop()
         ui.ctx.events.close()
         ui.window.close()
+        ui.window.deleteLater()
         ui.services.shutdown()
+    # Without an event loop, deleteLater() is never processed: freed widgets would pile
+    # up across tests and every style change would slow down.
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     qapp.setStyleSheet("")
 
 

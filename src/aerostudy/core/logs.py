@@ -20,6 +20,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from types import TracebackType
 from typing import Final
+from urllib.parse import urlsplit, urlunsplit
 
 from aerostudy.core.paths import AppPaths
 
@@ -36,6 +37,19 @@ _SECRET_PATTERNS: Final = (
 
 ExceptHook = Callable[[type[BaseException], BaseException, TracebackType | None], object]
 ThreadHook = Callable[[threading.ExceptHookArgs], object]
+
+
+def safe_url(url: str) -> str:
+    """URL without user name, password, query or fragment (where secrets usually hide)."""
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname or ""
+        port = f":{parts.port}" if parts.port else ""
+    except ValueError:
+        return "***"
+    if ":" in host:  # IPv6 literal
+        host = f"[{host}]"
+    return urlunsplit((parts.scheme, host + port, parts.path, "", ""))
 
 
 def redact(text: str) -> str:

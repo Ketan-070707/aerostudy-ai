@@ -7,6 +7,7 @@ are measured in a background task. What cannot be measured says so; nothing is e
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 import PySide6
@@ -23,6 +24,7 @@ from aerostudy.core.diagnostics import (
     process_memory,
     versions,
 )
+from aerostudy.core.logs import redact, safe_url
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskState
 from aerostudy.database import migrate
 from aerostudy.documents.tesseract import find_tesseract
@@ -123,6 +125,7 @@ class DiagnosticsPanel(QWidget):
         self.timer.setInterval(SAMPLE_MS)
         self.timer.timeout.connect(self.sample_process)
         ctx.ai.status_changed.connect(self.show_ai)
+        ctx.settings.changed.connect(self._on_settings_changed)
         ctx.events.task_finished.connect(self._on_task_finished)
         self.app_rows.set("ram", t("diag.ram"), t("diag.measuring"))
         self.app_rows.set("cpu", t("diag.cpu"), t("diag.measuring"))
@@ -197,14 +200,18 @@ class DiagnosticsPanel(QWidget):
             self.data_rows.set(group, t(f"diag.size.{group}"), self._size(sizes[group]))
         self.data_rows.set("free", t("diag.size.free"), self._size(free))
 
+    def _on_settings_changed(self, _old: object, _new: object) -> None:
+        self.show_ai(self._ai_status)
+
     def show_ai(self, status: AiStatus) -> None:
+        self._ai_status = status
         t = self._ctx.t
         ai = self._ctx.settings.settings.ai
         text, _tone, explanation = ai_badge_text(
-            self._ctx.services.translator, status, ai.ollama_url
+            self._ctx.services.translator, status, safe_url(ai.ollama_url)
         )
         self.service_rows.set("ollama", t("diag.ollama"), f"{text} · {explanation}")
-        self.service_rows.set("ollama_url", t("settings.ollama_url"), ai.ollama_url)
+        self.service_rows.set("ollama_url", t("settings.ollama_url"), safe_url(ai.ollama_url))
         self.service_rows.set(
             "model", t("settings.chat_model"), ai.chat_model or t("settings.model_none")
         )
@@ -235,8 +242,12 @@ class DiagnosticsPanel(QWidget):
             self.version_rows.set(name, name, value)
 
     def report(self) -> str:
+        """Text meant to be shared (e.g. in a bug report): secrets masked, and the Windows
+        user folder replaced by %USERPROFILE% (it contains the user name)."""
         sections = (self.app_rows, self.data_rows, self.service_rows, self.version_rows)
-        return "\n\n".join(rows.text() for rows in sections)
+        text = redact("\n\n".join(rows.text() for rows in sections))
+        home = str(Path.home())
+        return text.replace(home, "%USERPROFILE%") if len(home) > 3 else text
 
     def copy_report(self) -> None:
         """Into the clipboard only: nothing is sent anywhere."""

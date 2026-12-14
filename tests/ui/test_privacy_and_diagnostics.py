@@ -129,3 +129,14 @@ def test_human_size() -> None:
     assert human_size(512, english=False) == "512 o"
     assert human_size(1536, english=False) == "1,5 Ko"
     assert human_size(3 * 1024**3, english=True) == "3.0 GB"
+
+
+def test_shared_report_hides_secrets_and_user_name(ui: Ui) -> None:
+    ui.ctx.settings.update_section("ai", ollama_url="http://me:hunter2@box:11434/?token=abc")
+    panel = diagnostics_of(ui)
+    report = panel.report()
+    assert "hunter2" not in report and "token=abc" not in report
+    assert "http://box:11434/" in report
+    ui.ctx.ai.status_changed.emit(AiStatus(AiState.UNAVAILABLE))
+    assert "hunter2" not in panel.report()
+    assert str(Path.home()) not in report
