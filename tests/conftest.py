@@ -4,9 +4,22 @@ Golden rule: tests never write to the real user data folder (%APPDATA%\\AeroStud
 Every test runs with AEROSTUDY_DATA_DIR pointing to its own temporary directory.
 """
 
+import os
 from pathlib import Path
 
 import pytest
+
+# Qt tests never open real windows; set before any QApplication exists. The virtual screen is
+# 2560x1440 (Qt's offscreen default is 800x800, smaller than the window's minimum size).
+_SCREEN_CONFIG = Path(__file__).resolve().parent / "ui" / "offscreen.json"
+if os.environ.get("QT_QPA_PLATFORM", "offscreen") == "offscreen":
+    # Qt splits the platform arguments on ":", so "C:" in an absolute path would break it:
+    # pass a relative path instead (or keep the default screen if that is impossible).
+    try:
+        _relative = Path(os.path.relpath(_SCREEN_CONFIG)).as_posix()
+        os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={_relative}"
+    except ValueError:  # config on another drive than the working directory
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 
 @pytest.fixture(autouse=True)

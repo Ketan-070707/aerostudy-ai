@@ -52,7 +52,7 @@ Règles :
 | `text.secondary` | `#465974` |
 | `accent` | `#2563C9` |
 | `primary` | `#2F6BD0` |
-| `success` | `#18805A` |
+| `success` | `#167A55` (au lieu de `#18805A` : 4,37 sur `bg.elevated`, sous AA ; corrigé au lot B1) |
 | `warning` | `#A15C07` |
 | `danger` | `#B91C1C` |
 
@@ -60,7 +60,7 @@ Règles :
 
 - Sombre : texte principal sur carte 14,4 ; texte secondaire sur carte 7,5 ; accent sur carte 6,3 ; succès sur `bg.elevated` 7,7 ; avertissement sur carte 9,0 ; danger sur carte 5,7.
 - Blanc sur `#3475D8` = 4,49 : juste sous le seuil AA de 4,5 pour du texte normal. Pour les boutons, utiliser `#2F6BD0` (5,1), visuellement presque identique.
-- Clair : texte principal sur blanc 16,4 ; secondaire sur blanc 7,1 ; accent 5,7 ; succès 4,9 ; avertissement 5,2 ; danger 6,5.
+- Clair : texte principal sur blanc 16,4 ; secondaire sur blanc 7,1 ; accent 5,7 ; succès 5,3 (4,7 sur `bg.elevated`) ; avertissement 5,2 ; danger 6,5.
 
 ### Typographie
 
