@@ -27,9 +27,13 @@
 | pypdfium2 | 5.15.2 | BSD-3-Clause / Apache-2.0 (+ licences de PDFium) | 2 | Texte et rendu PDF | Prévue |
 | pdfplumber | 0.11.11 | MIT | 2 | Tableaux PDF | Prévue |
 | pdfminer.six | 20260107 | MIT | 2 | (dépendance de pdfplumber) | Prévue |
-| python-docx | 1.2.0 | MIT | 2 | Word | Prévue |
-| python-pptx | 1.0.2 | MIT | 2 | PowerPoint | Prévue |
-| openpyxl | 3.1.5 | MIT | 2 | Excel | Prévue |
+| python-docx | 1.2.0 | MIT | 2 | Word | Installée (développement : génération du corpus d'exemple, lot 2-A) ; dépendance d'exécution au lot 2-B |
+| python-pptx | 1.0.2 | MIT | 2 | PowerPoint | Installée (développement : génération du corpus d'exemple, lot 2-A) ; dépendance d'exécution au lot 2-B |
+| openpyxl | 3.1.5 | MIT | 2 | Excel | Installée (développement : génération du corpus d'exemple, lot 2-A) ; dépendance d'exécution au lot 2-B |
+| lxml | 6.2.1 | BSD-3-Clause | 2 | (dépendance de python-docx et python-pptx) | Installée (développement) |
+| Pillow | 13.0.0 | MIT-CMU | 2 | (dépendance de python-pptx) | Installée (développement) |
+| XlsxWriter | 3.3.6 | BSD-2-Clause | 2 | (dépendance de python-pptx) | Installée (développement) |
+| et-xmlfile | 2.0.0 | MIT | 2 | (dépendance d'openpyxl) | Installée (développement) |
 | pytesseract | 0.3.13 | Apache-2.0 | 2 | Appel de Tesseract | Prévue |
 | fsrs | 6.3.4 | MIT | 4 | Répétition espacée | Prévue |
 | icalendar | 7.3.3 | BSD-2-Clause | 5 | Import ICS | Prévue |

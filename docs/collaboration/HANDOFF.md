@@ -9,39 +9,39 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/installer`, fusionnée dans `main` (non poussée)
-- **Phase / lot** : phase 1, lot D (T-037 à T-041)
+- **Branche** : `phase-2/corpus` (non fusionnée, non poussée)
+- **Phase / lot** : phase 2, lot A (T-063, première moitié)
 
 ### Ce qui a été fait
-- `Installer_AeroStudy.bat` + `installer/install.ps1` : Python 3.13 via `py -3.13`, venv isolé, dépendances figées avec empreintes, `.pth` vers `src/`, vérification, Ollama et Tesseract seulement signalés, raccourcis avec icône.
-- `Demarrer_`, `Diagnostic_` (`python -m aerostudy.app.doctor`, rapport sans secret) et `Desinstaller_AeroStudy.bat` (`installer/uninstall.ps1`, données gardées par défaut, suppression via `python -m aerostudy.app.wipe`).
-- Icône SVG du projet + `scripts/make_icon.py` (→ `assets/aerostudy.ico`), icône de fenêtre, identité dans la barre des tâches.
-- `requirements.txt` exporté de `uv.lock` ; section « Commandes » de `CLAUDE.md` complétée ; README mis à jour. ADR-018.
-- Essai réel complet (installer, mettre à jour, lancer ×4, diagnostiquer, désinstaller dans les trois cas) : voir `TEST_REPORT.md`.
+- `scripts/make_corpus.py` génère un corpus **fictif** dans `tests/fixtures/corpus/` : CM de mécanique (6 pages), TD de statique avec corrigé (4 pages), cours piégé (injection en page 2), cours d'aéro en Word (sections), diaporama RDM, classeur ISA et matériaux, notes Markdown, fiche texte, scan simulé (PNG et PDF sans texte). Fichiers cassés dans `corpus_edge/`.
+- `tests/fixtures/rag_eval.json` (même script) : 37 questions avec document, unité et extrait attendus, 6 questions hors corpus. `tests/fixtures/README.md` décrit le tout.
+- `tests/rag/test_corpus.py` (45 tests) ; dépendances de développement python-docx, python-pptx, openpyxl. ADR-019.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **327 réussis** (deux passages).
+- ruff OK, pyright 0 erreur, pytest **372 réussis**.
 
 ### En cours / interrompu
-- Rien. L'installation d'essai a été entièrement retirée.
+- Rien. Le rappel à 5 (fin de T-063) se mesurera quand l'import et la recherche existeront.
 
 ### Prochaine étape
-- Phase 2 (`docs/prompts/PHASE_2_bibliotheque_assistant.md`), en commençant par T-043 (Tesseract et modèles, à installer par Ketan).
+- Lot 2-B : import des documents (extraction PDF, Word, PowerPoint, Excel, texte ; OCR du scan). L'OCR demande Tesseract (T-043, à installer par Ketan).
 
 ### Message pour Claude Code
+- Lancer `scripts/make_corpus.py` **sans** forcer de plateforme Qt : il choisit lui-même « offscreen » et charge Cambria Math. Ne régénérer que si le contenu change (les octets bougent à chaque fois).
 - Lancer l'installateur dans un vrai terminal (outil terminal), jamais par l'outil PowerShell de l'app : `%LOCALAPPDATA%` y est redirigé.
-- Le `pythonw.exe` du venv est un lanceur : la fenêtre appartient à un processus enfant (utile pour mesurer).
 
 ### Message pour ChatGPT
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Installer pour de vrai (`Installer_AeroStudy.bat` dans ton dossier `aerostudy-ai`), regarder l'icône sur le raccourci (T-039) et dans la barre des tâches.
+- Installer Tesseract avec le français (T-043) avant le lot 2-B.
+- Optionnel : ouvrir les fichiers de `tests/fixtures/corpus/` pour juger s'ils ressemblent à de vrais cours.
 
 ---
 
 ## Sessions précédentes (archive)
 
+- 14/12/2026 — Claude Code — phase 1, lot D : installateur sans uv, démarrage, diagnostic, désinstallation, icône, fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — phase 1, lot C2 : Confidentialité, export ZIP, suppression complète, Diagnostic, fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — `main` : publication sur GitHub (README, captures, CI corrigée et verte).
 - 14/12/2026 — Claude Code — phase 1, lot C1 : Paramètres (six sections), assistant de premier démarrage, actions réelles de la vue d'ensemble, fusionné dans `main`.

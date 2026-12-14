@@ -27,6 +27,21 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `phase-2/corpus` — phase 2, lot A
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed |
+| Formatage | `uv run ruff format --check .` | OK (après `ruff format`) |
+| Types | `uv run pyright` | 0 erreur, 0 avertissement |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **372 passés**, 0 échoué, 0 ignoré (63 s) |
+| Tests du corpus | `uv run pytest -q tests/rag/test_corpus.py` | 45 passés |
+| CI GitHub | — | non poussée |
+
+**Vérification visuelle** : les 12 pages des trois PDF rendues en planche (`make_corpus.py --preview`) et relues : texte complet, pas de débordement, tableau et symboles corrects (« ∧ » d'abord dessiné comme une barre avec Inter seul, corrigé par Cambria Math, vérifié aussi dans le lecteur PDF). Scan PNG relu : penché, bruité, lisible.
+
+**Remarques** : `test_corpus.py` relit les fichiers Word, PowerPoint et Excel avec les bibliothèques réelles ; pour les PDF et le scan, l'extrait attendu est comparé au texte source du générateur et le nombre de pages est vérifié dans le fichier (le lecteur PDF arrive au lot 2-B). Le rappel à 5 n'est pas encore mesurable (pas de recherche).
+
 ### 14/12/2026 — Claude Code — branche `phase-1/installer` — phase 1, lot D
 
 Environnement : Windows 11 build 26300, Python 3.13.17, PySide6-Essentials 6.12.1. **Noor et Ollama ne tournaient pas** pendant les mesures (vérifié par la liste des processus).
