@@ -16,13 +16,14 @@ Only the foundation (phase 1, in progress):
 
 - A main window with light and dark themes, a collapsible sidebar (Ctrl+B) and an AI badge that reports whether a local Ollama server really answers.
 - An overview screen with real service status (AI, database, data folder) and actions that only appear when they are useful.
-- A settings screen (Ctrl+,): general, appearance, local AI (lists the models actually installed), privacy, data and backups (backup and restore from the interface), editable keyboard shortcuts.
+- A settings screen (Ctrl+,): general, appearance, local AI (lists the models actually installed), privacy (what is stored and where, ZIP export of all data, full deletion with a typed confirmation), data and backups (backup and restore from the interface), editable keyboard shortcuts, diagnostics (real memory and CPU use, data sizes, services, versions).
 - A first-run assistant: language, theme, profile, detection of Ollama and Tesseract, model choice.
 - A command palette (Ctrl+K), F1 shortcut help, toasts and a notification centre.
 - Under the hood: local SQLite database (WAL) with Alembic migrations, a backup before every migration, a daily automatic backup with rotation; settings, logs with secret masking, French/English translations, cancellable background tasks.
-- 282 automated tests (pytest, pytest-qt), ruff and pyright in strict mode, run locally with Python 3.13.
+- A Windows installer without uv (`Installer_AeroStudy.bat`): isolated environment, pinned dependencies with hashes, Desktop and Start menu shortcuts, data kept on update and on uninstall unless you choose otherwise.
+- 327 automated tests (pytest, pytest-qt), ruff and pyright in strict mode, run locally with Python 3.13.
 
-Still to do in phase 1: privacy screen, data export and deletion, diagnostics, installer.
+Phase 1 is complete; phase 2 (course library and assistant) comes next.
 
 ## Screenshots
 
@@ -46,6 +47,10 @@ Captured with `scripts/screenshots.py` on a fresh, empty data folder.
 | 7 | Performance measurements, packaging, documentation, first public release |
 
 Full specification (French): [`docs/SPEC.md`](docs/SPEC.md) · architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · current state: [`docs/collaboration/PROJECT_STATE.md`](docs/collaboration/PROJECT_STATE.md).
+
+## Install it (Windows)
+
+Requires Windows 10/11 and [Python 3.13](https://www.python.org/downloads/windows/) with the `py` launcher. Clone or download this repository, then double-click `Installer_AeroStudy.bat` (about 80 MB downloaded from PyPI the first time). Start the app from the shortcut, or `Demarrer_AeroStudy.bat`. `Diagnostic_AeroStudy.bat` writes a shareable report without secrets; `Desinstaller_AeroStudy.bat` keeps your data unless you choose to delete it. The app runs from the cloned folder: do not move it after installing. Ollama and Tesseract are only checked, never installed.
 
 ## Run it in development
 

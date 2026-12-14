@@ -160,3 +160,17 @@
   - **diagnostic** : mesures Windows réelles via `ctypes` (`GetProcessMemoryInfo`) et `os.times()` pour le processeur, sans nouvelle dépendance (pas de `psutil`) ; échantillonnage seulement quand la section est visible ; le rapport copié masque les secrets et remplace le dossier personnel par `%USERPROFILE%` ; rien n'est envoyé ;
   - les **sauvegardes** deviennent des fichiers uniques (B-002).
 - **Statut** : acceptée (14/12/2026).
+
+## ADR-018 — Lot D : installation sans uv
+
+- **Contexte** : lot D (phase 1), docs/SPEC.md §8.21, ADR-010.
+- **Décision** :
+  - `installer/install.ps1` exige **Python 3.13 via `py -3.13`** (jamais le Python par défaut) et crée `%LOCALAPPDATA%\AeroStudy\venv` ; un environnement d'une autre version est recréé (il ne contient aucune donnée) ;
+  - dépendances installées depuis `requirements.txt` exporté de `uv.lock`, avec **`--require-hashes`** et **`--only-binary :all:`** (aucune compilation, aucun paquet modifié en route) ; un test vérifie que le fichier suit le verrou ;
+  - l'application **n'est pas empaquetée** : un fichier `aerostudy.pth` dans l'environnement pointe vers `src/` du dossier cloné. Évite de télécharger l'outil de construction (`uv_build`) ; contrepartie : ne pas déplacer le dossier après l'installation (dit par l'installateur et le README). Empaquetage : phase 7 ;
+  - Ollama et Tesseract sont **seulement vérifiés** (avec lien officiel), jamais installés : aucune acceptation de conditions à la place de l'utilisateur ;
+  - scripts PowerShell en UTF-8 avec BOM (PowerShell 5.1), bilingues selon la langue de Windows ; `.bat` en ASCII et CRLF ;
+  - la désinstallation garde les données par défaut ; la suppression passe par `python -m aerostudy.app.wipe`, donc par les mêmes protections que dans l'application (ADR-017) ;
+  - identité Windows propre (`AppUserModelID`) et icône de fenêtre, pour que la barre des tâches n'affiche pas celle de Python ;
+  - depuis l'app Claude desktop, l'installateur doit être lancé dans un vrai terminal : sinon `%LOCALAPPDATA%` est redirigé vers la copie privée de l'app (constaté au premier essai).
+- **Statut** : acceptée (14/12/2026).

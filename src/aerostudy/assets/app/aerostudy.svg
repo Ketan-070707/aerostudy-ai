@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- AeroStudy AI application icon, drawn for the project (MIT, like the code). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B7BE0"/>
+      <stop offset="1" stop-color="#1D4FA8"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <!-- An "A" drawn as a swept-wing aircraft seen from above, climbing. -->
+  <path d="M128 40 L200 206 L168 206 L128 110 L88 206 L56 206 Z" fill="#FFFFFF"/>
+  <path d="M77 158 L179 158 L189 182 L67 182 Z" fill="#FFFFFF"/>
+  <!-- Orbit of study: a thin trajectory crossing the letter. -->
+  <path d="M40 120 C 80 96, 176 92, 222 70" fill="none" stroke="#9CC3FF" stroke-width="10" stroke-linecap="round"/>
+</svg>

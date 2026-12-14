@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from PySide6.QtCore import QMessageLogContext, QtMsgType, qInstallMessageHandler
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from aerostudy.app import bootstrap
@@ -24,7 +25,7 @@ from aerostudy.ui.context import UiContext
 from aerostudy.ui.first_run import FirstRunWizard
 from aerostudy.ui.main_window import MainWindow
 from aerostudy.ui.settings_controller import SettingsController
-from aerostudy.ui.theme import ThemeManager
+from aerostudy.ui.theme import ASSETS, ThemeManager
 
 _log = logging.getLogger(__name__)
 
@@ -97,10 +98,32 @@ def _show_start_error(error: AeroStudyError) -> None:
     QMessageBox.critical(None, tr.t("startup.failed_title"), tr.error_message(error))
 
 
+APP_USER_MODEL_ID = "AeroStudy.AeroStudyAI"
+
+
+def set_windows_app_id() -> None:
+    """Own taskbar identity: without it, Windows groups the window under ``pythonw.exe``
+    and shows Python's icon."""
+    if sys.platform != "win32":
+        return
+    import ctypes
+
+    try:
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    except (AttributeError, OSError):
+        _log.warning("Could not set the Windows application id", exc_info=True)
+
+
+def app_icon() -> QIcon:
+    return QIcon(str(ASSETS / "app" / "aerostudy.svg"))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    set_windows_app_id()
     app = QApplication(list(argv) if argv is not None else sys.argv)
     app.setApplicationName("AeroStudy AI")
     app.setOrganizationName("AeroStudy")
+    app.setWindowIcon(app_icon())
     try:
         services = bootstrap.start()
     except AeroStudyError as error:

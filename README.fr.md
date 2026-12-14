@@ -22,7 +22,7 @@ Seulement le socle (phase 1, en cours) :
 - En coulisses : base SQLite locale (WAL) avec migrations Alembic, sauvegarde avant chaque migration, sauvegarde automatique quotidienne avec rotation ; réglages, journaux avec masquage des secrets, traductions français/anglais, tâches de fond annulables.
 - 282 tests automatiques (pytest, pytest-qt), ruff et pyright en mode strict, exécutés en local sous Python 3.13.
 
-Reste à faire en phase 1 : écran Confidentialité, export et suppression des données, diagnostic, installateur.
+La phase 1 est terminée : écran Confidentialité (export ZIP, suppression complète), Diagnostic et installateur Windows sans uv sont faits (327 tests). Prochaine étape : la phase 2 (bibliothèque de cours et assistant).
 
 ## Captures
 
@@ -46,6 +46,10 @@ Produites par `scripts/screenshots.py` sur un dossier de données neuf et vide.
 | 7 | Mesures de performance, packaging, documentation, première version publique |
 
 Cahier des charges complet : [`docs/SPEC.md`](docs/SPEC.md) · architecture : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · état actuel : [`docs/collaboration/PROJECT_STATE.md`](docs/collaboration/PROJECT_STATE.md).
+
+## L'installer (Windows)
+
+Nécessite Windows 10/11 et [Python 3.13](https://www.python.org/downloads/windows/) avec le lanceur `py`. Clone ou télécharge ce dépôt, puis double-clique sur `Installer_AeroStudy.bat` (environ 80 Mo téléchargés depuis PyPI la première fois). Lance l'application par le raccourci ou `Demarrer_AeroStudy.bat`. `Diagnostic_AeroStudy.bat` écrit un rapport partageable sans secret ; `Desinstaller_AeroStudy.bat` garde tes données sauf si tu choisis de les supprimer. L'application tourne depuis le dossier cloné : ne le déplace pas après l'installation. Ollama et Tesseract sont seulement vérifiés, jamais installés.
 
 ## Lancer en développement
 
