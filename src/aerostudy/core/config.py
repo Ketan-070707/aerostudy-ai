@@ -67,16 +67,26 @@ class AiSettings:
 
 
 @dataclass(frozen=True)
+class DataSettings:
+    """Database backups (settings screen section « Données et sauvegardes »)."""
+
+    backup_interval_hours: int = field(default=24, metadata=_bounds(1, 720))
+    backups_to_keep: int = field(default=10, metadata=_bounds(1, 100))
+
+
+@dataclass(frozen=True)
 class Settings:
     general: GeneralSettings = field(default_factory=GeneralSettings)
     appearance: AppearanceSettings = field(default_factory=AppearanceSettings)
     ai: AiSettings = field(default_factory=AiSettings)
+    data: DataSettings = field(default_factory=DataSettings)
 
 
 SECTIONS: Final[dict[str, type[Any]]] = {
     "general": GeneralSettings,
     "appearance": AppearanceSettings,
     "ai": AiSettings,
+    "data": DataSettings,
 }
 
 

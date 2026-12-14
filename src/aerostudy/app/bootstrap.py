@@ -11,6 +11,7 @@ import logging
 import platform
 import sys
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 import aerostudy
 from aerostudy.core.config import ConfigStore
@@ -18,7 +19,9 @@ from aerostudy.core.events import EventBus
 from aerostudy.core.i18n import Translator
 from aerostudy.core.logs import LoggingSession, setup_logging
 from aerostudy.core.paths import AppPaths
-from aerostudy.core.tasks import TaskManager
+from aerostudy.core.tasks import TaskHandle, TaskManager
+from aerostudy.database.backups import BackupInfo
+from aerostudy.database.service import DatabaseService
 
 _log = logging.getLogger(__name__)
 
@@ -33,16 +36,19 @@ class Services:
     translator: Translator
     events: EventBus
     tasks: TaskManager
+    database: DatabaseService
     notices: list[str] = field(default_factory=list[str])
+    startup_backup: TaskHandle[BackupInfo | None] | None = None
     _stopped: bool = False
 
     def shutdown(self, timeout: float = SHUTDOWN_TIMEOUT_S) -> bool:
-        """Cancel background tasks, then close the log. Returns ``True`` if every task stopped
-        in time. Safe to call twice."""
+        """Cancel background tasks, close the database, then the log. Returns ``True`` if every
+        task stopped in time. Safe to call twice."""
         if self._stopped:
             return True
         self._stopped = True
         clean = self.tasks.shutdown(wait=True, timeout=timeout)
+        self.database.close()
         if clean:
             _log.info("AeroStudy stopped cleanly")
         else:
@@ -52,10 +58,16 @@ class Services:
 
 
 def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
-    """Create data folders, start logging, load settings and start the task service."""
+    """Create data folders, start logging, load settings, open and migrate the database
+    (with a backup first), start the task service and schedule the regular backup.
+
+    Raises :class:`~aerostudy.core.errors.MigrationError` (or a subclass) if the database
+    cannot be brought up to date; the data is left untouched in that case.
+    """
     paths = paths or AppPaths.from_environment()
     paths.ensure_dirs()
     log_session = setup_logging(paths)
+    database: DatabaseService | None = None
     try:
         _log.info(
             "AeroStudy %s starting (Python %s, %s), data in %s",
@@ -70,10 +82,21 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
         notices: list[str] = []
         if config.corrupted_copy is not None:
             notices.append(translator.t("settings.corrupted", path=str(config.corrupted_copy)))
+        database = DatabaseService(
+            paths.database_file, paths.backups_dir, keep_auto=settings.data.backups_to_keep
+        )
+        database.open()
         events = EventBus()
         tasks = TaskManager(events, max_workers=max_workers)
     except BaseException:
         _log.exception("AeroStudy failed to start")
+        if database is not None:
+            database.close()
         log_session.close()
         raise
-    return Services(paths, log_session, config, translator, events, tasks, notices)
+    services = Services(paths, log_session, config, translator, events, tasks, database, notices)
+    interval = timedelta(hours=settings.data.backup_interval_hours)
+    services.startup_backup = tasks.submit(
+        translator.t("task.backup_auto"), lambda ctx: database.backup_if_due(interval)
+    )
+    return services

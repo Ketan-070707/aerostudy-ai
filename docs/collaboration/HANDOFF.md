@@ -9,50 +9,49 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/core`, fusionnée dans `main` le 14/12/2026 (commit `e73d740`), non poussée
-- **Phase / lot** : phase 1, lot A1 — fondations du noyau (terminé, sauf le branchement Qt de T-009)
+- **Branche** : `phase-1/database` (créée depuis `main`, **non fusionnée**, non poussée)
+- **Phase / lot** : phase 1, lot A2 — base de données, migrations, sauvegardes (terminé)
 
 ### Ce qui a été fait
-- `core/errors.py` : `AeroStudyError` + sous-classes, chacune avec une clé de message i18n et ses paramètres.
-- `core/paths.py` (repris de Noor, ADR-006) : `AppPaths`, `AEROSTUDY_DATA_DIR`, `venv_dir()`, erreur claire si un dossier ne peut pas être créé.
-- `core/config.py` : réglages typés par section (`general`, `appearance`, `ai`), valeurs invalides remplacées par les valeurs par défaut et signalées, écriture atomique, fichier corrompu gardé à part, réinitialisation par section. Valeurs IA par défaut = options de Noor (4 096, 4 threads, sans réflexion), aucun nom de modèle en dur.
-- `core/logs.py` : journal tournant, `crash.log` (thread principal, autres threads, messages Qt critiques ou fatals via `log_qt_message`), masquage des clés et jetons.
-- `core/i18n.py` + `src/aerostudy/i18n/{fr,en}.json` : `Translator.t`, repli sur le français, clé affichée si absente.
-- `core/tasks.py` : `TaskManager` (pool de 2 threads), progression, annulation coopérative, erreurs publiées avec leur clé de message.
-- `core/events.py` : `EventBus` typé.
-- `app/bootstrap.py` : `start()` → `Services`, `shutdown()` (annule les tâches, ferme le journal), avis traduits au démarrage (`notices`).
-- `tests/test_architecture.py` : vérifie les règles de `docs/ARCHITECTURE.md` §3 sur le vrai code.
+- Dépendances d'exécution ajoutées après revérification (version, licence, wheels) : SQLAlchemy 2.1.10, Alembic 1.20.1 (+ Mako, MarkupSafe, typing-extensions). `docs/THIRD_PARTY_LICENSES.md` à jour.
+- `database/engine.py` : `Database` (WAL, clés étrangères, `busy_timeout`, `BEGIN` explicite pour un DDL transactionnel), `session()` = une unité de travail (commit ou rollback).
+- `database/migrate.py` + `database/migrations/` : Alembic sans `alembic.ini`, migration `0001` (table `app_meta`), mise à jour en une seule transaction, refus d'une base plus récente.
+- `database/backups.py` : `BackupManager` (copie par l'API de sauvegarde SQLite, `integrity_check`, rotation par raison, restauration avec copie `pre-restore`).
+- `database/service.py` : `DatabaseService` (ouverture + migration précédée d'une sauvegarde, `app_meta`, sauvegarde périodique, restauration puis migration).
+- `core/config.py` : nouvelle section `data` (`backup_interval_hours` = 24, `backups_to_keep` = 10).
+- `app/bootstrap.py` : la base est ouverte et migrée au démarrage, sauvegarde automatique en tâche de fond (`Services.startup_backup`), base fermée à l'arrêt.
+- ADR-013 dans `DECISIONS.md`.
 
 ### Fichiers modifiés
-- `src/aerostudy/core/*.py`, `src/aerostudy/app/bootstrap.py`, `src/aerostudy/i18n/*.json`, `tests/core/*`, `tests/app/*`, `tests/test_architecture.py`, fichiers de `docs/collaboration/`.
+- `pyproject.toml`, `uv.lock`, `src/aerostudy/database/*`, `src/aerostudy/core/{config,errors}.py`, `src/aerostudy/app/bootstrap.py`, `src/aerostudy/i18n/*.json`, `tests/database/*`, `tests/app/test_bootstrap.py`, docs.
 
 ### État des tests
-- ruff OK, pyright strict 0 erreur, pytest **136 réussis** (Python 3.13). Python 3.12 et la CI non exécutés.
+- ruff OK, pyright strict 0 erreur, pytest **175 réussis** (3 passages identiques), Python 3.13. Python 3.12 et la CI non exécutés.
 
 ### En cours / interrompu
-- T-009 : il reste à brancher `qInstallMessageHandler` sur `aerostudy.core.logs.log_qt_message` quand Qt arrive (lot B1).
-- T-018 : la fermeture de la base sera ajoutée à `Services.shutdown()` au lot A2.
+- Rien. Reste de T-009 : brancher `qInstallMessageHandler` sur `log_qt_message` au lot B1.
 
 ### Prochaine étape
-- Branche `phase-1/core` relue et fusionnée par Ketan.
-- Lot A2 (T-015 à T-017) : SQLAlchemy 2 en WAL, Alembic, sauvegardes. Première dépendance d'exécution à ajouter : revérifier la version et la licence de SQLAlchemy et d'Alembic avant de les inscrire dans `pyproject.toml`.
+- Ketan relit et fusionne `phase-1/database` dans `main`.
+- Lot B1 (T-019 à T-025 + fin de T-009) : thème QSS clair / sombre, Inter + Lucide, fenêtre principale, barre latérale, en-tête avec badge IA réel, `scripts/screenshots.py` et premiers tests pytest-qt **dès ce lot**. PySide6 6.12.1 à ajouter (revérifier version et licence). Premier lot avec interface : captures clair / sombre en 1280×800 et 1920×1080 à vérifier.
 
 ### Message pour Claude Code
-- Les événements du `EventBus` sont publiés **depuis le thread de la tâche** : au lot B1, l'adaptateur Qt doit les renvoyer vers le thread de l'interface (signal Qt avec connexion en file d'attente).
-- Toute nouvelle clé i18n doit exister en fr et en en avec les mêmes `{paramètres}` ; `tests/core/test_i18n.py` vérifie aussi que chaque littéral passé à `.t(...)` ou à `message_key=` existe.
-- Deux `except Exception` sont volontaires (`noqa: BLE001`) : limite d'une tâche et limite d'un abonné du bus. Les deux journalisent.
-- L'éditeur peut afficher de faux diagnostics Pyright « import could not be resolved » ; la référence est `uv run pyright` (0 erreur).
+- Une nouvelle migration = un fichier `src/aerostudy/database/migrations/versions/000N_<nom>.py` (modèle `script.py.mako`, `down_revision` = révision précédente) **et** les modèles correspondants dans `models.py` ; `tests/database/test_migrate.py::test_models_match_migrations` vérifie la cohérence.
+- Pour tester une migration qui échoue, utiliser la fixture `add_revision` de `tests/database/conftest.py`.
+- `DatabaseService.restore()` ferme puis rouvre le moteur : au lot C1, l'écran de restauration devra demander confirmation et prévenir que l'interface se recharge.
+- Les sauvegardes peuvent tourner pendant que la base est ouverte (API de sauvegarde en ligne) : pas besoin de fermer le moteur.
 
 ### Message pour ChatGPT
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Rien de bloquant.
+- Relire et fusionner `phase-1/database`.
 - Confirmer l'identité Git des commits (adresse noreply GitHub).
 
 ---
 
 ## Sessions précédentes (archive)
 
+- 14/12/2026 — Claude Code — phase 1, lot A1 : noyau (chemins, réglages, journaux, i18n, tâches, événements, démarrage, test d'architecture), fusionné dans `main`.
 - 14/12/2026 — Claude Code — phase 0 : inspection, décisions ADR-001 à ADR-012, squelette, CI, backlog (sur `main`).
 - 14/12/2026 — création du kit par Claude (chat) : cahier des charges, règles, prompts, fichiers de collaboration, jetons de design.

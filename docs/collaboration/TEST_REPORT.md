@@ -27,6 +27,26 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `phase-1/database` — phase 1, lot A2
+
+Environnement : Windows 11 build 26300, Python 3.13.17 (`.venv` uv), SQLAlchemy 2.1.10, Alembic 1.20.1. Noor lancé pendant la session.
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed! |
+| Formatage | `uv run ruff format --check .` | OK |
+| Types | `uv run pyright` | 0 errors, 0 warnings, 0 informations (strict) |
+| Tests | `uv run pytest -q` | 175 passés, 0 échoué, 0 ignoré (8,9 à 11,0 s) |
+| Stabilité | `uv run pytest -q` ×3 | 175 passés à chaque fois |
+| Python 3.12 | — | non exécuté (non installé ; prévu en CI) |
+| CI GitHub | — | non poussée |
+
+**Vérification visuelle** : sans objet (aucune interface dans ce lot).
+
+**Mesures** : aucune.
+
+**Remarques** : tests ajoutés dans `tests/database/` (moteur et DDL transactionnel, migrations pas à pas et depuis la révision précédente avec données, échec de migration annulé entièrement, base plus récente refusée sans modification, sauvegardes d'une base WAL ouverte, rotation, restauration et annulation de la restauration) et dans `tests/app/test_bootstrap.py` (base prête au démarrage, première sauvegarde automatique, fichier libéré à l'arrêt, démarrage refusé proprement).
+
 ### 14/12/2026 — Claude Code — branche `phase-1/core` — phase 1, lot A1
 
 Environnement : Windows 11 build 26300, Python 3.13.17 (`.venv` uv). Noor lancé pendant la session.

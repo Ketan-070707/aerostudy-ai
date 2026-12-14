@@ -6,5 +6,11 @@
   "error.i18n": "Les traductions de la langue « {language} » sont introuvables ou abîmées.",
   "error.task_failed": "La tâche « {title} » a échoué. Le détail est dans le journal.",
   "settings.corrupted": "Le fichier de réglages était illisible. Une copie a été gardée dans « {path} » et les réglages par défaut sont utilisés.",
-  "task.cancelled": "Tâche annulée."
+  "task.cancelled": "Tâche annulée.",
+  "error.database": "Une opération sur la base de données a échoué et a été annulée. Le détail est dans le journal.",
+  "error.migration": "La mise à jour de la base de données a échoué ; tes données n'ont pas été modifiées. Le détail est dans le journal.",
+  "error.database_newer": "Ta base de données a été créée par une version plus récente d'AeroStudy. Mets l'application à jour : rien n'a été modifié.",
+  "error.backup": "La sauvegarde ou la restauration a échoué. Le détail est dans le journal.",
+  "error.backup_invalid": "Ce fichier n'est pas une sauvegarde AeroStudy valide : rien n'a été restauré.",
+  "task.backup_auto": "Sauvegarde automatique"
 }

@@ -2,8 +2,8 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 1, lot A1 (Claude Code, fusionné dans `main`)
-- **Phase en cours** : 1 (socle) ; lot A1 terminé, prochain : A2 (base de données)
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot A2 (Claude Code, branche `phase-1/database`, non fusionnée)
+- **Phase en cours** : 1 (socle) ; lots A1 et A2 terminés, prochain : B1 (design et coque de l'interface)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
 
@@ -22,13 +22,15 @@ Ce qui existe et est vérifié (14/12/2026) :
 Lot A1 (fusionné dans `main`) : services du noyau utilisables par le code et testés (136 tests), **sans interface** :
 chemins de données, réglages typés et persistants, journaux avec `crash.log` et masquage des secrets, traductions fr/en, tâches de fond annulables, bus d'événements, démarrage et arrêt des services (`aerostudy.app.bootstrap`), test d'architecture qui vérifie le sens des dépendances.
 
+Lot A2 (branche `phase-1/database`, non fusionnée) : base SQLite en WAL, migrations Alembic tout-ou-rien, refus d'une base plus récente, sauvegarde avant chaque migration, sauvegarde automatique quotidienne en tâche de fond, rotation, restauration avec copie de sécurité. Toujours **sans interface** (175 tests).
+
 ## État des modules
 
 États possibles : `non commencé` · `en cours` · `v1 terminée` (Définition de terminé respectée) · `v1 vérifiée` (testée par Ketan).
 
 | Code | Module | Phase prévue | État | Remarques |
 |---|---|---|---|---|
-| SOC | Socle de l'application | 1 | en cours | Lot A1 fait (noyau sans interface) ; A2, B1-B2, C1-C2, D restants |
+| SOC | Socle de l'application | 1 | en cours | Lots A1 et A2 faits (noyau et base, sans interface) ; B1-B2, C1-C2, D restants |
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
 | INST | Installation | 1 → 7 | non commencé | |
 | BIB | Bibliothèque | 2 | non commencé | |
@@ -47,7 +49,7 @@ chemins de données, réglages typés et persistants, journaux avec `crash.log` 
 | PLAN | Planning | 5 | non commencé | |
 | VOIX | Voix | 6 | non commencé | |
 | NOOR | Interface Noor | 6 | non commencé | |
-| SECU | Sécurité et confidentialité | toutes | non commencé | |
+| SECU | Sécurité et confidentialité | toutes | en cours | Masquage des secrets dans les journaux ; sauvegardes et restauration de la base |
 | PERF | Performances et diagnostic | toutes → 7 | non commencé | |
 
 ## Mesures réelles

@@ -31,9 +31,9 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-012 | 1-A1 | SOC | `core.tasks` : service de tâches de fond (progression, annulation coopérative, erreurs remontées, pas de blocage du thread UI) | P1 | Claude Code | terminé | Tests : annulation < 1 s, erreur propagée, progression |
 | T-013 | 1-A1 | SOC | `core.events` : bus d'événements simple et typé | P2 | Claude Code | terminé | Tests d'abonnement / désabonnement |
 | T-014 | 1-A1 | SOC | `core.errors` : hiérarchie `AeroStudyError` avec message utilisateur i18n | P1 | Claude Code | terminé | Utilisée par T-007 à T-012 |
-| T-015 | 1-A2 | SOC | `database` : moteur SQLAlchemy 2, SQLite WAL, clés étrangères actives, session par unité de travail | P1 | Claude Code | à faire | Test : `PRAGMA journal_mode` = wal |
-| T-016 | 1-A2 | SOC | Alembic : configuration embarquée, première migration (réglages, journal des sauvegardes) | P1 | Claude Code | à faire | Tests : base vide → tête ; montée depuis la révision précédente |
-| T-017 | 1-A2 | SECU | Sauvegarde automatique avant migration + sauvegardes régulières avec rotation + restauration | P1 | Claude Code | à faire | Tests : sauvegarde avant migration, rotation, restauration identique |
+| T-015 | 1-A2 | SOC | `database` : moteur SQLAlchemy 2, SQLite WAL, clés étrangères actives, session par unité de travail | P1 | Claude Code | terminé | Test : `PRAGMA journal_mode` = wal |
+| T-016 | 1-A2 | SOC | Alembic : configuration embarquée, première migration (réglages, journal des sauvegardes) | P1 | Claude Code | terminé | Tests : base vide → tête ; montée depuis la révision précédente |
+| T-017 | 1-A2 | SECU | Sauvegarde automatique avant migration + sauvegardes régulières avec rotation + restauration | P1 | Claude Code | terminé | Tests : sauvegarde avant migration, rotation, restauration identique |
 | T-018 | 1-A1 | SOC | `app` : démarrage, assemblage des services, fermeture propre (tâches annulées, base fermée) | P1 | Claude Code | terminé | Test de démarrage / arrêt sans fenêtre |
 | T-019 | 1-B1 | SOC | Thème : jetons de `docs/design/README.md` → QSS clair et sombre, « suivre Windows », « Réduire les animations », changement sans redémarrage | P1 | Claude Code | à faire | Test pytest-qt du changement de thème ; captures |
 | T-020 | 1-B1 | SOC | Police Inter et icônes Lucide embarquées avec leurs fichiers de licence | P1 | Claude Code | à faire | Police chargée (test) ; licences dans `assets/` |

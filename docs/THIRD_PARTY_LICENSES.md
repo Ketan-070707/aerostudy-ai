@@ -10,8 +10,11 @@
 | PySide6 (+ Essentials, Addons, shiboken6) | 6.12.1 | LGPL-3.0-only (ou GPL-2.0 / GPL-3.0) | 1 | Interface | Prévue ; liaison dynamique, paquet en mode dossier |
 | PySide6-Pdf | 6.12.1.140 | LGPL-3.0-only | 2 | Aperçu PDF | Prévue |
 | PySide6-WebEngine | 6.12.1.140 | LGPL-3.0-only | 2 | Rendu KaTeX, export PDF | Prévue ; chargée à la demande |
-| SQLAlchemy | 2.1.10 | MIT | 1 | ORM | Prévue |
-| alembic | 1.20.1 | MIT | 1 | Migrations | Prévue |
+| SQLAlchemy | 2.1.10 | MIT | 1 | ORM | **Utilisée** (lot A2) |
+| alembic | 1.20.1 | MIT | 1 | Migrations | **Utilisée** (lot A2) |
+| Mako | 1.4.3 | MIT | 1 | (dépendance d'Alembic : modèles de migration) | **Utilisée** (lot A2) |
+| MarkupSafe | 3.0.4 | BSD-3-Clause | 1 | (dépendance de Mako) | **Utilisée** (lot A2) |
+| typing-extensions | 4.16.0 | PSF-2.0 | 1 | (dépendance de SQLAlchemy) | **Utilisée** (lot A2) |
 | httpx | 0.29.0 | BSD-3-Clause | 1-2 | HTTP (Ollama) | Prévue |
 | psutil | 7.2.2 | BSD-3-Clause | 1 | Diagnostic | Prévue |
 | keyring | 25.7.0 | MIT | 6 | Secrets | Prévue |

@@ -69,3 +69,51 @@ def test_shutdown_cancels_running_tasks(isolated_data_dir: Path) -> None:
     assert services.shutdown(timeout=5)
     assert time.monotonic() - t0 < 1.0
     assert handle.state is TaskState.CANCELLED
+
+
+def test_database_is_ready_and_first_backup_made(isolated_data_dir: Path) -> None:
+    services = bootstrap.start()
+    try:
+        assert services.database.db.pragma("journal_mode") == "wal"
+        assert services.database.meta()["created_with_version"]
+        assert services.startup_backup is not None
+        first = services.startup_backup.result(5)
+        assert first is not None and first.reason == "auto"
+    finally:
+        assert services.shutdown()
+    again = bootstrap.start()
+    try:
+        assert again.startup_backup is not None
+        assert again.startup_backup.result(5) is None  # less than 24 h ago
+    finally:
+        again.shutdown()
+
+
+def test_shutdown_closes_database_so_file_can_be_moved(isolated_data_dir: Path) -> None:
+    services = bootstrap.start()
+    assert services.startup_backup is not None
+    services.startup_backup.wait(5)
+    services.shutdown()
+    db_file = services.paths.database_file
+    moved = db_file.with_name("moved.db")
+    db_file.rename(moved)  # fails on Windows if a connection were still open
+    assert moved.is_file()
+
+
+def test_failed_migration_stops_start_cleanly(isolated_data_dir: Path) -> None:
+    from sqlalchemy import text
+
+    from aerostudy.core.errors import DatabaseNewerError
+
+    services = bootstrap.start()
+    with services.database.db.engine.begin() as conn:
+        conn.execute(text("UPDATE alembic_version SET version_num = '9999'"))
+    services.shutdown()
+    hooks_before = (sys.excepthook, threading.excepthook)
+    try:
+        bootstrap.start()
+    except DatabaseNewerError as exc:
+        assert exc.message_key == "error.database_newer"
+    else:
+        raise AssertionError("start() should refuse a newer database")
+    assert (sys.excepthook, threading.excepthook) == hooks_before
