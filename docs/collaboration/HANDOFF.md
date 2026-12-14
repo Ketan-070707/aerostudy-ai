@@ -9,7 +9,7 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/settings` (créée depuis `main`, **non fusionnée**, non poussée)
+- **Branche** : `phase-1/settings`, fusionnée dans `main` le 14/12/2026, non poussée
 - **Phase / lot** : phase 1, lot C1 — Paramètres, premier démarrage, vue d'ensemble (T-031, T-032, T-033 terminés ; T-029 terminé)
 
 ### Ce qui a été fait
@@ -31,7 +31,7 @@
 - Rien d'interrompu.
 
 ### Prochaine étape
-- Ketan essaie l'assistant et les Paramètres, puis fusionne `phase-1/settings`.
+- Branche `phase-1/settings` fusionnée dans `main` à la demande de Ketan.
 - Lot C2 : écran Confidentialité complet (T-034), export ZIP et suppression des données (T-035), Diagnostic (T-036).
 
 ### Message pour Claude Code
@@ -45,7 +45,6 @@
 
 ### À vérifier par Ketan
 - Essayer l'assistant sur un dossier neuf, puis les Paramètres ; changer un raccourci ; faire une sauvegarde puis une restauration.
-- Fusionner `phase-1/settings`.
 - Confirmer l'identité Git des commits (adresse noreply GitHub).
 
 ---
