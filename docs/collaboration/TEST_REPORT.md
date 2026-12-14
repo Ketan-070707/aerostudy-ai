@@ -27,6 +27,30 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `phase-1/installer` — phase 1, lot D
+
+Environnement : Windows 11 build 26300, Python 3.13.17, PySide6-Essentials 6.12.1. **Noor et Ollama ne tournaient pas** pendant les mesures (vérifié par la liste des processus).
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed! |
+| Formatage | `uv run ruff format --check .` | 140 files already formatted |
+| Types | `uv run pyright` | 0 errors, 0 warnings, 0 informations (strict) |
+| Tests | `QT_QPA_PLATFORM=offscreen uv run pytest -q` | 327 passés, 0 échoué, 0 ignoré (deux passages : 66,4 s et 65,2 s) |
+| Python 3.12 / CI | — | non exécutés sur cette branche |
+
+**Nouveaux tests** : rapport de diagnostic (avant tout lancement, après lancement, secrets et dossier personnel masqués, réglages illisibles non modifiés, anglais, mode `--check`), suppression en ligne de commande (dossier AeroStudy supprimé, dossier étranger refusé), fichiers d'installation (`.bat` ASCII et CRLF, `.ps1` avec BOM et analysés par PowerShell, `py -3.13` seulement, `requirements.txt` épinglé, avec empreintes et synchronisé avec `uv.lock`, icône complète, script d'icône).
+
+**Essai réel d'installation** (clone neuf dans un dossier avec espaces et accents, lancé dans un vrai terminal) :
+- premier essai lancé depuis l'app Claude : l'environnement a été créé dans la copie privée de `%LOCALAPPDATA%` de l'app (raccourcis inutilisables pour Ketan) ; supprimé, puis refait dans un vrai terminal ;
+- installation : code 0 en 44,9 s (paquets déjà dans le cache de pip ; environ 80 Mo à télécharger sinon) ; relance (mise à jour) : 6,1 s, environnement réutilisé ;
+- raccourcis créés sur le Bureau (OneDrive) et dans le menu Démarrer, vers `pythonw.exe -m aerostudy` avec l'icône ;
+- 4 lancements par le raccourci du Bureau (dossier de données de test, le vrai profil n'a pas été créé) : fenêtre visible en 2,41 s (assistant de premier démarrage), puis 2,81 s, 2,84 s, 2,46 s (fenêtre principale) ; mémoire 20 s après l'ouverture : 149 Mo (working set, assistant) puis 170-171 Mo, dont 119-120 Mo privés (processus enfant ; le petit lanceur `pythonw.exe` du venv n'est pas compté) ; fermeture propre à chaque fois ;
+- `Diagnostic` : code 0, affichage correct en console (accents) ;
+- désinstallation : choix par défaut → environnement et raccourcis retirés, données gardées ; choix 2 avec un mauvais mot → données gardées ; choix 2 avec « SUPPRIMER » → dossier de données (de test) supprimé. État final : rien d'installé, vrai dossier de données jamais créé.
+
+**Non vérifié** : l'icône n'a pas été regardée à l'écran sur le raccourci (T-039 en revue) ; `Installer_AeroStudy.bat` lancé par double-clic (seulement `install.ps1` par PowerShell, ce que le `.bat` fait) ; machine sans Python 3.13 ; Windows 10.
+
 ### 14/12/2026 — Claude Code — branche `phase-1/privacy-diagnostics` — phase 1, lot C2
 
 Environnement : Windows 11 build 26300, Python 3.13.17, PySide6-Essentials 6.12.1, pytest-qt 4.5.0.

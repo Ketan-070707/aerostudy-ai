@@ -2,8 +2,8 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 1, lot C2 (Claude Code, fusionné dans `main`)
-- **Phase en cours** : 1 (socle) ; lots A1, A2, B1, B2, C1 et C2 terminés, prochain : D (dernier lot de la phase 1, voir `TASKS.md`)
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot D (Claude Code, branche `phase-1/installer`, non fusionnée)
+- **Phase en cours** : 1 (socle) ; tous les lots (A1 à D) terminés sur leurs branches ; D attend la fusion. Reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair). Prochaine phase : 2
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
 
@@ -32,15 +32,17 @@ Lot C1 (fusionné dans `main`) : écran Paramètres en bas de la barre latérale
 
 Lot C2 (fusionné dans `main`) : Paramètres > Confidentialité (ce qui est enregistré et où, ce qui est traité, ce qui peut sortir, alerte si Ollama n'est pas local), export ZIP de toutes les données (base copiée de façon cohérente), suppression complète (confirmation tapée, l'application se ferme puis efface son dossier de données), Paramètres > Diagnostic (mémoire et processeur réels, tailles par catégorie, services, versions, rapport copiable sans secrets). Sauvegardes désormais en un seul fichier (307 tests).
 
+Lot D (branche `phase-1/installer`) : `Installer_AeroStudy.bat` (Python 3.13 via `py -3.13`, environnement dans `%LOCALAPPDATA%\AeroStudy\venv`, dépendances figées avec empreintes, raccourcis Bureau et menu Démarrer avec l'icône du projet), `Demarrer_`, `Diagnostic_` (rapport texte sans secret) et `Desinstaller_AeroStudy.bat` (données gardées par défaut). Essai réel depuis un clone neuf : installation 45 s, fenêtre en 2,4 à 2,8 s, environ 170 Mo de mémoire au repos (Noor et Ollama arrêtés).
+
 ## État des modules
 
 États possibles : `non commencé` · `en cours` · `v1 terminée` (Définition de terminé respectée) · `v1 vérifiée` (testée par Ketan).
 
 | Code | Module | Phase prévue | État | Remarques |
 |---|---|---|---|---|
-| SOC | Socle de l'application | 1 | en cours | Lots A1 à C2 faits (noyau, base, fenêtre, thème, palette, notifications, Paramètres, premier démarrage, confidentialité, diagnostic) ; D restant |
+| SOC | Socle de l'application | 1 | en cours | Lots A1 à D faits (noyau, base, fenêtre, thème, palette, notifications, Paramètres, premier démarrage, confidentialité, diagnostic, installation) |
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
-| INST | Installation | 1 → 7 | non commencé | |
+| INST | Installation | 1 → 7 | en cours | Installateur sans uv (venv isolé, dépendances figées avec empreintes, raccourcis, icône), lancement sans console, diagnostic texte, désinstallation qui garde les données ; essai réel fait. Reste : empaquetage (phase 7) |
 | BIB | Bibliothèque | 2 | non commencé | |
 | IA | Assistant avec citations | 2 | non commencé | |
 | PROV | Fournisseurs IA | 2 et 6 | non commencé | |

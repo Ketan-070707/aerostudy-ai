@@ -9,40 +9,40 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/privacy-diagnostics`, fusionnée dans `main` (non poussée)
-- **Phase / lot** : phase 1, lot C2 (T-034, T-035, T-036)
+- **Branche** : `phase-1/installer` (**non fusionnée**, non poussée)
+- **Phase / lot** : phase 1, lot D (T-037 à T-041)
 
 ### Ce qui a été fait
-- Paramètres > **Confidentialité** : ce qui est enregistré et où (chemin réel + « Ouvrir le dossier »), ce qui est traité, ce qui peut sortir ; alerte si l'adresse d'Ollama n'est pas locale.
-- **Export ZIP** de toutes les données (`security/data_control.py`, sans Qt) : copie cohérente de la base, manifeste, fichier temporaire puis renommage ; refusé dans le dossier de données ; annulation sans reste.
-- **Suppression complète** : mot « SUPPRIMER » à taper, l'application se ferme sans rien écrire, arrête ses services puis efface le dossier ; refuse tout dossier qui ne ressemble pas à celui d'AeroStudy ; message si des fichiers restent verrouillés.
-- Paramètres > **Diagnostic** : mémoire et processeur réels (ctypes, sans psutil), tailles par catégorie mesurées en tâche de fond, services, versions ; rapport copiable sans secrets ni nom d'utilisateur (après la revue de sécurité automatique).
-- Corrigés : B-002 (sauvegardes en un seul fichier), B-003 (fuite de widgets dans les tests, suite 85 s → 57 s). ADR-017.
+- `Installer_AeroStudy.bat` + `installer/install.ps1` : Python 3.13 via `py -3.13`, venv isolé, dépendances figées avec empreintes, `.pth` vers `src/`, vérification, Ollama et Tesseract seulement signalés, raccourcis avec icône.
+- `Demarrer_`, `Diagnostic_` (`python -m aerostudy.app.doctor`, rapport sans secret) et `Desinstaller_AeroStudy.bat` (`installer/uninstall.ps1`, données gardées par défaut, suppression via `python -m aerostudy.app.wipe`).
+- Icône SVG du projet + `scripts/make_icon.py` (→ `assets/aerostudy.ico`), icône de fenêtre, identité dans la barre des tâches.
+- `requirements.txt` exporté de `uv.lock` ; section « Commandes » de `CLAUDE.md` complétée ; README mis à jour. ADR-018.
+- Essai réel complet (installer, mettre à jour, lancer ×4, diagnostiquer, désinstaller dans les trois cas) : voir `TEST_REPORT.md`.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **307 réussis** (deux passages). Captures : 48 PNG, Confidentialité et Diagnostic vérifiées en clair et sombre.
+- ruff OK, pyright 0 erreur, pytest **327 réussis** (deux passages).
 
 ### En cours / interrompu
-- Rien. La suppression n'a été exécutée que dans des dossiers de test, jamais sur le vrai `%APPDATA%\AeroStudy`.
+- Rien. L'installation d'essai a été entièrement retirée.
 
 ### Prochaine étape
-- Lot D (fin de la phase 1).
-- Regénérer `docs/screenshots/` si on veut montrer les nouvelles sections dans le README.
+- Fusion de `phase-1/installer` si Ketan l'accepte ; puis phase 2 (`docs/prompts/PHASE_2_bibliotheque_assistant.md`), en commençant par T-043 (Tesseract et modèles, à installer par Ketan).
 
 ### Message pour Claude Code
-- Lancer les tests avec `QT_QPA_PLATFORM=offscreen` et jamais en même temps que `scripts/screenshots.py` (B-001).
-- Dans les tests d'interface, toute fenêtre créée doit être libérée (voir `tests/ui/conftest.py`, B-003).
+- Lancer l'installateur dans un vrai terminal (outil terminal), jamais par l'outil PowerShell de l'app : `%LOCALAPPDATA%` y est redirigé.
+- Le `pythonw.exe` du venv est un lanceur : la fenêtre appartient à un processus enfant (utile pour mesurer).
 
 ### Message pour ChatGPT
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Essayer à la main l'export (dans Documents) ; la suppression efface vraiment tout : à n'essayer qu'après un export.
+- Installer pour de vrai (`Installer_AeroStudy.bat` dans ton dossier `aerostudy-ai`), regarder l'icône sur le raccourci (T-039) et dans la barre des tâches.
 
 ---
 
 ## Sessions précédentes (archive)
 
+- 14/12/2026 — Claude Code — phase 1, lot C2 : Confidentialité, export ZIP, suppression complète, Diagnostic, fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — `main` : publication sur GitHub (README, captures, CI corrigée et verte).
 - 14/12/2026 — Claude Code — phase 1, lot C1 : Paramètres (six sections), assistant de premier démarrage, actions réelles de la vue d'ensemble, fusionné dans `main`.
 - 14/12/2026 — Claude Code — phase 1, lot B2 : palette Ctrl+K, aide F1, notifications, registre de raccourcis, composants, onglets cachés, fusionné dans `main`.

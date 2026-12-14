@@ -119,6 +119,11 @@ Environnement de développement géré par `uv` (ADR-010) : `.venv` local au pro
 - Types : `uv run pyright`
 - Lancer l'application : `uv run aerostudy` (ou `uv run python -m aerostudy`)
 - Captures d'écran : `uv run python scripts/screenshots.py` (ajouter `--ai-states` pour chaque état du badge IA)
+- Tests sans fenêtre réelle (comme la CI) : `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` ; jamais en même temps que les captures (B-001)
+- Dépendances de l'utilisateur : après tout changement de `uv.lock`, `uv export --locked --no-dev --no-emit-project --format requirements.txt -o requirements.txt` (un test vérifie la synchronisation)
+- Icône : `uv run python scripts/make_icon.py` (SVG de `src/aerostudy/assets/app/` → `assets/aerostudy.ico`)
+- Rapport de diagnostic : `uv run python -m aerostudy.app.doctor` (`--check` : imports seulement)
+- Installation utilisateur (sans uv) : `Installer_AeroStudy.bat`, puis `Demarrer_`, `Diagnostic_`, `Desinstaller_AeroStudy.bat`. Depuis l'app Claude desktop, lancer l'installateur dans un vrai terminal : sinon `%LOCALAPPDATA%` est redirigé vers la copie privée de l'app et les raccourcis pointent dans le vide
 
 ## Rapport de fin de session
 
