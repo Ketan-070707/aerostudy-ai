@@ -10,14 +10,19 @@ $Data = if ($env:AEROSTUDY_DATA_DIR) { $env:AEROSTUDY_DATA_DIR } else { Join-Pat
 $French = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr'
 function T([string]$fr, [string]$en) { if ($French) { $fr } else { $en } }
 $Word = T 'SUPPRIMER' 'DELETE'
+# Read-Host ignores redirected input: answers piped in (automated tests) are read from stdin.
+function Ask([string]$prompt) {
+    if ([Console]::IsInputRedirected) { Write-Host "${prompt}: " -NoNewline; $answer = [Console]::In.ReadLine(); Write-Host $answer; "$answer" }
+    else { Read-Host $prompt }
+}
 
 Write-Host (T 'Désinstallation d''AeroStudy AI' 'AeroStudy AI uninstallation') -ForegroundColor Magenta
 Write-Host (T '  1) Désinstaller en GARDANT mes données (réglages, base, sauvegardes)  [par défaut]' '  1) Uninstall and KEEP my data (settings, database, backups)  [default]')
 Write-Host (T '  2) TOUT supprimer, données comprises (exporte-les avant : Paramètres > Confidentialité)' '  2) Delete EVERYTHING, data included (export it first: Settings > Privacy)')
-$choice = Read-Host (T 'Ton choix (1 ou 2)' 'Your choice (1 or 2)')
+$choice = Ask (T 'Ton choix (1 ou 2)' 'Your choice (1 or 2)')
 $wipe = $false
 if ($choice -eq '2') {
-    $typed = Read-Host (T "Tape $Word pour confirmer la suppression définitive de $Data" "Type $Word to confirm the permanent deletion of $Data")
+    $typed = Ask (T "Tape $Word pour confirmer la suppression définitive de $Data" "Type $Word to confirm the permanent deletion of $Data")
     if ($typed -ceq $Word) { $wipe = $true }
     else { Write-Host (T 'Mot incorrect : tes données sont gardées.' 'Wrong word: your data is kept.') -ForegroundColor Yellow }
 }
@@ -28,7 +33,7 @@ function Find-Running {
 }
 while (Find-Running) {
     Write-Host (T 'AeroStudy est ouvert. Ferme-le, puis appuie sur Entrée.' 'AeroStudy is open. Close it, then press Enter.') -ForegroundColor Yellow
-    Read-Host | Out-Null
+    Ask '' | Out-Null
 }
 
 $dataGone = $false
@@ -52,4 +57,4 @@ if ((Split-Path -Leaf $AppLocal) -eq 'AeroStudy' -and (Test-Path $AppLocal)) {
 if ($dataGone) { Write-Host (T 'AeroStudy et toutes ses données ont été supprimés.' 'AeroStudy and all its data were deleted.') -ForegroundColor Green }
 elseif (-not $wipe) { Write-Host (T "AeroStudy est désinstallé. Tes données restent dans $Data (reprises à la réinstallation)." "AeroStudy is uninstalled. Your data stays in $Data (used again after reinstalling).") -ForegroundColor Green }
 Write-Host (T "Le dossier du code ($Root) peut être supprimé à la main si tu le souhaites." "The code folder ($Root) can be deleted by hand if you wish.")
-Read-Host (T 'Appuie sur Entrée pour fermer' 'Press Enter to close') | Out-Null
+Ask (T 'Appuie sur Entrée pour fermer' 'Press Enter to close') | Out-Null

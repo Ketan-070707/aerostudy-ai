@@ -20,6 +20,8 @@ $Data = if ($env:AEROSTUDY_DATA_DIR) { $env:AEROSTUDY_DATA_DIR } else { Join-Pat
 $French = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr'
 
 function T([string]$fr, [string]$en) { if ($French) { $fr } else { $en } }
+# String interpolation uses the invariant culture (15.5): French writes 15,5.
+function Num([double]$value) { $text = $value.ToString('0.0', [Globalization.CultureInfo]::InvariantCulture); if ($French) { $text.Replace('.', ',') } else { $text } }
 function Step([string]$text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
 function Ok([string]$text) { Write-Host "    OK  $text" -ForegroundColor Green }
 function Note([string]$text) { Write-Host "    !!  $text" -ForegroundColor Yellow }
@@ -51,12 +53,12 @@ try {
     if ($build -lt 17763) { throw (T "Windows 10 (version 1809) ou plus récent est nécessaire (build $build)." "Windows 10 (version 1809) or later is required (build $build).") }
     if ($build -ge 22000) { Ok "Windows 11 (build $build)" } else { Ok "Windows 10 (build $build)" }
     $ramGb = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
-    Ok (T "$ramGb Go de mémoire" "$ramGb GB of memory")
+    Ok (T "$(Num $ramGb) Go de mémoire" "$(Num $ramGb) GB of memory")
     if ($ramGb -lt 8) { Note (T 'Moins de 8 Go : l''IA locale sera lente ou impossible.' 'Less than 8 GB: the local AI will be slow or impossible.') }
     $drive = (Split-Path -Qualifier $AppLocal).TrimEnd(':')
     $freeGb = [math]::Round((Get-PSDrive -Name $drive).Free / 1GB, 1)
-    if ($freeGb -lt 1) { throw (T "Il faut au moins 1 Go libre sur $($drive): (disponible : $freeGb Go)." "At least 1 GB must be free on $($drive): (available: $freeGb GB).") }
-    Ok (T "$freeGb Go libres sur $($drive):" "$freeGb GB free on $($drive):")
+    if ($freeGb -lt 1) { throw (T "Il faut au moins 1 Go libre sur $($drive): (disponible : $(Num $freeGb) Go)." "At least 1 GB must be free on $($drive): (available: $freeGb GB).") }
+    Ok (T "$(Num $freeGb) Go libres sur $($drive):" "$freeGb GB free on $($drive):")
 
     Step (T '2/7 Recherche de Python 3.13 (sans le modifier)' '2/7 Looking for Python 3.13 (left unchanged)')
     if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
