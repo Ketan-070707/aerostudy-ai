@@ -9,7 +9,7 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/ui-shell` (créée depuis `main`, **non fusionnée**, non poussée)
+- **Branche** : `phase-1/ui-shell`, fusionnée dans `main` le 14/12/2026, non poussée
 - **Phase / lot** : phase 1, lot B1 — système de design et coque de l'application (terminé)
 
 ### Ce qui a été fait
@@ -29,7 +29,7 @@
 - Rien.
 
 ### Prochaine étape
-- Ketan lance `uv run aerostudy`, relit et fusionne `phase-1/ui-shell`.
+- Branche `phase-1/ui-shell` fusionnée dans `main` à la demande de Ketan.
 - Lot B2 : onglets de travail, toasts et centre de notifications, menus contextuels, palette Ctrl+K, registre de raccourcis modifiables. Puis C1 (Paramètres, Confidentialité, Diagnostic, premier démarrage).
 
 ### Message pour Claude Code
@@ -44,7 +44,6 @@
 
 ### À vérifier par Ketan
 - Lancer `uv run aerostudy` et regarder la fenêtre (clair / sombre suit Windows, Ctrl+B).
-- Relire et fusionner `phase-1/ui-shell`.
 - Confirmer l'identité Git des commits (adresse noreply GitHub).
 
 ---

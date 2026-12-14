@@ -2,7 +2,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 1, lot B1 (Claude Code, branche `phase-1/ui-shell`, non fusionnée)
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot B1 (Claude Code, fusionné dans `main`)
 - **Phase en cours** : 1 (socle) ; lots A1, A2 et B1 terminés, prochain : B2 (onglets, notifications, palette Ctrl+K, raccourcis)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
@@ -24,7 +24,7 @@ chemins de données, réglages typés et persistants, journaux avec `crash.log` 
 
 Lot A2 (fusionné dans `main`) : base SQLite en WAL, migrations Alembic tout-ou-rien, refus d'une base plus récente, sauvegarde avant chaque migration, sauvegarde automatique quotidienne en tâche de fond, rotation, restauration avec copie de sécurité. Toujours **sans interface** (175 tests).
 
-Lot B1 (branche `phase-1/ui-shell`, non fusionnée) : thème depuis les jetons de design, police Inter et icônes Lucide embarquées, fenêtre qui mémorise son état, barre latérale (seuls les écrans existants), badge IA réel, vue d'ensemble minimale, messages Qt dans le journal, `scripts/screenshots.py`, tests pytest-qt (219 tests). Lancement natif vérifié sous Windows 11.
+Lot B1 (fusionné dans `main`) : thème depuis les jetons de design, police Inter et icônes Lucide embarquées, fenêtre qui mémorise son état, barre latérale (seuls les écrans existants), badge IA réel, vue d'ensemble minimale, messages Qt dans le journal, `scripts/screenshots.py`, tests pytest-qt (219 tests). Lancement natif vérifié sous Windows 11.
 
 ## État des modules
 
