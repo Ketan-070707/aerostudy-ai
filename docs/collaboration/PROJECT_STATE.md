@@ -2,7 +2,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 1, lot A2 (Claude Code, branche `phase-1/database`, non fusionnée)
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot A2 (Claude Code, fusionné dans `main`)
 - **Phase en cours** : 1 (socle) ; lots A1 et A2 terminés, prochain : B1 (design et coque de l'interface)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
@@ -22,7 +22,7 @@ Ce qui existe et est vérifié (14/12/2026) :
 Lot A1 (fusionné dans `main`) : services du noyau utilisables par le code et testés (136 tests), **sans interface** :
 chemins de données, réglages typés et persistants, journaux avec `crash.log` et masquage des secrets, traductions fr/en, tâches de fond annulables, bus d'événements, démarrage et arrêt des services (`aerostudy.app.bootstrap`), test d'architecture qui vérifie le sens des dépendances.
 
-Lot A2 (branche `phase-1/database`, non fusionnée) : base SQLite en WAL, migrations Alembic tout-ou-rien, refus d'une base plus récente, sauvegarde avant chaque migration, sauvegarde automatique quotidienne en tâche de fond, rotation, restauration avec copie de sécurité. Toujours **sans interface** (175 tests).
+Lot A2 (fusionné dans `main`) : base SQLite en WAL, migrations Alembic tout-ou-rien, refus d'une base plus récente, sauvegarde avant chaque migration, sauvegarde automatique quotidienne en tâche de fond, rotation, restauration avec copie de sécurité. Toujours **sans interface** (175 tests).
 
 ## État des modules
 

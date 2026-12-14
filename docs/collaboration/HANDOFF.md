@@ -9,7 +9,7 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/database` (créée depuis `main`, **non fusionnée**, non poussée)
+- **Branche** : `phase-1/database`, fusionnée dans `main` le 14/12/2026, non poussée
 - **Phase / lot** : phase 1, lot A2 — base de données, migrations, sauvegardes (terminé)
 
 ### Ce qui a été fait
@@ -32,7 +32,7 @@
 - Rien. Reste de T-009 : brancher `qInstallMessageHandler` sur `log_qt_message` au lot B1.
 
 ### Prochaine étape
-- Ketan relit et fusionne `phase-1/database` dans `main`.
+- Branche `phase-1/database` relue et fusionnée par Ketan.
 - Lot B1 (T-019 à T-025 + fin de T-009) : thème QSS clair / sombre, Inter + Lucide, fenêtre principale, barre latérale, en-tête avec badge IA réel, `scripts/screenshots.py` et premiers tests pytest-qt **dès ce lot**. PySide6 6.12.1 à ajouter (revérifier version et licence). Premier lot avec interface : captures clair / sombre en 1280×800 et 1920×1080 à vérifier.
 
 ### Message pour Claude Code
@@ -45,7 +45,7 @@
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Relire et fusionner `phase-1/database`.
+- Rien de bloquant.
 - Confirmer l'identité Git des commits (adresse noreply GitHub).
 
 ---
