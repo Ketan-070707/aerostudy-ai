@@ -24,7 +24,7 @@
 - Rien. Le rappel à 5 (fin de T-063) se mesurera quand l'import et la recherche existeront.
 
 ### Prochaine étape
-- Lot 2-B : import des documents (extraction PDF, Word, PowerPoint, Excel, texte ; OCR du scan). L'OCR demande Tesseract (T-043, à installer par Ketan).
+- Lot 2-B : import des documents (extraction PDF, Word, PowerPoint, Excel, texte ; OCR du scan). Tesseract est installé (T-043 fait) mais **pas dans le PATH** : le chercher aussi dans `C:\Program Files\Tesseract-OCR`. Essai sur `scan_electronique.png` (`-l fra`, 0,6 s) : texte lisible, mais « · » lu « : » ou « - », « / » lu « Î », « I » lu « | » ; les questions `needs_ocr` du jeu d'évaluation demanderont une comparaison tolérante.
 
 ### Message pour Claude Code
 - Lancer `scripts/make_corpus.py` **sans** forcer de plateforme Qt : il choisit lui-même « offscreen » et charge Cambria Math. Ne régénérer que si le contenu change (les octets bougent à chaque fois).
@@ -34,7 +34,6 @@
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Installer Tesseract avec le français (T-043) avant le lot 2-B.
 - Optionnel : ouvrir les fichiers de `tests/fixtures/corpus/` pour juger s'ils ressemblent à de vrais cours.
 
 ---

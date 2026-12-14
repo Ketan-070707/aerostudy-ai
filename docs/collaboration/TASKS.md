@@ -64,7 +64,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
-| T-043 | 2 | — | Installer Tesseract (+ `fra`) et télécharger les modèles d'embedding (commandes redonnées par Claude Code) | P1 | Ketan | à faire | `tesseract --list-langs` contient `fra` ; `ollama list` |
+| T-043 | 2 | — | Installer Tesseract (+ `fra`) et télécharger les modèles d'embedding (commandes redonnées par Claude Code) | P1 | Ketan | fait (14/12/2026 : Tesseract 5.5.3 avec `fra` dans `C:\Program Files\Tesseract-OCR`, hors PATH ; `bge-m3` et `qwen3-embedding:0.6b` dans `ollama list`) | `tesseract --list-langs` contient `fra` ; `ollama list` |
 | T-044 | 2 | PROV | Interface `Provider` + `FakeProvider` déterministe | P1 | Claude Code | à faire | Tests |
 | T-045 | 2 | PROV | `OllamaProvider` repris de Noor (ADR-006) : modèles, streaming annulable, embeddings, erreurs claires ; faux Ollama HTTP | P1 | Claude Code | à faire | Tests avec faux serveur ; Stop < 1 s |
 | T-046 | 2 | PROV | Règles de cohabitation avec Noor (ADR-008) + mesure réelle d'alternance Noor / AeroStudy | P1 | Claude Code | à faire | Tests ; mesure notée (Noor lancé) |
