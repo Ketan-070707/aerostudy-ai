@@ -10,16 +10,94 @@
 - **Contexte** : le cahier des charges initial plaçait fiches, exercices et flashcards (phase 3) avant les moteurs scientifiques (phase 4). Or les exercices doivent avoir des corrigés calculés et vérifiés par des moteurs déterministes.
 - **Décision** : ajouter une phase 0 (inspection et architecture) et placer les moteurs scientifiques en phase 3, avant l'apprentissage (phase 4). Ordre complet dans `SPEC.md` §11.
 - **Conséquences** : les exercices de la phase 4 s'appuient directement sur des moteurs testés ; la phase 2 reste le cœur (bibliothèque + assistant).
-- **Statut** : proposée — à confirmer par Ketan en phase 0.
+- **Statut** : acceptée (Ketan, phase 0, 14/12/2026).
 
 ## ADR-002 — Décisions techniques par défaut
 
 - **Contexte** : `SPEC.md` §5 liste des choix par défaut (PySide6 Widgets, SQLite + SQLAlchemy + Alembic, FTS5 + embeddings locaux, KaTeX, FSRS, keyring, faster-whisper, etc.).
-- **Décision** : à vérifier une par une en phase 0 (versions, Windows, Python 3.12, licences, poids), puis à consigner ici sous forme d'entrées séparées.
-- **Statut** : proposée.
+- **Décision** : vérifiés un par un en phase 0 le 14/12/2026 (PyPI, npm, registre Ollama, essais locaux). Les choix confirmés sans changement restent ceux de `SPEC.md` §5 ; les choix modifiés ou précisés ont leur propre entrée (ADR-004 à ADR-012). Versions et licences : `docs/THIRD_PARTY_LICENSES.md`.
+- **Statut** : acceptée (Ketan, phase 0).
 
 ## ADR-003 — Réutilisation de Noor
 
 - **Contexte** : Noor V4 (Python, PySide6) contient des composants éprouvés sur la machine de Ketan : gestion d'Ollama, stockage des clés, budget API, installation.
-- **Décision** : s'en inspirer après inspection, adapter au besoin, citer l'origine ici. Ne pas reprendre l'index de fichiers par embeddings OpenAI (contraire à la confidentialité par défaut) ni l'algorithme de révision de type SM-2 (remplacé par FSRS). Ne jamais modifier le dépôt Noor.
-- **Statut** : proposée — détails à compléter en phase 0.
+- **Décision** : s'en inspirer après inspection, adapter au besoin, citer l'origine ici. Ne pas reprendre l'index de fichiers par embeddings OpenAI (contraire à la confidentialité par défaut) ni l'algorithme de révision de type SM-2 (remplacé par FSRS). Ne jamais modifier le dépôt Noor. Détail des composants et de leurs adaptations : ADR-006.
+- **Statut** : acceptée (Ketan, phase 0).
+
+## ADR-004 — Python 3.13, compatible 3.12
+
+- **Contexte** : `SPEC.md` prévoyait Python 3.12. L'inspection du 14/12/2026 montre que 3.12 n'est pas installé sur la machine, alors que 3.13.17 l'est (et sert déjà au venv de Noor). Toutes les dépendances prévues publient des wheels Windows compatibles 3.13 (PySide6 6.12 en abi3, NumPy 2.5, SciPy 1.18, ctranslate2 4.9, faiss-cpu 1.16, onnxruntime 1.32…). Seul RapidOCR (alternative non retenue) exige `<3.13`.
+- **Décision** : Python **3.13** pour le développement et l'installation ; `requires-python = ">=3.12,<3.14"` ; la CI tourne sur 3.12 **et** 3.13. L'installateur cible explicitement `py -3.13`, **jamais** le Python par défaut.
+- **Conséquences** : rien à installer ; il ne faut utiliser aucune syntaxe propre à 3.13 tant que 3.12 est supporté (la CI le vérifie). `CLAUDE.md` et `SPEC.md` mis à jour.
+- **Statut** : acceptée (Ketan, phase 0).
+
+## ADR-005 — Licence du projet : MIT
+
+- **Contexte** : le dépôt sera public. Aucune dépendance (A)GPL n'est retenue : PyMuPDF (AGPL) est écarté au profit de pypdfium2 + pdfplumber (ADR-007), Piper (GPL) ne serait qu'un programme externe (ADR-011). Qt est sous LGPL-3.0, utilisé en liaison dynamique.
+- **Décision** : licence **MIT** (fichier `LICENSE`). Le paquet PyInstaller sera en mode dossier pour garder les bibliothèques Qt remplaçables (obligation LGPL).
+- **Conséquences** : toute nouvelle dépendance (A)GPL est refusée sauf nouvelle décision. `docs/THIRD_PARTY_LICENSES.md` tenu à jour.
+- **Statut** : acceptée (Ketan, phase 0).
+
+## ADR-006 — Code repris de Noor sous licence MIT
+
+- **Contexte** : le dépôt `Ketan-070707/noor-local` n'a pas de fichier de licence. Ketan en est l'auteur.
+- **Décision** : Ketan **autorise la reprise de son code de Noor sous licence MIT** dans AeroStudy (accord donné en phase 0, le 14/12/2026). Fichiers d'origine concernés (commit `dd47915`, version 4.0.0-alpha.19) :
+
+  | Fichier d'origine (Noor) | Destination prévue (AeroStudy) | Phase | Adaptations |
+  |---|---|---|---|
+  | `noor/core/local.py` | `ai/providers/ollama.py` | 2 | Typage, i18n, interface `Provider`, embeddings (`/api/embed`), règles de cohabitation (ADR-008). Supprimer `online()` (contacte api.openai.com) et le routage / les consignes propres à Noor. |
+  | `tests/test_local.py` (classe `FakeOllama` et son serveur HTTP) | `tests/ai/fake_ollama.py` | 2 | Passage à pytest (fixture), ajout de `/api/embed`. |
+  | `noor/system/paths.py` | `core/paths.py` | 1 | `AEROSTUDY_DATA_DIR`, chemin du venv dans `%LOCALAPPDATA%`. |
+  | `installer/install.ps1`, `installer/uninstall.ps1` | `installer/` | 1 | `py -3.13` explicite, dépendances figées, vérification Ollama / Tesseract + `fra`, journal dans `%LOCALAPPDATA%`, demander avant de fermer l'app ouverte, retirer vosk et winrt. |
+  | `noor/core/credentials.py` | `security/secrets.py` | 6 | Service `AeroStudy`, un compte par fournisseur, `AeroStudyError`. |
+  | `noor/core/costs.py`, `assets/pricing.json` | `ai/budget.py`, `assets/pricing.json` | 6 | Budget quotidien bloquant, table datée avec Anthropic, prix revérifiés, découplage du stockage de Noor. |
+  | `tests/fake_openai.py` | `tests/ai/fake_openai.py` | 6 | Adapter à l'API utilisée alors ; version Anthropic. |
+  | `noor/core/bargein.py` | `voice/bargein.py` | 6 | Brancher sur la synthèse locale. |
+
+- **Non repris** : `noor/core/fileindex.py` (embeddings OpenAI), `noor/core/study.py` (type SM-2).
+- **Conséquences** : chaque fichier repris porte en tête un commentaire « Adapted from noor-local (<fichier>), MIT, same author ». Le dépôt Noor n'est jamais modifié.
+- **Statut** : acceptée (Ketan, phase 0).
+
+## ADR-007 — Lecture PDF : pypdfium2 + pdfplumber, aperçu QtPdf
+
+- **Contexte** : PyMuPDF 2.2 est excellent mais sous AGPL-3.0 (ou licence commerciale), incompatible avec ADR-005.
+- **Décision** : pypdfium2 (BSD-3-Clause / Apache-2.0) pour le texte et le rendu, pdfplumber (MIT) pour les tableaux, QtPdf pour l'aperçu. Depuis PySide6 6.12, QtPdf est livré dans le paquet séparé `PySide6-Pdf` (3 Mo) et QtWebEngine dans `PySide6-WebEngine` (132 Mo) : vérifié dans le venv de Noor (`QtPdf.pyd`, `QtWebEngineWidgets.pyd`, `QtWebEngineProcess.exe`).
+- **Conséquences** : dépendances déclarées explicitement. QtWebEngine coûte **+95 à +120 Mo** de mémoire privée (USS) pour une vue avec une page simple (3 mesures le 14/12/2026, venv de Noor, Noor lancé pendant la mesure) : une seule vue partagée, chargée à la demande, jamais au démarrage.
+- **Statut** : acceptée (Ketan, phase 0).
+
+## ADR-008 — Cohabitation avec Noor dans Ollama
+
+- **Contexte** : Noor garde `qwen3.5:4b` chargé dans Ollama tant qu'il tourne (`keep_alive: -1`, contexte 4 096, 4 threads). La RAM libre mesurée le 14/12/2026 avec Noor lancé était de 1,5 Go. Si AeroStudy charge le même modèle avec d'autres options, Ollama le recharge à chaque alternance entre les deux applications.
+- **Décision** (à appliquer en phase 2) :
+  1. AeroStudy **ne décharge jamais un modèle qu'il n'a pas chargé lui-même** : si le modèle était déjà en mémoire au premier appel (`/api/ps`), il le laisse tel quel à la fermeture.
+  2. Il **n'envoie jamais un `keep_alive` plus court** que celui déjà en place pour ce modèle.
+  3. Il utilise **les mêmes options de chargement que Noor** (contexte 4 096, 4 threads) pour le modèle de discussion. Le **budget de contexte du RAG** (consignes + passages + historique + réponse) tient dans **4 096 jetons**.
+- **Conséquences** : comportement vérifié par une mesure en phase 2 (Noor lancé, alternance de questions, présence ou non d'un rechargement). Tests avec le faux Ollama : modèle préchargé jamais déchargé, `keep_alive` jamais raccourci.
+- **Statut** : acceptée (Ketan, phase 0).
+
+## ADR-009 — Modèles Ollama
+
+- **Contexte** : un seul modèle installé (`qwen3.5:4b`, Q4_K_M, 3,3 Go, Apache-2.0). Modèles d'embedding multilingues dont l'existence a été vérifiée sur le registre Ollama le 14/12/2026 : `qwen3-embedding:0.6b` (0,64 Go ; pas de licence dans le manifeste Ollama, Apache-2.0 selon la fiche d'origine, à confirmer), `bge-m3` (1,16 Go, MIT), `embeddinggemma:300m` (0,62 Go, conditions Gemma), `granite-embedding:278m` (0,56 Go, Apache-2.0).
+- **Décision** : modèle de discussion suggéré `qwen3.5:4b` (même que Noor). Embeddings : mesurer **d'abord `qwen3-embedding:0.6b`** (plus léger vu la RAM libre), **puis `bge-m3`**, sur le corpus fictif de la phase 2 (rappel à 5, temps, RAM), puis choisir. **Rien n'est téléchargé sans l'accord de Ketan.** Les noms vivent dans la configuration, jamais en dur.
+- **Statut** : acceptée (Ketan, phase 0) ; choix final de l'embedding en phase 2.
+
+## ADR-010 — Environnement : uv pour le développement, venv + pip pour l'utilisateur
+
+- **Contexte** : uv 0.13.5 est installé ; Noor utilise venv + pip. L'utilisateur final ne doit pas avoir à installer uv.
+- **Décision** : développement et CI avec `uv` (`uv.lock` versionné, `.venv` local ignoré par Git). L'installateur utilisateur crée un venv avec `py -3.13` dans `%LOCALAPPDATA%\AeroStudy\venv` et installe un `requirements.txt` aux versions figées, exporté du lock (`uv export`).
+- **Statut** : acceptée (Ketan, phase 0).
+
+## ADR-011 — Piper : programme externe seulement
+
+- **Contexte** : Piper est désormais développé dans `OHF-Voice/piper1-gpl` sous GPL-3.0-or-later (paquet PyPI `piper-tts` 1.9.1) ; l'ancien dépôt MIT `rhasspy/piper` est archivé.
+- **Décision** : voix Windows par défaut. Piper ne sera proposé (phase 6) que comme **programme externe** installé par l'utilisateur et appelé en sous-processus ; `piper-tts` n'est jamais importé ni empaqueté.
+- **Statut** : acceptée (Ketan, phase 0).
+
+## ADR-012 — Autres précisions de la phase 0
+
+- **OCR** : Tesseract via `pytesseract`. RapidOCR écarté tant qu'il ne supporte pas Python 3.13. Tesseract n'est pas installé : Ketan l'installera en phase 2 (commandes à redonner à ce moment-là).
+- **Unités** : `pint` plutôt qu'un module maison (moins de code à tester).
+- **Phase 1** : `scripts/screenshots.py` et les premiers tests `pytest-qt` sont créés dès le lot B1 ; chaque lot d'interface livre ses propres tests et ses captures vérifiées.
+- **Mesures** : chaque mesure de performance précise si Noor tournait pendant la mesure.
+- **Agents** : aucune option qui accepte des conditions à la place de Ketan (`--accept-source-agreements` ou équivalent).
+- **Statut** : acceptée (Ketan, phase 0).

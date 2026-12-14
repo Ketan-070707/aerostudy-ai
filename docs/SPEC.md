@@ -30,7 +30,7 @@ Conséquence importante pour l'interface : **la barre latérale n'affiche que le
 
 | Exigence | Précision |
 |---|---|
-| Application native Windows | Python 3.12 + PySide6, lancée par un raccourci Bureau |
+| Application native Windows | Python 3.13 (compatible 3.12) + PySide6, lancée par un raccourci Bureau |
 | Matériel modeste | 16 Go de RAM, CPU seul ; un seul gros modèle IA chargé à la fois |
 | Langues | Interface en français par défaut, anglais disponible |
 | Hors connexion | Tout fonctionne hors ligne sauf les fournisseurs IA en ligne et les téléchargements de modèles |
@@ -43,31 +43,31 @@ Conséquence importante pour l'interface : **la barre latérale n'affiche que le
 
 ## 5. Décisions techniques par défaut
 
-À **confirmer ou corriger en phase 0** (et à consigner dans `DECISIONS.md`). Les choix suivants sont des points de départ raisonnables, pas des dogmes.
+**Vérifiées en phase 0 (14/12/2026)** et consignées dans `DECISIONS.md` (ADR-004 à ADR-012). Les versions exactes et les licences sont dans `docs/THIRD_PARTY_LICENSES.md`.
 
 | Sujet | Choix par défaut | Pourquoi | Alternative |
 |---|---|---|---|
-| Langage | Python 3.12 | Écosystème scientifique, même base que Noor | 3.13 si toutes les dépendances suivent |
+| Langage | Python 3.13, compatible 3.12 (`requires-python >=3.12,<3.14`) ; l'installateur cible explicitement `py -3.13` | Déjà installé sur la machine, utilisé par Noor ; toutes les dépendances prévues ont des wheels Windows 3.13 (ADR-004) | 3.12 (testé en CI) |
 | Interface | PySide6 **Widgets**, style QSS généré à partir de jetons de design | Tests `pytest-qt` et captures `widget.grab()` simples ; Noor utilise déjà Widgets | QML pour certains écrans plus tard |
 | Formules à l'écran | KaTeX (MIT) embarqué localement dans un `QWebEngineView` partagé, chargé à la demande | Rendu LaTeX de qualité | Matplotlib mathtext pour les étiquettes de graphiques |
 | Graphiques | PyQtGraph (MIT) à l'écran ; Matplotlib pour les exports | Fluidité et interactivité dans Qt | Matplotlib partout |
 | Base de données | SQLite (mode WAL) + SQLAlchemy 2 + Alembic | Local, robuste, migrations versionnées | — |
 | Recherche | SQLite FTS5 (mots-clés) + embeddings locaux, fusion des classements (RRF) | Le mot-clé retrouve les formules et notations, le sémantique les reformulations | — |
 | Index vectoriel | NumPy en force brute tant que le corpus reste petit ; FAISS-cpu (MIT) ou sqlite-vec au-delà, **après mesure** | Pas de complexité inutile | hnswlib |
-| Embeddings | Modèle d'embedding **multilingue** servi par Ollama, choisi après vérification de ce qui existe | Les cours sont en français ; aucune dépendance PyTorch | — |
-| Lecture PDF | pypdfium2 (Apache-2.0 / BSD) pour texte et rendu ; pdfplumber (MIT) pour les tableaux ; QtPdf (fourni avec PySide6, à vérifier) pour l'aperçu | Licences compatibles avec une licence permissive | PyMuPDF : excellent mais **AGPL-3.0** (voir §6) |
+| Embeddings | Modèle d'embedding **multilingue** servi par Ollama : `qwen3-embedding:0.6b` mesuré en premier, puis `bge-m3` ; choix après mesure en phase 2 (ADR-009) | Les cours sont en français ; aucune dépendance PyTorch | — |
+| Lecture PDF | pypdfium2 (Apache-2.0 / BSD) pour texte et rendu ; pdfplumber (MIT) pour les tableaux ; QtPdf (paquet `PySide6-Pdf`, vérifié) pour l'aperçu | Licences compatibles avec une licence permissive | PyMuPDF : excellent mais **AGPL-3.0** (voir §6) |
 | Export PDF des fiches | HTML + KaTeX imprimé en PDF par QtWebEngine | Formules identiques à l'écran | ReportLab (BSD, utilisé par Noor) |
 | Office | python-docx, python-pptx, openpyxl (MIT) | Standard | — |
-| OCR | Tesseract (Apache-2.0) avec les langues `fra` et `eng`, installé à part et détecté | Demandé, local | RapidOCR (ONNX) si Tesseract déçoit |
+| OCR | Tesseract (Apache-2.0) avec les langues `fra` et `eng`, installé à part et détecté, appelé via `pytesseract` | Demandé, local | RapidOCR (ONNX) : écarté tant qu'il ne supporte pas Python 3.13 |
 | Répétition espacée | FSRS via la bibliothèque `fsrs` (py-fsrs, MIT) | Algorithme moderne et documenté | SM-2 (celui de Noor) en repli |
 | Secrets | `keyring` → Gestionnaire d'identifiants Windows | Déjà éprouvé dans Noor | — |
 | HTTP | `httpx` | Streaming, délais, déjà utilisé dans Noor | — |
 | Reconnaissance vocale | faster-whisper (MIT, CTranslate2, sans PyTorch) | Local, rapide sur CPU | whisper.cpp |
-| Synthèse vocale | Voix Windows par défaut ; Piper en option **après vérification de licence** | Zéro installation par défaut | — |
+| Synthèse vocale | Voix Windows par défaut ; Piper (GPL-3.0-or-later) seulement comme **programme externe** installé par l'utilisateur, jamais importé (ADR-011) | Zéro installation par défaut | — |
 | Calendriers | `icalendar` (BSD) | Import ICS | — |
 | Système | `psutil` | Diagnostic RAM / CPU | — |
-| Unités | Module maison simple ou `pint` (BSD) | Vérifier les réponses avec unités | — |
-| Installation | `.bat` → PowerShell → venv dans `%LOCALAPPDATA%\AeroStudy\venv` (comme Noor) ; PyInstaller (onedir) quand c'est stable, installateur Inno Setup éventuel | Simple et déjà testé sur cette machine | `uv` |
+| Unités | `pint` (BSD-3-Clause) | Vérifier les réponses avec unités | — |
+| Installation | `.bat` → PowerShell → venv dans `%LOCALAPPDATA%\AeroStudy\venv` (comme Noor), créé avec `py -3.13`, dépendances figées exportées du lock ; développement avec `uv` et `uv.lock` ; PyInstaller (onedir) quand c'est stable, installateur Inno Setup éventuel | Simple et déjà testé sur cette machine ; l'utilisateur final n'a pas besoin d'uv (ADR-010) | Tout en pip ou tout en uv |
 | Icônes / police | Lucide (ISC) en SVG ; Inter (SIL OFL) embarquée, repli Segoe UI | Licences libres, rendu net | Phosphor (MIT) |
 | i18n | Fichiers `fr.json` / `en.json` à clés, et un test qui vérifie que les deux contiennent les mêmes clés | Simple à maintenir par des agents | Qt Linguist |
 | Qualité | pytest, pytest-qt, hypothesis, ruff, pyright, GitHub Actions sur `windows-latest` | Demandé | — |
@@ -80,12 +80,12 @@ Conséquence importante pour l'interface : **la barre latérale n'affiche que le
 |---|---|---|
 | PySide6 / Qt | LGPL-3.0 | Utilisable dans un projet permissif en liaison dynamique ; garder les bibliothèques Qt remplaçables dans le paquet (PyInstaller en mode dossier) |
 | PyMuPDF | AGPL-3.0 | L'utiliser oblige à publier AeroStudy sous AGPL. À éviter si on vise une licence MIT |
-| Piper (TTS) | À vérifier | Le projet a été repris sous une licence GPL : vérifier avant de l'intégrer |
+| Piper (TTS) | GPL-3.0-or-later (`OHF-Voice/piper1-gpl`, vérifié le 14/12/2026 ; l'ancien dépôt MIT est archivé) | Jamais importé : programme externe facultatif seulement (ADR-011) |
 | Modèles Ollama | Variable selon le modèle | Documenter la licence de chaque modèle suggéré |
 | KaTeX, Lucide, Inter, PyQtGraph, FAISS, py-fsrs, faster-whisper | MIT / ISC / OFL | Compatibles |
 | Tesseract | Apache-2.0 | Compatible, installé à part |
 
-**Licence du projet** : proposer à Ketan avant publication. Par défaut MIT si aucune dépendance (A)GPL n'est retenue ; AGPL-3.0 sinon.
+**Licence du projet** : **MIT**, validée par Ketan en phase 0 (ADR-005).
 
 ## 7. Design et expérience utilisateur
 
@@ -234,6 +234,8 @@ Chaque widget ne s'affiche qu'avec une vraie source de données ; sinon, un éta
 - Budgets quotidien et mensuel avec blocage ferme ; table de prix datée ; un modèle absent de la table est compté au tarif le plus cher (principe repris de Noor).
 - Avant tout envoi d'extraits de cours à une API : fenêtre de consentement qui montre exactement ce qui part.
 - Routage configurable : local par défaut ; API seulement sur demande (« Demander à un modèle plus puissant ») ou selon des règles explicites.
+
+**Cohabitation avec Noor** : voir ADR-008 (ne jamais décharger un modèle qu'AeroStudy n'a pas chargé, ne jamais raccourcir un `keep_alive` en place, mêmes options de chargement que Noor, budget de contexte RAG dans 4 096 jetons).
 
 **Règle** : ne jamais imposer un nom de modèle sans avoir vérifié qu'il existe. Noor utilise actuellement `qwen3.5:4b` (sans réflexion, 4 threads, contexte 4 096), testé sur cette machine : bon point de départ, à revérifier.
 
@@ -479,7 +481,7 @@ AeroStudy fonctionne seul. Il expose, **désactivée par défaut**, une petite A
 
 ### 8.21 INST — Installation et mises à jour (phase 1, finalisé en phase 7)
 
-- `Installer_AeroStudy.bat` : vérifie la version de Windows, Python 3.12 ou 3.13, l'espace disque, Ollama et Tesseract (avec la langue `fra`) ; signale ce qui manque et propose l'installation avec confirmation ; crée le venv, installe des dépendances aux versions bornées, crée le raccourci Bureau et Menu Démarrer avec l'icône.
+- `Installer_AeroStudy.bat` : vérifie la version de Windows, Python 3.13 via `py -3.13` (jamais le Python par défaut), l'espace disque, Ollama et Tesseract (avec la langue `fra`) ; signale ce qui manque et propose l'installation avec confirmation ; crée le venv, installe des dépendances aux versions bornées, crée le raccourci Bureau et Menu Démarrer avec l'icône.
 - `Demarrer_AeroStudy.bat` : lance l'app sans console.
 - `Desinstaller_AeroStudy.bat` : supprime l'environnement et les raccourcis ; **conserve les données** sauf choix explicite et confirmé.
 - `Diagnostic_AeroStudy.bat` : produit un rapport lisible (versions, dépendances, services, chemins, derniers journaux) sans aucun secret.

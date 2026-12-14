@@ -1,0 +1,78 @@
+# Licences tierces
+
+> Vérifiées le 14/12/2026 (PyPI, npm, GitHub, registre Ollama). « Prévue » = pas encore dans `pyproject.toml` ; elle y entre dans la phase indiquée, après revérification de la version.
+> Licence du projet : **MIT** (ADR-005). Toute dépendance (A)GPL importée est refusée.
+
+## Dépendances Python
+
+| Paquet | Version vérifiée | Licence | Phase | Usage | Statut |
+|---|---|---|---|---|---|
+| PySide6 (+ Essentials, Addons, shiboken6) | 6.12.1 | LGPL-3.0-only (ou GPL-2.0 / GPL-3.0) | 1 | Interface | Prévue ; liaison dynamique, paquet en mode dossier |
+| PySide6-Pdf | 6.12.1.140 | LGPL-3.0-only | 2 | Aperçu PDF | Prévue |
+| PySide6-WebEngine | 6.12.1.140 | LGPL-3.0-only | 2 | Rendu KaTeX, export PDF | Prévue ; chargée à la demande |
+| SQLAlchemy | 2.1.10 | MIT | 1 | ORM | Prévue |
+| alembic | 1.20.1 | MIT | 1 | Migrations | Prévue |
+| httpx | 0.29.0 | BSD-3-Clause | 1-2 | HTTP (Ollama) | Prévue |
+| psutil | 7.2.2 | BSD-3-Clause | 1 | Diagnostic | Prévue |
+| keyring | 25.7.0 | MIT | 6 | Secrets | Prévue |
+| numpy | 2.5.5 | BSD-3-Clause (et licences de composants : 0BSD, MIT, Zlib…) | 2 | Vecteurs, calcul | Prévue |
+| scipy | 1.18.1 | BSD-3-Clause | 3 | Calcul numérique | Prévue |
+| sympy | 1.14.0 | BSD-3-Clause | 3 | Calcul symbolique | Prévue |
+| pint | 0.26.2 | BSD-3-Clause | 3 | Unités | Prévue |
+| pyqtgraph | 0.14.0 | MIT | 3 | Graphiques à l'écran | Prévue ; compatibilité Qt 6.12 à vérifier |
+| matplotlib | 3.11.2 | PSF-based (Matplotlib License) | 3 | Exports de graphiques | Prévue |
+| pypdfium2 | 5.15.2 | BSD-3-Clause / Apache-2.0 (+ licences de PDFium) | 2 | Texte et rendu PDF | Prévue |
+| pdfplumber | 0.11.11 | MIT | 2 | Tableaux PDF | Prévue |
+| pdfminer.six | 20260107 | MIT | 2 | (dépendance de pdfplumber) | Prévue |
+| python-docx | 1.2.0 | MIT | 2 | Word | Prévue |
+| python-pptx | 1.0.2 | MIT | 2 | PowerPoint | Prévue |
+| openpyxl | 3.1.5 | MIT | 2 | Excel | Prévue |
+| pytesseract | 0.3.13 | Apache-2.0 | 2 | Appel de Tesseract | Prévue |
+| fsrs | 6.3.4 | MIT | 4 | Répétition espacée | Prévue |
+| icalendar | 7.3.3 | BSD-2-Clause | 5 | Import ICS | Prévue |
+| faster-whisper | 1.2.1 | MIT | 6 | Reconnaissance vocale | Prévue |
+| ctranslate2 | 4.9.3 | MIT | 6 | (dépendance de faster-whisper) | Prévue |
+| faiss-cpu / sqlite-vec | 1.16.1 / 0.1.9 | MIT / MIT ou Apache-2.0 | 2+ | Index vectoriel | Seulement après mesure |
+
+## Outils de développement (non distribués)
+
+| Paquet | Version vérifiée | Licence | Statut |
+|---|---|---|---|
+| pytest | 9.2.0 | MIT | Utilisé (phase 0) |
+| pytest-qt | 4.5.0 | MIT | Prévu (phase 1, lot B1) |
+| hypothesis | 6.173.3 | MPL-2.0 | Prévu (phase 3) ; outil de test, non distribué |
+| ruff | 0.17.7 | MIT | Utilisé (phase 0) |
+| pyright | 1.1.414 | MIT | Utilisé (phase 0) |
+| pyinstaller | 6.22.3 | GPL-2.0-or-later avec exception pour le bootloader | Prévu (phase 7) ; l'exception permet de distribuer l'application sous MIT |
+
+## Ressources embarquées
+
+| Ressource | Version vérifiée | Licence | Phase |
+|---|---|---|---|
+| KaTeX | 0.19.1 | MIT | 2 |
+| Lucide (icônes SVG, `lucide-static`) | 1.91.0 | ISC | 1 |
+| Inter (police) | v4.1 | SIL OFL 1.1 | 1 |
+
+## Logiciels externes (installés à part par l'utilisateur, jamais distribués)
+
+| Logiciel | Version | Licence | Remarque |
+|---|---|---|---|
+| Ollama | 0.40.22 (installé) | MIT | Serveur IA local |
+| Tesseract OCR | 5.4.0 via winget (UB Mannheim) ; 5.5.5 publiée en amont | Apache-2.0 | Non installé ; phase 2 |
+| Piper (TTS) | `piper-tts` 1.9.1 | **GPL-3.0-or-later** | Jamais importé ; éventuel programme externe en phase 6 (ADR-011) |
+
+## Modèles IA (téléchargés par l'utilisateur via Ollama)
+
+| Modèle | Taille | Licence | Statut |
+|---|---|---|---|
+| `qwen3.5:4b` | 3,3 Go | Apache-2.0 (manifeste Ollama) | Installé ; modèle de discussion suggéré |
+| `qwen3-embedding:0.6b` | 0,64 Go | Aucune licence dans le manifeste Ollama ; Apache-2.0 selon la fiche d'origine, à confirmer | À mesurer en premier (phase 2) |
+| `bge-m3` | 1,16 Go | MIT (manifeste Ollama) | À mesurer en second (phase 2) |
+
+## Écartés
+
+| Composant | Licence | Raison |
+|---|---|---|
+| PyMuPDF 2.2 | AGPL-3.0 ou commerciale | Imposerait l'AGPL au projet (ADR-007) |
+| rapidocr-onnxruntime 1.4.4 | Apache-2.0 | Exige Python < 3.13 |
+| embeddinggemma | Conditions d'utilisation Gemma | Plus restrictive que MIT / Apache |

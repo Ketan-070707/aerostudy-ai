@@ -27,7 +27,7 @@ Ce kit sert à faire développer AeroStudy par Claude Code (et ChatGPT en appui)
 ## Avant de commencer (une seule fois)
 
 1. **Logiciels** sur ton PC :
-   - Python 3.12 depuis python.org (coche « py launcher » et « Add to PATH ») ;
+   - Python 3.13 depuis python.org (décision de phase 0, ADR-004) (coche « py launcher » et « Add to PATH ») ;
    - Git for Windows (Claude Code s'en sert pour son terminal Bash) ;
    - Ollama (tu l'as déjà pour Noor) ;
    - Tesseract OCR avec la langue française (utile dès la phase 2 ; la phase 0 te dira comment) ;

@@ -63,12 +63,12 @@ Machine cible : Windows 10/11, 16 Go de RAM, aucune carte graphique dédiée, pr
 
 ## Conventions de code
 
-- Python 3.12. Typage complet ; `pyright` sans erreur sur le code modifié.
+- Python 3.13 (compatible 3.12 : `requires-python >=3.12,<3.14`, CI sur les deux, voir ADR-004). Typage complet ; `pyright` sans erreur sur le code modifié.
 - `ruff` pour le lint et le formatage (configuration dans `pyproject.toml`).
 - Code, identifiants, docstrings et messages de commit en **anglais** (dépôt public). Interface en **français** par défaut, anglais disponible : aucune chaîne affichée en dur, tout passe par le système i18n.
 - Unités SI en interne, conversions uniquement à l'affichage. Toute grandeur physique indique son unité (nom de variable ou docstring).
 - Moteurs : fonctions courtes et pures. Exceptions explicites (`AeroStudyError` et sous-classes). Jamais de `except:` nu ni d'erreur avalée sans journalisation.
-- Pas de PyTorch ni de dépendance GPU. Avant d'ajouter une dépendance : vérifier sa licence, son support de Windows et de Python 3.12, son poids ; l'inscrire dans `docs/THIRD_PARTY_LICENSES.md` et dans `DECISIONS.md`.
+- Pas de PyTorch ni de dépendance GPU. Avant d'ajouter une dépendance : vérifier sa licence, son support de Windows et de Python 3.12 et 3.13, son poids ; l'inscrire dans `docs/THIRD_PARTY_LICENSES.md` et dans `DECISIONS.md`.
 
 ## Spécificités Windows
 
@@ -112,12 +112,13 @@ Une fonctionnalité est terminée quand :
 
 ## Commandes
 
-À compléter en phase 1 avec les commandes réelles, une fois qu'elles fonctionnent.
-- Lancer l'application : _à définir_
-- Tests : `pytest -q`
-- Lint et formatage : `ruff check . && ruff format --check .`
-- Types : `pyright`
-- Captures d'écran : `python scripts/screenshots.py`
+Environnement de développement géré par `uv` (ADR-010) : `.venv` local au projet, versions figées dans `uv.lock`. Commandes vérifiées en phase 0 :
+- Installer / mettre à jour l'environnement : `uv sync` (Python 3.13 déjà installé ; ajouter `--no-python-downloads` pour ne jamais télécharger d'interpréteur)
+- Tests : `uv run pytest -q`
+- Lint et formatage : `uv run ruff check .` puis `uv run ruff format --check .`
+- Types : `uv run pyright`
+- Lancer l'application : _à définir en phase 1_
+- Captures d'écran : `uv run python scripts/screenshots.py` (_à créer au lot B1_)
 
 ## Rapport de fin de session
 
