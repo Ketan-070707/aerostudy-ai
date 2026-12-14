@@ -7,6 +7,7 @@ import pytest
 from aerostudy.ai.status import AiState, AiStatus
 from aerostudy.app import bootstrap, doctor, wipe
 from aerostudy.core.paths import AppPaths
+from aerostudy.database import migrate
 
 NOW = datetime(2026, 12, 14, 9, 30)
 
@@ -39,7 +40,7 @@ def test_report_after_start_is_shareable(isolated_data_dir: Path) -> None:
 
     report = doctor.build_report(paths, check_ai=offline, now=NOW)
 
-    assert "Base de données : 0001" in report.text  # read-only revision
+    assert f"Base de données : {migrate.head_revision()}" in report.text  # read-only revision
     assert "http://box:11434/" in report.text
     for secret in ("hunter2", "token=abc", "sk-abcdefghijklmnop"):
         assert secret not in report.text

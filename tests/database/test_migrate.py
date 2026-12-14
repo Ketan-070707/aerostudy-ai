@@ -7,7 +7,7 @@ from sqlalchemy import inspect, text
 from aerostudy.core.errors import DatabaseNewerError, MigrationError
 from aerostudy.database import migrate
 from aerostudy.database.engine import Database
-from tests.database.conftest import BROKEN_0002, VALID_0002, AddRevision
+from tests.database.conftest import BROKEN_0002, HEAD, TEST_REVISION, VALID_0002, AddRevision
 
 
 @pytest.fixture
@@ -35,7 +35,7 @@ def test_upgrade_is_idempotent(db: Database) -> None:
 def test_every_revision_step_by_step(db: Database) -> None:
     """Base → each revision in order → head, so each step works on the previous schema."""
     revisions = [r.revision for r in reversed(list(migrate.script_directory().walk_revisions()))]
-    assert revisions[0] == "0001"
+    assert revisions[0] == "0001" and revisions[-1] == HEAD
     for revision in revisions:
         migrate.upgrade(db.engine, revision)
         assert migrate.current_revision(db.engine) == revision
@@ -53,15 +53,15 @@ def test_models_match_migrations(db: Database) -> None:
 
 
 def test_upgrade_from_previous_revision_keeps_data(db: Database, add_revision: AddRevision) -> None:
-    migrate.upgrade(db.engine)  # 0001
+    migrate.upgrade(db.engine)  # real head
     with db.engine.begin() as conn:
         conn.execute(text("INSERT INTO app_meta (key, value) VALUES ('kept', 'yes')"))
     add_revision(VALID_0002)
     migrate.upgrade(db.engine)
-    assert migrate.current_revision(db.engine) == "0002"
+    assert migrate.current_revision(db.engine) == TEST_REVISION
     with db.engine.connect() as conn:
         rows = {row[0]: row[1] for row in conn.execute(text("SELECT key, value FROM app_meta"))}
-    assert rows == {"kept": "yes", "migrated_to": "0002"}
+    assert rows == {"kept": "yes", "migrated_to": TEST_REVISION}
 
 
 def test_failed_migration_is_fully_rolled_back(db: Database, add_revision: AddRevision) -> None:
@@ -71,7 +71,7 @@ def test_failed_migration_is_fully_rolled_back(db: Database, add_revision: AddRe
     add_revision(BROKEN_0002)
     with pytest.raises(MigrationError):
         migrate.upgrade(db.engine)
-    assert migrate.current_revision(db.engine) == "0001"
+    assert migrate.current_revision(db.engine) == HEAD
     assert "half_done" not in inspect(db.engine).get_table_names()
     with db.engine.connect() as conn:
         assert conn.execute(text("SELECT value FROM app_meta WHERE key='kept'")).scalar() == "yes"
