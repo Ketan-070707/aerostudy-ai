@@ -9,7 +9,7 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/core` (créée depuis `main`, **non fusionnée**, non poussée)
+- **Branche** : `phase-1/core`, fusionnée dans `main` le 14/12/2026 (commit `e73d740`), non poussée
 - **Phase / lot** : phase 1, lot A1 — fondations du noyau (terminé, sauf le branchement Qt de T-009)
 
 ### Ce qui a été fait
@@ -34,7 +34,7 @@
 - T-018 : la fermeture de la base sera ajoutée à `Services.shutdown()` au lot A2.
 
 ### Prochaine étape
-- Ketan relit la branche `phase-1/core` et la fusionne dans `main` s'il est d'accord.
+- Branche `phase-1/core` relue et fusionnée par Ketan.
 - Lot A2 (T-015 à T-017) : SQLAlchemy 2 en WAL, Alembic, sauvegardes. Première dépendance d'exécution à ajouter : revérifier la version et la licence de SQLAlchemy et d'Alembic avant de les inscrire dans `pyproject.toml`.
 
 ### Message pour Claude Code
@@ -47,7 +47,7 @@
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Relire et fusionner `phase-1/core` dans `main`.
+- Rien de bloquant.
 - Confirmer l'identité Git des commits (adresse noreply GitHub).
 
 ---
