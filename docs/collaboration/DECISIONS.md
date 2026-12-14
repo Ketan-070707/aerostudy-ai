@@ -126,3 +126,14 @@
   - le vert `success` du thème clair passe de `#18805A` à `#167A55` : l'ancien faisait 4,37:1 sur le fond du badge (`bg.elevated`), sous WCAG AA (trouvé par un test automatique de contraste) ;
   - les tests d'interface tournent en plateforme `offscreen` avec un écran virtuel 2560×1440 (`tests/ui/offscreen.json`), passé en chemin **relatif** car Qt découpe les arguments de plateforme sur « : ».
 - **Statut** : acceptée (lot B1 demandé par Ketan, 14/12/2026).
+
+## ADR-015 — Lot B2 : raccourcis, notifications, onglets cachés, galerie de développement
+
+- **Contexte** : lot B2 (phase 1). Plusieurs éléments du cahier des charges n'ont encore rien de réel à montrer.
+- **Décision** (choix de Ketan pour les deux premiers points) :
+  - **onglets de travail** codés et testés (`ui/tabs.py`) mais **non affichés** tant qu'aucun document ne peut être ouvert (phase 2) ; Ctrl+T et Ctrl+W restent réservés ;
+  - **galerie des composants** (`ui/gallery.py`) réservée au développement : jamais accessible depuis l'application, seulement depuis les tests et `scripts/screenshots.py` ; ses valeurs sont étiquetées « Exemple » ;
+  - **raccourcis** : registre Qt-free (`core/shortcuts.py`) qui déclare toutes les actions de §7.3 ; seules celles qui ont une cible sont branchées et listées par F1 ; les modifications vont dans `shortcuts.json` (différences seulement) ; une séquence invalide ou déjà prise, même par une action réservée, est refusée ;
+  - **notifications** : uniquement des événements réels (tâche échouée, avertissement de démarrage, perte ou retour de l'IA locale) ; les tâches de routine réussies restent silencieuses ; historique de session limité à 100 entrées, non enregistré sur disque ;
+  - **palette Ctrl+K** : écrans existants et commandes réelles (thèmes, barre latérale, notifications, aide) ; recherche insensible à la casse et aux accents ; les réglages y entreront avec leur écran (lot C1).
+- **Statut** : acceptée (14/12/2026).

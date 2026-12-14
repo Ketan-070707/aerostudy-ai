@@ -38,11 +38,12 @@ def main() -> int:
     config = Path(os.path.relpath(ROOT / "tests" / "ui" / "offscreen.json")).as_posix()
     os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={config}"
 
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QWidget
 
     from aerostudy.ai.status import AiState, AiStatus, check_ollama
     from aerostudy.app import bootstrap
     from aerostudy.app.gui import build_ui
+    from aerostudy.ui.gallery import ComponentGallery
     from aerostudy.ui.screens import SCREENS
 
     app = QApplication(sys.argv[:1])
@@ -64,12 +65,36 @@ def main() -> int:
                 app.processEvents()
                 time.sleep(0.01)
 
-        def grab(name: str) -> Path:
+        def grab(name: str, widget: QWidget | None = None) -> Path:
             app.processEvents()
             path = args.output / f"{name}.png"
-            if not window.grab().save(str(path)):
+            if not (widget or window).grab().save(str(path)):
                 raise RuntimeError(f"could not save {path}")
             return path
+
+        def overlays(theme: str) -> None:
+            """Pop-ups are separate windows: each is captured on its own."""
+            window.resize(1280, 800)
+            window.show_screen(SCREENS[0].screen_id)
+            palette = window.open_palette()
+            saved.append(grab(f"palette-{theme}", palette))
+            palette.input.setText("theme")
+            saved.append(grab(f"palette-search-{theme}", palette))
+            palette.close()
+            help_dialog = window.show_shortcut_help()
+            saved.append(grab(f"shortcuts-help-{theme}", help_dialog))
+            help_dialog.close()
+            window.notification_button.open_panel()
+            saved.append(grab(f"notifications-empty-{theme}", window.notification_button.panel))
+            window.notification_button.panel.close()
+            gallery = ComponentGallery(ctx)
+            gallery.resize(1280, 800)
+            gallery.show()
+            saved.append(grab(f"dev-gallery-{theme}", gallery))
+            gallery.menu.popup(gallery.mapToGlobal(gallery.rect().center()))
+            saved.append(grab(f"dev-context-menu-{theme}", gallery.menu))
+            gallery.menu.close()
+            gallery.close()
 
         args.output.mkdir(parents=True, exist_ok=True)
         refresh(real)
@@ -85,6 +110,7 @@ def main() -> int:
                         suffix = "-collapsed" if collapsed else ""
                         saved.append(grab(f"{spec.screen_id}-{theme}-{width}x{height}{suffix}"))
                 window.sidebar.set_collapsed(False, animate=False)
+            overlays(theme)
         if args.ai_states:
             window.resize(1280, 800)
             window.show_screen(SCREENS[0].screen_id)
@@ -95,6 +121,18 @@ def main() -> int:
                         continue
                     refresh(AiStatus(state, ("modele:exemple",), "modele:exemple"))
                     saved.append(grab(f"ai-{state.value}-{theme}"))
+                # Simulated loss of the local AI: shows the toast and the filled panel.
+                for toast in list(window.toast_host.toasts):
+                    toast.dismiss()
+                refresh(AiStatus(AiState.ACTIVE, ("modele:exemple",)))
+                for toast in list(window.toast_host.toasts):
+                    toast.dismiss()
+                window.notifications.clear()
+                refresh(AiStatus(AiState.UNAVAILABLE))
+                saved.append(grab(f"ai-lost-toast-{theme}"))
+                window.notification_button.open_panel()
+                saved.append(grab(f"ai-lost-panel-{theme}", window.notification_button.panel))
+                window.notification_button.panel.close()
         ctx.ai.stop()
         ctx.events.close()
         window.close()

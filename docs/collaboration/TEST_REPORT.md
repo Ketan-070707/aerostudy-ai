@@ -27,6 +27,22 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `phase-1/ui-b2` — phase 1, lot B2
+
+Environnement : Windows 11 build 26300, Python 3.13.17, PySide6-Essentials 6.12.1, pytest-qt 4.5.0.
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed! |
+| Formatage | `uv run ruff format --check .` | 119 files already formatted |
+| Types | `uv run pyright` | 0 errors, 0 warnings, 0 informations (strict) |
+| Tests | `uv run pytest -q` | 260 passés, 0 échoué, 0 ignoré (deux passages : 27,7 s et 30,3 s) |
+| Python 3.12 / CI | — | non exécutés |
+
+**Vérification visuelle** : `uv run python scripts/screenshots.py --ai-states` (10 s) → 32 PNG, dont palette (vide et recherche « theme »), aide F1, panneau de notifications vide, galerie de développement et menu contextuel, en clair et sombre ; toast et panneau après une perte simulée de l'IA (fichiers `ai-lost-*`). Défauts trouvés puis corrigés : titres de cartes centrés verticalement au lieu d'être en haut ; texte et bouton de l'état vide coupés ; titre du toast décalé ; vide entre le titre et un message sur plusieurs lignes ; message du toast « IA perdue » qui répétait l'état au lieu d'expliquer quoi faire ; classement de la palette (« clair » proposait d'abord les trois thèmes à égalité).
+
+**Mesures** : aucune nouvelle.
+
 ### 14/12/2026 — Claude Code — branche `phase-1/ui-shell` — phase 1, lot B1
 
 Environnement : Windows 11 build 26300, Python 3.13.17 (`.venv` uv), PySide6-Essentials 6.12.1, pytest-qt 4.5.0. Ollama lancé (1 modèle installé) ; Noor **non** lancé pendant les mesures.
