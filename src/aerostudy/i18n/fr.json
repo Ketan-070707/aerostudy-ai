@@ -11,5 +11,6 @@
   "error.migration": "La mise à jour de la base de données a échoué ; tes données n'ont pas été modifiées. Le détail est dans le journal.",
   "error.database_newer": "Ta base de données a été créée par une version plus récente d'AeroStudy. Mets l'application à jour : rien n'a été modifié.",
   "error.backup": "La sauvegarde ou la restauration a échoué. Le détail est dans le journal.",
-  "error.backup_invalid": "Ce fichier n'est pas une sauvegarde AeroStudy valide : rien n'a été restauré."
+  "error.backup_invalid": "Ce fichier n'est pas une sauvegarde AeroStudy valide : rien n'a été restauré.",
+  "task.backup_auto": "Sauvegarde automatique"
 }

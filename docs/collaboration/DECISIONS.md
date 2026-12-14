@@ -101,3 +101,16 @@
 - **Mesures** : chaque mesure de performance précise si Noor tournait pendant la mesure.
 - **Agents** : aucune option qui accepte des conditions à la place de Ketan (`--accept-source-agreements` ou équivalent).
 - **Statut** : acceptée (Ketan, phase 0).
+
+## ADR-013 — Base de données : transactions, migrations et sauvegardes
+
+- **Contexte** : lot A2 (phase 1). Le pilote `sqlite3` de Python valide les instructions DDL immédiatement, ce qui rendrait une migration à moitié appliquée possible. Une copie de fichier brute d'une base en mode WAL peut être incohérente.
+- **Décision** :
+  - moteur SQLite avec `journal_mode=WAL`, `foreign_keys=ON`, `synchronous=NORMAL`, `busy_timeout=5000` ; gestion des transactions par le pilote désactivée et `BEGIN` émis par SQLAlchemy (recette officielle « Transactional DDL » pour pysqlite) : une migration est tout ou rien (vérifié par test) ;
+  - Alembic configuré dans le code (pas d'`alembic.ini`), migrations dans `src/aerostudy/database/migrations/`, numérotées `0001`, `0002`… ; une base créée par une version plus récente (révision inconnue) est **refusée sans être modifiée** ;
+  - sauvegardes par l'API de sauvegarde en ligne de SQLite, vérifiées par `PRAGMA integrity_check` ; le nom du fichier porte la date et la raison (`auto`, `pre-migration`, `pre-restore`, `manual`), le dossier fait office de liste ; rotation par raison (10 automatiques par défaut, réglable ; 5 pour les autres) ;
+  - sauvegarde `pre-migration` systématique avant de migrer une base existante ; sauvegarde `pre-restore` avant toute restauration ; une sauvegarde plus ancienne est migrée après restauration ;
+  - sauvegarde automatique au démarrage si la dernière a plus de 24 h (réglable), en tâche de fond ;
+  - première table : `app_meta` (date de création, versions qui ont ouvert la base), destinée à l'écran Diagnostic.
+- **Conséquences** : chaque nouvelle migration doit être testée depuis la révision précédente avec des données (`tests/database/`). Les tests d'échec utilisent une révision de test injectée dans une copie temporaire des migrations.
+- **Statut** : acceptée (lot A2 demandé par Ketan, 14/12/2026).

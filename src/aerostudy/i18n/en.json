@@ -11,5 +11,6 @@
   "error.migration": "The database update failed; your data was not modified. Details are in the log.",
   "error.database_newer": "Your database was created by a newer version of AeroStudy. Update the application: nothing was modified.",
   "error.backup": "The backup or restore failed. Details are in the log.",
-  "error.backup_invalid": "This file is not a valid AeroStudy backup: nothing was restored."
+  "error.backup_invalid": "This file is not a valid AeroStudy backup: nothing was restored.",
+  "task.backup_auto": "Automatic backup"
 }
