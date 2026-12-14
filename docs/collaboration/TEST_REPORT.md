@@ -34,6 +34,8 @@
 - `QT_QPA_PLATFORM=offscreen`, `PYTHONUTF8=1`, `uv run pytest -q` : **282 réussis**, 0 échoué, 66 s, Python 3.13.
 - `uv run python scripts/screenshots.py` : toutes les captures produites ; vérifiées à l'œil : `overview-dark-1280x800`, `settings-light-1280x800`, `palette-dark` (copiées dans `docs/screenshots/`). Aucun défaut vu.
 - Historique Git complet contrôlé avant publication : aucun secret (les seules correspondances sont des faux secrets de test dans `tests/` et des empreintes de `uv.lock`), aucun `.env`, base, journal ou cours ; 26 commits, tous avec l'adresse noreply GitHub.
+- Premier run de CI GitHub (49386559528, commit `27b3718`) : échec à la préparation, `astral-sh/setup-uv@v10` introuvable (pas d'étiquette générale `v10`). Corrigé sur `fix/ci` (`setup-uv@v10.4.2`, commit `f0ea204`), fusionné dans `main` avec l'accord de Ketan.
+- Run 49386897289 (commit `f0ea204`) : **vert**. Python 3.12 : 282 réussis (46 s) ; Python 3.13 : 282 réussis (44 s) ; ruff, format et pyright OK.
 
 ### 14/12/2026 — Claude Code — branche `phase-1/settings` — phase 1, lot C1
 
