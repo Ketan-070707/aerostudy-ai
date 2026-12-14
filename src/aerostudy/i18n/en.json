@@ -1,0 +1,10 @@
+{
+  "app.name": "AeroStudy AI",
+  "error.generic": "An unexpected error occurred. Details are in the log.",
+  "error.paths": "Cannot create the data folder \"{path}\". Check access rights and free disk space.",
+  "error.config": "Cannot read or save the settings. Default settings are used.",
+  "error.i18n": "Translations for the \"{language}\" language are missing or damaged.",
+  "error.task_failed": "The task \"{title}\" failed. Details are in the log.",
+  "settings.corrupted": "The settings file was unreadable. A copy was kept in \"{path}\" and default settings are used.",
+  "task.cancelled": "Task cancelled."
+}
