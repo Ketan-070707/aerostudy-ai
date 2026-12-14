@@ -22,7 +22,11 @@ classifiers = [
 # (see docs/THIRD_PARTY_LICENSES.md and docs/collaboration/DECISIONS.md).
 dependencies = [
     "alembic>=1.20.1,<2",
+    "openpyxl>=3.1.5,<4",
+    "pypdfium2>=5.15.2,<6",
     "pyside6-essentials>=6.12.1,<6.13",
+    "python-docx>=1.2,<2",
+    "python-pptx>=1.0.2,<2",
     "sqlalchemy>=2.1.10,<2.2",
 ]
 
@@ -35,9 +39,6 @@ dev = [
     "ruff>=0.17.7,<0.18",
     "pyright>=1.1.414,<1.2",
     "pytest-qt>=4.5,<5",
-    "python-docx>=1.2,<2",
-    "python-pptx>=1.0.2,<2",
-    "openpyxl>=3.1.5,<4",
 ]
 
 [build-system]

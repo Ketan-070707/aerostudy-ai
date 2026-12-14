@@ -286,5 +286,16 @@
   "doctor.database_error": "illisible ({detail})",
   "doctor.log_tail": "Journal : {count} dernières lignes",
   "doctor.no_log": "aucun journal pour l'instant",
-  "doctor.saved": "Rapport enregistré dans {path}"
+  "doctor.saved": "Rapport enregistré dans {path}",
+  "import.rejected.unreadable": "« {name} » n'a pas pu être lu : le fichier est peut-être abîmé ou incomplet.",
+  "import.rejected.empty": "« {name} » est vide : il n'y a rien à importer.",
+  "import.rejected.too_large": "« {name} » pèse {size_mb} Mo, au-delà de la limite de {max_mb} Mo.",
+  "import.rejected.unsupported": "« {name} » : le format {extension} n'est pas pris en charge (PDF, Word, PowerPoint, Excel, texte, Markdown, PNG et JPG le sont).",
+  "import.rejected.type_mismatch": "« {name} » ne contient pas ce qu'annonce son extension {extension} : il n'a pas été importé, par prudence.",
+  "import.rejected.macros": "« {name} » peut contenir des macros : il est refusé, et aucune macro n'est jamais exécutée. Enregistre-le sans macros (.docx, .pptx, .xlsx).",
+  "import.rejected.legacy_office": "« {name} » est dans un ancien format Office : enregistre-le en .docx, .pptx ou .xlsx puis réimporte-le.",
+  "import.rejected.encrypted": "« {name} » est protégé par un mot de passe : enlève la protection puis réimporte-le.",
+  "import.rejected.archive_too_large": "« {name} » deviendrait beaucoup trop gros une fois décompressé : il est refusé par sécurité.",
+  "import.duplicate": "« {name} » est déjà dans ta bibliothèque (« {title} »).",
+  "import.failed": "L'import de « {name} » a échoué. Le détail est dans le journal."
 }

@@ -10,7 +10,7 @@ import aerostudy
 from aerostudy.core.errors import DatabaseNewerError, InvalidBackupError, MigrationError
 from aerostudy.database import migrate
 from aerostudy.database.service import DatabaseService
-from tests.database.conftest import BROKEN_0002, VALID_0002, AddRevision
+from tests.database.conftest import BROKEN_0002, HEAD, TEST_REVISION, VALID_0002, AddRevision
 
 
 @pytest.fixture
@@ -54,10 +54,10 @@ def test_existing_database_is_backed_up_before_migration(
     service.close()
     add_revision(VALID_0002)
     db = service.open()
-    assert migrate.current_revision(db.engine) == "0002"
+    assert migrate.current_revision(db.engine) == TEST_REVISION
     backup = service.last_migration_backup
     assert backup is not None
-    assert backup.reason == "pre-migration" and backup.tag == "0001_to_0002"
+    assert backup.reason == "pre-migration" and backup.tag == f"{HEAD}_to_{TEST_REVISION}"
     assert service.meta()["marker"] == "precious"
 
 
@@ -77,7 +77,7 @@ def test_failed_migration_keeps_data_and_backup(
 
     db = Database(service.database_file)
     try:
-        assert migrate.current_revision(db.engine) == "0001"
+        assert migrate.current_revision(db.engine) == HEAD
         assert "half_done" not in inspect(db.engine).get_table_names()
         with db.engine.connect() as conn:
             value = conn.execute(text("SELECT value FROM app_meta WHERE key='marker'")).scalar()
@@ -130,7 +130,7 @@ def test_restore_older_backup_is_migrated(
     add_revision(VALID_0002)
     service.open()
     service.restore(old.path)
-    assert migrate.current_revision(service.db.engine) == "0002"
+    assert migrate.current_revision(service.db.engine) == TEST_REVISION
     assert service.meta()["marker"] == "old schema"
 
 

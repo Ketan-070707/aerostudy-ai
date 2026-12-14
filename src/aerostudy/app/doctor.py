@@ -38,7 +38,17 @@ from aerostudy.documents.tesseract import find_tesseract
 REPORT_NAME: Final = "diagnostic.txt"
 LOG_TAIL_LINES: Final = 30
 # Imported by the application at start: if one fails, AeroStudy cannot open.
-REQUIRED_MODULES: Final = ("PySide6.QtWidgets", "PySide6.QtSvg", "sqlalchemy", "alembic")
+REQUIRED_MODULES: Final = (
+    "PySide6.QtWidgets",
+    "PySide6.QtSvg",
+    "sqlalchemy",
+    "alembic",
+    "pypdfium2",
+    "docx",
+    "pptx",
+    "openpyxl",
+    "PIL",
+)
 
 
 @dataclass(frozen=True)
