@@ -25,7 +25,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 |---|---|---|---|---|---|---|---|
 | T-007 | 1-A1 | SOC | `core.paths` : `%APPDATA%\AeroStudy`, `AEROSTUDY_DATA_DIR`, dossiers créés à la demande (repris de Noor, ADR-006) | P1 | Claude Code | terminé | Tests : surcharge, chemins avec espaces et accents |
 | T-008 | 1-A1 | SOC | `core.config` : configuration typée, persistante (JSON UTF-8), écriture atomique, copie gardée si fichier corrompu, réinitialisation par section | P1 | Claude Code | terminé | Tests : aller-retour, fichier corrompu, réinitialisation |
-| T-009 | 1-A1 | SOC | `core.logging` : rotation dans `logs\`, `crash.log` (exceptions Python, threads et messages Qt). Fait : fichier, rotation, `crash.log`, masquage des secrets, `log_qt_message`. Reste : brancher `qInstallMessageHandler` sur `log_qt_message` (lot B1), jamais de secret journalisé | P1 | Claude Code | en cours (Claude Code) | Tests : rotation, exception non rattrapée écrite dans `crash.log` |
+| T-009 | 1-A1 | SOC | `core.logging` : rotation dans `logs\`, `crash.log` (exceptions Python, threads et messages Qt). Fait : fichier, rotation, `crash.log`, masquage des secrets, `log_qt_message`. Branché sur `qInstallMessageHandler` au lot B1 ; jamais de secret journalisé | P1 | Claude Code | terminé | Tests : rotation, exception non rattrapée écrite dans `crash.log` |
 | T-010 | 1-A1 | SOC | Test d'architecture : sens des dépendances de `docs/ARCHITECTURE.md` §3 vérifié par analyse des imports | P1 | Claude Code | terminé | Test qui échoue si un moteur importe Qt ou `ai` |
 | T-011 | 1-A1 | SOC | `core.i18n` : `fr.json` / `en.json`, repli sur la clé, test des clés identiques et des paramètres `{nom}` cohérents | P1 | Claude Code | terminé | Test des clés fr/en |
 | T-012 | 1-A1 | SOC | `core.tasks` : service de tâches de fond (progression, annulation coopérative, erreurs remontées, pas de blocage du thread UI) | P1 | Claude Code | terminé | Tests : annulation < 1 s, erreur propagée, progression |
@@ -35,13 +35,13 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-016 | 1-A2 | SOC | Alembic : configuration embarquée, première migration (réglages, journal des sauvegardes) | P1 | Claude Code | terminé | Tests : base vide → tête ; montée depuis la révision précédente |
 | T-017 | 1-A2 | SECU | Sauvegarde automatique avant migration + sauvegardes régulières avec rotation + restauration | P1 | Claude Code | terminé | Tests : sauvegarde avant migration, rotation, restauration identique |
 | T-018 | 1-A1 | SOC | `app` : démarrage, assemblage des services, fermeture propre (tâches annulées, base fermée) | P1 | Claude Code | terminé | Test de démarrage / arrêt sans fenêtre |
-| T-019 | 1-B1 | SOC | Thème : jetons de `docs/design/README.md` → QSS clair et sombre, « suivre Windows », « Réduire les animations », changement sans redémarrage | P1 | Claude Code | à faire | Test pytest-qt du changement de thème ; captures |
-| T-020 | 1-B1 | SOC | Police Inter et icônes Lucide embarquées avec leurs fichiers de licence | P1 | Claude Code | à faire | Police chargée (test) ; licences dans `assets/` |
-| T-021 | 1-B1 | SOC | Fenêtre principale qui mémorise taille, position, écran et état de la barre latérale | P1 | Claude Code | à faire | Test : fermer / rouvrir restaure l'état |
-| T-022 | 1-B1 | SOC | Barre latérale rétractable animée (Ctrl+B), groupes §7.1, **seuls les écrans existants**, carte profil | P1 | Claude Code | à faire | Test pytest-qt du repli ; captures |
-| T-023 | 1-B1 | SOC | En-tête d'écran + badge d'état IA réel (vérification asynchrone d'Ollama) | P1 | Claude Code | à faire | Tests avec faux Ollama : actif, arrêté, sans modèle |
-| T-024 | 1-B1 | SOC | `scripts/screenshots.py` : chaque écran, clair et sombre, 1280×800 et 1920×1080, dans `screenshots/` | P1 | Claude Code | à faire | PNG produits et vérifiés à l'œil |
-| T-025 | 1-B1 | SOC | Premiers tests pytest-qt (fixture `qtbot`, mode offscreen en CI) | P1 | Claude Code | à faire | Tests verts en local et en CI |
+| T-019 | 1-B1 | SOC | Thème : jetons de `docs/design/README.md` → QSS clair et sombre, « suivre Windows », « Réduire les animations », changement sans redémarrage | P1 | Claude Code | terminé | Test pytest-qt du changement de thème ; captures |
+| T-020 | 1-B1 | SOC | Police Inter et icônes Lucide embarquées avec leurs fichiers de licence | P1 | Claude Code | terminé | Police chargée (test) ; licences dans `assets/` |
+| T-021 | 1-B1 | SOC | Fenêtre principale qui mémorise taille, position, écran et état de la barre latérale | P1 | Claude Code | terminé | Test : fermer / rouvrir restaure l'état |
+| T-022 | 1-B1 | SOC | Barre latérale rétractable animée (Ctrl+B), groupes §7.1, **seuls les écrans existants**, carte profil | P1 | Claude Code | terminé | Test pytest-qt du repli ; captures |
+| T-023 | 1-B1 | SOC | En-tête d'écran + badge d'état IA réel (vérification asynchrone d'Ollama) | P1 | Claude Code | terminé | Tests avec faux Ollama : actif, arrêté, sans modèle |
+| T-024 | 1-B1 | SOC | `scripts/screenshots.py` : chaque écran, clair et sombre, 1280×800 et 1920×1080, dans `screenshots/` | P1 | Claude Code | terminé | PNG produits et vérifiés à l'œil |
+| T-025 | 1-B1 | SOC | Premiers tests pytest-qt (fixture `qtbot`, mode offscreen en CI) | P1 | Claude Code | terminé | Tests verts en local et en CI |
 | T-026 | 1-B2 | SOC | Onglets de travail (Ctrl+T, Ctrl+W) | P2 | Claude Code | à faire | Tests pytest-qt |
 | T-027 | 1-B2 | SOC | Toasts et centre de notifications | P1 | Claude Code | à faire | Tests pytest-qt ; captures |
 | T-028 | 1-B2 | SOC | Palette Ctrl+K (écrans et réglages) | P1 | Claude Code | à faire | Test : recherche puis ouverture d'un écran |

@@ -114,3 +114,15 @@
   - première table : `app_meta` (date de création, versions qui ont ouvert la base), destinée à l'écran Diagnostic.
 - **Conséquences** : chaque nouvelle migration doit être testée depuis la révision précédente avec des données (`tests/database/`). Les tests d'échec utilisent une révision de test injectée dans une copie temporaire des migrations.
 - **Statut** : acceptée (lot A2 demandé par Ketan, 14/12/2026).
+
+## ADR-014 — Interface : ressources, état de la fenêtre, état de l'IA
+
+- **Contexte** : lot B1 (phase 1), premier lot avec interface.
+- **Décision** :
+  - les ressources livrées avec l'application (police, icônes, et plus tard les images) vivent dans `src/aerostudy/assets/` et non dans `assets/` à la racine : elles font ainsi partie du paquet installé (lecture par `importlib.resources`), comme les traductions. `assets/` à la racine reste pour les sources non livrées (icône SVG de l'installateur, lot D) ;
+  - seul `PySide6-Essentials` est installé (pas le méta-paquet `PySide6` ni Addons, ~40 Mo de moins) tant qu'aucun module d'Addons n'est nécessaire ;
+  - l'état de la fenêtre est gardé dans `window.ini` du dossier de données (`QSettings` au format INI), jamais dans le registre ;
+  - l'état de l'IA vient uniquement de `GET /api/tags` d'Ollama (liste des modèles, ne charge aucun modèle : compatible ADR-008), au démarrage puis toutes les 30 s, via le service de tâches de fond ; l'adresse est réglable (`ai.ollama_url`, défaut `http://127.0.0.1:11434`) ;
+  - le vert `success` du thème clair passe de `#18805A` à `#167A55` : l'ancien faisait 4,37:1 sur le fond du badge (`bg.elevated`), sous WCAG AA (trouvé par un test automatique de contraste) ;
+  - les tests d'interface tournent en plateforme `offscreen` avec un écran virtuel 2560×1440 (`tests/ui/offscreen.json`), passé en chemin **relatif** car Qt découpe les arguments de plateforme sur « : ».
+- **Statut** : acceptée (lot B1 demandé par Ketan, 14/12/2026).

@@ -27,6 +27,25 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `phase-1/ui-shell` — phase 1, lot B1
+
+Environnement : Windows 11 build 26300, Python 3.13.17 (`.venv` uv), PySide6-Essentials 6.12.1, pytest-qt 4.5.0. Ollama lancé (1 modèle installé) ; Noor **non** lancé pendant les mesures.
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed! |
+| Formatage | `uv run ruff format --check .` | OK |
+| Types | `uv run pyright` | 0 errors, 0 warnings, 0 informations (strict) |
+| Tests | `uv run pytest -q` | 219 passés, 0 échoué, 0 ignoré (~20 s) |
+| Python 3.12 | — | non exécuté (non installé ; prévu en CI) |
+| CI GitHub | — | non poussée |
+
+**Vérification visuelle** : `uv run python scripts/screenshots.py --ai-states` → 16 PNG (vue d'ensemble clair/sombre, 1280×800 et 1920×1080, barre dépliée et repliée ; badge actif / indisponible / sans modèle / modèle introuvable en clair et sombre). Comparés à la page 1 des maquettes : structure conforme (logo, « Espace étudiant », élément actif avec barre d'accent, carte profil en bas, titre « Bonjour », sous-titre avec la date, badge en haut à droite). Défauts trouvés puis corrigés : bouton de repli coupé quand la barre est repliée ; cadre de focus visible dès le démarrage ; vert « succès » du thème clair sous AA. Reste visible : grand espace vide sous les deux cartes (la vue d'ensemble n'a rien d'autre de réel à montrer avant les modules suivants).
+
+**Lancement natif** (plateforme `windows`, échelle 200 %, données dans un dossier temporaire, fermeture automatique après 4 s) : fenêtre nette, badge « IA locale active » correct.
+
+**Mesures** (Noor non lancé) : fenêtre affichée en 3,9 s puis 3,2 s (premier lancement après installation : 14,1 s, compilation des `.pyc`) ; mémoire au repos 176 Mo (working set), 125 Mo privés. À remesurer au lot D avec l'installation réelle.
+
 ### 14/12/2026 — Claude Code — branche `phase-1/database` — phase 1, lot A2
 
 Environnement : Windows 11 build 26300, Python 3.13.17 (`.venv` uv), SQLAlchemy 2.1.10, Alembic 1.20.1. Noor lancé pendant la session.

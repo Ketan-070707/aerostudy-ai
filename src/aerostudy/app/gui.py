@@ -1,0 +1,95 @@
+"""Graphical entry point: ``aerostudy`` (installed script) or ``python -m aerostudy``."""
+
+from __future__ import annotations
+
+import logging
+import sys
+from collections.abc import Sequence
+
+from PySide6.QtCore import QMessageLogContext, QtMsgType, qInstallMessageHandler
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from aerostudy.app import bootstrap
+from aerostudy.app.bootstrap import Services
+from aerostudy.core.config import ConfigStore
+from aerostudy.core.errors import AeroStudyError
+from aerostudy.core.i18n import Translator
+from aerostudy.core.logs import log_qt_message
+from aerostudy.core.paths import AppPaths
+from aerostudy.ui.ai_status import AiStatusWatcher, Checker, ollama_checker
+from aerostudy.ui.bridge import EventBridge
+from aerostudy.ui.context import UiContext
+from aerostudy.ui.main_window import MainWindow
+from aerostudy.ui.theme import ThemeManager
+
+_log = logging.getLogger(__name__)
+
+_QT_LEVELS = {
+    QtMsgType.QtDebugMsg: "debug",
+    QtMsgType.QtInfoMsg: "info",
+    QtMsgType.QtWarningMsg: "warning",
+    QtMsgType.QtCriticalMsg: "critical",
+    QtMsgType.QtFatalMsg: "fatal",
+}
+
+
+def install_qt_message_handler(services: Services) -> None:
+    """Send Qt's own messages to the AeroStudy log (and crash.log when critical)."""
+    crash_log = services.paths.crash_log
+
+    def handler(kind: QtMsgType, context: QMessageLogContext, message: str) -> None:
+        where = f"{context.file}:{context.line}" if context.file else ""
+        log_qt_message(crash_log, _QT_LEVELS.get(kind, "warning"), message, where)
+
+    qInstallMessageHandler(handler)
+
+
+def build_ui(
+    app: QApplication, services: Services, checker: Checker | None = None
+) -> tuple[UiContext, MainWindow]:
+    """Theme, AI watcher (not started) and main window (not shown). ``checker`` replaces the
+    real Ollama check in tests and screenshots."""
+    settings = services.config.settings
+    theme = ThemeManager(app, settings.appearance.theme)
+    theme.reduce_animations = settings.appearance.reduce_animations
+    checker = checker or ollama_checker(
+        lambda: services.config.settings.ai.ollama_url,
+        lambda: services.config.settings.ai.chat_model,
+    )
+    watcher = AiStatusWatcher(services.tasks, checker, services.translator.t("task.ai_status"))
+    ctx = UiContext(services, theme, watcher, EventBridge(services.events, app))
+    window = MainWindow(ctx)
+    return ctx, window
+
+
+def _show_start_error(error: AeroStudyError) -> None:
+    language = "fr"
+    try:
+        language = ConfigStore(AppPaths.from_environment().config_file).load().general.language
+    except Exception:  # noqa: BLE001 - the message must be shown even if the settings are broken
+        _log.debug("Settings unreadable while reporting a start error", exc_info=True)
+    tr = Translator(language)
+    QMessageBox.critical(None, tr.t("startup.failed_title"), tr.error_message(error))
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    app = QApplication(list(argv) if argv is not None else sys.argv)
+    app.setApplicationName("AeroStudy AI")
+    app.setOrganizationName("AeroStudy")
+    try:
+        services = bootstrap.start()
+    except AeroStudyError as error:
+        _show_start_error(error)
+        return 1
+    install_qt_message_handler(services)
+    try:
+        ctx, window = build_ui(app, services)
+        window.show()
+        ctx.ai.start()
+        code = app.exec()
+        ctx.ai.stop()
+        ctx.events.close()
+    finally:
+        qInstallMessageHandler(None)
+        services.shutdown()
+    return code

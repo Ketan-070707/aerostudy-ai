@@ -59,6 +59,7 @@ class AppearanceSettings:
 class AiSettings:
     """Local AI options. Defaults match Noor's loading options (ADR-008)."""
 
+    ollama_url: str = field(default="http://127.0.0.1:11434", metadata=_max_len(200))
     chat_model: str = field(default="", metadata=_max_len(200))
     embedding_model: str = field(default="", metadata=_max_len(200))
     num_thread: int = field(default=4, metadata=_bounds(1, 64))

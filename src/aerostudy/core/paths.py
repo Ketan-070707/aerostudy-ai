@@ -77,6 +77,10 @@ class AppPaths:
         return self.data_dir / "aerostudy.db"
 
     @property
+    def window_state_file(self) -> Path:
+        return self.data_dir / "window.ini"
+
+    @property
     def log_file(self) -> Path:
         return self.logs_dir / "aerostudy.log"
 

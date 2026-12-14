@@ -117,8 +117,8 @@ Environnement de développement géré par `uv` (ADR-010) : `.venv` local au pro
 - Tests : `uv run pytest -q`
 - Lint et formatage : `uv run ruff check .` puis `uv run ruff format --check .`
 - Types : `uv run pyright`
-- Lancer l'application : _à définir en phase 1_
-- Captures d'écran : `uv run python scripts/screenshots.py` (_à créer au lot B1_)
+- Lancer l'application : `uv run aerostudy` (ou `uv run python -m aerostudy`)
+- Captures d'écran : `uv run python scripts/screenshots.py` (ajouter `--ai-states` pour chaque état du badge IA)
 
 ## Rapport de fin de session
 
