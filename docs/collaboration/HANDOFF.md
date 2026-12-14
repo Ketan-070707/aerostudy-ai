@@ -9,7 +9,7 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-2/corpus` (non fusionnée, non poussée)
+- **Branche** : `phase-2/corpus`, fusionnée dans `main` (non poussée)
 - **Phase / lot** : phase 2, lot A (T-063, première moitié)
 
 ### Ce qui a été fait
