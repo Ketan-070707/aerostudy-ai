@@ -2,8 +2,8 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 1, lot B1 (Claude Code, fusionné dans `main`)
-- **Phase en cours** : 1 (socle) ; lots A1, A2 et B1 terminés, prochain : B2 (onglets, notifications, palette Ctrl+K, raccourcis)
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot B2 (Claude Code, branche `phase-1/ui-b2`, non fusionnée)
+- **Phase en cours** : 1 (socle) ; lots A1, A2, B1 et B2 terminés, prochain : C1 (Paramètres, Confidentialité, Diagnostic, premier démarrage)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
 
@@ -26,13 +26,15 @@ Lot A2 (fusionné dans `main`) : base SQLite en WAL, migrations Alembic tout-ou-
 
 Lot B1 (fusionné dans `main`) : thème depuis les jetons de design, police Inter et icônes Lucide embarquées, fenêtre qui mémorise son état, barre latérale (seuls les écrans existants), badge IA réel, vue d'ensemble minimale, messages Qt dans le journal, `scripts/screenshots.py`, tests pytest-qt (219 tests). Lancement natif vérifié sous Windows 11.
 
+Lot B2 (branche `phase-1/ui-b2`, non fusionnée) : palette Ctrl+K (écrans et commandes réelles), aide F1, toasts et centre de notifications (cloche dans l'en-tête), registre de raccourcis avec détection des conflits, composants réutilisables et galerie de développement, onglets prêts mais cachés (260 tests).
+
 ## État des modules
 
 États possibles : `non commencé` · `en cours` · `v1 terminée` (Définition de terminé respectée) · `v1 vérifiée` (testée par Ketan).
 
 | Code | Module | Phase prévue | État | Remarques |
 |---|---|---|---|---|
-| SOC | Socle de l'application | 1 | en cours | Lots A1, A2 et B1 faits (noyau, base, fenêtre et thème) ; B2, C1-C2, D restants |
+| SOC | Socle de l'application | 1 | en cours | Lots A1, A2, B1 et B2 faits (noyau, base, fenêtre, thème, palette, notifications) ; C1-C2, D restants |
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
 | INST | Installation | 1 → 7 | non commencé | |
 | BIB | Bibliothèque | 2 | non commencé | |

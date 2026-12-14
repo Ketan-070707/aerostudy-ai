@@ -47,18 +47,20 @@ def fold(text: str) -> str:
 
 
 def search(commands: Sequence[Command], query: str) -> list[Command]:
-    """Commands containing every word of ``query``; label-start matches first."""
+    """Commands containing every word of ``query`` (label or keywords). Ranking: more words
+    found in the label first, then labels starting with the first word, then list order."""
     words = fold(query).split()
     if not words:
         return list(commands)
-    found: list[tuple[int, int, Command]] = []
+    found: list[tuple[tuple[int, int, int], Command]] = []
     for order, command in enumerate(commands):
         label = fold(command.label)
         haystack = f"{label} {fold(command.keywords)}"
         if all(word in haystack for word in words):
-            rank = 0 if label.startswith(words[0]) else 1 if words[0] in label else 2
-            found.append((rank, order, command))
-    return [c for _rank, _order, c in sorted(found, key=lambda x: (x[0], x[1]))]
+            outside_label = sum(word not in label for word in words)
+            start = 0 if label.startswith(words[0]) else 1
+            found.append(((outside_label, start, order), command))
+    return [command for _rank, command in sorted(found, key=lambda x: x[0])]
 
 
 class CommandPalette(QDialog):

@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 
 from aerostudy.ai.status import AiState, AiStatus
 from aerostudy.core.tasks import TaskFinished, TaskState
-from aerostudy.ui.components import attach_context_menu, set_tone
+from aerostudy.ui.components import ai_badge_text, attach_context_menu, set_tone
 from aerostudy.ui.theme import Tokens, make_icon
 
 if TYPE_CHECKING:
@@ -123,9 +123,9 @@ class NotificationSources(QObject):
         if previous is None or previous is status.state or status.state is AiState.CHECKING:
             return  # first answer: the badge already says it
         if previous is AiState.ACTIVE:
-            self._center.notify(
-                "warning", self._ctx.t("notify.ai_lost"), self._ctx.t(f"ai.badge.{status.state}")
-            )
+            url = self._ctx.services.config.settings.ai.ollama_url
+            _text, _tone, explanation = ai_badge_text(self._ctx.services.translator, status, url)
+            self._center.notify("warning", self._ctx.t("notify.ai_lost"), explanation)
         elif status.state is AiState.ACTIVE:
             self._center.notify("success", self._ctx.t("notify.ai_back"))
 
@@ -146,7 +146,7 @@ class _NotificationRow(QFrame):
         set_tone(self.title, _LEVEL_TONES[item.level])
         when = QLabel(time_text)
         when.setObjectName("Caption")
-        top.addWidget(self.title, 1)
+        top.addWidget(self.title, 1, Qt.AlignmentFlag.AlignTop)
         top.addWidget(when, 0, Qt.AlignmentFlag.AlignTop)
         layout.addLayout(top)
         if item.message:
@@ -231,7 +231,9 @@ class ToastHost(QObject):
     def _layout(self) -> None:
         y = self._window.height() - 24
         for toast in reversed(self.toasts):
-            toast.adjustSize()
+            # Height from the real width, so wrapped messages leave no gap.
+            height = toast.heightForWidth(toast.width())
+            toast.resize(toast.width(), height if height > 0 else toast.sizeHint().height())
             y -= toast.height()
             toast.move(QPoint(self._window.width() - toast.width() - 24, y))
             y -= 8

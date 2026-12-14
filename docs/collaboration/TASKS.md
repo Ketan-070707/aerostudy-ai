@@ -42,11 +42,11 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-023 | 1-B1 | SOC | En-tête d'écran + badge d'état IA réel (vérification asynchrone d'Ollama) | P1 | Claude Code | terminé | Tests avec faux Ollama : actif, arrêté, sans modèle |
 | T-024 | 1-B1 | SOC | `scripts/screenshots.py` : chaque écran, clair et sombre, 1280×800 et 1920×1080, dans `screenshots/` | P1 | Claude Code | terminé | PNG produits et vérifiés à l'œil |
 | T-025 | 1-B1 | SOC | Premiers tests pytest-qt (fixture `qtbot`, mode offscreen en CI) | P1 | Claude Code | terminé | Tests verts en local et en CI |
-| T-026 | 1-B2 | SOC | Onglets de travail (Ctrl+T, Ctrl+W) | P2 | Claude Code | à faire | Tests pytest-qt |
-| T-027 | 1-B2 | SOC | Toasts et centre de notifications | P1 | Claude Code | à faire | Tests pytest-qt ; captures |
-| T-028 | 1-B2 | SOC | Palette Ctrl+K (écrans et réglages) | P1 | Claude Code | à faire | Test : recherche puis ouverture d'un écran |
-| T-029 | 1-B2 | SOC | Registre de raccourcis modifiables (§7.3), conflits détectés | P2 | Claude Code | à faire | Tests : modification persistante, conflit refusé |
-| T-030 | 1-B2 | SOC | Composants réutilisables documentés : carte, carte KPI, badge, barre de progression, champ, boutons, état vide, menus contextuels | P1 | Claude Code | à faire | Page de démonstration capturée en clair et sombre |
+| T-026 | 1-B2 | SOC | Onglets de travail (Ctrl+T, Ctrl+W). Fait : `ui/tabs.py` testé, **caché** (choix de Ketan) ; Ctrl+T/W réservés. Reste : l'afficher et brancher les raccourcis avec la bibliothèque (phase 2) | P2 | Claude Code | en cours (reste phase 2) | Tests pytest-qt |
+| T-027 | 1-B2 | SOC | Toasts et centre de notifications | P1 | Claude Code | terminé | Tests pytest-qt ; captures |
+| T-028 | 1-B2 | SOC | Palette Ctrl+K (écrans et réglages) | P1 | Claude Code | terminé | Test : recherche puis ouverture d'un écran |
+| T-029 | 1-B2 | SOC | Registre de raccourcis modifiables (§7.3), conflits détectés. Fait : `core/shortcuts.py` (persistance, conflits, F1). Reste : écran de modification (lot C1) | P2 | Claude Code | en cours (reste C1) | Tests : modification persistante, conflit refusé |
+| T-030 | 1-B2 | SOC | Composants réutilisables documentés : carte, carte KPI, badge, barre de progression, champ, boutons, état vide, menus contextuels | P1 | Claude Code | terminé | Page de démonstration capturée en clair et sombre |
 | T-031 | 1-C1 | DASH | Vue d'ensemble minimale et honnête : salutation, date, état des services, actions réellement disponibles, aucun chiffre sans données | P1 | Claude Code | à faire | Captures ; test : aucun KPI affiché sans données |
 | T-032 | 1-C1 | SOC | Paramètres : général, apparence, IA (modèle parmi ceux installés), confidentialité, données et sauvegardes, raccourcis ; réinitialisation par section | P1 | Claude Code | à faire | Tests de persistance ; captures |
 | T-033 | 1-C1 | SOC | Assistant de premier démarrage : langue, thème, prénom, année et filière, détection d'Ollama et de Tesseract | P1 | Claude Code | à faire | Test pytest-qt du parcours complet |

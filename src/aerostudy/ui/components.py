@@ -65,6 +65,7 @@ class Card(QWidget):
         self.body = QVBoxLayout(self)
         self.body.setContentsMargins(16, 16, 16, 16)
         self.body.setSpacing(8)
+        self.body.setAlignment(Qt.AlignmentFlag.AlignTop)  # content stays at the top
         self.title_label: QLabel | None = None
         if title:
             self.title_label = QLabel(title)
@@ -195,7 +196,6 @@ class EmptyState(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 32, 24, 32)
         layout.setSpacing(8)
-        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.icon_label = QLabel()
         self.icon_label.setPixmap(make_icon(icon, tokens.text_secondary, 32).pixmap(32, 32))
         self.icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -206,13 +206,16 @@ class EmptyState(QWidget):
         self.text_label.setObjectName("Secondary")
         self.text_label.setWordWrap(True)
         self.text_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addStretch(1)
+        # No alignment flag on the wrapped text: it keeps its full height (no clipping).
         for widget in (self.icon_label, self.title_label, self.text_label):
             layout.addWidget(widget)
         self.action_button: QPushButton | None = None
         if action is not None:
             self.action_button = primary_button(*action)
             layout.addSpacing(8)
-            layout.addWidget(self.action_button, 0, Qt.AlignmentFlag.AlignCenter)
+            layout.addWidget(self.action_button, 0, Qt.AlignmentFlag.AlignHCenter)
+        layout.addStretch(1)
 
 
 MenuEntry = tuple[str, Callable[[], None]] | None  # None = separator
