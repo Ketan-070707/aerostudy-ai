@@ -1,0 +1,43 @@
+# --- Secrets : ne jamais commiter ---
+.env
+.env.*
+*.key
+*.pem
+secrets/
+credentials*.json
+.claude/settings.local.json
+
+# --- Données utilisateur et fichiers locaux ---
+/data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+/local/
+/screenshots/
+/exports/
+/logs/
+*.log
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# --- Build / packaging (garder les fichiers .spec de PyInstaller) ---
+build/
+dist/
+
+# --- Éditeurs et système ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
