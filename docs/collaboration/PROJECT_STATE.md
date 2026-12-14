@@ -12,11 +12,11 @@
 Une première fenêtre s'ouvre (`uv run aerostudy`) : thème clair ou sombre, barre latérale repliable (Ctrl+B), badge qui dit vraiment si l'IA locale (Ollama) répond, vue d'ensemble minimale (salutation, date, état des services). Aucune fonctionnalité de révision encore.
 
 Ce qui existe et est vérifié (14/12/2026) :
-- dépôt Git initialisé sur `main` ; première version publique « en cours de développement » préparée le 14/12/2026 (README.md en anglais, README.fr.md, captures dans `docs/screenshots/`) ;
+- dépôt Git initialisé sur `main` ; première version « en cours de développement » publiée le 14/12/2026 sur https://github.com/Ketan-070707/aerostudy-ai (README.md en anglais, README.fr.md, captures dans `docs/screenshots/`) ;
 - décisions techniques validées par Ketan (`DECISIONS.md`, ADR-001 à ADR-012) : Python 3.13 compatible 3.12, licence MIT, cohabitation avec Noor dans Ollama ;
 - `docs/ARCHITECTURE.md`, `docs/THIRD_PARTY_LICENSES.md`, backlog T-001 à T-109 dans `TASKS.md` ;
 - squelette `src/aerostudy/` (18 sous-paquets vides et documentés), `tests/` en miroir, `pyproject.toml` (ruff, pyright strict, pytest), environnement `uv` ;
-- CI GitHub Actions écrite (`windows-latest`, Python 3.12 et 3.13) mais **jamais exécutée** (aucun push) ;
+- CI GitHub Actions (`windows-latest`, Python 3.12 et 3.13) **verte** depuis le 14/12/2026 (run 49386897289 : 282 réussis sur chaque version) ;
 - ruff, pyright et pytest passent en local sous Python 3.13.
 
 Lot A1 (fusionné dans `main`) : services du noyau utilisables par le code et testés (136 tests), **sans interface** :
