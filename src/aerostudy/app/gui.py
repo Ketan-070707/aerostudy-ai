@@ -19,7 +19,9 @@ from aerostudy.core.paths import AppPaths
 from aerostudy.ui.ai_status import AiStatusWatcher, Checker, ollama_checker
 from aerostudy.ui.bridge import EventBridge
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.first_run import FirstRunWizard
 from aerostudy.ui.main_window import MainWindow
+from aerostudy.ui.settings_controller import SettingsController
 from aerostudy.ui.theme import ThemeManager
 
 _log = logging.getLogger(__name__)
@@ -44,10 +46,10 @@ def install_qt_message_handler(services: Services) -> None:
     qInstallMessageHandler(handler)
 
 
-def build_ui(
+def build_context(
     app: QApplication, services: Services, checker: Checker | None = None
-) -> tuple[UiContext, MainWindow]:
-    """Theme, AI watcher (not started) and main window (not shown). ``checker`` replaces the
+) -> UiContext:
+    """Theme, AI watcher (not started) and settings controller. ``checker`` replaces the
     real Ollama check in tests and screenshots."""
     settings = services.config.settings
     theme = ThemeManager(app, settings.appearance.theme)
@@ -57,8 +59,29 @@ def build_ui(
         lambda: services.config.settings.ai.chat_model,
     )
     watcher = AiStatusWatcher(services.tasks, checker, services.translator.t("task.ai_status"))
-    ctx = UiContext(services, theme, watcher, EventBridge(services.events, app))
+    controller = SettingsController(services, theme, watcher, app)
+    return UiContext(services, theme, watcher, EventBridge(services.events, app), controller)
+
+
+def build_ui(
+    app: QApplication, services: Services, checker: Checker | None = None
+) -> tuple[UiContext, MainWindow]:
+    """Context and main window (not shown), without the first-run assistant."""
+    ctx = build_context(app, services, checker)
+    return ctx, MainWindow(ctx)
+
+
+def start_interface(
+    app: QApplication, services: Services, checker: Checker | None = None
+) -> tuple[UiContext, MainWindow]:
+    """What the user sees at start: the first-run assistant once, then the main window."""
+    ctx = build_context(app, services, checker)
+    ctx.ai.start()
+    if not services.config.settings.general.first_run_done:
+        # Before the main window: a language chosen here applies to the whole interface.
+        FirstRunWizard(ctx).exec()
     window = MainWindow(ctx)
+    window.show()
     return ctx, window
 
 
@@ -83,9 +106,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     install_qt_message_handler(services)
     try:
-        ctx, window = build_ui(app, services)
-        window.show()
-        ctx.ai.start()
+        ctx, _window = start_interface(app, services)  # the reference keeps the window alive
         code = app.exec()
         ctx.ai.stop()
         ctx.events.close()

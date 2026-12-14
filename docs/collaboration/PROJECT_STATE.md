@@ -2,8 +2,8 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 1, lot B2 (Claude Code, fusionné dans `main`)
-- **Phase en cours** : 1 (socle) ; lots A1, A2, B1 et B2 terminés, prochain : C1 (Paramètres, Confidentialité, Diagnostic, premier démarrage)
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot C1 (Claude Code, branche `phase-1/settings`, non fusionnée)
+- **Phase en cours** : 1 (socle) ; lots A1, A2, B1, B2 et C1 terminés, prochain : C2 (écran Confidentialité, export ZIP et suppression des données, Diagnostic)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
 
@@ -28,13 +28,15 @@ Lot B1 (fusionné dans `main`) : thème depuis les jetons de design, police Inte
 
 Lot B2 (fusionné dans `main`) : palette Ctrl+K (écrans et commandes réelles), aide F1, toasts et centre de notifications (cloche dans l'en-tête), registre de raccourcis avec détection des conflits, composants réutilisables et galerie de développement, onglets prêts mais cachés (260 tests).
 
+Lot C1 (branche `phase-1/settings`, non fusionnée) : écran Paramètres en bas de la barre latérale (Ctrl+,) avec six sections (général, apparence, IA locale avec modèles réellement installés, confidentialité, données et sauvegardes avec sauvegarde et restauration depuis l'interface, raccourcis modifiables), réinitialisation par section après confirmation ; assistant de premier démarrage (langue appliquée tout de suite, thème, profil, détection d'Ollama et de Tesseract, choix du modèle) ; vue d'ensemble avec des actions réelles qui n'apparaissent que si elles servent (282 tests). La langue changée dans Paramètres s'applique au prochain démarrage.
+
 ## État des modules
 
 États possibles : `non commencé` · `en cours` · `v1 terminée` (Définition de terminé respectée) · `v1 vérifiée` (testée par Ketan).
 
 | Code | Module | Phase prévue | État | Remarques |
 |---|---|---|---|---|
-| SOC | Socle de l'application | 1 | en cours | Lots A1, A2, B1 et B2 faits (noyau, base, fenêtre, thème, palette, notifications) ; C1-C2, D restants |
+| SOC | Socle de l'application | 1 | en cours | Lots A1, A2, B1, B2 et C1 faits (noyau, base, fenêtre, thème, palette, notifications, Paramètres, premier démarrage) ; C2, D restants |
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
 | INST | Installation | 1 → 7 | non commencé | |
 | BIB | Bibliothèque | 2 | non commencé | |

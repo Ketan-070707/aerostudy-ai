@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from aerostudy.ui.screens import ScreenSpec, screens_by_group
+from aerostudy.ui.screens import ScreenSpec, bottom_screens, screens_by_group
 from aerostudy.ui.theme import Tokens, make_icon
 
 if TYPE_CHECKING:
@@ -107,42 +107,63 @@ class Sidebar(QWidget):
                 self.buttons[spec.screen_id] = button
                 layout.addWidget(button)
         layout.addStretch(1)
+        for spec in bottom_screens():
+            button = NavButton(spec, ctx.t(spec.label_key))
+            button.clicked.connect(
+                lambda _checked=False, sid=spec.screen_id: self.screen_selected.emit(sid)
+            )
+            self._group.addButton(button)
+            self.buttons[spec.screen_id] = button
+            layout.addWidget(button)
+        layout.addSpacing(8)
 
         self.profile = self._build_profile()
         layout.addWidget(self.profile)
+        ctx.settings.changed.connect(self._on_settings_changed)
 
         self._update_texts()
         ctx.theme.changed.connect(self._on_theme)
         self._on_theme(ctx.theme.tokens)
 
     def _build_profile(self) -> QWidget:
-        general = self._ctx.services.config.settings.general
         card = QWidget()
         card.setObjectName("ProfileCard")
         card.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         row = QHBoxLayout(card)
         row.setContentsMargins(8, 8, 8, 8)
         row.setSpacing(8)
-        name = general.first_name or self._ctx.t("profile.incomplete")
-        self.avatar = QLabel(general.first_name[:1].upper() if general.first_name else "?")
+        self.avatar = QLabel()
         self.avatar.setObjectName("Avatar")
         self.avatar.setFixedSize(30, 30)
         self.avatar.setAlignment(Qt.AlignmentFlag.AlignCenter)
         texts = QVBoxLayout()
         texts.setSpacing(0)
-        self.profile_name = QLabel(name)
+        self.profile_name = QLabel()
         self.profile_name.setObjectName("ProfileName")
-        details = [d for d in (general.study_year, general.study_track) if d]
-        details.append(self._ctx.t("profile.local"))
-        self.profile_detail = QLabel(" · ".join(details))
+        self.profile_detail = QLabel()
         self.profile_detail.setObjectName("ProfileDetail")
         self.profile_detail.setToolTip(self._ctx.t("profile.local_tooltip"))
         texts.addWidget(self.profile_name)
         texts.addWidget(self.profile_detail)
         row.addWidget(self.avatar)
         row.addLayout(texts, 1)
-        card.setToolTip(f"{name} · {self.profile_detail.text()}")
+        self._profile_card = card
+        self.refresh_profile()
         return card
+
+    def _on_settings_changed(self, _old: object, _new: object) -> None:
+        self.refresh_profile()
+
+    def refresh_profile(self) -> None:
+        """Show the profile from the settings (first name, year, track): never invented."""
+        general = self._ctx.services.config.settings.general
+        name = general.first_name or self._ctx.t("profile.incomplete")
+        self.avatar.setText(general.first_name[:1].upper() if general.first_name else "?")
+        self.profile_name.setText(name)
+        details = [d for d in (general.study_year, general.study_track) if d]
+        details.append(self._ctx.t("profile.local"))
+        self.profile_detail.setText(" · ".join(details))
+        self._profile_card.setToolTip(f"{name} · {self.profile_detail.text()}")
 
     def _set_width(self, value: object) -> None:
         if isinstance(value, int | float):

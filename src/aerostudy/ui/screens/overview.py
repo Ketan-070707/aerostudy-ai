@@ -1,4 +1,5 @@
-"""Overview (minimal, phase 1): greeting, date, real state of the services, current scope.
+"""Overview (minimal, phase 1): greeting, date, real state of the services, actions that
+really exist now, current scope.
 
 No figure is displayed until real data exists (golden rule 1).
 """
@@ -7,11 +8,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QDate, QDateTime, QLocale, QTime
-from PySide6.QtWidgets import QGridLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtCore import QDate, QDateTime, QLocale, QTime, Signal
+from PySide6.QtWidgets import (
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
 
-from aerostudy.ai.status import AiStatus
-from aerostudy.ui.components import Card, ai_badge_text, set_tone
+from aerostudy.ai.status import AiState, AiStatus
+from aerostudy.core.config import Settings
+from aerostudy.ui.components import Card, ai_badge_text, secondary_button, set_tone
 
 if TYPE_CHECKING:
     from aerostudy.ui.context import UiContext
@@ -26,6 +36,9 @@ def long_date(language: str, date: QDate) -> str:
 
 
 class OverviewScreen(QWidget):
+    open_settings = Signal(str)  # section to show
+    open_palette = Signal()
+
     def __init__(self, ctx: UiContext) -> None:
         super().__init__()
         self._ctx = ctx
@@ -69,13 +82,41 @@ class OverviewScreen(QWidget):
         scope_text.setObjectName("Secondary")
         scope.body.addWidget(scope_text)
 
+        actions = Card(ctx.t("overview.actions.title"))
+        self.action_row = QHBoxLayout()
+        self.action_row.setSpacing(8)
+        self.profile_action = secondary_button(
+            ctx.t("overview.actions.profile"), lambda: self.open_settings.emit("general")
+        )
+        self.model_action = secondary_button(
+            ctx.t("overview.actions.model"), lambda: self.open_settings.emit("ai")
+        )
+        self.backups_action = secondary_button(
+            ctx.t("overview.actions.backups"), lambda: self.open_settings.emit("data")
+        )
+        self.palette_action = secondary_button("", self.open_palette.emit)
+        self.action_buttons: list[QPushButton] = [
+            self.profile_action,
+            self.model_action,
+            self.backups_action,
+            self.palette_action,
+        ]
+        for button in self.action_buttons:
+            self.action_row.addWidget(button)
+        self.action_row.addStretch(1)
+        actions.body.addLayout(self.action_row)
+
         layout.addWidget(services)
+        layout.addWidget(actions)
         layout.addWidget(scope)
         layout.addStretch(1)
 
+        self._ai_status = ctx.ai.status
         self.refresh_database()
         self.show_ai_status(ctx.ai.status)
         ctx.ai.status_changed.connect(self.show_ai_status)
+        ctx.settings.changed.connect(self._on_settings_changed)
+        ctx.settings.shortcuts_changed.connect(self._refresh_actions)
         # The start-up backup runs in the background: show it as soon as it is done.
         ctx.events.task_finished.connect(self._on_task_finished)
 
@@ -86,14 +127,36 @@ class OverviewScreen(QWidget):
             if general.first_name
             else self._ctx.t("overview.greeting_anonymous")
         )
-        date = long_date(general.language, QDate.currentDate())
+        date = long_date(self._ctx.services.translator.language, QDate.currentDate())
         return title, self._ctx.t("overview.subtitle", date=date)
 
     def show_ai_status(self, status: AiStatus) -> None:
+        self._ai_status = status
         url = self._ctx.services.config.settings.ai.ollama_url
         text, tone, tip = ai_badge_text(self._ctx.services.translator, status, url)
         self.ai_value.setText(f"{text}\n{tip}")
         set_tone(self.ai_value, tone if tone != "neutral" else "secondary")
+        self._refresh_actions()
+
+    def _on_settings_changed(self, _old: Settings, _new: Settings) -> None:
+        self._refresh_actions()
+
+    def _refresh_actions(self) -> None:
+        """Only what is useful now: no profile yet, or models installed but none chosen."""
+        settings = self._ctx.services.config.settings
+        status = self._ai_status
+        palette = self._ctx.services.shortcuts.sequence("palette")
+        self.palette_action.setText(
+            self._ctx.t("overview.actions.palette", shortcut=palette)
+            if palette
+            else self._ctx.t("overview.actions.palette_plain")
+        )
+        self.profile_action.setVisible(not settings.general.first_name)
+        self.model_action.setVisible(
+            status.state is not AiState.UNAVAILABLE
+            and bool(status.models)
+            and not settings.ai.chat_model
+        )
 
     def _on_task_finished(self, _event: object) -> None:
         self.refresh_database()
@@ -103,7 +166,7 @@ class OverviewScreen(QWidget):
         if latest is None:
             text = self._ctx.t("overview.database.no_backup")
         else:
-            language = self._ctx.services.config.settings.general.language
+            language = self._ctx.services.translator.language
             locale = LOCALES.get(language, QLocale(QLocale.Language.English))
             c = latest.created_at
             moment = QDateTime(QDate(c.year, c.month, c.day), QTime(c.hour, c.minute))

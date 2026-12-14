@@ -137,3 +137,15 @@
   - **notifications** : uniquement des événements réels (tâche échouée, avertissement de démarrage, perte ou retour de l'IA locale) ; les tâches de routine réussies restent silencieuses ; historique de session limité à 100 entrées, non enregistré sur disque ;
   - **palette Ctrl+K** : écrans existants et commandes réelles (thèmes, barre latérale, notifications, aide) ; recherche insensible à la casse et aux accents ; les réglages y entreront avec leur écran (lot C1).
 - **Statut** : acceptée (14/12/2026).
+
+## ADR-016 — Lot C1 : Paramètres, premier démarrage
+
+- **Contexte** : lot C1 (phase 1). Les réglages existent depuis A1 (`core/config.py`) mais n'avaient pas d'écran.
+- **Décision** :
+  - un seul point d'entrée pour modifier les réglages depuis l'interface, `ui/settings_controller.py` : il vérifie avec les mêmes règles que la lecture du fichier, enregistre tout de suite, applique ce qui peut l'être sans redémarrage (thème, animations, profil, IA) et prévient l'interface ; la palette (thèmes) passe aussi par lui, donc le thème choisi est gardé ;
+  - **langue** : appliquée au prochain démarrage quand elle est changée dans Paramètres (reconstruire toute l'interface à chaud n'apporte pas assez pour sa complexité) ; dans l'assistant de premier démarrage, elle s'applique tout de suite car la fenêtre principale n'est pas encore construite ;
+  - l'**assistant** s'affiche une seule fois, avant la fenêtre ; quelle que soit la façon de le fermer (« Plus tard », Échap, croix), ce qui a été saisi est gardé et il ne revient pas ; il ne télécharge ni n'installe rien ;
+  - seul un modèle **réellement installé** (liste `/api/tags`) peut être choisi ; un modèle choisi puis désinstallé reste affiché « n'est plus installé », jamais remplacé en silence ;
+  - **Paramètres** est placé en bas de la barre latérale (§7.1) ; Ctrl+1…9 ne visent que les écrans de navigation ;
+  - flèches des listes déroulantes et des compteurs : deux petits SVG dessinés pour le projet (`assets/ui/`), aux couleurs de chaque thème (pas de nouvelle icône téléchargée).
+- **Statut** : acceptée (14/12/2026).

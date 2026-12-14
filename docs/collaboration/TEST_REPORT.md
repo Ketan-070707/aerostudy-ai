@@ -27,6 +27,24 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `phase-1/settings` — phase 1, lot C1
+
+Environnement : Windows 11 build 26300, Python 3.13.17, PySide6-Essentials 6.12.1, pytest-qt 4.5.0.
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed! |
+| Formatage | `uv run ruff format --check .` | 126 files already formatted |
+| Types | `uv run pyright` | 0 errors, 0 warnings, 0 informations (strict) |
+| Tests | `uv run pytest -q` | 282 passés, 0 échoué, 0 ignoré (deux passages : 32,1 s et 34,8 s) |
+| Python 3.12 / CI | — | non exécutés |
+
+**Nouveaux tests** : Paramètres (raccourci Ctrl+,, profil enregistré et affiché, thème et animations appliqués et gardés, langue au prochain démarrage, modèles venant d'Ollama seulement, adresse invalide refusée, réinitialisation après confirmation, raccourci modifié / en conflit / réinitialisé, sauvegarde et restauration depuis l'interface), vue d'ensemble (aucun chiffre, actions seulement utiles), assistant (parcours complet, « Plus tard », Échap, changement de langue, sans Ollama, Tesseract trouvé, affiché une seule fois au démarrage), détection de Tesseract (PATH, dossier habituel, absent).
+
+**Vérification visuelle** : `uv run python scripts/screenshots.py` → 46 PNG, dont Paramètres (6 sections) et les 4 étapes de l'assistant, en clair et sombre. Défauts trouvés puis corrigés : liste des sections, listes déroulantes et compteurs sans style (illisibles en sombre) ; flèches natives avec cadres gris ; libellés de formulaire pas centrés sur leurs champs (Paramètres et assistant) ; champs désactivés plus visibles que les champs actifs en clair ; huit lignes « Aller à l'écran 2…9 » sans écran ; boutons étirés sur toute la largeur du formulaire.
+
+**Lancement natif** : `python -m aerostudy` avec un dossier de données neuf et temporaire : l'application reste ouverte 12 s, journal sans erreur (base créée, sauvegarde, IA active). L'assistant n'a pas été regardé à l'écran en natif (pas de computer use) : vérifié seulement en hors-écran. Noor tournait (processus Python de Noor détecté), Ollama aussi ; aucune mesure de performance n'a été faite dans ce lot.
+
 ### 14/12/2026 — Claude Code — branche `phase-1/ui-b2` — phase 1, lot B2
 
 Environnement : Windows 11 build 26300, Python 3.13.17, PySide6-Essentials 6.12.1, pytest-qt 4.5.0.

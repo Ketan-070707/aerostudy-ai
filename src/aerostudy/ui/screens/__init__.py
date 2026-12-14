@@ -14,8 +14,10 @@ from PySide6.QtWidgets import QWidget
 
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.screens.overview import OverviewScreen
+from aerostudy.ui.screens.settings import SettingsScreen
 
 GROUPS: Final = ("review", "labs", "organize")
+BOTTOM: Final = "bottom"  # shown at the bottom of the sidebar, above the profile (§7.1)
 
 
 class Screen(Protocol):
@@ -35,7 +37,14 @@ class ScreenSpec:
 
 SCREENS: Final[tuple[ScreenSpec, ...]] = (
     ScreenSpec("overview", "review", "screen.overview", "layout-dashboard", OverviewScreen),
+    ScreenSpec("settings", BOTTOM, "screen.settings", "settings", SettingsScreen),
 )
+# Ctrl+1..9 go to the navigation screens, in sidebar order; settings has its own shortcut.
+NAVIGATION: Final = tuple(s for s in SCREENS if s.group != BOTTOM)
+
+
+def bottom_screens() -> list[ScreenSpec]:
+    return [s for s in SCREENS if s.group == BOTTOM]
 
 
 def screens_by_group() -> list[tuple[str, list[ScreenSpec]]]:

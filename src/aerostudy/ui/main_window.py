@@ -25,7 +25,9 @@ from aerostudy.ui.notifications import (
     ToastHost,
 )
 from aerostudy.ui.palette import Command, CommandPalette, ShortcutHelp
-from aerostudy.ui.screens import SCREENS, Screen
+from aerostudy.ui.screens import NAVIGATION, SCREENS, Screen
+from aerostudy.ui.screens.overview import OverviewScreen
+from aerostudy.ui.screens.settings import SECTIONS, SettingsScreen
 from aerostudy.ui.sidebar import Sidebar
 
 if TYPE_CHECKING:
@@ -53,6 +55,8 @@ class MainWindow(QMainWindow):
         root.setSpacing(0)
         self.sidebar = Sidebar(ctx)
         root.addWidget(self.sidebar)
+        # Known before the screens are built: the settings screen shows the others as reserved.
+        ctx.settings.bound_actions = frozenset(self.handlers())
 
         content = QWidget()
         content.setObjectName("ContentArea")
@@ -74,6 +78,12 @@ class MainWindow(QMainWindow):
             self.stack.addWidget(widget)
 
         self.sidebar.screen_selected.connect(self.show_screen)
+        overview = self.screens["overview"]
+        assert isinstance(overview, OverviewScreen)
+        overview.open_settings.connect(self.open_settings)
+        overview.open_palette.connect(self.open_palette)
+        # The greeting uses the first name: refresh the header when the settings change.
+        ctx.settings.changed.connect(self._refresh_header)
         ctx.ai.status_changed.connect(self.show_ai_status)
 
         self.notifications = NotificationCenter(self)
@@ -84,6 +94,7 @@ class MainWindow(QMainWindow):
 
         self.shortcuts: dict[str, QShortcut] = {}
         self.bind_shortcuts()
+        ctx.settings.shortcuts_changed.connect(self.bind_shortcuts)
         self.command_palette: CommandPalette | None = None
         self.show_ai_status(ctx.ai.status)
 
@@ -109,14 +120,19 @@ class MainWindow(QMainWindow):
         screen: Screen = widget  # type: ignore[assignment] - every registered screen has it
         self.header.set_texts(*screen.header_texts())
 
+    def _refresh_header(self, _old: object, _new: object) -> None:
+        screen: Screen = self.stack.currentWidget()  # type: ignore[assignment]
+        self.header.set_texts(*screen.header_texts())
+
     def handlers(self) -> dict[str, Callable[[], object]]:
         """Shortcut actions that work now; the others stay reserved in the registry."""
         handlers: dict[str, Callable[[], object]] = {
             "palette": self.open_palette,
             "toggle_sidebar": self.sidebar.toggle,
             "help": self.show_shortcut_help,
+            "settings": partial(self.show_screen, "settings"),
         }
-        for number, spec in enumerate(SCREENS[:9], start=1):
+        for number, spec in enumerate(NAVIGATION[:9], start=1):
             handlers[f"screen_{number}"] = partial(self.show_screen, spec.screen_id)
         return handlers
 
@@ -143,7 +159,7 @@ class MainWindow(QMainWindow):
                 continue
             if action.action_id.startswith("screen_"):
                 number = int(action.action_id.removeprefix("screen_"))
-                spec = SCREENS[number - 1]
+                spec = NAVIGATION[number - 1]
                 label = self._ctx.t("shortcut.go_to", screen=self._ctx.t(spec.label_key))
             else:
                 label = self._ctx.t(action.label_key)
@@ -162,28 +178,48 @@ class MainWindow(QMainWindow):
                 t("palette.keywords.screen"),
                 seq(f"screen_{n}") if n <= 9 else "",
             )
-            for n, spec in enumerate(SCREENS, start=1)
+            for n, spec in enumerate(NAVIGATION, start=1)
         ]
-        theme = self._ctx.theme
+        commands.append(
+            Command(
+                "screen.settings",
+                t("shortcut.go_to", screen=t("screen.settings")),
+                partial(self.show_screen, "settings"),
+                "settings",
+                t("palette.keywords.settings"),
+                seq("settings"),
+            )
+        )
+        commands += [
+            Command(
+                f"settings.{section}",
+                t("palette.settings_section", section=t(f"settings.{section}")),
+                partial(self.open_settings, section),
+                "settings",
+                t("palette.keywords.settings"),
+            )
+            for section in SECTIONS
+        ]
+        save_theme = self._save_theme
         commands += [
             Command(
                 "theme.light",
                 t("palette.theme_light"),
-                partial(theme.apply, "light"),
+                partial(save_theme, "light"),
                 "sun",
                 t("palette.keywords.theme"),
             ),
             Command(
                 "theme.dark",
                 t("palette.theme_dark"),
-                partial(theme.apply, "dark"),
+                partial(save_theme, "dark"),
                 "moon",
                 t("palette.keywords.theme"),
             ),
             Command(
                 "theme.system",
                 t("palette.theme_system"),
-                partial(theme.apply, "system"),
+                partial(save_theme, "system"),
                 "monitor",
                 t("palette.keywords.theme"),
             ),
@@ -212,6 +248,17 @@ class MainWindow(QMainWindow):
             ),
         ]
         return commands
+
+    def _save_theme(self, theme: str) -> None:
+        """Theme chosen from the palette: applied and kept, like in the settings."""
+        self._ctx.settings.update_section("appearance", theme=theme)
+
+    def open_settings(self, section: str = "general") -> SettingsScreen:
+        screen = self.screens["settings"]
+        assert isinstance(screen, SettingsScreen)
+        screen.open_section(section)
+        self.show_screen("settings")
+        return screen
 
     def open_palette(self) -> CommandPalette:
         if self.command_palette is not None:
