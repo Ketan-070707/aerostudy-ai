@@ -53,3 +53,33 @@ class TaskCancelledError(AeroStudyError):
     """Raised inside a background task when cancellation was requested."""
 
     default_message_key = "task.cancelled"
+
+
+class DatabaseError(AeroStudyError):
+    """A database operation failed (the transaction was rolled back)."""
+
+    default_message_key = "error.database"
+
+
+class MigrationError(DatabaseError):
+    """A schema migration failed; the transaction was rolled back."""
+
+    default_message_key = "error.migration"
+
+
+class DatabaseNewerError(MigrationError):
+    """The database was created by a newer version of AeroStudy."""
+
+    default_message_key = "error.database_newer"
+
+
+class BackupError(AeroStudyError):
+    """A backup could not be created or restored."""
+
+    default_message_key = "error.backup"
+
+
+class InvalidBackupError(BackupError):
+    """The chosen file is not a valid AeroStudy backup."""
+
+    default_message_key = "error.backup_invalid"

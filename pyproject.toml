@@ -20,7 +20,10 @@ classifiers = [
 ]
 # Runtime dependencies are added phase by phase, after re-checking version and licence
 # (see docs/THIRD_PARTY_LICENSES.md and docs/collaboration/DECISIONS.md).
-dependencies = []
+dependencies = [
+    "alembic>=1.20.1,<2",
+    "sqlalchemy>=2.1.10,<2.2",
+]
 
 [dependency-groups]
 dev = [
