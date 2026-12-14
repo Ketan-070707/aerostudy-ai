@@ -9,7 +9,7 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-1/privacy-diagnostics` (à jour avec `main`, **non fusionnée**, non poussée)
+- **Branche** : `phase-1/privacy-diagnostics`, fusionnée dans `main` (non poussée)
 - **Phase / lot** : phase 1, lot C2 (T-034, T-035, T-036)
 
 ### Ce qui a été fait
@@ -26,7 +26,7 @@
 - Rien. La suppression n'a été exécutée que dans des dossiers de test, jamais sur le vrai `%APPDATA%\AeroStudy`.
 
 ### Prochaine étape
-- Fusion de `phase-1/privacy-diagnostics` dans `main` si Ketan l'accepte, puis lot D (fin de la phase 1).
+- Lot D (fin de la phase 1).
 - Regénérer `docs/screenshots/` si on veut montrer les nouvelles sections dans le README.
 
 ### Message pour Claude Code

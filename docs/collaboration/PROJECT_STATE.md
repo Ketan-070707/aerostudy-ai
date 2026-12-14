@@ -2,7 +2,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 1, lot C2 (Claude Code, branche `phase-1/privacy-diagnostics`, non fusionnée)
+- **Dernière mise à jour** : 14/12/2026 — phase 1, lot C2 (Claude Code, fusionné dans `main`)
 - **Phase en cours** : 1 (socle) ; lots A1, A2, B1, B2, C1 et C2 terminés, prochain : D (dernier lot de la phase 1, voir `TASKS.md`)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
@@ -30,7 +30,7 @@ Lot B2 (fusionné dans `main`) : palette Ctrl+K (écrans et commandes réelles),
 
 Lot C1 (fusionné dans `main`) : écran Paramètres en bas de la barre latérale (Ctrl+,) avec six sections (général, apparence, IA locale avec modèles réellement installés, confidentialité, données et sauvegardes avec sauvegarde et restauration depuis l'interface, raccourcis modifiables), réinitialisation par section après confirmation ; assistant de premier démarrage (langue appliquée tout de suite, thème, profil, détection d'Ollama et de Tesseract, choix du modèle) ; vue d'ensemble avec des actions réelles qui n'apparaissent que si elles servent (282 tests). La langue changée dans Paramètres s'applique au prochain démarrage.
 
-Lot C2 (branche `phase-1/privacy-diagnostics`, non fusionnée) : Paramètres > Confidentialité (ce qui est enregistré et où, ce qui est traité, ce qui peut sortir, alerte si Ollama n'est pas local), export ZIP de toutes les données (base copiée de façon cohérente), suppression complète (confirmation tapée, l'application se ferme puis efface son dossier de données), Paramètres > Diagnostic (mémoire et processeur réels, tailles par catégorie, services, versions, rapport copiable sans secrets). Sauvegardes désormais en un seul fichier (307 tests).
+Lot C2 (fusionné dans `main`) : Paramètres > Confidentialité (ce qui est enregistré et où, ce qui est traité, ce qui peut sortir, alerte si Ollama n'est pas local), export ZIP de toutes les données (base copiée de façon cohérente), suppression complète (confirmation tapée, l'application se ferme puis efface son dossier de données), Paramètres > Diagnostic (mémoire et processeur réels, tailles par catégorie, services, versions, rapport copiable sans secrets). Sauvegardes désormais en un seul fichier (307 tests).
 
 ## État des modules
 
