@@ -286,5 +286,16 @@
   "doctor.database_error": "unreadable ({detail})",
   "doctor.log_tail": "Log: last {count} lines",
   "doctor.no_log": "no log yet",
-  "doctor.saved": "Report saved in {path}"
+  "doctor.saved": "Report saved in {path}",
+  "import.rejected.unreadable": "\"{name}\" could not be read: the file may be damaged or incomplete.",
+  "import.rejected.empty": "\"{name}\" is empty: there is nothing to import.",
+  "import.rejected.too_large": "\"{name}\" is {size_mb} MB, above the {max_mb} MB limit.",
+  "import.rejected.unsupported": "\"{name}\": the {extension} format is not supported (PDF, Word, PowerPoint, Excel, text, Markdown, PNG and JPG are).",
+  "import.rejected.type_mismatch": "\"{name}\" does not contain what its {extension} extension says: it was not imported, to be safe.",
+  "import.rejected.macros": "\"{name}\" may contain macros: it is refused, and macros are never run. Save it without macros (.docx, .pptx, .xlsx).",
+  "import.rejected.legacy_office": "\"{name}\" uses an old Office format: save it as .docx, .pptx or .xlsx and import it again.",
+  "import.rejected.encrypted": "\"{name}\" is protected by a password: remove the protection and import it again.",
+  "import.rejected.archive_too_large": "\"{name}\" would become far too large once unzipped: it is refused for safety.",
+  "import.duplicate": "\"{name}\" is already in your library (\"{title}\").",
+  "import.failed": "Importing \"{name}\" failed. Details are in the log."
 }

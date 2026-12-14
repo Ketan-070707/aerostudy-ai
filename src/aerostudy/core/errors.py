@@ -95,3 +95,13 @@ class DataControlError(AeroStudyError):
     """Export or deletion of the user's data refused or failed."""
 
     default_message_key = "error.data_control"
+
+
+class DocumentRejectedError(AeroStudyError):
+    """A file cannot be imported (wrong type, too large, unsafe, unreadable…).
+
+    ``message_key`` says why, in words the student understands; ``params["name"]`` is the
+    file name.
+    """
+
+    default_message_key = "import.rejected.unreadable"

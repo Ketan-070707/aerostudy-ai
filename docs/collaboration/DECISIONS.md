@@ -187,3 +187,17 @@
   - les PDF sont dessinés par Qt (`QPdfWriter`, plateforme hors écran) avec Inter, et Cambria Math pour « ∧ » qu'Inter ne contient pas.
 - **Statut** : acceptée (14/12/2026).
 
+## ADR-020 — Lot 2-B1 : import sûr et extraction par unité
+
+- **Contexte** : phase 2, lot B, première moitié (T-048 à T-050), docs/SPEC.md §8.3. Lot B coupé en deux avec l'accord de Ketan : B1 (import, sécurité, texte) puis B2 (OCR, tableaux, chapitres, zones mathématiques, reprise).
+- **Décision** :
+  - nouvelles tables `documents` et `document_units` (migration 0002) ; une unité = une page PDF, une diapositive, une feuille, une section Word (titre + ce qui suit, le texte avant le premier titre forme une section sans titre) ou un fichier texte entier ; supprimer un document supprime ses unités (clé étrangère `ON DELETE CASCADE`) et sa copie ;
+  - l'original est seulement lu : il est copié dans `documents/.incoming/` pendant le calcul de l'empreinte SHA-256, puis renommé `documents/<sha256><ext>` ; la copie est donc exactement les octets mesurés ; l'extraction lit la copie ;
+  - même empreinte → doublon, rien n'est ajouté ; même nom (sans tenir compte de la casse ASCII) mais autre empreinte → nouvelle version liée à la précédente ;
+  - sécurité avant toute copie : type réel lu dans les premiers octets et qui doit correspondre à l'extension, fichiers vides refusés, taille maximale (200 Mo par défaut, dans `Limits`), archives Office bornées (10 000 entrées, 512 Mo décompressés déclarés ; `zipfile` ne rend jamais plus que la taille déclarée), fichiers à macros refusés (extension, `vbaProject.bin` ou type « macroEnabled »), anciens formats Office et fichiers protégés par mot de passe refusés avec une explication ; formules Excel jamais recalculées (`data_only`) ;
+  - lecteurs : pypdfium2 (PDF), python-docx, python-pptx, openpyxl (passés en dépendances d'exécution), Pillow pour vérifier les images ; tous importés à la demande ; `documents` n'importe pas Qt (test d'architecture) ;
+  - un PDF dont les pages ont moins de 20 caractères en moyenne, et toute image, est marqué « à passer à l'OCR » (`needs_ocr`) ;
+  - chaque fichier est indépendant (sa propre transaction) : un échec ou une annulation ne défait pas les fichiers déjà importés ; le rapport d'import se remplit au fur et à mesure.
+- **Limites connues** : PDFium perd parfois une espace entre deux caractères (« M_Δ =M_O ») ; la recherche du lot D devra en tenir compte. La taille maximale n'est pas encore réglable depuis l'interface (lot C).
+- **Statut** : acceptée (14/12/2026).
+

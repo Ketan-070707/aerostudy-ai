@@ -9,37 +9,41 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-2/corpus`, fusionnée dans `main` (non poussée)
-- **Phase / lot** : phase 2, lot A (T-063, première moitié)
+- **Branche** : `phase-2/import` (non fusionnée, non poussée)
+- **Phase / lot** : phase 2, lot B1 (T-048 à T-050, partie service)
 
 ### Ce qui a été fait
-- `scripts/make_corpus.py` génère un corpus **fictif** dans `tests/fixtures/corpus/` : CM de mécanique (6 pages), TD de statique avec corrigé (4 pages), cours piégé (injection en page 2), cours d'aéro en Word (sections), diaporama RDM, classeur ISA et matériaux, notes Markdown, fiche texte, scan simulé (PNG et PDF sans texte). Fichiers cassés dans `corpus_edge/`.
-- `tests/fixtures/rag_eval.json` (même script) : 37 questions avec document, unité et extrait attendus, 6 questions hors corpus. `tests/fixtures/README.md` décrit le tout.
-- `tests/rag/test_corpus.py` (45 tests) ; dépendances de développement python-docx, python-pptx, openpyxl. ADR-019.
+- Migration 0002 : tables `documents` et `document_units` (suppression en cascade).
+- `documents/checks.py` : type réel, taille, archives Office bornées, macros, anciens formats et fichiers protégés refusés.
+- `documents/extract.py` : une unité par page, diapositive, feuille, section Word ou fichier texte ; images et scans marqués pour l'OCR.
+- `documents/library.py` : copie intacte avec SHA-256, doublons, versions, dossiers récursifs, tâche de fond annulable, suppression.
+- pypdfium2 ajouté ; python-docx, python-pptx, openpyxl passés en dépendances d'exécution (`requirements.txt` à jour) ; diagnostic de l'installateur complété. ADR-020.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **372 réussis**.
+- ruff OK, pyright 0 erreur, pytest **455 réussis**.
 
 ### En cours / interrompu
-- Rien. Le rappel à 5 (fin de T-063) se mesurera quand l'import et la recherche existeront.
+- Rien. La taille maximale vit dans `Limits` (200 Mo) : à brancher sur les Paramètres avec l'écran (lot C).
 
 ### Prochaine étape
-- Lot 2-B : import des documents (extraction PDF, Word, PowerPoint, Excel, texte ; OCR du scan). Tesseract est installé (T-043 fait) mais **pas dans le PATH** : le chercher aussi dans `C:\Program Files\Tesseract-OCR`. Essai sur `scan_electronique.png` (`-l fra`, 0,6 s) : texte lisible, mais « · » lu « : » ou « - », « / » lu « Î », « I » lu « | » ; les questions `needs_ocr` du jeu d'évaluation demanderont une comparaison tolérante.
+- Lot 2-B2 : OCR (Tesseract hors PATH : `C:\Program Files\Tesseract-OCR`), tableaux (pdfplumber, à télécharger avec accord), chapitres, zones mathématiques, reprise d'un import interrompu.
 
 ### Message pour Claude Code
-- Lancer `scripts/make_corpus.py` **sans** forcer de plateforme Qt : il choisit lui-même « offscreen » et charge Cambria Math. Ne régénérer que si le contenu change (les octets bougent à chaque fois).
-- Lancer l'installateur dans un vrai terminal (outil terminal), jamais par l'outil PowerShell de l'app : `%LOCALAPPDATA%` y est redirigé.
+- Essai OCR fait sur `scan_electronique.png` (`-l fra`, 0,6 s) : « · » lu « : » ou « - », « / » lu « Î », « I » lu « | ». Comparer avec tolérance pour les questions `needs_ocr`.
+- PDFium perd parfois une espace (« M_Δ =M_O ») : les tests comparent sans espaces ; la recherche (lot D) devra normaliser.
+- `scripts/make_corpus.py` choisit seul la plateforme Qt « offscreen » et charge Cambria Math. Ne régénérer que si le contenu change.
 
 ### Message pour ChatGPT
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Optionnel : ouvrir les fichiers de `tests/fixtures/corpus/` pour juger s'ils ressemblent à de vrais cours.
+- Rien de visible dans l'application pour l'instant (l'écran Bibliothèque vient au lot C).
 
 ---
 
 ## Sessions précédentes (archive)
 
+- 14/12/2026 — Claude Code — phase 2, lot A : corpus fictif et jeu d'évaluation de 43 questions, fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — phase 1, lot D : installateur sans uv, démarrage, diagnostic, désinstallation, icône, fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — phase 1, lot C2 : Confidentialité, export ZIP, suppression complète, Diagnostic, fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — `main` : publication sur GitHub (README, captures, CI corrigée et verte).

@@ -27,6 +27,23 @@
 
 ## Historique
 
+### 14/12/2026 — Claude Code — branche `phase-2/import` — phase 2, lot B1
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed |
+| Formatage | `uv run ruff format --check .` | 152 fichiers déjà formatés |
+| Types | `uv run pyright` | 0 erreur, 0 avertissement |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **455 passés**, 0 échoué, 0 ignoré (73 s) |
+| Diagnostic | `uv run python -m aerostudy.app.doctor --check` | « AeroStudy AI: OK » (nouvelles bibliothèques comprises) |
+| CI GitHub | — | non poussée |
+
+**Vérification visuelle** : sans objet (aucune interface dans ce lot).
+
+**Mesures** : 50 fichiers mélangés (copies du corpus) importés en tâche de fond en 1,4 s (`test_fifty_files_in_the_background`, pytest, Noor arrêté) ; jamais sur le fil d'exécution appelant.
+
+**Remarques** : 86 nouveaux tests dans `tests/documents/` ; chaque extrait attendu de `rag_eval.json` (hors questions OCR) est retrouvé dans la bonne unité extraite des vrais fichiers. Les tests de migration ne supposent plus que `0001` est la dernière révision. Défauts trouvés par les tests et corrigés : openpyxl refusait la copie temporaire (extension `.part`), le message de refus citait le nom de la copie au lieu du fichier.
+
 ### 14/12/2026 — Claude Code — branche `phase-2/corpus` — phase 2, lot A
 
 | Vérification | Commande | Résultat réel |
