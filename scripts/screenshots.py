@@ -54,6 +54,7 @@ def main() -> int:
     from aerostudy.app.gui import build_ui
     from aerostudy.ui.first_run import PAGES, FirstRunWizard
     from aerostudy.ui.gallery import ComponentGallery
+    from aerostudy.ui.moodle_dialog import MoodleDialog
     from aerostudy.ui.screens import SCREENS
     from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.settings import SECTIONS
@@ -100,6 +101,11 @@ def main() -> int:
             window.notification_button.open_panel()
             saved.append(grab(f"notifications-empty-{theme}", window.notification_button.panel))
             window.notification_button.panel.close()
+            moodle = MoodleDialog(ctx, window)  # empty: no site, no key, no request
+            moodle.resize(600, 420)
+            moodle.show()
+            saved.append(grab(f"moodle-{theme}", moodle))
+            moodle.close()
             for section in SECTIONS[1:]:  # the first one is in the screen captures
                 screen = window.open_settings(section)
                 if section == "diagnostics":  # wait for the sizes measured in the background
