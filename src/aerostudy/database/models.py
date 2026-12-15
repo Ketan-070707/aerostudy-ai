@@ -104,3 +104,25 @@ class ImportQueueItem(Base):
     # 1 while the file is being imported: still 1 at the next start means the application
     # stopped abnormally on it, so it is not retried (a file must never crash it in a loop).
     started: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class PdfAnnotation(Base):
+    """A highlighted passage of a PDF page, with an optional note (lot 2-C2).
+
+    Stored here, never in the PDF: the original stays untouched. Rectangles are fractions of
+    the page (0 to 1, origin at the top left), so they fit any zoom.
+    """
+
+    __tablename__ = "pdf_annotations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    page: Mapped[int] = mapped_column(Integer)  # from 0
+    rects: Mapped[str] = mapped_column(Text)  # JSON [[x0, y0, x1, y1], ...]
+    quote: Mapped[str] = mapped_column(Text, default="")  # text under the highlight
+    note: Mapped[str] = mapped_column(Text, default="")
+    color: Mapped[str] = mapped_column(String(16), default="yellow")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

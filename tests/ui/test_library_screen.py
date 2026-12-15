@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDropEvent
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QMessageBox
 from pytestqt.qtbot import QtBot
 
@@ -17,6 +18,7 @@ from aerostudy.ui.screens.overview import OverviewScreen
 from tests.ui.conftest import Ui
 
 CORPUS = Path(__file__).resolve().parents[1] / "fixtures" / "corpus"
+PREVIEW_PAGE_WIDTH = 900  # pixels: wide enough for the rendered page
 
 
 def screen_of(ui: Ui) -> LibraryScreen:
@@ -188,7 +190,8 @@ def test_previews(ui: Ui, qtbot: QtBot) -> None:
 
     screen.select_document(by_name["cm_mecanique_solide.pdf"])
     assert preview.stack.currentWidget() is preview.image_scroll
-    assert preview.image.pixmap() is not None and not preview.image.pixmap().isNull()
+    pixmap = preview.image.pixmap()
+    assert pixmap is not None and not pixmap.isNull()
     assert preview.page_label.text().startswith("Page 1 sur ")
     preview.next_button.click()
     assert preview.page_label.text().startswith("Page 2 sur ")
@@ -335,3 +338,111 @@ def test_markdown_preview_never_interprets_html(ui: Ui, tmp_path: Path) -> None:
     while block.isValid():
         assert not block.blockFormat().hasProperty(QTextFormat.Property.BackgroundImageUrl)
         block = block.next()
+
+
+def test_highlight_by_dragging_on_a_pdf_page(ui: Ui, qtbot: QtBot) -> None:
+    from PySide6.QtCore import QPoint
+
+    screen = screen_of(ui)
+    import_and_wait(screen, qtbot, [CORPUS / "cm_mecanique_solide.pdf"])
+    preview = screen.preview
+    assert preview.highlight_button.isVisibleTo(preview)
+    assert screen.annotations.empty.isVisibleTo(screen.annotations)
+    view = preview.image
+    view.resize(PREVIEW_PAGE_WIDTH, view.height())
+    page = view.page_rect()
+    assert page.width() > 0
+
+    # Without highlight mode, dragging does nothing.
+    start = QPoint(page.left() + int(0.05 * page.width()), int(0.05 * page.height()))
+    end = QPoint(page.left() + int(0.9 * page.width()), int(0.12 * page.height()))
+    QTest.mousePress(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    QTest.mouseMove(view, end)
+    QTest.mouseRelease(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, end)
+    document_id = screen.current_document or 0
+    assert ui.services.library.annotations(document_id) == []
+
+    preview.highlight_button.click()
+    assert preview.highlight_button.isChecked()
+    QTest.mousePress(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    QTest.mouseMove(view, end)
+    QTest.mouseRelease(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, end)
+    items = ui.services.library.annotations(document_id)
+    assert len(items) == 1 and items[0].quote.startswith("Mécanique du solide")
+    assert screen.annotations.list.count() == 1
+    assert "p. 1" in screen.annotations.list.item(0).text()
+
+    # A tiny drag is a slip, not an area.
+    QTest.mousePress(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    QTest.mouseRelease(
+        view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start + QPoint(2, 2)
+    )
+    assert len(ui.services.library.annotations(document_id)) == 1
+
+    # Out of highlight mode, a click on the highlight opens it in the Annotations tab.
+    preview.highlight_button.click()
+    rect = view.to_page(items[0].rects[0]).center().toPoint()
+    QTest.mouseClick(view, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, rect)
+    assert screen.tabs.currentWidget() is screen.annotations
+    assert screen.annotations.current is not None
+    assert screen.annotations.current.id == items[0].id
+
+
+def test_annotation_note_and_deletion(
+    ui: Ui, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    screen = screen_of(ui)
+    import_and_wait(screen, qtbot, [CORPUS / "cm_mecanique_solide.pdf"])
+    document_id = screen.current_document or 0
+    annotation_id = screen.add_highlight(0, (0.05, 0.05, 0.9, 0.12))
+    assert annotation_id is not None
+    panel = screen.annotations
+    panel.note.setPlainText("  Définition à connaître  ")
+    panel.save_button.click()
+    assert ui.services.library.annotations(document_id)[0].note == "Définition à connaître"
+    assert "Définition à connaître" in panel.list.item(0).text()
+
+    screen.tabs.setCurrentWidget(panel)
+    panel.go_button.click()
+    assert screen.tabs.currentWidget() is screen.preview
+    assert screen.preview.image.selected_id == annotation_id
+
+    answers = [QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Yes]
+
+    def question(*_args: object, **_kwargs: object) -> QMessageBox.StandardButton:
+        return answers.pop(0)
+
+    monkeypatch.setattr("aerostudy.ui.screens.library.QMessageBox.question", question)
+    panel.delete_button.click()
+    assert len(ui.services.library.annotations(document_id)) == 1
+    panel.delete_button.click()
+    assert ui.services.library.annotations(document_id) == []
+    assert panel.empty.isVisibleTo(panel)
+
+
+def test_only_pdfs_can_be_highlighted(ui: Ui, qtbot: QtBot) -> None:
+    screen = screen_of(ui)
+    import_and_wait(screen, qtbot, [CORPUS / "notes_vecteurs.md"])
+    assert not screen.preview.highlight_button.isVisibleTo(screen.preview)
+    assert screen.annotations.empty.text() == (
+        "Les annotations sont disponibles pour les PDF uniquement."
+    )
+
+
+def test_failed_highlight_is_explained(
+    ui: Ui, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    screen = screen_of(ui)
+    import_and_wait(screen, qtbot, [CORPUS / "cm_mecanique_solide.pdf"])
+    shown: list[str] = []
+
+    def warning(_parent: object, _title: str, text: str) -> None:
+        shown.append(text)
+
+    def broken(*_args: object) -> None:
+        raise OSError("disk")
+
+    monkeypatch.setattr("aerostudy.ui.screens.library.QMessageBox.warning", warning)
+    monkeypatch.setattr("aerostudy.ui.screens.library.select_text", broken)
+    assert screen.add_highlight(0, (0.1, 0.1, 0.2, 0.2)) is None
+    assert shown and "journal" in shown[0]

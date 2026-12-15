@@ -384,5 +384,18 @@
   "settings.import_max": "Taille maximale d'un fichier importé",
   "settings.import_max_tip": "Un fichier plus gros est refusé à l'import (protection contre les fichiers piégés ou démesurés).",
   "settings.mb_suffix": " Mo",
-  "library.preview.image_removed": "[image non affichée]"
+  "library.preview.image_removed": "[image non affichée]",
+  "library.tab.annotations": "Annotations",
+  "library.highlight": "Surligner",
+  "library.highlight_tip": "Trace un cadre sur la page pour surligner le texte qu'il contient. Le PDF d'origine n'est jamais modifié.",
+  "library.annotation.empty": "Aucun passage surligné. Dans l'aperçu, clique sur « Surligner » puis trace un cadre sur la page.",
+  "library.annotation.only_pdf": "Les annotations sont disponibles pour les PDF uniquement.",
+  "library.annotation.item": "p. {page} · {quote}",
+  "library.annotation.area": "Zone sans texte (page scannée ou image)",
+  "library.annotation.note_placeholder": "Ta note sur ce passage…",
+  "library.annotation.save_note": "Enregistrer la note",
+  "library.annotation.go_to": "Voir dans la page",
+  "library.annotation.delete": "Supprimer",
+  "library.annotation.delete_confirm": "Supprimer ce surlignage et sa note ?",
+  "library.annotation.failed": "Impossible de surligner cette zone. Le détail est dans le journal."
 }

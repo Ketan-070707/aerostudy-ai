@@ -384,5 +384,18 @@
   "settings.import_max": "Largest file imported",
   "settings.import_max_tip": "A larger file is refused at import (protection against booby-trapped or oversized files).",
   "settings.mb_suffix": " MB",
-  "library.preview.image_removed": "[picture not shown]"
+  "library.preview.image_removed": "[picture not shown]",
+  "library.tab.annotations": "Annotations",
+  "library.highlight": "Highlight",
+  "library.highlight_tip": "Draw a box on the page to highlight the text inside it. The original PDF is never changed.",
+  "library.annotation.empty": "No highlighted passage. In the preview, click “Highlight” and draw a box on the page.",
+  "library.annotation.only_pdf": "Annotations are available for PDF files only.",
+  "library.annotation.item": "p. {page} · {quote}",
+  "library.annotation.area": "Area without text (scanned page or picture)",
+  "library.annotation.note_placeholder": "Your note on this passage…",
+  "library.annotation.save_note": "Save note",
+  "library.annotation.go_to": "Show in the page",
+  "library.annotation.delete": "Delete",
+  "library.annotation.delete_confirm": "Delete this highlight and its note?",
+  "library.annotation.failed": "Could not highlight this area. Details are in the log."
 }

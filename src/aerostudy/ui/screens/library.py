@@ -22,7 +22,10 @@ from PySide6.QtCore import (
     QDate,
     QModelIndex,
     QPersistentModelIndex,
+    QPoint,
+    QPointF,
     QRect,
+    QRectF,
     QSize,
     Qt,
     QTimer,
@@ -37,7 +40,9 @@ from PySide6.QtGui import (
     QFontMetrics,
     QIcon,
     QImageReader,
+    QMouseEvent,
     QPainter,
+    QPaintEvent,
     QPixmap,
     QResizeEvent,
     QTextCharFormat,
@@ -61,6 +66,7 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSplitter,
     QStackedWidget,
     QStyle,
@@ -77,6 +83,7 @@ from aerostudy.core.config import Settings
 from aerostudy.core.tasks import FINAL_STATES, TaskHandle, TaskState
 from aerostudy.documents.classify import DocType
 from aerostudy.documents.library import (
+    AnnotationInfo,
     DocumentInfo,
     DocumentStatus,
     ImportReport,
@@ -85,7 +92,7 @@ from aerostudy.documents.library import (
     UnitInfo,
 )
 from aerostudy.documents.ocr import LOW_CONFIDENCE
-from aerostudy.documents.preview import pdf_page_count, render_pdf_page_png
+from aerostudy.documents.preview import Rect, pdf_page_count, render_pdf_page_png, select_text
 from aerostudy.ui.components import (
     Card,
     EmptyState,
@@ -311,14 +318,271 @@ class SafeTextBrowser(QTextBrowser):
         self.setDocument(document)
 
 
-class PreviewPane(QWidget):
-    """Shows the stored copy: PDF pages, picture, text or Markdown, or the extracted text."""
+HIGHLIGHT: Final = "#FFE680"  # highlighter yellow, drawn over a white page in any theme
+HIGHLIGHT_SELECTED: Final = "#FFC94D"
 
-    open_external = Signal()
+
+class PageView(QWidget):
+    """A page or a picture, with the highlights of the page drawn over it.
+
+    In highlight mode, dragging the mouse draws the area to highlight; otherwise a click
+    on a highlight selects it.
+    """
+
+    area_selected = Signal(object)  # Rect: fractions of the page, origin at the top left
+    annotation_clicked = Signal(int)
+
+    MIN_DRAG: Final = 6  # pixels: a smaller drag is a click, not an area
 
     def __init__(self, ctx: UiContext) -> None:
         super().__init__()
         self._ctx = ctx
+        self._pixmap: QPixmap | None = None
+        self._highlights: list[tuple[int, tuple[Rect, ...]]] = []
+        self.selected_id: int | None = None
+        self._selecting = False
+        self._origin: QPoint | None = None
+        self._current: QPoint | None = None
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+    def setPixmap(self, pixmap: QPixmap) -> None:  # noqa: N802 - same name as QLabel
+        self._pixmap = pixmap
+        self.setFixedHeight(max(1, pixmap.height()))
+        self.update()
+
+    def pixmap(self) -> QPixmap | None:
+        return self._pixmap
+
+    def clear(self) -> None:
+        self._pixmap = None
+        self._highlights = []
+        self.update()
+
+    def set_highlights(self, highlights: list[tuple[int, tuple[Rect, ...]]]) -> None:
+        self._highlights = highlights
+        self.update()
+
+    def set_selecting(self, on: bool) -> None:
+        self._selecting = on
+        self._origin = self._current = None
+        cursor = Qt.CursorShape.CrossCursor if on else Qt.CursorShape.ArrowCursor
+        self.setCursor(cursor)
+        self.update()
+
+    def page_rect(self) -> QRect:
+        if self._pixmap is None:
+            return QRect()
+        left = max(0, (self.width() - self._pixmap.width()) // 2)
+        return QRect(left, 0, self._pixmap.width(), self._pixmap.height())
+
+    def to_page(self, rect: Rect) -> QRectF:
+        page = self.page_rect()
+        x0, y0, x1, y1 = rect
+        return QRectF(
+            page.left() + x0 * page.width(),
+            page.top() + y0 * page.height(),
+            (x1 - x0) * page.width(),
+            (y1 - y0) * page.height(),
+        )
+
+    def to_fractions(self, a: QPoint, b: QPoint) -> Rect:
+        page = self.page_rect()
+        width, height = max(1, page.width()), max(1, page.height())
+
+        def fx(x: int) -> float:
+            return min(max((x - page.left()) / width, 0.0), 1.0)
+
+        def fy(y: int) -> float:
+            return min(max((y - page.top()) / height, 0.0), 1.0)
+
+        return (
+            min(fx(a.x()), fx(b.x())),
+            min(fy(a.y()), fy(b.y())),
+            max(fx(a.x()), fx(b.x())),
+            max(fy(a.y()), fy(b.y())),
+        )
+
+    def annotation_at(self, point: QPoint) -> int | None:
+        for annotation_id, rects in reversed(self._highlights):
+            if any(self.to_page(r).contains(QPointF(point)) for r in rects):
+                return annotation_id
+        return None
+
+    def paintEvent(self, event: QPaintEvent) -> None:  # noqa: N802
+        super().paintEvent(event)
+        if self._pixmap is None:
+            return
+        tokens = self._ctx.theme.tokens
+        painter = QPainter(self)
+        page = self.page_rect()
+        painter.drawPixmap(page.topLeft(), self._pixmap)
+        painter.setPen(Qt.PenStyle.NoPen)
+        # Like a highlighter on paper: multiplied, so the text under it stays as dark. The
+        # page is always rendered on white, whatever the theme.
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Multiply)
+        for annotation_id, rects in self._highlights:
+            selected = annotation_id == self.selected_id
+            painter.setBrush(QColor(HIGHLIGHT_SELECTED if selected else HIGHLIGHT))
+            for rect in rects:
+                painter.drawRect(self.to_page(rect))
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+        if self._origin is not None and self._current is not None:
+            fill = QColor(tokens.accent)
+            fill.setAlpha(40)
+            painter.setBrush(fill)
+            painter.setPen(QColor(tokens.accent))
+            painter.drawRect(QRect(self._origin, self._current).normalized())
+        painter.end()
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        point = event.position().toPoint()
+        if self._pixmap is None or not self.page_rect().contains(point):
+            return super().mousePressEvent(event)
+        if self._selecting:
+            self._origin = self._current = point
+        else:
+            found = self.annotation_at(point)
+            if found is not None:
+                self.annotation_clicked.emit(found)
+        event.accept()
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        if self._origin is not None:
+            self._current = event.position().toPoint()
+            self.update()
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        if self._origin is None:
+            return super().mouseReleaseEvent(event)
+        end = event.position().toPoint()
+        origin, self._origin, self._current = self._origin, None, None
+        self.update()
+        drag = end - origin
+        if abs(drag.x()) >= self.MIN_DRAG or abs(drag.y()) >= self.MIN_DRAG:
+            self.area_selected.emit(self.to_fractions(origin, end))
+
+
+class AnnotationsPanel(QWidget):
+    """The highlighted passages of the document and their notes."""
+
+    go_to = Signal(object)  # AnnotationInfo
+    save_note = Signal(int, str)
+    delete_requested = Signal(int)
+
+    def __init__(self, ctx: UiContext) -> None:
+        super().__init__()
+        self._ctx = ctx
+        t = ctx.t
+        self._items: list[AnnotationInfo] = []
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 8, 0, 0)
+        layout.setSpacing(8)
+        self.empty = QLabel()
+        self.empty.setObjectName("Secondary")
+        self.empty.setWordWrap(True)
+        layout.addWidget(self.empty)
+        self.list = QListWidget()
+        self.list.setObjectName("BackupList")
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.list.setTextElideMode(Qt.TextElideMode.ElideRight)
+        self.list.currentRowChanged.connect(self._on_row)
+        layout.addWidget(self.list, 1)
+        self.quote = QLabel()
+        self.quote.setObjectName("Caption")
+        self.quote.setWordWrap(True)
+        self.quote.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addWidget(self.quote)
+        self.note = QPlainTextEdit()
+        self.note.setObjectName("PreviewText")
+        self.note.setPlaceholderText(t("library.annotation.note_placeholder"))
+        self.note.setMaximumHeight(110)
+        layout.addWidget(self.note)
+        buttons = QHBoxLayout()
+        self.save_button = primary_button(t("library.annotation.save_note"), self._save)
+        self.go_button = secondary_button(t("library.annotation.go_to"), self._go)
+        self.delete_button = QPushButton(t("library.annotation.delete"))
+        self.delete_button.setObjectName("DangerButton")
+        self.delete_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.delete_button.clicked.connect(self._delete)
+        buttons.addWidget(self.save_button)
+        buttons.addWidget(self.go_button)
+        buttons.addStretch(1)
+        buttons.addWidget(self.delete_button)
+        layout.addLayout(buttons)
+        self.show_annotations([], pdf=False)
+
+    @property
+    def current(self) -> AnnotationInfo | None:
+        row = self.list.currentRow()
+        return self._items[row] if 0 <= row < len(self._items) else None
+
+    def show_annotations(self, items: list[AnnotationInfo], pdf: bool) -> None:
+        t = self._ctx.t
+        keep = self.current.id if self.current is not None else None
+        self._items = items
+        self.list.blockSignals(True)
+        self.list.clear()
+        for item in items:
+            quote = _short(item.quote) or t("library.annotation.area")
+            text = t("library.annotation.item", page=item.page + 1, quote=quote)
+            if item.note:
+                text += " — " + _short(item.note, 60)
+            self.list.addItem(text)
+        self.list.blockSignals(False)
+        self.empty.setText(
+            t("library.annotation.empty") if pdf else t("library.annotation.only_pdf")
+        )
+        self.empty.setVisible(not items)
+        self.list.setVisible(bool(items))
+        self.select(keep)
+
+    def select(self, annotation_id: int | None) -> None:
+        row = next((i for i, a in enumerate(self._items) if a.id == annotation_id), -1)
+        if row < 0 and self._items:
+            row = 0
+        self.list.setCurrentRow(row)
+        self._on_row(row)
+
+    def _on_row(self, _row: int) -> None:
+        current = self.current
+        for widget in (self.quote, self.note, self.save_button, self.go_button):
+            widget.setVisible(current is not None)
+        self.delete_button.setVisible(current is not None)
+        if current is None:
+            return
+        self.quote.setText(
+            "« " + current.quote + " »" if current.quote else self._ctx.t("library.annotation.area")
+        )
+        self.note.setPlainText(current.note)
+
+    def _save(self) -> None:
+        if self.current is not None:
+            self.save_note.emit(self.current.id, self.note.toPlainText())
+
+    def _go(self) -> None:
+        if self.current is not None:
+            self.go_to.emit(self.current)
+
+    def _delete(self) -> None:
+        if self.current is not None:
+            self.delete_requested.emit(self.current.id)
+
+
+def _short(text: str, limit: int = 80) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+class PreviewPane(QWidget):
+    """Shows the stored copy: PDF pages, picture, text or Markdown, or the extracted text."""
+
+    open_external = Signal()
+    highlight_requested = Signal(int, object)  # page (from 0), Rect
+
+    def __init__(self, ctx: UiContext) -> None:
+        super().__init__()
+        self._ctx = ctx
+        self._annotations: list[AnnotationInfo] = []
         self._pdf: Path | None = None
         self._page = 0
         self._pages = 0
@@ -347,14 +611,20 @@ class PreviewPane(QWidget):
         nav.addWidget(self.page_label)
         nav.addWidget(self.next_button)
         nav.addStretch(1)
+        self.highlight_button = secondary_button(ctx.t("library.highlight"), lambda: None)
+        self.highlight_button.setCheckable(True)
+        self.highlight_button.setToolTip(ctx.t("library.highlight_tip"))
+        self.icons.set(self.highlight_button, "highlighter")
+        self.highlight_button.toggled.connect(self._on_highlight_toggled)
+        nav.addWidget(self.highlight_button)
         self.nav = QWidget()
         self.nav.setLayout(nav)
         nav.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.nav)
 
         self.stack = QStackedWidget()
-        self.image = QLabel()
-        self.image.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+        self.image = PageView(ctx)
+        self.image.area_selected.connect(self._on_area_selected)
         self.image_scroll = QScrollArea()
         self.image_scroll.setWidgetResizable(True)
         self.image_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -377,6 +647,8 @@ class PreviewPane(QWidget):
     def show_document(self, document: DocumentInfo, stored: Path, units: list[UnitInfo]) -> None:
         t = self._ctx.t
         self._pdf = None
+        self.image.clear()
+        self.highlight_button.setChecked(False)
         self.nav.setVisible(False)
         self.external_button.setVisible(document.file_kind in OFFICE_KINDS)
         self.note.setText(self._note(document, units))
@@ -386,7 +658,9 @@ class PreviewPane(QWidget):
             if kind == "pdf":
                 self._pdf = stored
                 self._pages = pdf_page_count(stored)
-                self.nav.setVisible(self._pages > 1)
+                self.nav.setVisible(True)
+                for widget in (self.previous_button, self.page_label, self.next_button):
+                    widget.setVisible(self._pages > 1)
                 self.show_page(0)
             elif kind in {"png", "jpeg"}:
                 self._show_picture(stored)
@@ -421,6 +695,24 @@ class PreviewPane(QWidget):
             text += " " + t("library.preview.ocr_partial")
         return text
 
+    @property
+    def current_page(self) -> int:
+        return self._page
+
+    def _on_highlight_toggled(self, on: bool) -> None:
+        self.image.set_selecting(on)
+
+    def _on_area_selected(self, area: Rect) -> None:
+        self.highlight_requested.emit(self._page, area)
+
+    def set_annotations(self, annotations: list[AnnotationInfo]) -> None:
+        self._annotations = annotations
+        self._show_highlights()
+
+    def _show_highlights(self) -> None:
+        shown = [(a.id, a.rects) for a in self._annotations if a.page == self._page]
+        self.image.set_highlights(shown if self._pdf is not None else [])
+
     def refresh_page(self) -> None:
         if self._pdf is not None:
             self.show_page(self._page)
@@ -429,6 +721,7 @@ class PreviewPane(QWidget):
         if self._pdf is None or not 0 <= page < max(1, self._pages):
             return
         self._page = page
+        self._show_highlights()
         data = render_pdf_page_png(self._pdf, page, PREVIEW_WIDTH)
         pixmap = QPixmap()
         pixmap.loadFromData(data, "PNG")
@@ -746,6 +1039,12 @@ class LibraryScreen(QWidget):
         self.tabs = QTabWidget()
         self.preview = PreviewPane(ctx)
         self.preview.open_external.connect(self.open_external)
+        self.preview.highlight_requested.connect(self.add_highlight)
+        self.preview.image.annotation_clicked.connect(self.show_annotation)
+        self.annotations = AnnotationsPanel(ctx)
+        self.annotations.go_to.connect(self._go_to_annotation)
+        self.annotations.save_note.connect(self._save_note)
+        self.annotations.delete_requested.connect(self._delete_annotation)
         self.metadata = MetadataForm(ctx)
         self.metadata.saved.connect(self._on_saved)
         self.versions = QListWidget()
@@ -753,6 +1052,7 @@ class LibraryScreen(QWidget):
         self.versions.itemActivated.connect(self._on_version)
         self.versions.itemClicked.connect(self._on_version)
         self.tabs.addTab(self.preview, t("library.tab.preview"))
+        self.tabs.addTab(self.annotations, t("library.tab.annotations"))
         self.tabs.addTab(self.metadata, t("library.tab.info"))
         self.tabs.addTab(self.versions, t("library.tab.versions"))
         self.detail.body.addWidget(self.tabs, 1)
@@ -932,6 +1232,7 @@ class LibraryScreen(QWidget):
         units = self._library.units(document.id)
         stored = self._library.stored_path(document.id)
         self.preview.show_document(document, stored, units)
+        self._load_annotations()
         chapters = [u.chapter for u in units if u.chapter]
         subjects = [s for s, _ in self._subjects()]
         self.metadata.show_document(document, subjects, chapters)
@@ -948,6 +1249,63 @@ class LibraryScreen(QWidget):
     @property
     def current_document(self) -> int | None:
         return self._current
+
+    # ------------------------------------------------------------------ annotations
+
+    def _load_annotations(self, select: int | None = None) -> None:
+        document = self._library.document(self._current) if self._current is not None else None
+        is_pdf = document is not None and document.file_kind == "pdf"
+        items = self._library.annotations(document.id) if is_pdf and document else []
+        self.preview.set_annotations(items)
+        self.annotations.show_annotations(items, pdf=is_pdf)
+        if select is not None:
+            self.annotations.select(select)
+            self.preview.image.selected_id = select
+            self.preview.image.update()
+
+    def add_highlight(self, page: int, area: Rect) -> int | None:
+        """Highlight what lies under ``area`` on ``page`` of the current PDF."""
+        if self._current is None:
+            return None
+        try:
+            stored = self._library.stored_path(self._current)
+            selection = select_text(stored, page, area)
+            annotation_id = self._library.add_annotation(self._current, page, selection)
+        except (OSError, ValueError, KeyError, RuntimeError):
+            _log.exception("Could not highlight page %d of document %s", page, self._current)
+            QMessageBox.warning(
+                self, self._ctx.t("screen.library"), self._ctx.t("library.annotation.failed")
+            )
+            return None
+        self._load_annotations(select=annotation_id)
+        return annotation_id
+
+    def show_annotation(self, annotation_id: int) -> None:
+        self._load_annotations(select=annotation_id)
+        self.tabs.setCurrentWidget(self.annotations)
+
+    def _go_to_annotation(self, annotation: AnnotationInfo) -> None:
+        self.tabs.setCurrentWidget(self.preview)
+        self.preview.show_page(annotation.page)
+        self.preview.image.selected_id = annotation.id
+        self.preview.image.update()
+
+    def _save_note(self, annotation_id: int, note: str) -> None:
+        self._library.update_annotation_note(annotation_id, note)
+        self._load_annotations(select=annotation_id)
+
+    def _delete_annotation(self, annotation_id: int) -> None:
+        answer = QMessageBox.question(
+            self,
+            self._ctx.t("library.annotation.delete"),
+            self._ctx.t("library.annotation.delete_confirm"),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        self._library.delete_annotation(annotation_id)
+        self._load_annotations()
 
     # ------------------------------------------------------------------ actions
 

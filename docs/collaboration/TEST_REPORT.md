@@ -27,6 +27,24 @@
 
 ## Historique
 
+### 15/12/2026 — Claude Code — branche `phase-2/pdf-annotations` — phase 2, lot C2
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | aucune erreur |
+| Formatage | `uv run ruff format --check .` | 166 fichiers déjà formatés |
+| Types | `uv run pyright` | 0 erreur, 0 avertissement |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **536 passés**, 0 échoué, 0 ignoré (3 min 00 s) |
+| CI GitHub | — | non poussée |
+
+**Vérification visuelle** : `uv run python scripts/screenshots.py` (88 captures), clair et sombre, 1280×800 et 1920×1080 ; nouvelles captures `library-pdf-*` (passages surlignés) et `library-annotations-*`. Défauts trouvés et corrigés : surlignage brun foncé qui assombrissait le texte en thème clair (remplacé par un jaune multiplié), cadre coupant une ligne qui ne prenait que la moitié des mots (« Bras de lev ») (lignes prises en entier), barre de défilement horizontale blanche sous la liste des annotations (retirée, texte abrégé).
+
+**Mesures** : texte sous un cadre d'une demi-page du CM de mécanique : 38 ms en moyenne sur 20 essais (Noor arrêté, Ollama lancé mais inactif).
+
+**Remarques** : 7 tests ajoutés dans `tests/documents/test_annotations.py` (citation et rectangles, plusieurs lignes, zone sans texte, stockage hors du PDF vérifié par empreinte, erreurs, suppression en cascade, longueurs limitées) et 4 dans `tests/ui/test_library_screen.py` (glisser à la souris avec et sans le mode Surligner, petit glisser ignoré, clic sur un surlignage, note, « Voir dans la page », suppression confirmée, PDF seulement, échec expliqué). La migration 0005 est couverte par les tests de migration existants (pas à pas et modèles identiques aux migrations).
+
+---
+
 ### 15/12/2026 — Claude Code — branche `phase-2/library-screen` — phase 2, lot C
 
 | Vérification | Commande | Résultat réel |

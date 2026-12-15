@@ -235,5 +235,19 @@
   - taille maximale d'un fichier importé réglable dans Paramètres > Données (1 à 2048 Mo, 200 par défaut), appliquée tout de suite ;
   - documents récents (5) sur la Vue d'ensemble, un clic ouvre le document dans la Bibliothèque ;
   - 12 icônes dessinées pour le projet (même style de trait que Lucide, pas de téléchargement).
-- **Limites connues** : pas encore d'annotations (C2) ni de recherche dans le texte (D) ; l'aperçu Office n'est pas fidèle (texte extrait) ; le classement par règles peut se tromper, d'où la validation.
+- **Limites connues** : pas encore de recherche dans le texte (D) ; les annotations sont arrivées au lot C2 (ADR-023) ; l'aperçu Office n'est pas fidèle (texte extrait) ; le classement par règles peut se tromper, d'où la validation.
+- **Statut** : acceptée (15/12/2026).
+
+## ADR-023 — Lot 2-C2 : annotations et surlignage des PDF
+
+- **Contexte** : phase 2, lot C2 (T-055), docs/SPEC.md §8.3. Surligner un passage d'un cours et y attacher une note.
+- **Décision** :
+  - **stockage en base, jamais dans le PDF** (table `pdf_annotations`, migration 0005, suppression en cascade avec le document) : l'original reste intact et vérifiable par son empreinte, et aucune bibliothèque d'écriture PDF n'est ajoutée ;
+  - rectangles enregistrés en **fractions de la page** (0 à 1, origine en haut à gauche) : ils restent justes quelle que soit la largeur d'affichage ;
+  - sélection par **cadre tracé à la souris** en mode « Surligner » (un glisser de moins de 6 px est ignoré) ; le texte est retrouvé par pypdfium2 (boîte de chaque caractère) : une ligne est prise si son milieu est dans le cadre, puis les caractères dont le milieu est dans la largeur du cadre ; un rectangle par ligne, dans l'ordre de lecture ;
+  - zone sans texte (scan, image) : la zone elle-même est surlignée, sans citation, et l'interface le dit (« Zone sans texte ») ;
+  - dessin façon surligneur (jaune multiplié sur la page, toujours rendue sur fond blanc) : le texte reste aussi lisible en clair qu'en sombre ;
+  - citation limitée à 4000 caractères, note à 10 000 ; suppression d'une annotation après confirmation ;
+  - PDF seulement : les autres formats affichent « Les annotations sont disponibles pour les PDF uniquement ».
+- **Limites connues** : pas de sélection caractère par caractère ni de surlignage multicolore ; une annotation appartient à une version du document (une nouvelle version importée ne reprend pas les annotations de l'ancienne) ; pas encore d'export des annotations ni de recherche dans les notes (lot D).
 - **Statut** : acceptée (15/12/2026).
