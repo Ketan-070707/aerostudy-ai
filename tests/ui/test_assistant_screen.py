@@ -157,3 +157,34 @@ def test_delete_conversation(
     screen.delete_conversation()
     assert screen.history.count() == 1 and screen.messages == []
     assert screen.assistant.conversations() == []
+
+
+def test_finished_answer_draws_its_formulas(ui: Ui, qtbot: QtBot) -> None:
+    from aerostudy.ui.math_view import math_available
+
+    if not math_available():
+        pytest.skip("QtWebEngine not installed")
+    ui.services.ollama = FakeProvider(chunks=[r"Le moment vaut $M = F \cdot d$ [1]."])
+    assert ui.ctx.settings.update_section("ai", chat_model="qwen3.5:4b")
+    screen = ready(ui, qtbot)
+    ask_and_wait(screen, qtbot, "Comment calculer le moment d'une force ?")
+    answer = screen.messages[-1]
+    assert answer.math is not None and not answer.body.isVisibleTo(answer)
+    assert answer.math.toPlainText() == r"Le moment vaut $M = F \cdot d$ [1]."
+    qtbot.waitUntil(lambda: answer.math is not None and answer.math.rendered, timeout=20_000)
+    assert len(answer.chip_buttons) == 1  # the sources stay under the formulas
+    ui.ctx.theme.apply("light")  # redrawn in the new colours, without error
+    qtbot.waitUntil(lambda: answer.math is not None and answer.math.rendered, timeout=20_000)
+
+
+def test_formulas_fall_back_to_text(ui: Ui, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    from aerostudy.ui import math_view
+
+    monkeypatch.setattr(math_view, "_available", False)
+    ui.services.ollama = FakeProvider(chunks=[r"Le moment vaut $M = F d$ [1]."])
+    assert ui.ctx.settings.update_section("ai", chat_model="qwen3.5:4b")
+    screen = ready(ui, qtbot)
+    ask_and_wait(screen, qtbot, "Comment calculer le moment d'une force ?")
+    answer = screen.messages[-1]
+    assert answer.math is None and answer.body.isVisibleTo(answer)
+    assert answer.body.toPlainText() == "Le moment vaut $M = F d$ [1]."

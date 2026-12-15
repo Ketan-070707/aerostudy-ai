@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 
 import pytest
+from PySide6.QtCore import QCoreApplication, Qt
 
 # Qt tests never open real windows; set before any QApplication exists. The virtual screen is
 # 2560x1440 (Qt's offscreen default is 800x800, smaller than the window's minimum size).
@@ -20,6 +21,10 @@ if os.environ.get("QT_QPA_PLATFORM", "offscreen") == "offscreen":
         os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={_relative}"
     except ValueError:  # config on another drive than the working directory
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
+
+
+# Like the application: the formula view (QtWebEngine) needs this before any QApplication.
+QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
 
 
 @pytest.fixture(autouse=True)

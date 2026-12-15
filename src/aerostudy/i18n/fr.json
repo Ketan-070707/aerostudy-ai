@@ -506,6 +506,6 @@
   "assistant.source": "[{n}] {title} · {where}",
   "assistant.source_gone": "Ce document n'est plus dans ta bibliothèque.",
   "assistant.details": "{model} · {seconds} s",
-  "assistant.limits": "Tout reste sur ton ordinateur (Ollama). Les calculs ne sont pas vérifiés par l'assistant : contrôle-les. Formules affichées en LaTeX brut pour l'instant.",
+  "assistant.limits": "Tout reste sur ton ordinateur (Ollama). Les calculs ne sont pas vérifiés par l'assistant : contrôle-les. Les formules sont dessinées une fois la réponse finie.",
   "task.assistant": "Réponse de l'assistant"
 }

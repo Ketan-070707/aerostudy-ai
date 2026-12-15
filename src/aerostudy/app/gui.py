@@ -7,7 +7,13 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from PySide6.QtCore import QMessageLogContext, QtMsgType, qInstallMessageHandler
+from PySide6.QtCore import (
+    QCoreApplication,
+    QMessageLogContext,
+    Qt,
+    QtMsgType,
+    qInstallMessageHandler,
+)
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -130,6 +136,8 @@ def app_icon() -> QIcon:
 
 def main(argv: Sequence[str] | None = None) -> int:
     set_windows_app_id()
+    # The formula view (QtWebEngine, loaded on demand) needs this before the application.
+    QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     app = QApplication(list(argv) if argv is not None else sys.argv)
     app.setApplicationName("AeroStudy AI")
     app.setOrganizationName("AeroStudy")
