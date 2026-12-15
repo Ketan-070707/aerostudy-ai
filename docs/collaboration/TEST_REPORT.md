@@ -27,6 +27,14 @@
 
 ## Historique
 
+### 15/12/2026 (soir) — Claude Code — branche `phase-2/assistant-check` — question de la phase 2
+
+- Commande : `$env:PYTHONIOENCODING='utf-8'; uv run python scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode detailed --question "Explique-moi comment calculer le moment d'une force"` (nouvelle option `--question`). **Noor arrêté.** Corpus fictif importé dans un dossier de données temporaire, par le service de l'assistant (le même code que l'écran), pas par des clics dans l'interface.
+- Réponse : définition avec formule en LaTeX ($\mathbf{M}_O = \overrightarrow{OA} \wedge \mathbf{F}$), unité, méthode en trois étapes, exemple numérique du cours (OA = (2 ; 1 ; 0) m, F = (0 ; 3 ; 4) N, M = (4 ; −8 ; 6) N·m, norme 10,77 N·m), moment par rapport à un axe ($M_z$ = 6 N·m) et cas où il est nul.
+- Citations : [1] `cm_mecanique_solide.pdf` page 2, [2] page 4 ; **toutes exactes** (vérifié dans `scripts/make_corpus.py` : l'exemple est page 2, le moment par rapport à un axe page 4) ; aucune référence inventée.
+- Calcul recontrôlé par un calcul indépendant (produit vectoriel en Python) : (4, −8, 6), norme 10,77 : juste. L'application, elle, ne vérifie pas encore les calculs (phase 3).
+- Temps : premier mot après **44,0 s** (première question de la course : le chargement du modèle, environ 12 s mesurées au lot E, est compris), réponse complète en **132,7 s** (mode détaillé, jusqu'à 700 jetons) ; 909 jetons lus. Mémoire du modèle : **3,15 Go** (`/api/ps`).
+
 ### 15/12/2026 (soir) — Claude Code — branche `phase-2/assistant` — T-112 (attente du premier mot)
 
 - Commande : `scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode quick --max-passages N` (43 questions, **Noor arrêté**, 4 threads, contexte 4096).

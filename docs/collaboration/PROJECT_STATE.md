@@ -91,4 +91,6 @@ Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (grou
 
 - 15/12/2026 (soir) — assistant après T-112 (3 passages + rappel de citation) : page attendue citée 37/37, 4/6 questions hors cours arrêtées avant le modèle, piège sans effet ; premier mot après 18,0 s, réponse en 27,6 s (médianes). **Noor arrêté.**
 
+- 15/12/2026 (soir) — question de la phase « Explique-moi comment calculer le moment d'une force » (mode détaillé) : formule LaTeX, méthode, exemple numérique, citations page 2 et page 4 exactes ; premier mot 44,0 s (chargement du modèle compris), réponse 132,7 s, modèle 3,15 Go. **Noor arrêté.**
+
 Chaque mesure est datée, précise si Noor tournait, et est décrite dans `TEST_REPORT.md` ou `docs/PERFORMANCE.md`.
