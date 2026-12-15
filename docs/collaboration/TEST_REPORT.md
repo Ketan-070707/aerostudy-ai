@@ -27,6 +27,10 @@
 
 ## Historique
 
+### 16/12/2026 — Claude Code — branche `fix/moodle-key` — correctifs de sécurité Moodle
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` → **710 réussis** (707 + 3 : adresse de fichier malformée ignorée, erreur inattendue sans la clé, clé enregistrée jamais envoyée à une autre adresse). ruff et pyright propres.
+
 ### 16/12/2026 — Claude Code — branche `phase-2/moodle` — T-114 import Moodle
 
 - `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` → **707 réussis** après correction de la règle d'architecture (avant : 706 réussis, 1 échec `test_architecture[integrations]`, corrigé par ADR-028). `ruff check`, `ruff format --check` (208 fichiers), `pyright` : propres.
