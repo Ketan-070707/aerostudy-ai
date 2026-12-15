@@ -177,3 +177,38 @@ class SearchVector(Base):
     model: Mapped[str] = mapped_column(String(200), index=True)
     dimensions: Mapped[int] = mapped_column(Integer)
     vector: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class Conversation(Base):
+    """A conversation with the course assistant (lot 2-F), with its scope and mode."""
+
+    __tablename__ = "conversations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    scope_kind: Mapped[str] = mapped_column(String(16), default="all")  # all, subject, document
+    scope_value: Mapped[str] = mapped_column(String(300), default="")  # subject or document id
+    mode: Mapped[str] = mapped_column(String(32), default="detailed")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class ConversationMessage(Base):
+    """A question or an answer. Citations keep the passage's place from the database."""
+
+    __tablename__ = "conversation_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), index=True
+    )
+    role: Mapped[str] = mapped_column(String(16))  # user, assistant
+    content: Mapped[str] = mapped_column(Text)
+    # JSON [{"n", "document_id", "chunk_id", "unit_kind", "unit_ref", "title"}]
+    citations: Mapped[str] = mapped_column(Text, default="[]")
+    # JSON {"out_of_courses", "uncited", "removed", "stopped", "no_passages"}
+    flags: Mapped[str] = mapped_column(Text, default="{}")
+    model: Mapped[str] = mapped_column(String(200), default="")
+    # JSON {"prompt_tokens", "answer_tokens", "first_token_s", "total_s"}
+    usage: Mapped[str] = mapped_column(Text, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

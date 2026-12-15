@@ -83,6 +83,7 @@ class SearchHit:
     score: float
     lexical_rank: int | None  # 1-based, None when not found by keywords
     semantic_rank: int | None  # 1-based, None when not found by meaning (or not available)
+    similarity: float | None = None  # cosine with the question (-1 to 1), meaning search only
 
 
 @dataclass(frozen=True)
@@ -377,6 +378,12 @@ class SearchIndex:
 
     def semantic(self, vector: Sequence[float], model: str, limit: int = CANDIDATES) -> list[int]:
         """Passage ids closest in meaning (cosine), best first."""
+        return [chunk for chunk, _ in self.semantic_scored(vector, model, limit)]
+
+    def semantic_scored(
+        self, vector: Sequence[float], model: str, limit: int = CANDIDATES
+    ) -> list[tuple[int, float]]:
+        """Passage ids closest in meaning with their cosine, best first."""
         ids, matrix = self._vectors(model)
         if not len(ids):
             return []
@@ -390,7 +397,7 @@ class SearchIndex:
         count = min(limit, len(ids))
         best = np.argpartition(-scores, count - 1)[:count]
         best = best[np.argsort(-scores[best])]
-        return [int(i) for i in ids[best]]
+        return [(int(ids[i]), float(scores[i])) for i in best]
 
     def _vectors(self, model: str) -> tuple[NDArray[np.int64], NDArray[np.float32]]:
         with self._lock:
@@ -435,17 +442,20 @@ class SearchIndex:
         terms = query_terms(query)
         lexical = self.lexical(terms) if keywords else []
         semantic: list[int] = []
+        similarity: dict[int, float] = {}
         error: str | None = None
         if embedder is not None and query.strip():
             try:
                 instruction = query_instruction(embedder.model)
                 vector = embedder.embed([instruction + query.strip()])[0]
-                semantic = self.semantic(vector, embedder.model)
+                scored = self.semantic_scored(vector, embedder.model)
+                semantic = [chunk for chunk, _ in scored]
+                similarity = dict(scored)
             except EmbeddingError as exc:
                 _log.warning("Meaning search not available: %s", exc.detail)
                 error = exc.message_key
         fused = rrf([lexical, semantic])
-        hits = self._hits(fused, lexical, semantic, terms, limit)
+        hits = self._hits(fused, lexical, semantic, terms, limit, similarity)
         return SearchResults(query, hits, semantic_used=bool(semantic), semantic_error=error)
 
     def _hits(
@@ -455,6 +465,7 @@ class SearchIndex:
         semantic: list[int],
         terms: Sequence[str],
         limit: int,
+        similarity: dict[int, float] | None = None,
     ) -> list[SearchHit]:
         if not fused:
             return []
@@ -503,6 +514,7 @@ class SearchIndex:
                         score=score,
                         lexical_rank=lexical_rank.get(chunk_id),
                         semantic_rank=semantic_rank.get(chunk_id),
+                        similarity=(similarity or {}).get(chunk_id),
                     )
                 )
                 if len(hits) >= limit:
