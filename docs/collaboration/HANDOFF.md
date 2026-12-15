@@ -7,31 +7,32 @@
 
 ## Dernière session
 
-- **Date** : 14/12/2026
+- **Date** : 15/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-2/import`, fusionnée dans `main` (non poussée)
-- **Phase / lot** : phase 2, lot B1 (T-048 à T-050, partie service)
+- **Branche** : `phase-2/extraction` (non fusionnée, non poussée)
+- **Phase / lot** : phase 2, lot B2 (T-051, T-052, fin de T-048 côté service)
 
 ### Ce qui a été fait
-- Migration 0002 : tables `documents` et `document_units` (suppression en cascade).
-- `documents/checks.py` : type réel, taille, archives Office bornées, macros, anciens formats et fichiers protégés refusés.
-- `documents/extract.py` : une unité par page, diapositive, feuille, section Word ou fichier texte ; images et scans marqués pour l'OCR.
-- `documents/library.py` : copie intacte avec SHA-256, doublons, versions, dossiers récursifs, tâche de fond annulable, suppression.
-- pypdfium2 ajouté ; python-docx, python-pptx, openpyxl passés en dépendances d'exécution (`requirements.txt` à jour) ; diagnostic de l'installateur complété. ADR-020.
+- `documents/ocr.py` : Tesseract appelé directement (TSV, confiance, délai, annulation, sans console) ; rendu des pages scannées à 300 dpi.
+- `documents/math_zones.py` : repérage du LaTeX existant et des formules imprimées.
+- `extract.py` : chapitres (signets, titres numérotés, styles Word, titres de diapositives, titre Markdown) et tableaux (pdfplumber, Word, PowerPoint).
+- `library.py` : OCR à l'import ou en différé, file `import_queue` (migration 0003) et reprise au démarrage, réimport sans recopie ; branché dans `app/bootstrap.py`.
+- Garde-fous après revue de sécurité : image réduite avant l'OCR, OCR plafonné (200 pages, 30 min), fichier sur lequel l'app s'est arrêtée jamais réimporté automatiquement, OCR différé limité à 2 tentatives.
+- pdfplumber ajouté (≈ 11 Mo avec ses dépendances, accord de Ketan) ; pytesseract non retenu. ADR-021.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **455 réussis**.
+- ruff OK, pyright 0 erreur, pytest **491 réussis** (Tesseract présent).
 
 ### En cours / interrompu
-- Rien. La taille maximale vit dans `Limits` (200 Mo) : à brancher sur les Paramètres avec l'écran (lot C).
+- Rien.
 
 ### Prochaine étape
-- Lot 2-B2 : OCR (Tesseract hors PATH : `C:\Program Files\Tesseract-OCR`), tableaux (pdfplumber, à télécharger avec accord), chapitres, zones mathématiques, reprise d'un import interrompu.
+- Lot C : écran Bibliothèque (glisser-déposer, progression, liste et grille, filtres, aperçu, métadonnées, taille maximale dans Paramètres, confiance OCR « approximatif » sous 60).
 
 ### Message pour Claude Code
-- Essai OCR fait sur `scan_electronique.png` (`-l fra`, 0,6 s) : « · » lu « : » ou « - », « / » lu « Î », « I » lu « | ». Comparer avec tolérance pour les questions `needs_ocr`.
-- PDFium perd parfois une espace (« M_Δ =M_O ») : les tests comparent sans espaces ; la recherche (lot D) devra normaliser.
-- `scripts/make_corpus.py` choisit seul la plateforme Qt « offscreen » et charge Cambria Math. Ne régénérer que si le contenu change.
+- Tesseract est hors PATH (`C:\Program Files\Tesseract-OCR`) : `find_engine()` le trouve ; il est mis en cache pour la session.
+- PDFium perd parfois une espace (« M_Δ =M_O ») : la recherche (lot D) devra normaliser.
+- Ne jamais lancer de remplacement de texte contenant des antislashs ou des accents par un script passé dans le shell Bash : passer par l'outil d'édition (deux lignes abîmées pendant ce lot, réparées).
 
 ### Message pour ChatGPT
 - Rien pour l'instant.
@@ -43,6 +44,7 @@
 
 ## Sessions précédentes (archive)
 
+- 14-15/12/2026 — Claude Code — phase 2, lot B1 : import sûr et extraction du texte, plus correction de sécurité (contrôle de la copie privée), fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — phase 2, lot A : corpus fictif et jeu d'évaluation de 43 questions, fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — phase 1, lot D : installateur sans uv, démarrage, diagnostic, désinstallation, icône, fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — phase 1, lot C2 : Confidentialité, export ZIP, suppression complète, Diagnostic, fusionné dans `main` et poussé.

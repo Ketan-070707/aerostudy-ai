@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -29,6 +29,12 @@ _log = logging.getLogger(__name__)
 MAX_SHEET_CELLS: Final = 200_000  # beyond this a sheet is truncated (and the log says so)
 MIN_PAGE_CHARS: Final = 20  # a PDF with less text than this per page is a scan
 REF_MAX_LEN: Final = 300
+MAX_TABLE_PAGES: Final = 300  # pdfplumber is slow: tables are looked for in the first pages only
+# A line that opens a part of a course: "2. Bras de levier", "1.1 …", "Chapitre 3", "Exercice 2"…
+HEADING_LINE: Final = re.compile(
+    r"^(?:\d+(?:\.\d+)*\.?\s+\S|(?:chapitre|chapter|partie|part|exercice|exercise|corrigé)\b)",
+    re.IGNORECASE,
+)
 
 
 class UnitKind(StrEnum):
@@ -39,11 +45,16 @@ class UnitKind(StrEnum):
     FILE = "file"
 
 
+Table = tuple[tuple[str, ...], ...]  # rows of cells
+
+
 @dataclass(frozen=True)
 class Unit:
     kind: UnitKind
     ref: str  # page or slide number, sheet name, heading text ("" before the first heading)
     text: str
+    chapter: str | None = None  # bookmark, level-1 heading, slide title… when there is one
+    tables: tuple[Table, ...] = ()  # tables found in the unit (their text is in ``text`` too)
 
 
 @dataclass(frozen=True)
@@ -62,7 +73,7 @@ def _never() -> bool:
 def clean_text(text: str) -> str:
     """Unify line breaks and remove the control characters left by some readers."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    text = text.replace("￾", "-")  # PDFium: hyphen at the end of a line
+    text = text.replace("\ufffe", "-")  # PDFium: hyphen at the end of a line
     text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", text)
     return re.sub(r"[ \t]+\n", "\n", text).strip()
 
@@ -108,74 +119,154 @@ def _pdf(path: Path, cancelled: Cancelled) -> Extraction:
             name=path.name,
         ) from exc
     try:
-        units: list[Unit] = []
+        bookmarks = _bookmarks(pdf)
+        texts: list[str] = []
         for index in range(len(pdf)):
             _check(cancelled)
             page = pdf[index]
             textpage = page.get_textpage()
             try:
-                text = clean_text(textpage.get_text_range())
+                texts.append(clean_text(textpage.get_text_range()))
             finally:
                 textpage.close()
                 page.close()
-            units.append(Unit(UnitKind.PAGE, str(index + 1), text))
     finally:
         pdf.close()
-    chars = sum(len(unit.text) for unit in units)
-    return Extraction(tuple(units), needs_ocr=bool(units) and chars < MIN_PAGE_CHARS * len(units))
+    chars = sum(len(text) for text in texts)
+    needs_ocr = bool(texts) and chars < MIN_PAGE_CHARS * len(texts)
+    tables = {} if needs_ocr else _pdf_tables(path, texts, cancelled)
+    units: list[Unit] = []
+    chapter: str | None = None
+    for index, text in enumerate(texts):
+        if index in bookmarks:
+            chapter = bookmarks[index]
+        elif not bookmarks:
+            chapter = heading_of(text) or chapter
+        units.append(Unit(UnitKind.PAGE, str(index + 1), text, chapter, tables.get(index, ())))
+    return Extraction(tuple(units), needs_ocr=needs_ocr)
 
 
-def _is_heading(style_name: str | None) -> bool:
+def heading_of(text: str) -> str | None:
+    """The first line of a page or file when it looks like the start of a part of the course."""
+    first = next((line.strip() for line in text.splitlines() if line.strip()), "")
+    if first.startswith("#"):
+        first = first.lstrip("#").strip()
+    return first[:REF_MAX_LEN] if first and HEADING_LINE.match(first) else None
+
+
+def _bookmarks(pdf: Any) -> dict[int, str]:
+    """Top-level bookmarks: page index → title (the last one wins on a shared page)."""
+    found: dict[int, str] = {}
+    try:
+        for bookmark in pdf.get_toc(max_depth=1):
+            destination = bookmark.get_dest()
+            index = destination.get_index() if destination is not None else None
+            title = (bookmark.get_title() or "").strip()
+            if index is not None and title:
+                found[index] = title[:REF_MAX_LEN]
+    except Exception as exc:  # noqa: BLE001 - a broken outline must not block the import
+        _log.warning("Unreadable PDF bookmarks: %s", exc)
+    return found
+
+
+def _pdf_tables(path: Path, texts: list[str], cancelled: Cancelled) -> dict[int, tuple[Table, ...]]:
+    import pdfplumber
+
+    found: dict[int, tuple[Table, ...]] = {}
+    try:
+        with pdfplumber.open(path) as pdf:
+            for index, page in enumerate(pdf.pages[:MAX_TABLE_PAGES]):
+                _check(cancelled)
+                if not texts[index]:
+                    continue
+                # Bold text drawn twice would double every letter: dedupe first.
+                raw = page.dedupe_chars().extract_tables()
+                tables = tuple(_clean_table(table) for table in raw)
+                tables = tuple(table for table in tables if table)
+                if tables:
+                    found[index] = tables
+    except TaskCancelledError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - tables are a bonus, the text is already read
+        _log.warning("Tables of %s not read: %s", path.name, exc)
+    return found
+
+
+def _clean_table(rows: Any) -> Table:
+    cleaned: list[tuple[str, ...]] = []
+    for row in rows:
+        cells = tuple(" ".join(str(cell or "").split()) for cell in row)
+        if any(cells):
+            cleaned.append(cells)
+    return tuple(cleaned)
+
+
+def heading_level(style_name: str | None) -> int | None:
+    """0 for the document title, 1 for "Heading 1" / "Titre 1"…, None for body text."""
     name = (style_name or "").lower()
-    return name.startswith(("heading", "titre")) or name == "title"
+    if name == "title" or name == "titre":
+        return 0
+    match = re.fullmatch(r"(?:heading|titre)\s*(\d)", name)
+    return int(match.group(1)) if match else None
 
 
 def _docx(path: Path, cancelled: Cancelled) -> Extraction:
     from docx import Document
-    from docx.table import Table
+    from docx.table import Table as DocxTable
     from docx.text.paragraph import Paragraph
 
     document = Document(str(path))
-    sections: list[tuple[str, list[str]]] = [("", [])]
+    # (heading, chapter, lines, tables)
+    sections: list[tuple[str, str | None, list[str], list[Table]]] = [("", None, [], [])]
+    chapter: str | None = None
     for block in document.iter_inner_content():
         _check(cancelled)
         if isinstance(block, Paragraph):
             style = block.style.name if block.style is not None else None
-            if _is_heading(style) and block.text.strip():
-                sections.append((block.text.strip()[:REF_MAX_LEN], []))
+            level = heading_level(style)
+            heading = block.text.strip()[:REF_MAX_LEN]
+            if level is not None and heading:
+                if level == 1:
+                    chapter = heading
+                sections.append((heading, chapter if level >= 1 else None, [], []))
             else:
-                sections[-1][1].append(block.text)
-        elif isinstance(block, Table):  # pyright: ignore[reportUnnecessaryIsInstance]
-            sections[-1][1].extend(_table_lines(block))
+                sections[-1][2].append(block.text)
+        elif isinstance(block, DocxTable):  # pyright: ignore[reportUnnecessaryIsInstance]
+            rows = _docx_rows(block)
+            sections[-1][2].extend("\t".join(row) for row in rows)
+            sections[-1][3].append(rows)
     units = [
-        Unit(UnitKind.SECTION, heading, clean_text("\n".join(lines)))
-        for heading, lines in sections
+        Unit(UnitKind.SECTION, heading, clean_text("\n".join(lines)), chap, tuple(tables))
+        for heading, chap, lines, tables in sections
         if heading or clean_text("\n".join(lines))
     ]
     return Extraction(tuple(units))
 
 
-def _table_lines(table: Any) -> Iterator[str]:
+def _docx_rows(table: Any) -> Table:
+    rows: list[tuple[str, ...]] = []
     for row in table.rows:
         cells: list[str] = []
         for cell in row.cells:
             text = cell.text.strip()
             if not cells or cells[-1] != text:  # merged cells repeat their text
                 cells.append(text)
-        yield "\t".join(cells)
+        rows.append(tuple(cells))
+    return tuple(rows)
 
 
-def _shape_lines(shapes: Any) -> Iterator[str]:
+def _shape_content(shapes: Any, lines: list[str], tables: list[Table]) -> None:
     from pptx.enum.shapes import MSO_SHAPE_TYPE
 
     for shape in shapes:
         if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
-            yield from _shape_lines(shape.shapes)
+            _shape_content(shape.shapes, lines, tables)
         elif getattr(shape, "has_text_frame", False) and shape.has_text_frame:
-            yield shape.text_frame.text
+            lines.append(shape.text_frame.text)
         elif getattr(shape, "has_table", False) and shape.has_table:
-            for row in shape.table.rows:
-                yield "\t".join(cell.text for cell in row.cells)
+            rows = tuple(tuple(cell.text.strip() for cell in row.cells) for row in shape.table.rows)
+            lines.extend("\t".join(row) for row in rows)
+            tables.append(rows)
 
 
 def _pptx(path: Path, cancelled: Cancelled) -> Extraction:
@@ -185,12 +276,24 @@ def _pptx(path: Path, cancelled: Cancelled) -> Extraction:
     units: list[Unit] = []
     for number, slide in enumerate(deck.slides, start=1):
         _check(cancelled)
-        lines = list(_shape_lines(slide.shapes))
+        lines: list[str] = []
+        tables: list[Table] = []
+        _shape_content(slide.shapes, lines, tables)
         if slide.has_notes_slide:
             notes = slide.notes_slide.notes_text_frame
             if notes is not None and notes.text.strip():
                 lines.append(notes.text)
-        units.append(Unit(UnitKind.SLIDE, str(number), clean_text("\n".join(lines))))
+        title_shape = slide.shapes.title
+        title = title_shape.text_frame.text.strip() if title_shape is not None else ""
+        units.append(
+            Unit(
+                UnitKind.SLIDE,
+                str(number),
+                clean_text("\n".join(lines)),
+                title[:REF_MAX_LEN] or None,
+                tuple(tables),
+            )
+        )
     return Extraction(tuple(units))
 
 
@@ -241,7 +344,10 @@ def decode_text(data: bytes) -> str:
 def _text(path: Path, cancelled: Cancelled) -> Extraction:
     _check(cancelled)
     text = clean_text(decode_text(path.read_bytes()))
-    return Extraction((Unit(UnitKind.FILE, "1", text),))
+    chapter = heading_of(text) if path.suffix.lower() in {".md", ".markdown"} else None
+    if chapter is None and text.lstrip().startswith("# "):
+        chapter = text.lstrip()[2:].splitlines()[0].strip()[:REF_MAX_LEN] or None
+    return Extraction((Unit(UnitKind.FILE, "1", text, chapter),))
 
 
 def _picture(path: Path, cancelled: Cancelled) -> Extraction:

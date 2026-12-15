@@ -2,8 +2,8 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 2, lot B1 (Claude Code, fusionné dans `main`)
-- **Phase en cours** : 2 (bibliothèque et assistant) ; lot A (corpus d'exemple et jeu d'évaluation) fait ; lot B1 (import sûr et extraction du texte) fait, sans interface. Phase 1 terminée, reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair)
+- **Dernière mise à jour** : 15/12/2026 — phase 2, lot B2 (Claude Code, branche `phase-2/extraction`, non fusionnée)
+- **Phase en cours** : 2 (bibliothèque et assistant) ; lot A (corpus d'exemple et jeu d'évaluation) fait ; lots B1 et B2 (import sûr, extraction, OCR, tableaux, chapitres, formules, reprise) faits, sans interface. Phase 1 terminée, reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
 
@@ -38,6 +38,8 @@ Phase 2, lot A (fusionné dans `main`) : corpus de cours **fictifs** généré p
 
 Phase 2, lot B1 (fusionné dans `main`) : service d'import **sans interface** (`aerostudy.documents`) : contrôles de sécurité, copie intacte avec SHA-256, doublons, versions, dossiers récursifs, tâche de fond annulable, extraction par page, diapositive, feuille ou section (PDF, Word, PowerPoint, Excel, texte, Markdown), scans et images marqués pour l'OCR. Testé sur tout le corpus : 50 fichiers importés en 1,4 s.
 
+Phase 2, lot B2 (branche `phase-2/extraction`) : OCR Tesseract (`fra+eng`, confiance par unité) à l'import ou en différé au démarrage, tableaux (PDF, Word, PowerPoint), chapitres, zones mathématiques repérées, reprise d'un import interrompu par la fermeture, réimport sans recopie. Mesure : une page scannée lue en 1,6 s, confiance 90 (Noor arrêté).
+
 ## État des modules
 
 États possibles : `non commencé` · `en cours` · `v1 terminée` (Définition de terminé respectée) · `v1 vérifiée` (testée par Ketan).
@@ -47,7 +49,7 @@ Phase 2, lot B1 (fusionné dans `main`) : service d'import **sans interface** (`
 | SOC | Socle de l'application | 1 | en cours | Lots A1 à D faits (noyau, base, fenêtre, thème, palette, notifications, Paramètres, premier démarrage, confidentialité, diagnostic, installation) |
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
 | INST | Installation | 1 → 7 | en cours | Installateur sans uv (venv isolé, dépendances figées avec empreintes, raccourcis, icône), lancement sans console, diagnostic texte, désinstallation qui garde les données ; essai réel fait. Reste : empaquetage (phase 7) |
-| BIB | Bibliothèque | 2 | en cours | Service d'import et extraction du texte (lot 2-B1) ; reste OCR, tableaux, chapitres, reprise (2-B2) et l'écran (lot C) |
+| BIB | Bibliothèque | 2 | en cours | Service d'import complet sans interface (lots 2-B1 et 2-B2) : sécurité, extraction, OCR, tableaux, chapitres, formules, reprise ; reste l'écran (lot C) |
 | IA | Assistant avec citations | 2 | non commencé | |
 | PROV | Fournisseurs IA | 2 et 6 | non commencé | |
 | MATH | Solveur mathématique | 3 | non commencé | |

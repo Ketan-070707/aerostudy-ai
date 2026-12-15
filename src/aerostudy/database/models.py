@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -39,6 +39,7 @@ class Document(Base):
     imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(String(16))  # DocumentStatus value
     version: Mapped[int] = mapped_column(Integer, default=1)
+    ocr_attempts: Mapped[int] = mapped_column(Integer, default=0)  # deferred OCR tries
     previous_version_id: Mapped[int | None] = mapped_column(
         ForeignKey("documents.id", ondelete="SET NULL"), nullable=True
     )
@@ -65,5 +66,23 @@ class DocumentUnit(Base):
     unit_kind: Mapped[str] = mapped_column(String(16))  # UnitKind value
     unit_ref: Mapped[str] = mapped_column(String(300))  # page number, sheet name, heading…
     text: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(8), default="text")  # "text" or "ocr"
+    ocr_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)  # 0 to 100
+    chapter: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    math_zones: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON [[start, end, kind]]
+    tables: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON [[[cell, …], …], …]
 
     document: Mapped[Document] = relationship(back_populates="units")
+
+
+class ImportQueueItem(Base):
+    """A file waiting to be imported: what is left here when the app closes is resumed."""
+
+    __tablename__ = "import_queue"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    path: Mapped[str] = mapped_column(Text)
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # 1 while the file is being imported: still 1 at the next start means the application
+    # stopped abnormally on it, so it is not retried (a file must never crash it in a loop).
+    started: Mapped[int] = mapped_column(Integer, default=0)

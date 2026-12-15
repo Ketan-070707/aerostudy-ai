@@ -23,6 +23,8 @@ from aerostudy.core.shortcuts import ShortcutRegistry
 from aerostudy.core.tasks import TaskHandle, TaskManager
 from aerostudy.database.backups import BackupInfo
 from aerostudy.database.service import DatabaseService
+from aerostudy.documents.library import ImportReport, Library
+from aerostudy.documents.ocr import find_engine
 
 _log = logging.getLogger(__name__)
 
@@ -39,8 +41,11 @@ class Services:
     tasks: TaskManager
     database: DatabaseService
     shortcuts: ShortcutRegistry
+    library: Library
     notices: list[str] = field(default_factory=list[str])
     startup_backup: TaskHandle[BackupInfo | None] | None = None
+    resumed_import: tuple[TaskHandle[ImportReport], ImportReport] | None = None
+    pending_ocr: TaskHandle[int] | None = None
     _stopped: bool = False
 
     def shutdown(self, timeout: float = SHUTDOWN_TIMEOUT_S) -> bool:
@@ -49,6 +54,7 @@ class Services:
         if self._stopped:
             return True
         self._stopped = True
+        self.library.close()  # files still queued are imported at the next start
         clean = self.tasks.shutdown(wait=True, timeout=timeout)
         self.database.close()
         if clean:
@@ -92,6 +98,7 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
         shortcuts.load()
         events = EventBus()
         tasks = TaskManager(events, max_workers=max_workers)
+        library = Library(database.db, paths.documents_dir, ocr=find_engine)
     except BaseException:
         _log.exception("AeroStudy failed to start")
         if database is not None:
@@ -99,10 +106,13 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
         log_session.close()
         raise
     services = Services(
-        paths, log_session, config, translator, events, tasks, database, shortcuts, notices
+        paths, log_session, config, translator, events, tasks, database, shortcuts, library, notices
     )
     interval = timedelta(hours=settings.data.backup_interval_hours)
     services.startup_backup = tasks.submit(
         translator.t("task.backup_auto"), lambda ctx: database.backup_if_due(interval)
     )
+    services.resumed_import = library.resume(tasks, translator.t("task.import_resume"))
+    if library.pending_ocr():
+        services.pending_ocr = library.start_pending_ocr(tasks, translator.t("task.ocr_pending"))
     return services
