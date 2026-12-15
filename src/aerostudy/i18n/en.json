@@ -397,5 +397,10 @@
   "library.annotation.go_to": "Show in the page",
   "library.annotation.delete": "Delete",
   "library.annotation.delete_confirm": "Delete this highlight and its note?",
-  "library.annotation.failed": "Could not highlight this area. Details are in the log."
+  "library.annotation.failed": "Could not highlight this area. Details are in the log.",
+  "search.semantic.unavailable": "Meaning search unavailable: Ollama does not answer. Keyword search works.",
+  "search.semantic.no_model": "Meaning search off: choose an embedding model in Settings > Local AI. Keyword search works.",
+  "search.semantic.not_local": "Meaning search off: the Ollama address is not on this computer, and your courses are never sent elsewhere.",
+  "search.semantic.model_missing": "Meaning search unavailable: the chosen embedding model is not installed in Ollama.",
+  "search.semantic.failed": "Meaning search unavailable: unexpected answer from Ollama (details in the log)."
 }

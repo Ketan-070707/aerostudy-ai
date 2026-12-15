@@ -18,7 +18,7 @@
 | httpx | 0.29.0 | BSD-3-Clause | 1-2 | HTTP (Ollama) | Prévue |
 | psutil | 7.2.2 | BSD-3-Clause | 1 | Diagnostic | Prévue |
 | keyring | 25.7.0 | MIT | 6 | Secrets | Prévue |
-| numpy | 2.5.5 | BSD-3-Clause (et licences de composants : 0BSD, MIT, Zlib…) | 2 | Vecteurs, calcul | Prévue |
+| numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (métadonnées du paquet) | 2 | Vecteurs de la recherche par le sens, calcul (phase 3) | Installée (lot 2-D, accord de Ketan pour le téléchargement) |
 | scipy | 1.18.1 | BSD-3-Clause | 3 | Calcul numérique | Prévue |
 | sympy | 1.14.0 | BSD-3-Clause | 3 | Calcul symbolique | Prévue |
 | pint | 0.26.2 | BSD-3-Clause | 3 | Unités | Prévue |

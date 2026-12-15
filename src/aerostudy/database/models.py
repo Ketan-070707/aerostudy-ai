@@ -11,6 +11,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -126,3 +127,51 @@ class PdfAnnotation(Base):
     color: Mapped[str] = mapped_column(String(16), default="yellow")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SearchSource(Base):
+    """A document whose passages are in the search index, and the state they were cut from.
+
+    ``digest`` is a hash of the document's units: when OCR or a new extraction changes them,
+    the passages are cut again (lot 2-D).
+    """
+
+    __tablename__ = "search_sources"
+
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    digest: Mapped[str] = mapped_column(String(64))
+    indexed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SearchChunk(Base):
+    """A passage of a unit (page, slide, sheet, section): it never spans two units, so it
+    always knows its page. Also indexed by the FTS5 table ``search_fts`` (migration 0006)."""
+
+    __tablename__ = "search_chunks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    unit_position: Mapped[int] = mapped_column(Integer)  # DocumentUnit.position
+    unit_kind: Mapped[str] = mapped_column(String(16))
+    unit_ref: Mapped[str] = mapped_column(String(300))
+    chapter: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    ordinal: Mapped[int] = mapped_column(Integer)  # 0-based order inside the unit
+    text: Mapped[str] = mapped_column(Text)
+
+
+class SearchVector(Base):
+    """The embedding of a passage (float32, little endian), with the model that made it:
+    vectors of another model are never compared (they are recomputed)."""
+
+    __tablename__ = "search_vectors"
+
+    chunk_id: Mapped[int] = mapped_column(
+        ForeignKey("search_chunks.id", ondelete="CASCADE"), primary_key=True
+    )
+    model: Mapped[str] = mapped_column(String(200), index=True)
+    dimensions: Mapped[int] = mapped_column(Integer)
+    vector: Mapped[bytes] = mapped_column(LargeBinary)

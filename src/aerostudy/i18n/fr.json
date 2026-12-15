@@ -397,5 +397,10 @@
   "library.annotation.go_to": "Voir dans la page",
   "library.annotation.delete": "Supprimer",
   "library.annotation.delete_confirm": "Supprimer ce surlignage et sa note ?",
-  "library.annotation.failed": "Impossible de surligner cette zone. Le détail est dans le journal."
+  "library.annotation.failed": "Impossible de surligner cette zone. Le détail est dans le journal.",
+  "search.semantic.unavailable": "Recherche par le sens indisponible : Ollama ne répond pas. La recherche par mots-clés fonctionne.",
+  "search.semantic.no_model": "Recherche par le sens désactivée : choisis un modèle d'embeddings dans Paramètres > IA locale. La recherche par mots-clés fonctionne.",
+  "search.semantic.not_local": "Recherche par le sens désactivée : l'adresse d'Ollama n'est pas sur cet ordinateur, et tes cours ne sont jamais envoyés ailleurs.",
+  "search.semantic.model_missing": "Recherche par le sens indisponible : le modèle d'embeddings choisi n'est pas installé dans Ollama.",
+  "search.semantic.failed": "Recherche par le sens indisponible : réponse inattendue d'Ollama (détail dans le journal)."
 }
