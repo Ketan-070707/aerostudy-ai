@@ -97,3 +97,9 @@ def test_view_draws_formulas(qtbot: QtBot) -> None:
 def test_unavailable_engine_means_text(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(math_view, "_available", False)
     assert not math_available()
+
+
+def test_marker_like_text_is_harmless() -> None:
+    page = answer_html("KTXMATH99KTX KTX0N0KTX $x$", DARK)
+    assert "KTXMATH99KTX" in page and "KTX0N0KTX" in page
+    assert '<span class="math">x</span>' in page

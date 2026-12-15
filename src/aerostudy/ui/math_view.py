@@ -16,6 +16,7 @@ from __future__ import annotations
 import html
 import logging
 import re
+import secrets
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final, Protocol
 
@@ -35,7 +36,6 @@ _MATH: Final = re.compile(
     r"\$\$(.+?)\$\$|\\\[(.+?)\\\]|\\\((.+?)\\\)|(?<![\\\w$])\$(?=\S)(.+?)(?<=\S)\$(?!\w)",
     re.DOTALL,
 )
-_PLACEHOLDER: Final = "KTXMATH{}KTX"
 MAX_FORMULA: Final = 2000  # characters; longer ones stay as text
 FONT_SETTLE_MS: Final = (150, 600, 1500)  # height measured again once the fonts are in
 
@@ -53,13 +53,15 @@ def _formula(match: re.Match[str]) -> tuple[str, bool]:
 def answer_html(markdown: str, tokens: Tokens) -> str:
     """The page shown for ``markdown``: text as Markdown (no HTML), formulas kept for KaTeX."""
     formulas: list[tuple[str, bool]] = []
+    # A fresh random marker per answer: the model's text cannot guess it (no collision).
+    nonce = secrets.token_hex(8)
 
     def keep(match: re.Match[str]) -> str:
         formula = _formula(match)
         if len(formula[0]) > MAX_FORMULA:
             return match.group(0)
         formulas.append(formula)
-        return _PLACEHOLDER.format(len(formulas) - 1)
+        return f"KTX{nonce}N{len(formulas) - 1}KTX"
 
     protected = _MATH.sub(keep, markdown)
     document = QTextDocument()
@@ -71,11 +73,14 @@ def answer_html(markdown: str, tokens: Tokens) -> str:
     body = re.sub(r"<img\b[^>]*>", "", body)  # Markdown pictures: never loaded
 
     def put_back(match: re.Match[str]) -> str:
-        source, display = formulas[int(match.group(1))]
+        index = int(match.group(1))
+        if index >= len(formulas):  # cannot happen with a fresh marker; never fail on it
+            return match.group(0)
+        source, display = formulas[index]
         cls = "math display" if display else "math"
         return f'<span class="{cls}">{html.escape(source)}</span>'
 
-    body = re.sub(r"KTXMATH(\d+)KTX", put_back, body)
+    body = re.sub(rf"KTX{nonce}N(\d+)KTX", put_back, body)
     t = tokens
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8">
