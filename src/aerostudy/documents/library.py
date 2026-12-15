@@ -4,6 +4,7 @@ For each file (docs/SPEC.md §8.3):
 1. :func:`checks.check_file` (real type, size, Office archive, macros);
 2. copy to ``documents/.incoming/`` while computing SHA-256, so the stored copy is exactly
    the bytes that were fingerprinted; the user's original is only read, never changed;
+   the checks run again on this private copy, which is the only one read from now on;
 3. same fingerprint already in the library → duplicate, nothing is added;
 4. extraction by reference unit, from the copy;
 5. the copy is renamed ``documents/<sha256><ext>`` and the document and its units are saved
@@ -229,8 +230,11 @@ class Library:
     def import_one(self, path: Path, cancelled: Callable[[], bool] = lambda: False) -> FileResult:
         temporary: Path | None = None
         try:
-            kind = check_file(path, self.limits)
+            check_file(path, self.limits)  # early, cheap refusal before any copy
             temporary, digest, size = self._copy(path)
+            # Checked again on the private copy: the bytes checked are the bytes read and
+            # stored, even if the original was replaced in between.
+            kind = check_file(temporary, self.limits, suffix=path.suffix)
             existing = self._find_by_hash(digest)
             if existing is not None:
                 return FileResult(
