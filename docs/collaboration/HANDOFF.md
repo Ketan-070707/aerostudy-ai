@@ -9,7 +9,7 @@
 
 - **Date** : 15/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-2/assistant`, **fusionnée dans `main`** (accord de Ketan) ; `main` contient les lots C, C2, D, E et F, **non poussé** (24 commits d'avance)
+- **Branche** : `main` (16/12/2026) : lots C à F, KaTeX (T-061), Moodle (T-114) et correctifs fusionnés, **non poussé** (≈ 36 commits d'avance sur `origin/main`). Règle de Ketan : dès qu'une branche passe (pytest, ruff, pyright), la fusionner dans `main` sans demander ; ne jamais pousser sans sa demande.
 - **Phase / lot** : phase 2, lot F (T-057 à T-062)
 
 ### Ce qui a été fait
@@ -22,8 +22,8 @@
 - Suite complète (`$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q`) : **649 réussis, 2 échoués** (tests de la palette qui ne connaissaient pas encore l'écran Assistant ni Échap) ; attentes mises à jour, `tests/ui/test_palette.py` relancé : 7 réussis. ruff OK, format OK, pyright 0 erreur. Captures assistant vérifiées en clair et en sombre (réponse scriptée). Mesure réelle de l'assistant faite (Noor arrêté) : page attendue citée 37/37, aucune référence inventée, piège sans effet, 3/6 hors cours arrêtées avant le modèle, 40,5 s par réponse dont 31,5 s avant le premier mot. **T-112 fait ensuite** : 3 passages + rappel de citation → 37/37, 4/6 hors cours, premier mot 18,0 s, réponse 27,6 s ; suite complète après ce changement : **651 réussis**, ruff, format et pyright propres.
 
 ### En cours / interrompu
-- Moodle (T-114) : **fait** sur `phase-2/moodle` (qui contient aussi `phase-2/katex`), 707 tests verts, ADR-028 ; à essayer par Ketan sur le vrai Moodle (bouton « Moodle » de la Bibliothèque), puis fusion à lui demander.
-- KaTeX (T-061) : **fait** sur `phase-2/katex` (téléchargement accepté par Ketan) ; 666 tests verts ; RAM ≈ +270 Mo à la première formule ; captures des formules avec `scripts/screenshots.py --native`. Fusion à demander à Ketan.
+- Moodle (T-114) : **fait** sur `phase-2/moodle` (qui contient aussi `phase-2/katex`), 707 tests verts, ADR-028 ; **fusionné dans `main`** avec les correctifs de sécurité (`fix/moodle-key`) ; 710 tests verts ; reste l'essai par Ketan sur le vrai Moodle (bouton « Moodle » de la Bibliothèque).
+- KaTeX (T-061) : **fait** sur `phase-2/katex` (téléchargement accepté par Ketan) ; 666 tests verts ; RAM ≈ +270 Mo à la première formule ; captures des formules avec `scripts/screenshots.py --native`. **Fusionné dans `main`.**
 - Mesure de l'alternance avec Noor lancé (T-046), toujours à faire.
 
 ### Prochaine étape

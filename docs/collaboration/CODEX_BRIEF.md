@@ -32,6 +32,8 @@
 
 ## 2. État Git exact au moment de la passation
 
+- **Mise à jour du 16/12/2026** : tout est fusionné dans `main` (KaTeX T-061, Moodle T-114, correctifs de sécurité). Suite : **710 réussis**. Nouvelle règle de Ketan : dès qu'une branche `codex/…` passe pytest, ruff et pyright, la fusionner dans `main` sans lui demander (toujours sans pousser).
+
 - **`phase-2/assistant` est fusionnée dans `main`** (commit de fusion `9619c3c`, accord de Ketan « Oui, fusionne », 15/12/2026). Sur `main` après la fusion : `pytest` **651 réussis**, ruff et pyright propres.
 - `main` local a **24 commits d'avance sur `origin/main`, non poussés**. Ne pas pousser sans que Ketan le demande.
 - Règle `AGENTS.md` : Codex crée sa branche `codex/<sujet>` depuis `main` (par exemple `codex/assistant-check` pour la section 6.1, `codex/out-of-courses` pour T-113) et ne fusionne jamais lui-même.
