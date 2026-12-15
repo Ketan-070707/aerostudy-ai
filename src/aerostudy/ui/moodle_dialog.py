@@ -24,7 +24,13 @@ from PySide6.QtWidgets import (
 
 from aerostudy.core.errors import AeroStudyError
 from aerostudy.core.tasks import TaskContext, TaskHandle, TaskState
-from aerostudy.integrations.moodle import Course, MoodleClient, MoodleError, MoodleState
+from aerostudy.integrations.moodle import (
+    Course,
+    MoodleClient,
+    MoodleError,
+    MoodleState,
+    normalise_site,
+)
 from aerostudy.security.secrets import SecretStore
 from aerostudy.ui.components import form_row, plain_label, secondary_button, set_tone, text_field
 from aerostudy.ui.context import UiContext
@@ -123,6 +129,14 @@ class MoodleDialog(QDialog):
         )
         self.forget_button.setVisible(saved)
 
+    def _saved_key_for(self, site: str) -> str:
+        """The saved key, only for the site it was accepted by (never sent elsewhere)."""
+        try:
+            same = bool(self.state.site) and normalise_site(site) == self.state.site
+        except MoodleError:
+            same = False
+        return (self.secrets.load(TOKEN_NAME) or "") if same else ""
+
     def forget_key(self) -> None:
         self.secrets.delete(TOKEN_NAME)
         self.token.clear()
@@ -135,7 +149,7 @@ class MoodleDialog(QDialog):
         """Ask Moodle for the courses (background task). ``False`` if nothing was asked."""
         t = self._ctx.t
         typed = self.token.text().strip()
-        token = typed or self.secrets.load(TOKEN_NAME) or ""
+        token = typed or self._saved_key_for(self.site.text())
         if not token:
             self._say(t("moodle.error.no_key"), "warning")
             return False

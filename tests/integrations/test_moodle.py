@@ -224,3 +224,30 @@ def test_unreadable_state_starts_again(tmp_path: Path) -> None:
     path = tmp_path / "moodle.json"
     path.write_text("{pas du json", encoding="utf-8")
     assert MoodleState.load(path) == MoodleState()
+
+
+def test_malformed_file_address_is_skipped(moodle: FakeMoodle) -> None:
+    moodle.extra_items = [
+        {"type": "file", "filename": "a.pdf", "fileurl": f"{moodle.base}/x y.pdf"},
+        {"type": "file", "filename": "b.pdf", "fileurl": f"{moodle.base}/b.pdf\r\nX: 1"},
+    ]
+    files, skipped = client_for(moodle).files(Course(3, "Méca"))
+    assert files == [] and skipped == 2
+
+
+def test_unexpected_download_error_never_quotes_the_key(
+    moodle: FakeMoodle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    moodle.files = {"cours.pdf": b"%PDF-1.4"}
+    client = client_for(moodle)
+    (file,) = client.files(Course(3, "Méca"))[0]
+
+    def explode(request: object, timeout: float = 0) -> object:
+        raise ValueError(f"bad request {getattr(request, 'full_url', '')}")
+
+    monkeypatch.setattr(client._opener, "open", explode)  # pyright: ignore[reportPrivateUsage]
+    (tmp_path / "out").mkdir()
+    with pytest.raises(MoodleError) as caught:
+        client.download(file, tmp_path / "out", 10_000)
+    assert TOKEN not in str(caught.value) and caught.value.__cause__ is None
+    assert caught.value.__suppress_context__

@@ -36,6 +36,7 @@ _log = logging.getLogger(__name__)
 TIMEOUT_S: Final = 30.0
 CHUNK: Final = 256 * 1024
 LOCAL_HOSTS: Final = frozenset({"127.0.0.1", "localhost", "::1"})
+_SAFE_URL: Final = re.compile(r"[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+")  # RFC 3986
 _UNSAFE: Final = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 
@@ -145,6 +146,10 @@ class MoodleClient:
             ) from None
         except (ValueError, UnicodeDecodeError):
             raise MoodleError(f"{function}: not JSON", message_key="moodle.error.answer") from None
+        except Exception as error:  # noqa: BLE001 - never let a message quote the request
+            raise MoodleError(
+                f"{function}: {type(error).__name__}", message_key="moodle.error.network"
+            ) from None
         error_info = _as_dict(payload)
         if error_info is not None and "exception" in error_info:
             code = str(error_info.get("errorcode", ""))
@@ -212,6 +217,9 @@ class MoodleClient:
     # ------------------------------------------------------------------ downloads
 
     def _own_url(self, url: str) -> bool:
+        if not _SAFE_URL.fullmatch(url):  # spaces, control or odd characters: never used
+            _log.warning("Moodle file with a malformed address skipped")
+            return False
         parts = urllib.parse.urlsplit(url)
         same = (parts.hostname or "").lower() == self.host
         if not same:
@@ -260,7 +268,9 @@ class MoodleClient:
             raise MoodleError(
                 f"download: HTTP {error.code}", message_key="moodle.error.http", code=error.code
             ) from None
-        except (urllib.error.URLError, TimeoutError) as error:
+        except MoodleError:
+            raise
+        except Exception as error:  # noqa: BLE001 - any other error may quote the URL (key)
             raise MoodleError(
                 f"download: {type(error).__name__}", message_key="moodle.error.network"
             ) from None

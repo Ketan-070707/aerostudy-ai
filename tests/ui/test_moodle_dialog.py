@@ -111,3 +111,12 @@ def test_ticked_course_is_imported_in_the_library(ui: Ui, qtbot: QtBot, moodle: 
     assert names == ["cm_mecanique_solide.pdf"]
     assert moodle.downloads == ["cm_mecanique_solide.pdf"]
     assert not ui.services.paths.moodle_download_dir.exists()
+
+
+def test_saved_key_is_never_sent_to_another_site(ui: Ui, qtbot: QtBot, moodle: FakeMoodle) -> None:
+    connected(ui, qtbot, moodle)
+    other = MoodleDialog(ui.ctx)
+    qtbot.addWidget(other)
+    other.site.setText("https://autre-moodle.example")
+    assert not other.load_courses()  # the saved key belongs to the first site only
+    assert other.status.text() == "Colle d'abord ta clé de sécurité Moodle."
