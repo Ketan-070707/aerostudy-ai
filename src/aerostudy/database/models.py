@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -40,6 +50,14 @@ class Document(Base):
     status: Mapped[str] = mapped_column(String(16))  # DocumentStatus value
     version: Mapped[int] = mapped_column(Integer, default=1)
     ocr_attempts: Mapped[int] = mapped_column(Integer, default=0)  # deferred OCR tries
+    # Metadata (lot 2-C): proposed at import (documents.classify), editable; confirmed once
+    # the user has validated or changed them.
+    subject: Mapped[str | None] = mapped_column(String(120), nullable=True, index=True)
+    doc_type: Mapped[str | None] = mapped_column(String(16), nullable=True)  # DocType value
+    chapter: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    doc_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    favorite: Mapped[bool] = mapped_column(Boolean, default=False)
+    metadata_confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
     previous_version_id: Mapped[int | None] = mapped_column(
         ForeignKey("documents.id", ondelete="SET NULL"), nullable=True
     )

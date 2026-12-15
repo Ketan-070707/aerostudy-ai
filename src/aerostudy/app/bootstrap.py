@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 import aerostudy
-from aerostudy.core.config import ConfigStore
+from aerostudy.core.config import ConfigStore, Settings
 from aerostudy.core.events import EventBus
 from aerostudy.core.i18n import Translator
 from aerostudy.core.logs import LoggingSession, setup_logging
@@ -23,10 +23,17 @@ from aerostudy.core.shortcuts import ShortcutRegistry
 from aerostudy.core.tasks import TaskHandle, TaskManager
 from aerostudy.database.backups import BackupInfo
 from aerostudy.database.service import DatabaseService
+from aerostudy.documents.checks import MIB, Limits
 from aerostudy.documents.library import ImportReport, Library
 from aerostudy.documents.ocr import find_engine
 
 _log = logging.getLogger(__name__)
+
+
+def import_limits(settings: Settings) -> Limits:
+    """Import bounds from the settings (the other bounds keep their safe defaults)."""
+    return Limits(max_file_bytes=settings.data.import_max_mb * MIB)
+
 
 SHUTDOWN_TIMEOUT_S = 5.0
 
@@ -98,7 +105,12 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
         shortcuts.load()
         events = EventBus()
         tasks = TaskManager(events, max_workers=max_workers)
-        library = Library(database.db, paths.documents_dir, ocr=find_engine)
+        library = Library(
+            database.db,
+            paths.documents_dir,
+            limits=import_limits(config.settings),
+            ocr=find_engine,
+        )
     except BaseException:
         _log.exception("AeroStudy failed to start")
         if database is not None:

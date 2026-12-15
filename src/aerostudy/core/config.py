@@ -73,6 +73,7 @@ class DataSettings:
 
     backup_interval_hours: int = field(default=24, metadata=_bounds(1, 720))
     backups_to_keep: int = field(default=10, metadata=_bounds(1, 100))
+    import_max_mb: int = field(default=200, metadata=_bounds(1, 2048))  # largest file imported
 
 
 @dataclass(frozen=True)
