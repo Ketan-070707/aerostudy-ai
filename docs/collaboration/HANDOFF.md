@@ -9,7 +9,7 @@
 
 - **Date** : 14/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-2/import` (non fusionnée, non poussée)
+- **Branche** : `phase-2/import`, fusionnée dans `main` (non poussée)
 - **Phase / lot** : phase 2, lot B1 (T-048 à T-050, partie service)
 
 ### Ce qui a été fait

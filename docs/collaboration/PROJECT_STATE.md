@@ -2,7 +2,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 14/12/2026 — phase 2, lot B1 (Claude Code, branche `phase-2/import`, non fusionnée)
+- **Dernière mise à jour** : 14/12/2026 — phase 2, lot B1 (Claude Code, fusionné dans `main`)
 - **Phase en cours** : 2 (bibliothèque et assistant) ; lot A (corpus d'exemple et jeu d'évaluation) fait ; lot B1 (import sûr et extraction du texte) fait, sans interface. Phase 1 terminée, reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
@@ -36,7 +36,7 @@ Lot D (fusionné dans `main`) : `Installer_AeroStudy.bat` (Python 3.13 via `py -
 
 Phase 2, lot A (fusionné dans `main`) : corpus de cours **fictifs** généré par `scripts/make_corpus.py` (mécanique, statique avec corrigé, aéro, RDM, données ISA et matériaux, notes, scan simulé, document piégé, fichiers cassés) et jeu de 43 questions (`tests/fixtures/rag_eval.json`) avec le document et l'unité attendus. Rien de visible dans l'application : c'est le terrain d'essai de l'import et du RAG.
 
-Phase 2, lot B1 (branche `phase-2/import`) : service d'import **sans interface** (`aerostudy.documents`) : contrôles de sécurité, copie intacte avec SHA-256, doublons, versions, dossiers récursifs, tâche de fond annulable, extraction par page, diapositive, feuille ou section (PDF, Word, PowerPoint, Excel, texte, Markdown), scans et images marqués pour l'OCR. Testé sur tout le corpus : 50 fichiers importés en 1,4 s.
+Phase 2, lot B1 (fusionné dans `main`) : service d'import **sans interface** (`aerostudy.documents`) : contrôles de sécurité, copie intacte avec SHA-256, doublons, versions, dossiers récursifs, tâche de fond annulable, extraction par page, diapositive, feuille ou section (PDF, Word, PowerPoint, Excel, texte, Markdown), scans et images marqués pour l'OCR. Testé sur tout le corpus : 50 fichiers importés en 1,4 s.
 
 ## État des modules
 
