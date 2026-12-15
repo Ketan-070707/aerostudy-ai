@@ -282,7 +282,7 @@ QCheckBox::indicator:focus {{ border: 1px solid {t.accent}; }}
     background: {t.bg_elevated}; color: {t.text_primary};
 }}
 #PassageList::item {{ margin-bottom: 6px; border-bottom: 1px solid {t.border}; }}
-#PreviewText {{
+#PreviewText, #ModelAnswer {{
     background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 7px;
     padding: 6px; color: {t.text_primary}; selection-background-color: {t.primary};
     selection-color: {t.on_primary};

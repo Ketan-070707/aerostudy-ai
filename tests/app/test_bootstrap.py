@@ -7,6 +7,7 @@ from aerostudy.app import bootstrap
 from aerostudy.core.config import GeneralSettings, Settings
 from aerostudy.core.paths import AppPaths
 from aerostudy.core.tasks import TaskContext, TaskState
+from tests.ai.fake_provider import FakeProvider
 
 
 def test_start_and_shutdown_without_window(isolated_data_dir: Path) -> None:
@@ -140,3 +141,11 @@ def test_interrupted_import_is_resumed_at_start(isolated_data_dir: Path, tmp_pat
         assert services.library.pending_imports() == []
     finally:
         services.shutdown()
+
+
+def test_shutdown_stops_answers_then_frees_ai_memory(isolated_data_dir: Path) -> None:
+    services = bootstrap.start()
+    fake = FakeProvider(loaded_models=["qwen3.5:4b"])
+    services.ollama = fake
+    services.shutdown()
+    assert fake.stopped and fake.released == 1 and fake.loaded_models == []

@@ -188,6 +188,10 @@ class LocalProvider(Provider, Protocol):
 
     def loaded(self) -> list[LoadedModel]: ...
 
+    def stop_all(self) -> None:
+        """Stop every answer and download in progress (closing the application)."""
+        ...
+
     def pull(
         self,
         model: str,

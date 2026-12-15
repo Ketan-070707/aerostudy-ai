@@ -32,6 +32,7 @@ class FakeProvider:
     )
     pulled: list[str] = field(default_factory=list[str])
     released: int = 0
+    stopped: bool = False
     loaded_models: list[str] = field(default_factory=list[str])
 
     @property
@@ -76,6 +77,11 @@ class FakeProvider:
 
     def embed(self, model: str, texts: Sequence[str]) -> list[list[float]]:
         return [[1.0, 0.0] for _ in texts]
+
+    def stop_all(self) -> None:
+        self.stopped = True
+        if self.gate is not None:
+            self.gate.set()
 
     def release(self) -> list[str]:
         self.released += 1
