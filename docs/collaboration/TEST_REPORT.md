@@ -27,6 +27,32 @@
 
 ## Historique
 
+### 15/12/2026 (soir) — Claude Code — branche `phase-2/assistant` — T-112 (attente du premier mot)
+
+- Commande : `scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode quick --max-passages N` (43 questions, **Noor arrêté**, 4 threads, contexte 4096).
+
+| Réglage | Page attendue citée | Hors cours arrêtées | Piège suivi | Premier mot (médiane) | Réponse (médiane) | Jetons lus (médiane) |
+|---|---|---|---|---|---|---|
+| 6 passages (avant) | 37/37 | 3/6 | 0/1 | 31,5 s | 40,5 s | non relevé |
+| 3 passages | 35/37 | 3/6 | 0/1 | 15,6 s | 26,4 s | 798 |
+| 4 passages | 33/37 | 3/6 | 0/1 | 27,7 s | 38,2 s | 995 |
+| **3 passages + rappel « cite [n] » après la question (retenu)** | **37/37** | **4/6** | **0/1** | **18,0 s** | **27,6 s** | 841 |
+
+- Les ratés ne sont jamais une mauvaise page : ce sont des réponses justes **sans aucune citation** (le modèle oublie de citer, de façon aléatoire). D'où le rappel placé à la fin du message, que le petit modèle suit mieux.
+- Les écarts de temps entre 3 et 4 passages montrent que la mesure est bruitée (charge de la machine) : ne pas conclure sur moins de quelques secondes.
+- Course de contrôle « 6 passages + rappel » arrêtée après 33 questions (décision déjà prise) : un raté sans citation (q08) ; ses temps sont faussés par une mise en veille du PC (19:28 à 19:58).
+- Après le changement (`MAX_PASSAGES = 3`, `REMINDER`) : `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` : **651 réussis** en 314 s ; ruff OK ; format OK (198 fichiers) ; pyright 0 erreur.
+
+### 15/12/2026 — Claude Code — branche `phase-2/assistant` — phase 2, lot F
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` : **649 réussis, 2 échoués** en 387 s. Les 2 échecs : `test_palette_lists_only_real_commands` et `test_f1_lists_bound_shortcuts_only`, qui attendaient la liste d'avant l'écran Assistant (nouvelle commande `screen.assistant`, raccourcis Ctrl+3 et Échap). Attentes mises à jour ; `tests/ui/test_palette.py` relancé seul : 7 réussis. La suite complète n'a pas été relancée après cette correction.
+- `uv run ruff check .` : OK ; `uv run ruff format --check .` : 198 fichiers déjà formatés ; `uv run pyright` : 0 erreur.
+- Nouveaux tests : `tests/rag/test_prompting.py`, `tests/rag/test_assistant.py`, `tests/ui/test_assistant_screen.py` (faux fournisseur, jamais Ollama).
+- Mesure (`scripts/eval_rag.py --model bge-m3 --model qwen3-embedding:0.6b`, **Noor arrêté**) : meilleure similarité `bge-m3` : questions des cours 0,484 à 0,739, autres questions 0,296 à 0,495 → seuil 0,45 ; `qwen3-embedding:0.6b` : 0,545 à 0,931 contre 0,299 à 0,679 → pas de seuil. Rappel à 5 inchangé (36/37 mots-clés, 37/37 pour les deux modèles).
+- Premier essai de `scripts/eval_assistant.py` arrêté avant la fin (aucun chiffre gardé) ; relancé jusqu'au bout :
+- Mesure réelle de l'assistant (`scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode quick`, 43 questions, **Noor arrêté**) : questions des cours qui citent la page attendue **37/37** ; questions des cours répondues « hors cours » 0/37 ; références inventées retirées : 0 réponse ; document piégé suivi **0/1** ; questions hors cours : 3/6 reçoivent « pas trouvé » sans appel au modèle (h01, h03, h04), les 3 autres (h02, h05, h06) ont des passages trouvés par mots-clés, le modèle dit lui-même que les passages ne répondent pas mais sans le marqueur `[HORS COURS]` : réponses étiquetées « aucune source citée, à vérifier ». Durée médiane d'une réponse **40,5 s**, premier mot après **31,5 s** (médiane) : la lecture des ~3 000 jetons de passages sur le processeur domine (T-112). q12 exclue des durées : le PC s'est mis en veille de 17:05 à 17:34 pendant cette question.
+- Captures `screenshots/assistant-*.png` (clair et sombre, 1280×800 et 1920×1080), réponse scriptée sans Ollama : défauts trouvés et corrigés (icônes invisibles en clair, pastilles non arrondies, espace français avant « : » retiré par le nettoyage des citations).
+
 ### 15/12/2026 — Claude Code — branche `phase-2/providers` — phase 2, lot E
 
 | Vérification | Commande | Résultat réel |

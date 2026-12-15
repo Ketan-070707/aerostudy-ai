@@ -61,9 +61,23 @@ class Outcome:
         return self.found / self.total if self.total else 0.0
 
 
-def questions() -> list[dict[str, object]]:
+def questions(kind: str = "in_corpus") -> list[dict[str, object]]:
     data = json.loads(EVAL.read_text(encoding="utf-8"))
-    return [q for q in data["questions"] if q["kind"] == "in_corpus"]
+    return [q for q in data["questions"] if q["kind"] == kind]
+
+
+def best_similarity(index: SearchIndex, question: str, embedder: Embedder) -> float:
+    """Cosine of the closest passage: tells questions of the courses from the others."""
+    hits = index.search(question, TOP, embedder=embedder).hits
+    return max((h.similarity for h in hits if h.similarity is not None), default=-1.0)
+
+
+def relevance(index: SearchIndex, embedder: Embedder) -> dict[str, list[float]]:
+    """Best similarity of every question, in the courses and outside them."""
+    return {
+        kind: sorted(best_similarity(index, str(q["question"]), embedder) for q in questions(kind))
+        for kind in ("in_corpus", "out_of_corpus")
+    }
 
 
 def expected_units(question: dict[str, object]) -> set[Unit]:
@@ -157,6 +171,7 @@ def main() -> int:
             return units_of(index.search(query, TOP))
 
         outcomes = [measure("keywords (FTS5)", keywords)]
+        similarities: dict[str, dict[str, list[float]]] = {}
         outcomes[0].index_s = sync_s
         for model in args.model:
             embedder = OllamaEmbedder(args.ollama_url, model)
@@ -179,6 +194,14 @@ def main() -> int:
                 outcome = measure(name, search)
                 outcome.index_s, outcome.model_ram_gb = index_s, ram
                 outcomes.append(outcome)
+            scores = relevance(index, embedder)
+            similarities[model] = scores
+            inside, outside = scores["in_corpus"], scores["out_of_corpus"]
+            print(
+                f"{model}: best similarity, questions of the courses "
+                f"{inside[0]:.3f} to {inside[-1]:.3f}; other questions "
+                f"{outside[0]:.3f} to {outside[-1]:.3f}"
+            )
     finally:
         database.close()
         shutil.rmtree(workdir, ignore_errors=True)
@@ -199,6 +222,7 @@ def main() -> int:
                 {
                     "noor_running": noor,
                     "query_instruction": not args.no_instruction,
+                    "best_similarity": similarities,
                     "results": [
                         {
                             "method": o.name,

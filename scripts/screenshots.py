@@ -180,6 +180,58 @@ def main() -> int:
                     saved.append(grab(f"overview-recent-{theme}-{width}x{height}"))
             library.close_report_button.click()
 
+        def assistant_captures() -> None:
+            """The assistant on the fictitious corpus. The answer is scripted (no Ollama):
+            these captures check the layout, not the model."""
+            from aerostudy.ai.providers.base import ChatResult, Usage
+            from aerostudy.ui.screens.assistant import AssistantScreen
+
+            class ScriptedProvider:
+                name = "scripted"
+
+                def chat(self, model: str, messages: object, **kwargs: object) -> ChatResult:
+                    text = (
+                        "Le moment d'une force par rapport à un point O vaut "
+                        "$M_O = F \\cdot d$, où $d$ est le bras de levier : la distance "
+                        "entre O et la droite d'action de la force [1].\n\n"
+                        "Il s'exprime en newton-mètre (N·m) [1][2]."
+                    )
+                    on_text = kwargs.get("on_text")
+                    if callable(on_text):
+                        on_text(text)
+                    return ChatResult(text, model, Usage(total_s=4.2))
+
+            deadline = time.monotonic() + 60
+            while (ctx.search.indexing or not services.search.stats().passages) and (
+                time.monotonic() < deadline
+            ):
+                app.processEvents()
+                time.sleep(0.05)
+            real_provider = services.ollama
+            services.ollama = ScriptedProvider()  # type: ignore[assignment]
+            ctx.settings.update_section("ai", chat_model="modele:exemple")
+            screen = window.screens["assistant"]
+            assert isinstance(screen, AssistantScreen)
+            window.resize(*SIZES[0])
+            window.show_screen("assistant")
+            screen.question.setText("Comment calculer le moment d'une force ?")
+            screen.send()
+            deadline = time.monotonic() + 30
+            while screen.busy and time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.05)
+            chips = screen.messages[-1].chip_buttons if screen.messages else []
+            for theme in THEMES:
+                ctx.theme.apply(theme)
+                for width, height in SIZES:
+                    window.resize(width, height)
+                    window.show_screen("assistant")
+                    saved.append(grab(f"assistant-answer-{theme}-{width}x{height}"))
+                    if chips:
+                        screen.open_citation(chips[0][0])
+                        saved.append(grab(f"assistant-source-{theme}-{width}x{height}"))
+            services.ollama = real_provider
+
         args.output.mkdir(parents=True, exist_ok=True)
         refresh(real)
         saved: list[Path] = []
@@ -196,6 +248,7 @@ def main() -> int:
                 window.sidebar.set_collapsed(False, animate=False)
             overlays(theme)
         library_captures()
+        assistant_captures()
         if args.ai_states:
             window.resize(1280, 800)
             window.show_screen(SCREENS[0].screen_id)

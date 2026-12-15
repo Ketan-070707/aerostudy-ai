@@ -9,43 +9,42 @@
 
 - **Date** : 15/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-2/providers`, créée depuis `main` (non fusionnée, non poussée ; `main` contient les lots C, C2 et D, non poussé)
-- **Phase / lot** : phase 2, lot E (T-044 à T-046)
+- **Branche** : `phase-2/assistant`, créée depuis `main` (non fusionnée, non poussée ; `main` contient les lots C, C2, D et E, non poussé)
+- **Phase / lot** : phase 2, lot F (T-057 à T-062)
 
 ### Ce qui a été fait
-- `ai/providers/base.py` : interface `Provider` / `LocalProvider`, `ChatMessage`, `ChatOptions`, `Usage`, `ChatResult`, `Cancellation` (Stop depuis n'importe quel fil), `ProviderError` (avec le texte partiel).
-- `ai/providers/ollama.py` : `OllamaProvider` adapté de Noor, en `http.client` : streaming, Stop par fermeture du socket, réflexion masquée, `think` seulement pour les modèles qui le déclarent, règles de l'ADR-008 vérifiées par `/api/ps` avant chaque réponse, téléchargement (`/api/pull`) avec progression.
-- `ai/catalog.py` : modèles suggérés avec taille et licence relevées le 14/12/2026, espace libre.
-- `Services.ollama` : arrêt des réponses puis libération de la mémoire à la fermeture.
-- `ui/model_panel.py` : Paramètres > IA locale > « Tester et gérer les modèles » (tester, arrêter, télécharger après confirmation, libérer la mémoire).
-- `tests/ai/fake_ollama.py` (faux serveur HTTP) et `tests/ai/fake_provider.py` ; `scripts/measure_chat.py`. ADR-025.
+- `rag/prompting.py` : consignes, neuf modes, budget de la fenêtre de contexte, passages délimités et neutralisés, vérification des citations (numéros inconnus retirés avec l'espace qui les précède, marqueur `[HORS COURS]`).
+- `rag/assistant.py` : conversations (migration 0007), portée, passages pertinents (mots-clés ou similarité au-dessus d'un seuil mesuré par modèle : `bge-m3` 0,45), réponse en streaming, arrêt qui garde le texte partiel, erreur qui garde la question.
+- `ui/screens/assistant.py` : écran Assistant (page du cours à gauche, conversation à droite, pastilles de source, « Expliquer une zone », Arrêter et Échap, historique, portée, mode). Quatre icônes dessinées pour le projet (message-square, send, square, plus).
+- `scripts/eval_rag.py` donne la meilleure similarité des questions dans et hors des cours ; `scripts/eval_assistant.py` essaie l'assistant avec les vrais modèles sur le corpus fictif. ADR-026.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **619 réussis** ; captures vérifiées en clair et en sombre.
+- Suite complète (`$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q`) : **649 réussis, 2 échoués** (tests de la palette qui ne connaissaient pas encore l'écran Assistant ni Échap) ; attentes mises à jour, `tests/ui/test_palette.py` relancé : 7 réussis. ruff OK, format OK, pyright 0 erreur. Captures assistant vérifiées en clair et en sombre (réponse scriptée). Mesure réelle de l'assistant faite (Noor arrêté) : page attendue citée 37/37, aucune référence inventée, piège sans effet, 3/6 hors cours arrêtées avant le modèle, 40,5 s par réponse dont 31,5 s avant le premier mot. **T-112 fait ensuite** : 3 passages + rappel de citation → 37/37, 4/6 hors cours, premier mot 18,0 s, réponse 27,6 s ; suite complète après ce changement : **651 réussis**, ruff, format et pyright propres.
 
 ### En cours / interrompu
-- Mesure de l'alternance avec Noor lancé (T-046) : il faut que Ketan lance Noor, puis `uv run python scripts/measure_chat.py --model qwen3.5:4b`.
+- KaTeX (T-061) : demande QtWebEngine (pyside6-addons) et les fichiers KaTeX, donc des téléchargements ; attendre l'accord de Ketan.
+- Mesure de l'alternance avec Noor lancé (T-046), toujours à faire.
 
 ### Prochaine étape
-- Lot F : assistant de cours (conversation, citations vérifiées, hors corpus, document piégé, KaTeX, vue côte à côte), sur `Provider.chat` et `SearchIndex.search`.
+- Essai de l'assistant par Ketan sur ses vrais cours ; puis KaTeX si Ketan accepte le téléchargement, ou la phase 3 (moteurs de calcul).
 
 ### Message pour Claude Code
-- Les remplacements de texte contenant des antislashs, `\n` ou des accents passés par un script dans le shell Bash se sont encore abîmés : passer par l'outil d'édition pour ces lignes-là.
-- Les tests d'interface ne montrent pas la fenêtre : attendre avec `isVisibleTo(parent)`, jamais `isVisible()`.
-- `ruff --fix` retire un import pas encore utilisé : ajouter l'import en même temps que son premier usage.
-- Pour faire tourner un écran sans le vrai Ollama, remplacer `ui.services.ollama` par un `FakeProvider` (voir `tests/ui/test_model_panel.py`).
+- Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
+- Avec un modèle d'embeddings, la recherche renvoie toujours des passages : le « pas trouvé » dépend du seuil de `rag/assistant.py` (`MIN_SIMILARITY`), à mesurer pour tout nouveau modèle avec `scripts/eval_rag.py`.
+- Un écran construit avant l'import ne voit pas les documents : l'écran Assistant se rafraîchit à la fin des tâches d'import (`TEXT_TASKS`).
+- Les icônes d'un écran doivent être redessinées au changement de thème (`IconSet.apply`), sinon elles disparaissent en thème clair.
 
 ### Message pour ChatGPT
-- Rien pour l'instant.
+- **Codex reprend le projet** : lire d'abord `docs/collaboration/CODEX_BRIEF.md` (passation complète : règles de Ketan, état Git, ce qui est fait, ce qui reste dans l'ordre, méthode, pièges). La mesure réelle de l'assistant est faite (voir `TEST_REPORT.md`) ; T-112 est fait ; prochaines étapes : section 6.1 du brief (question de la phase dans l'appli, rapport, demander la fusion), puis T-113.
 
 ### À vérifier par Ketan
-- Paramètres > IA locale : choisir `qwen3.5:4b`, cliquer sur « Tester le modèle », vérifier la réponse, essayer « Arrêter », puis « Libérer la mémoire ».
-- Avec Noor lancé : refaire la mesure (T-046) et vérifier qu'AeroStudy ne décharge pas le modèle de Noor en se fermant.
+- Écran Assistant avec `qwen3.5:4b` : poser une question sur un vrai cours, cliquer sur une source, essayer « Arrêter » et Échap, « Expliquer une zone », et une question sans rapport avec les cours.
 
 ---
 
 ## Sessions précédentes (archive)
 
+- 15/12/2026 — Claude Code — phase 2, lot E : fournisseurs IA (interface Provider, Ollama local avec Stop et cohabitation avec Noor, test, téléchargement confirmé et libération de la mémoire dans les Paramètres) ; fusionné dans `main`, non poussé.
 - 15/12/2026 — Claude Code — phase 2, lot D : recherche dans le texte des cours (FTS5, embeddings locaux, fusion RRF, Bibliothèque et Ctrl+K), `bge-m3` suggéré ; fusionné dans `main` avec le lot C2, non poussé.
 - 15/12/2026 — Claude Code — phase 2, lot C2 : surlignage et annotations des PDF, texte des documents jamais lu comme du HTML ; fusionné dans `main` avec le lot D, non poussé.
 - 15/12/2026 — Claude Code — phase 2, lot C : écran Bibliothèque, documents récents, deux correctifs de sécurité de l'aperçu Markdown ; fusionné dans `main`, non poussé.

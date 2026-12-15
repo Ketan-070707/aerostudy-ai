@@ -27,6 +27,7 @@ from aerostudy.ui.notifications import (
 )
 from aerostudy.ui.palette import Command, CommandPalette, ShortcutHelp
 from aerostudy.ui.screens import NAVIGATION, SCREENS, Screen
+from aerostudy.ui.screens.assistant import AssistantScreen
 from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.overview import OverviewScreen
 from aerostudy.ui.screens.settings import SECTIONS, SettingsScreen
@@ -143,6 +144,11 @@ class MainWindow(QMainWindow):
         assert isinstance(library, LibraryScreen)
         library.open_passage(hit)
 
+    def cancel_generation(self) -> bool:
+        """Esc: stop the assistant's answer being written, if there is one."""
+        assistant = self.screens.get("assistant")
+        return isinstance(assistant, AssistantScreen) and assistant.stop()
+
     def _refresh_current_header(self) -> None:
         self._refresh_header(None, None)
 
@@ -157,6 +163,7 @@ class MainWindow(QMainWindow):
             "toggle_sidebar": self.sidebar.toggle,
             "help": self.show_shortcut_help,
             "settings": partial(self.show_screen, "settings"),
+            "cancel_generation": self.cancel_generation,
         }
         for number, spec in enumerate(NAVIGATION[:9], start=1):
             handlers[f"screen_{number}"] = partial(self.show_screen, spec.screen_id)

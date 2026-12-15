@@ -79,6 +79,7 @@ def test_palette_lists_only_real_commands(ui: Ui) -> None:
     assert ids == {
         "screen.overview",
         "screen.library",
+        "screen.assistant",
         "theme.light",
         "theme.dark",
         "theme.system",
@@ -99,6 +100,8 @@ def test_f1_lists_bound_shortcuts_only(ui: Ui, qtbot: QtBot) -> None:
         "Replier ou déplier la barre latérale": "Ctrl+B",
         "Aller à : Vue d'ensemble": "Ctrl+1",
         "Aller à : Bibliothèque": "Ctrl+2",
+        "Aller à : Assistant": "Ctrl+3",
+        "Annuler la génération en cours": "Esc",
         "Aide des raccourcis": "F1",
         "Ouvrir les paramètres": "Ctrl+,",
     }

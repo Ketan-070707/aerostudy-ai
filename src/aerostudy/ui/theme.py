@@ -287,6 +287,22 @@ QCheckBox::indicator:focus {{ border: 1px solid {t.accent}; }}
     padding: 6px; color: {t.text_primary}; selection-background-color: {t.primary};
     selection-color: {t.on_primary};
 }}
+#UserMessage {{
+    background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 10px;
+}}
+#AssistantMessage {{
+    background: transparent; border: 1px solid {t.border}; border-left: 3px solid {t.accent};
+    border-radius: 10px;
+}}
+#MessageAuthor {{ color: {t.text_secondary}; font-size: 12px; font-weight: 600; }}
+#AnswerText {{ background: transparent; border: none; color: {t.text_primary}; }}
+#ConversationThread {{ background: transparent; }}
+#SourceChip {{
+    color: {t.success}; border: 1px solid {t.success}; border-radius: 9px;
+    padding: 3px 10px; background: transparent; font-size: 12px;
+}}
+#SourceChip:hover {{ background: {t.bg_hover}; }}
+#SourceChip:disabled {{ color: {t.text_secondary}; border-color: {t.border}; }}
 #ProposalBanner {{
     background: {t.bg_elevated}; border-left: 3px solid {t.warning}; border-radius: 5px;
     padding: 8px 10px; color: {t.text_primary};
