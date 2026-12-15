@@ -47,6 +47,7 @@ REQUIRED_MODULES: Final = (
     "docx",
     "pptx",
     "openpyxl",
+    "pdfplumber",
     "PIL",
 )
 

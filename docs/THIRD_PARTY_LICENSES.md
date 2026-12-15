@@ -25,8 +25,12 @@
 | pyqtgraph | 0.14.0 | MIT | 3 | Graphiques à l'écran | Prévue ; compatibilité Qt 6.12 à vérifier |
 | matplotlib | 3.11.2 | PSF-based (Matplotlib License) | 3 | Exports de graphiques | Prévue |
 | pypdfium2 | 5.15.2 | BSD-3-Clause / Apache-2.0 (+ licences de PDFium) | 2 | Texte et rendu PDF | Installée (lot 2-B1) |
-| pdfplumber | 0.11.11 | MIT | 2 | Tableaux PDF | Prévue |
-| pdfminer.six | 20260107 | MIT | 2 | (dépendance de pdfplumber) | Prévue |
+| pdfplumber | 0.11.11 | MIT | 2 | Tableaux PDF | Installée (lot 2-B2) |
+| pdfminer.six | 20260107 | MIT | 2 | (dépendance de pdfplumber) | Installée (lot 2-B2) |
+| cryptography | 51.0.1 | Apache-2.0 ou BSD-3-Clause | 2 | (dépendance de pdfminer.six : PDF chiffrés) | Installée (lot 2-B2) |
+| charset-normalizer | 3.5.3 | MIT | 2 | (dépendance de pdfminer.six) | Installée (lot 2-B2) |
+| cffi | 2.1.1 | MIT-0 | 2 | (dépendance de cryptography) | Installée (lot 2-B2) |
+| pycparser | 3.12 | BSD-3-Clause | 2 | (dépendance de cffi) | Installée (lot 2-B2) |
 | python-docx | 1.2.0 | MIT | 2 | Word | Installée (exécution depuis le lot 2-B1 ; corpus d'exemple au lot 2-A) |
 | python-pptx | 1.0.2 | MIT | 2 | PowerPoint | Installée (exécution depuis le lot 2-B1 ; corpus d'exemple au lot 2-A) |
 | openpyxl | 3.1.5 | MIT | 2 | Excel | Installée (exécution depuis le lot 2-B1 ; corpus d'exemple au lot 2-A) |
@@ -34,7 +38,7 @@
 | Pillow | 13.0.0 | MIT-CMU | 2 | (dépendance de python-pptx ; vérifie aussi les images importées) | Installée |
 | XlsxWriter | 3.3.6 | BSD-2-Clause | 2 | (dépendance de python-pptx) | Installée |
 | et-xmlfile | 2.0.0 | MIT | 2 | (dépendance d'openpyxl) | Installée |
-| pytesseract | 0.3.13 | Apache-2.0 | 2 | Appel de Tesseract | Prévue |
+| pytesseract | 0.3.13 | Apache-2.0 | 2 | Appel de Tesseract | Non retenue (lot 2-B2) : Tesseract est appelé directement (ADR-021) |
 | fsrs | 6.3.4 | MIT | 4 | Répétition espacée | Prévue |
 | icalendar | 7.3.3 | BSD-2-Clause | 5 | Import ICS | Prévue |
 | faster-whisper | 1.2.1 | MIT | 6 | Reconnaissance vocale | Prévue |
