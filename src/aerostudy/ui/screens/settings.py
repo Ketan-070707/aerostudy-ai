@@ -39,6 +39,7 @@ from aerostudy.core.shortcuts import ACTIONS
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskState
 from aerostudy.database.backups import BackupInfo
 from aerostudy.ui.components import Card, form_row, secondary_button, set_tone
+from aerostudy.ui.model_panel import ModelPanel
 from aerostudy.ui.screens.diagnostics import DiagnosticsPanel
 from aerostudy.ui.screens.privacy import PrivacyPanel
 
@@ -254,6 +255,9 @@ class SettingsScreen(QWidget):
         form.addRow("", self.think)
         card.body.addLayout(form)
         card.body.addWidget(_caption(t("settings.ai_note")))
+        card.body.addSpacing(12)
+        self.model_panel = ModelPanel(self._ctx)
+        card.body.addWidget(self.model_panel)
 
     def _build_privacy(self, card: Card) -> None:
         self.privacy = PrivacyPanel(self._ctx)

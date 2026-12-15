@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 import aerostudy
+from aerostudy.ai.providers.base import LocalProvider
+from aerostudy.ai.providers.ollama import OllamaProvider
 from aerostudy.core.config import ConfigStore, Settings
 from aerostudy.core.events import EventBus
 from aerostudy.core.i18n import Translator
@@ -51,6 +53,7 @@ class Services:
     shortcuts: ShortcutRegistry
     library: Library
     search: SearchIndex
+    ollama: LocalProvider
     notices: list[str] = field(default_factory=list[str])
     startup_backup: TaskHandle[BackupInfo | None] | None = None
     resumed_import: tuple[TaskHandle[ImportReport], ImportReport] | None = None
@@ -64,7 +67,11 @@ class Services:
             return True
         self._stopped = True
         self.library.close()  # files still queued are imported at the next start
+        self.ollama.stop_all()  # an answer or a download in progress stops at once
         clean = self.tasks.shutdown(wait=True, timeout=timeout)
+        freed = self.ollama.release()  # models AeroStudy loaded itself (ADR-008)
+        if freed:
+            _log.info("Freed the memory of %s", ", ".join(freed))
         self.database.close()
         if clean:
             _log.info("AeroStudy stopped cleanly")
@@ -130,6 +137,7 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
         shortcuts,
         library,
         SearchIndex(database.db),
+        OllamaProvider(lambda: config.settings.ai.ollama_url),
         notices,
     )
     interval = timedelta(hours=settings.data.backup_interval_hours)

@@ -2,7 +2,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 15/12/2026 — phase 2, lot D (Claude Code, branche `phase-2/search`, construite sur `phase-2/pdf-annotations` ; aucune des deux n'est fusionnée)
+- **Dernière mise à jour** : 15/12/2026 — phase 2, lot E (Claude Code, branche `phase-2/providers`, non fusionnée ; les lots C2 et D sont fusionnés dans `main`, non poussé)
 - **Phase en cours** : 2 (bibliothèque et assistant) ; lot A (corpus d'exemple et jeu d'évaluation) fait ; lots B1 et B2 (import sûr, extraction, OCR, tableaux, chapitres, formules, reprise) faits, sans interface. Phase 1 terminée, reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
@@ -46,6 +46,8 @@ Phase 2, lot C2 (branche `phase-2/pdf-annotations`) : surlignage des pages PDF �
 
 Phase 2, lot D (branche `phase-2/search`) : recherche dans le texte des cours. Dans la Bibliothèque, la recherche montre aussi les passages trouvés (« Dans le texte (n) »), par mots-clés pendant la frappe puis classés aussi par le sens si un modèle d'embeddings local est choisi dans les Paramètres ; un clic ouvre le document à la bonne page. La palette Ctrl+K a une section « Dans tes cours ». Sans modèle ou sans Ollama, les mots-clés fonctionnent seuls et l'interface le dit. Rappel à 5 mesuré : 36/37 par mots-clés, 37/37 avec `bge-m3` (Noor arrêté).
 
+Phase 2, lot E (branche `phase-2/providers`) : dans Paramètres > IA locale, « Tester le modèle » pose une courte question fixe au modèle de discussion (réponse en direct, bouton Arrêter, puis délai du premier mot, vitesse et nombre de jetons), « Télécharger un modèle… » (seulement après une confirmation qui montre la taille, la licence et l'espace libre ; annulable) et « Libérer la mémoire » (seulement les modèles chargés par AeroStudy). À la fermeture, AeroStudy décharge les modèles qu'il a chargés, jamais ceux de Noor.
+
 ## État des modules
 
 États possibles : `non commencé` · `en cours` · `v1 terminée` (Définition de terminé respectée) · `v1 vérifiée` (testée par Ketan).
@@ -57,7 +59,7 @@ Phase 2, lot D (branche `phase-2/search`) : recherche dans le texte des cours. D
 | INST | Installation | 1 → 7 | en cours | Installateur sans uv (venv isolé, dépendances figées avec empreintes, raccourcis, icône), lancement sans console, diagnostic texte, désinstallation qui garde les données ; essai réel fait. Reste : empaquetage (phase 7) |
 | BIB | Bibliothèque | 2 | en cours | Import complet et écran Bibliothèque (lots 2-B1, 2-B2, 2-C) : import par boutons ou glisser-déposer, progression, filtres, aperçu, métadonnées proposées puis validées, versions, suppression, annotations et surlignage des PDF (lot C2), recherche dans le texte des cours (lot D) |
 | IA | Assistant avec citations | 2 | non commencé | |
-| PROV | Fournisseurs IA | 2 et 6 | non commencé | |
+| PROV | Fournisseurs IA | 2 et 6 | en cours | Lot 2-E : interface `Provider`, `OllamaProvider` local (streaming, Stop, cohabitation avec Noor), téléchargement confirmé, test et libération de la mémoire dans les Paramètres ; reste la mesure Noor lancé, puis les API en ligne (phase 6) |
 | MATH | Solveur mathématique | 3 | non commencé | |
 | AERO | Laboratoire aéronautique | 3 | non commencé | |
 | MECA | Mécanique et RDM | 3 | non commencé | |
@@ -80,5 +82,7 @@ Phase 2, lot D (branche `phase-2/search`) : recherche dans le texte des cours. D
 - 14/12/2026 — RAM libre avec Noor lancé et `qwen3.5:4b` chargé : 1,5 Go sur 15,5 Go.
 
 - 15/12/2026 — recherche (corpus fictif, 37 questions) : rappel à 5 de 36/37 par mots-clés (3 ms), 37/37 avec `bge-m3` (117 ms) et `qwen3-embedding:0.6b` (224 ms) ; 1,24 Go de RAM pour chaque modèle. **Noor arrêté.**
+
+- 15/12/2026 — `qwen3.5:4b` (4 threads, contexte 4096, réflexion désactivée) : premier mot après 13,3 s à froid (dont 11,9 s de chargement), 0,8 s ensuite ; 13,3 jetons/s ; 3,1 Go en mémoire d'après `/api/ps` ; Stop en 6 ms. **Noor arrêté.**
 
 Chaque mesure est datée, précise si Noor tournait, et est décrite dans `TEST_REPORT.md` ou `docs/PERFORMANCE.md`.

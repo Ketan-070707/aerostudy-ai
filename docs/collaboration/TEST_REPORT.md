@@ -27,6 +27,30 @@
 
 ## Historique
 
+### 15/12/2026 — Claude Code — branche `phase-2/providers` — phase 2, lot E
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | aucune erreur |
+| Formatage | `uv run ruff format --check .` | fichiers déjà formatés |
+| Types | `uv run pyright` | 0 erreur, 0 avertissement |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **619 passés**, 0 échoué, 0 ignoré (faux Ollama HTTP et `FakeProvider` ; aucun appel au vrai Ollama) |
+| CI GitHub | — | non poussée |
+
+**Vérification visuelle** : `uv run python scripts/screenshots.py`, clair et sombre ; nouvelle partie « Tester et gérer les modèles » dans `settings-ai-*`. Aucun défaut trouvé. Pas de capture d'une réponse de test : elle demanderait soit le vrai modèle dans le script de captures, soit des chiffres inventés.
+
+**Mesures** (`uv run python scripts/measure_chat.py --model qwen3.5:4b`, **Noor arrêté**, Ollama local, aucun modèle en mémoire au départ, 4 threads, contexte 4096, réflexion désactivée, réponses limitées à 200 jetons) :
+
+| Essai | Premier mot | Dont chargement | Réponse complète | Vitesse | Jetons question / réponse |
+|---|---|---|---|---|---|
+| 1 (à froid) | 13,3 s | 11,9 s | 18,1 s | 12,5 jetons/s | 31 / 60 |
+| 2 | 0,83 s | 0,06 s | 9,1 s | 13,3 jetons/s | 31 / 110 |
+| 3 | 0,75 s | 0,02 s | 6,7 s | 13,9 jetons/s | 28 / 82 |
+
+Mémoire du modèle d'après `/api/ps` : 3 146 734 631 octets (≈ 2,9 Gio). Stop après les premiers mots : appel terminé **6 ms** après l'appui. Le modèle, chargé par le script, a été déchargé à la fin (`/api/ps` vide ensuite). Mesure avec Noor lancé : **non faite** (T-046).
+
+**Remarques** : tests ajoutés pour le fournisseur Ollama (streaming, réflexion masquée, Stop, Ollama tué en pleine réponse, erreurs, adresse distante refusée, règles de l'ADR-008, téléchargement et annulation), le panneau des Paramètres (test, arrêt, erreur, confirmation, progression, annulation, nom invalide, modèle déjà installé, libération) et la fermeture de l'application.
+
 ### 15/12/2026 — Claude Code — branche `phase-2/search` — phase 2, lot D
 
 | Vérification | Commande | Résultat réel |
