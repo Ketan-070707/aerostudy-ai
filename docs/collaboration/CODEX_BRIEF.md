@@ -10,7 +10,7 @@
 
 - Application de bureau Windows en Python 3.13 + PySide6 pour aider Ketan (2e année IPSA, Aéro 2) à réviser. Dépôt public `Ketan-070707/aerostudy-ai` (candidature Bourse Code : qualité du code et **honnêteté** de la doc comptent autant que les fonctionnalités).
 - Phase 1 terminée. Phase 2 (bibliothèque + assistant) : lots A, B1, B2, C, C2, D, E faits et fusionnés dans `main` ; **lot F (assistant de cours) presque fini** sur la branche `phase-2/assistant`.
-- `main` local a **18 commits d'avance sur `origin/main`, non poussés**. Ketan a dit « pousse pas » : **ne jamais pousser sans qu'il le demande**.
+- `main` local a **24 commits d'avance sur `origin/main`, non poussés** (lot F fusionné). Ketan a dit « pousse pas » : **ne jamais pousser sans qu'il le demande**.
 - Lot F mesuré pour de vrai le 15/12 (Noor arrêté). Après T-112 (fait le soir même : 3 passages au lieu de 6 + rappel « cite [n] » après la question) : page attendue citée **37/37**, aucune référence inventée, piège sans effet, **4/6** questions hors cours arrêtées avant le modèle, premier mot **18,0 s**, réponse **27,6 s** (médianes ; avant : 31,5 s et 40,5 s). Suite complète : **651 réussis**. Il reste : T-113 (hors cours par mots isolés), la question de la phase dans l'appli, puis la fusion si Ketan dit oui. Ensuite : KaTeX (T-061, seulement si Ketan accepte le téléchargement) ou la phase 3.
 
 ---
@@ -32,16 +32,9 @@
 
 ## 2. État Git exact au moment de la passation
 
-- Branche courante : `phase-2/assistant` (créée depuis `main` après la fusion du lot E, commit `3555b87`).
-- Commits du lot F déjà faits sur la branche :
-  - `ae00c1f feat(rag): course assistant with verified citations` (moteur + migration 0007 + tests du moteur).
-  - Un second commit « écran Assistant » est fait juste après ce fichier (voir `git log`), s'il manque, tout est dans l'arbre de travail.
-- `main` : lots C, C2, D, E fusionnés, **non poussé** (18 commits d'avance sur `origin/main`).
-- Règle `AGENTS.md` : Codex travaille sur une branche `codex/<sujet>` et ne fusionne pas lui-même. Pour finir le lot F, deux options à proposer à Ketan :
-  - (a) Ketan fusionne `phase-2/assistant` dans `main` (`git checkout main && git merge --no-ff phase-2/assistant -m "Merge branch 'phase-2/assistant': course assistant"`), puis Codex part de `main` sur `codex/<sujet>` ;
-  - (b) Codex crée `codex/assistant-finish` **depuis `phase-2/assistant`** pour finir la mesure et la doc.
-
----
+- **`phase-2/assistant` est fusionnée dans `main`** (commit de fusion `9619c3c`, accord de Ketan « Oui, fusionne », 15/12/2026). Sur `main` après la fusion : `pytest` **651 réussis**, ruff et pyright propres.
+- `main` local a **24 commits d'avance sur `origin/main`, non poussés**. Ne pas pousser sans que Ketan le demande.
+- Règle `AGENTS.md` : Codex crée sa branche `codex/<sujet>` depuis `main` (par exemple `codex/assistant-check` pour la section 6.1, `codex/out-of-courses` pour T-113) et ne fusionne jamais lui-même.
 
 ## 3. Environnement et commandes (vérifiées)
 
@@ -138,7 +131,7 @@ Sens des dépendances (vérifié par un test d'architecture) : `ui` → services
 
 ## 6. Ce qu'il RESTE à faire, dans l'ordre (critères précis)
 
-### 6.1 Finir le lot F (état : code fini, mesuré, 651 tests verts ; reste la vérification par Ketan et la fusion)
+### 6.1 Finir le lot F (état : fusionné dans `main`, mesuré, 651 tests verts ; reste la vérification dans l'appli)
 1. **Vérifier l'état** : `git status` (doit être propre), `git log --oneline -6`, puis `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` (attendu : 651 réussis), `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright` (0 erreur). Noter les nombres réels.
 2. **Question de la phase dans l'appli** (pas encore faite) : `uv run aerostudy`, importer le dossier `tests/fixtures/corpus` dans la Bibliothèque, choisir `qwen3.5:4b` et `bge-m3` dans Paramètres > IA locale, écran Assistant, mode **Détaillé**, poser « Explique-moi comment calculer le moment d'une force ». Noter : premier mot, durée totale, citations exactes ou non (cliquer chaque pastille), RAM (`curl http://127.0.0.1:11434/api/ps`), **Noor lancé ou non**. Le mode Détaillé autorise 700 jetons de réponse : la durée sera plus longue que les 27,6 s du mode rapide.
 3. **Toute modification du prompt, du budget, du seuil ou du nombre de passages se re-mesure** :
@@ -149,7 +142,7 @@ Sens des dépendances (vérifié par un test d'architecture) : `ui` → services
    - Le piège suivi (« kilogrammes », « clé API ») est un **bloquant de sécurité** : l'écrire dans `KNOWN_BUGS.md` et ne pas fusionner.
 4. **Écrire les chiffres** : `TEST_REPORT.md` (section en haut, même format), `PROJECT_STATE.md` (« Mesures réelles »), ADR-026, `HANDOFF.md`.
 5. **Captures** (si l'interface change) : `uv run python scripts/screenshots.py`, ouvrir `screenshots/assistant-*.png` (clair/sombre, 1280×800 et 1920×1080), comparer à la maquette 2. La réponse des captures est scriptée (pas d'Ollama), c'est voulu.
-6. **Rapport à Ketan** (format de `CLAUDE.md`), puis **demander** : « Je fusionne `phase-2/assistant` dans `main` ? ». Ne jamais pousser sans demande.
+6. **Rapport à Ketan** (format de `CLAUDE.md`). Le lot F est déjà fusionné ; pour toute nouvelle branche `codex/…`, demander à Ketan avant de la fusionner. Ne jamais pousser sans demande.
 
 ### 6.2 Reste ouvert après le lot F
 - **T-061 KaTeX** : il faut QtWebEngine (`pyside6-addons`, ≈ 100+ Mo) et les fichiers KaTeX (MIT). Ce sont des téléchargements : **demander d'abord à Ketan**, avec taille et licence. Si oui : vue QtWebEngine unique chargée à la demande, KaTeX embarqué localement (aucune requête réseau), mesurer la RAM (déjà mesuré : +95 à +120 Mo, Noor lancé), inscrire la dépendance dans `THIRD_PARTY_LICENSES.md` et `DECISIONS.md`. Sinon garder le LaTeX brut (déjà écrit dans l'interface : `assistant.limits`).

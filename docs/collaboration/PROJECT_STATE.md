@@ -2,7 +2,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 15/12/2026 — phase 2, lot F (Claude Code, branche `phase-2/assistant`, non fusionnée ; les lots C, C2, D et E sont fusionnés dans `main`, non poussé)
+- **Dernière mise à jour** : 15/12/2026 — phase 2, lot F (Claude Code) ; les lots C, C2, D, E et F sont fusionnés dans `main`, non poussé
 - **Phase en cours** : 2 (bibliothèque et assistant) ; lot A (corpus d'exemple et jeu d'évaluation) fait ; lots B1 et B2 (import sûr, extraction, OCR, tableaux, chapitres, formules, reprise) faits, sans interface. Phase 1 terminée, reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
@@ -48,7 +48,7 @@ Phase 2, lot D (branche `phase-2/search`) : recherche dans le texte des cours. D
 
 Phase 2, lot E (branche `phase-2/providers`) : dans Paramètres > IA locale, « Tester le modèle » pose une courte question fixe au modèle de discussion (réponse en direct, bouton Arrêter, puis délai du premier mot, vitesse et nombre de jetons), « Télécharger un modèle… » (seulement après une confirmation qui montre la taille, la licence et l'espace libre ; annulable) et « Libérer la mémoire » (seulement les modèles chargés par AeroStudy). À la fermeture, AeroStudy décharge les modèles qu'il a chargés, jamais ceux de Noor.
 
-Phase 2, lot F (branche `phase-2/assistant`) : écran **Assistant** (groupe Réviser). On pose une question sur ses cours (tous, une matière ou un document) dans l'un des neuf modes ; la réponse arrive en direct et cite ses sources : chaque pastille « [1] Document · Page n » ouvre la page à gauche. Les références inventées par le modèle sont retirées et signalées ; sans passage pertinent, l'assistant répond « Je n'ai pas trouvé ça dans tes cours » sans interroger le modèle ; une réponse hors des cours est étiquetée « connaissances générales, à vérifier ». « Expliquer une zone » fait expliquer un passage entouré sur la page. Arrêter (ou Échap) coupe la réponse ; les conversations sont gardées et rouvrables. Formules en LaTeX brut pour l'instant (KaTeX : T-061).
+Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (groupe Réviser). On pose une question sur ses cours (tous, une matière ou un document) dans l'un des neuf modes ; la réponse arrive en direct et cite ses sources : chaque pastille « [1] Document · Page n » ouvre la page à gauche. Les références inventées par le modèle sont retirées et signalées ; sans passage pertinent, l'assistant répond « Je n'ai pas trouvé ça dans tes cours » sans interroger le modèle ; une réponse hors des cours est étiquetée « connaissances générales, à vérifier ». « Expliquer une zone » fait expliquer un passage entouré sur la page. Arrêter (ou Échap) coupe la réponse ; les conversations sont gardées et rouvrables. Formules en LaTeX brut pour l'instant (KaTeX : T-061).
 
 ## État des modules
 

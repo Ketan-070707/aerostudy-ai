@@ -9,7 +9,7 @@
 
 - **Date** : 15/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-2/assistant`, créée depuis `main` (non fusionnée, non poussée ; `main` contient les lots C, C2, D et E, non poussé)
+- **Branche** : `phase-2/assistant`, **fusionnée dans `main`** (accord de Ketan) ; `main` contient les lots C, C2, D, E et F, **non poussé** (24 commits d'avance)
 - **Phase / lot** : phase 2, lot F (T-057 à T-062)
 
 ### Ce qui a été fait
