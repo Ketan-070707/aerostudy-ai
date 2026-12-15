@@ -18,7 +18,7 @@
 - `ui/screens/library.py` : `PageView` (page et surlignages, cadre tracé en mode « Surligner »), `AnnotationsPanel` (onglet Annotations : liste, note, « Voir dans la page », suppression confirmée). Icône `highlighter.svg`. ADR-023.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **536 réussis** ; captures vérifiées en clair et en sombre.
+- ruff OK, pyright 0 erreur, pytest **537 réussis** ; captures vérifiées en clair et en sombre.
 
 ### En cours / interrompu
 - Rien.

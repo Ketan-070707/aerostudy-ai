@@ -8,7 +8,6 @@ import pytest
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDropEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QMessageBox
 from pytestqt.qtbot import QtBot
 
 from aerostudy.documents.checks import MIB
@@ -239,12 +238,12 @@ def test_open_external_uses_a_read_only_copy(
 def test_delete_asks_first(ui: Ui, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     screen = screen_of(ui)
     import_and_wait(screen, qtbot, [CORPUS / "fiche_thermo.txt"])
-    answers = [QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Yes]
+    answers = [False, True]  # Cancel, then Yes
 
-    def question(*_args: object, **_kwargs: object) -> QMessageBox.StandardButton:
+    def question(*_args: object) -> bool:
         return answers.pop(0)
 
-    monkeypatch.setattr("aerostudy.ui.screens.library.QMessageBox.question", question)
+    monkeypatch.setattr("aerostudy.ui.screens.library.confirm", question)
     screen.delete_button.click()
     assert screen.model.rowCount() == 1
     screen.delete_button.click()
@@ -407,12 +406,12 @@ def test_annotation_note_and_deletion(
     assert screen.tabs.currentWidget() is screen.preview
     assert screen.preview.image.selected_id == annotation_id
 
-    answers = [QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Yes]
+    answers = [False, True]  # Cancel, then Yes
 
-    def question(*_args: object, **_kwargs: object) -> QMessageBox.StandardButton:
+    def question(*_args: object) -> bool:
         return answers.pop(0)
 
-    monkeypatch.setattr("aerostudy.ui.screens.library.QMessageBox.question", question)
+    monkeypatch.setattr("aerostudy.ui.screens.library.confirm", question)
     panel.delete_button.click()
     assert len(ui.services.library.annotations(document_id)) == 1
     panel.delete_button.click()
@@ -446,3 +445,27 @@ def test_failed_highlight_is_explained(
     monkeypatch.setattr("aerostudy.ui.screens.library.select_text", broken)
     assert screen.add_highlight(0, (0.1, 0.1, 0.2, 0.2)) is None
     assert shown and "journal" in shown[0]
+
+
+def test_document_text_is_never_read_as_html(ui: Ui, qtbot: QtBot) -> None:
+    from aerostudy.documents.preview import Selection
+    from aerostudy.ui.components import plain_tip
+
+    screen = screen_of(ui)
+    import_and_wait(screen, qtbot, [CORPUS / "cm_mecanique_solide.pdf"])
+    document_id = screen.current_document or 0
+    quote = '<img src="file:///C:/secret.png"> <b>gras</b>'
+    annotation_id = ui.services.library.add_annotation(
+        document_id, 0, Selection(quote, ((0.1, 0.1, 0.2, 0.2),))
+    )
+    screen.show_annotation(annotation_id)
+    assert screen.annotations.quote.text() == "« " + quote + " »"
+    shown = (
+        screen.annotations.quote,
+        screen.detail_title,
+        screen.metadata.facts,
+        screen.report_details,
+        screen.preview.note,
+    )
+    assert all(label.textFormat() == Qt.TextFormat.PlainText for label in shown)
+    assert plain_tip("<b>x</b>") == "<p style='white-space:pre'>&lt;b&gt;x&lt;/b&gt;</p>"

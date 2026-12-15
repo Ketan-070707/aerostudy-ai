@@ -57,7 +57,6 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
-    QLabel,
     QLineEdit,
     QListView,
     QListWidget,
@@ -98,6 +97,8 @@ from aerostudy.ui.components import (
     EmptyState,
     ProgressBar,
     form_row,
+    plain_label,
+    plain_tip,
     primary_button,
     secondary_button,
     set_tone,
@@ -197,7 +198,7 @@ class DocumentModel(QAbstractListModel):
             star = "★ " if document.favorite else ""
             return f"{star}{document.title}\n{subtitle(self._ctx, document)}"
         if role == Qt.ItemDataRole.ToolTipRole:
-            return document.original_name
+            return plain_tip(document.original_name)
         if role == Qt.ItemDataRole.DecorationRole:
             name = KIND_ICONS.get(document.file_kind, "file-text")
             if name not in self._icons:
@@ -316,6 +317,21 @@ class SafeTextBrowser(QTextBrowser):
         if images:
             _log.info("Markdown preview: %d picture(s) not loaded", len(images))
         self.setDocument(document)
+
+
+def confirm(parent: QWidget, title: str, text: str) -> bool:
+    """Ask a yes/cancel question, Cancel by default, without reading ``text`` as HTML (it
+    may contain a document title)."""
+    box = QMessageBox(
+        QMessageBox.Icon.Question,
+        title,
+        text,
+        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+        parent,
+    )
+    box.setTextFormat(Qt.TextFormat.PlainText)
+    box.setDefaultButton(QMessageBox.StandardButton.Cancel)
+    return box.exec() == QMessageBox.StandardButton.Yes
 
 
 HIGHLIGHT: Final = "#FFE680"  # highlighter yellow, drawn over a white page in any theme
@@ -477,7 +493,7 @@ class AnnotationsPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 8, 0, 0)
         layout.setSpacing(8)
-        self.empty = QLabel()
+        self.empty = plain_label()
         self.empty.setObjectName("Secondary")
         self.empty.setWordWrap(True)
         layout.addWidget(self.empty)
@@ -487,7 +503,7 @@ class AnnotationsPanel(QWidget):
         self.list.setTextElideMode(Qt.TextElideMode.ElideRight)
         self.list.currentRowChanged.connect(self._on_row)
         layout.addWidget(self.list, 1)
-        self.quote = QLabel()
+        self.quote = plain_label()
         self.quote.setObjectName("Caption")
         self.quote.setWordWrap(True)
         self.quote.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -591,7 +607,7 @@ class PreviewPane(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 8, 0, 0)
         layout.setSpacing(8)
-        self.note = QLabel()
+        self.note = plain_label()
         self.note.setWordWrap(True)
         self.note.setObjectName("Caption")
         layout.addWidget(self.note)
@@ -605,7 +621,7 @@ class PreviewPane(QWidget):
         self.icons.set(self.next_button, "chevron-right")
         self.next_button.setToolTip(ctx.t("library.preview.next"))
         self.next_button.setAccessibleName(ctx.t("library.preview.next"))
-        self.page_label = QLabel()
+        self.page_label = plain_label()
         self.page_label.setObjectName("Secondary")
         nav.addWidget(self.previous_button)
         nav.addWidget(self.page_label)
@@ -779,7 +795,7 @@ class MetadataForm(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 8, 0, 0)
         layout.setSpacing(10)
-        self.proposal = QLabel(t("library.proposal"))
+        self.proposal = plain_label(t("library.proposal"))
         self.proposal.setObjectName("ProposalBanner")
         self.proposal.setWordWrap(True)
         layout.addWidget(self.proposal)
@@ -819,7 +835,7 @@ class MetadataForm(QWidget):
         form.addRow("", self.favorite)
         layout.addLayout(form)
 
-        self.error = QLabel()
+        self.error = plain_label()
         self.error.setWordWrap(True)
         set_tone(self.error, "danger")
         self.error.setVisible(False)
@@ -827,7 +843,7 @@ class MetadataForm(QWidget):
         self.save_button = primary_button(t("library.validate"), self.save)
         layout.addWidget(self.save_button, 0, Qt.AlignmentFlag.AlignLeft)
 
-        self.facts = QLabel()
+        self.facts = plain_label()
         self.facts.setObjectName("Caption")
         self.facts.setWordWrap(True)
         self.facts.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -963,7 +979,7 @@ class LibraryScreen(QWidget):
         self.progress_card = Card()
         row = QHBoxLayout()
         row.setSpacing(12)
-        self.progress_label = QLabel()
+        self.progress_label = plain_label()
         self.progress_label.setWordWrap(True)
         self.progress_bar = ProgressBar()
         self.cancel_button = secondary_button(t("library.cancel_import"), self.cancel_import)
@@ -973,7 +989,7 @@ class LibraryScreen(QWidget):
         row.addWidget(self.close_report_button)
         self.progress_card.body.addLayout(row)
         self.progress_card.body.addWidget(self.progress_bar)
-        self.report_details = QLabel()
+        self.report_details = plain_label()
         self.report_details.setObjectName("Caption")
         self.report_details.setWordWrap(True)
         self.report_details.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -1016,7 +1032,7 @@ class LibraryScreen(QWidget):
         self.detail = Card()
         self.detail.setMinimumWidth(380)
         head = QHBoxLayout()
-        self.detail_title = QLabel()
+        self.detail_title = plain_label()
         self.detail_title.setObjectName("CardTitle")
         self.detail_title.setWordWrap(True)
         self.favorite_button = self._toggle("star", t("library.favorite"))
@@ -1295,14 +1311,10 @@ class LibraryScreen(QWidget):
         self._load_annotations(select=annotation_id)
 
     def _delete_annotation(self, annotation_id: int) -> None:
-        answer = QMessageBox.question(
-            self,
-            self._ctx.t("library.annotation.delete"),
-            self._ctx.t("library.annotation.delete_confirm"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
+        t = self._ctx.t
+        if not confirm(
+            self, t("library.annotation.delete"), t("library.annotation.delete_confirm")
+        ):
             return
         self._library.delete_annotation(annotation_id)
         self._load_annotations()
@@ -1349,14 +1361,10 @@ class LibraryScreen(QWidget):
         document = self._library.document(self._current)
         if document is None:
             return
-        answer = QMessageBox.question(
-            self,
-            self._ctx.t("library.delete"),
-            self._ctx.t("library.delete_confirm", title=document.title),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
+        t = self._ctx.t
+        if not confirm(
+            self, t("library.delete"), t("library.delete_confirm", title=document.title)
+        ):
             return
         self._library.delete(document.id)
         self._current = None

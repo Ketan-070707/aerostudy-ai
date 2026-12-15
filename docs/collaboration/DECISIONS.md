@@ -248,6 +248,7 @@
   - zone sans texte (scan, image) : la zone elle-même est surlignée, sans citation, et l'interface le dit (« Zone sans texte ») ;
   - dessin façon surligneur (jaune multiplié sur la page, toujours rendue sur fond blanc) : le texte reste aussi lisible en clair qu'en sombre ;
   - citation limitée à 4000 caractères, note à 10 000 ; suppression d'une annotation après confirmation ;
+  - **texte des documents jamais lu comme du HTML** : Qt devine le HTML dans les étiquettes, les boîtes de dialogue et les infobulles ; une citation contenant `<img src=...>` aurait été interprétée (et aurait pu faire lire un fichier ou un chemin réseau). Toutes les étiquettes de la Bibliothèque passent par `plain_label` (texte brut), les confirmations par `confirm` (texte brut), les infobulles par `plain_tip` (texte échappé). Point relevé par la revue de sécurité automatique, vérifié par un test ;
   - PDF seulement : les autres formats affichent « Les annotations sont disponibles pour les PDF uniquement ».
 - **Limites connues** : pas de sélection caractère par caractère ni de surlignage multicolore ; une annotation appartient à une version du document (une nouvelle version importée ne reprend pas les annotations de l'ancienne) ; pas encore d'export des annotations ni de recherche dans les notes (lot D).
 - **Statut** : acceptée (15/12/2026).

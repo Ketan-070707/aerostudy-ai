@@ -34,7 +34,7 @@
 | Lint | `uv run ruff check .` | aucune erreur |
 | Formatage | `uv run ruff format --check .` | 166 fichiers déjà formatés |
 | Types | `uv run pyright` | 0 erreur, 0 avertissement |
-| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **536 passés**, 0 échoué, 0 ignoré (3 min 00 s) |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **537 passés**, 0 échoué, 0 ignoré (dont 1 qui vérifie que le texte d'un document n'est jamais lu comme du HTML) |
 | CI GitHub | — | non poussée |
 
 **Vérification visuelle** : `uv run python scripts/screenshots.py` (88 captures), clair et sombre, 1280×800 et 1920×1080 ; nouvelles captures `library-pdf-*` (passages surlignés) et `library-annotations-*`. Défauts trouvés et corrigés : surlignage brun foncé qui assombrissait le texte en thème clair (remplacé par un jaune multiplié), cadre coupant une ligne qui ne prenait que la moitié des mots (« Bras de lev ») (lignes prises en entier), barre de défilement horizontale blanche sous la liste des annotations (retirée, texte abrégé).
