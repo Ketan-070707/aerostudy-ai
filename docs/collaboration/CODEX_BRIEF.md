@@ -145,7 +145,7 @@ Sens des dépendances (vérifié par un test d'architecture) : `ui` → services
 6. **Rapport à Ketan** (format de `CLAUDE.md`). Le lot F est déjà fusionné ; pour toute nouvelle branche `codex/…`, demander à Ketan avant de la fusionner. Ne jamais pousser sans demande.
 
 ### 6.2 Reste ouvert après le lot F
-- **T-061 KaTeX** : il faut QtWebEngine (`pyside6-addons`, ≈ 100+ Mo) et les fichiers KaTeX (MIT). Ce sont des téléchargements : **demander d'abord à Ketan**, avec taille et licence. Si oui : vue QtWebEngine unique chargée à la demande, KaTeX embarqué localement (aucune requête réseau), mesurer la RAM (déjà mesuré : +95 à +120 Mo, Noor lancé), inscrire la dépendance dans `THIRD_PARTY_LICENSES.md` et `DECISIONS.md`. Sinon garder le LaTeX brut (déjà écrit dans l'interface : `assistant.limits`).
+- **T-061 KaTeX : fait** (15/12, ADR-027, branche `phase-2/katex`) : `ui/math_view.py`, KaTeX dans `assets/katex/`, `pyside6-webengine` ajouté avec l'accord de Ketan. Les captures hors écran ne montrent pas les formules : utiliser `scripts/screenshots.py --native`. RAM ≈ +270 Mo à la première formule (Noor arrêté). Toute modification de la page doit garder le verrouillage (CSP, intercepteur, `trust: false`, pas de HTML venant du modèle) et ses tests.
 - **T-046** : mesure de l'alternance avec **Noor lancé** (Ketan doit lancer Noor) : `scripts/measure_chat.py --model qwen3.5:4b` ; vérifier qu'AeroStudy ne décharge jamais le modèle de Noor à la fermeture.
 - **T-111** : cache facultatif des réponses (clé = modèle + prompt + passages). P3.
 - **T-110** : recherche dans les notes d'annotations. P3.

@@ -27,6 +27,13 @@
 
 ## Historique
 
+### 15/12/2026 (nuit) — Claude Code — branche `phase-2/katex` — T-061 formules KaTeX
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` → **666 réussis** (651 + 13 `tests/ui/test_math_view.py` + 2 tests d'écran), dont un vrai rendu KaTeX hors écran (nombre d'éléments `.katex` lu dans la page). `ruff check`, `ruff format --check` (200 fichiers) et `pyright` : propres.
+- Vérification visuelle : `uv run python scripts/screenshots.py --native` (fenêtres réelles), écran Assistant clair 1280×800 et sombre 1920×1080 : formules dessinées ($M_O = F \cdot d$, $d$), sources et texte à leur place, rien de coupé. Sans `--native`, la zone de réponse est vide sur les captures : la plateforme hors écran ne dessine pas QtWebEngine (vérifié aussi sur une fenêtre isolée).
+- Contenu piégé essayé à la main : `<img src=http://…>`, `<script>`, image Markdown, `\href{http://…}{…}` → texte inerte ou erreur KaTeX en rouge, aucune requête.
+- RAM mesurée le 15/12 (Noor arrêté, aucun modèle chargé) : à la première formule, le processus de l'appli passe de 49 à 243 Mo et un processus `QtWebEngineProcess` de 78 Mo s'ajoute, soit **≈ 270 Mo de plus** (plus que les ≈ 100 Mo annoncés à Ketan avant le téléchargement : ce chiffre-là venait d'un essai Noor).
+
 ### 15/12/2026 (soir) — Claude Code — branche `phase-2/assistant-check` — question de la phase 2
 
 - Commande : `$env:PYTHONIOENCODING='utf-8'; uv run python scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode detailed --question "Explique-moi comment calculer le moment d'une force"` (nouvelle option `--question`). **Noor arrêté.** Corpus fictif importé dans un dossier de données temporaire, par le service de l'assistant (le même code que l'écran), pas par des clics dans l'interface.
