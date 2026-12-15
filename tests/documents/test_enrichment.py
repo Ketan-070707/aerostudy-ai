@@ -385,3 +385,40 @@ def test_file_that_stopped_the_app_is_not_retried(
     }
     assert [d.original_name for d in restarted.documents()] == ["bon.md"]
     assert restarted.pending_imports() == []
+
+
+def test_oversized_picture_is_refused_before_decoding(tmp_path: Path) -> None:
+    from PIL import Image
+
+    from aerostudy.documents.ocr import MAX_PICTURE_PIXELS, OcrError, downscale_for_ocr
+
+    huge = tmp_path / "enorme.png"
+    Image.new("L", (1, 1)).save(huge)
+    opened = Image.open
+
+    def fake_open(path: Path) -> Image.Image:  # a header announcing a giant picture
+        image = opened(path)
+        image._size = (MAX_PICTURE_PIXELS, 2)  # pyright: ignore[reportAttributeAccessIssue, reportPrivateUsage]
+        return image
+
+    import PIL.Image
+
+    original = PIL.Image.open
+    PIL.Image.open = fake_open  # pyright: ignore[reportAttributeAccessIssue, reportPrivateUsage]
+    try:
+        with pytest.raises(OcrError):
+            downscale_for_ocr(huge, tmp_path / "copie.png")
+    finally:
+        PIL.Image.open = original
+    assert not (tmp_path / "copie.png").exists()
+
+
+def test_large_jpeg_is_decoded_reduced(tmp_path: Path) -> None:
+    from PIL import Image
+
+    from aerostudy.documents.ocr import MAX_RENDER_PIXELS, downscale_for_ocr
+
+    photo = tmp_path / "tableau.jpg"
+    Image.new("RGB", (9000, 6000), "white").save(photo, quality=50)
+    with Image.open(downscale_for_ocr(photo, tmp_path / "copie.png")) as image:
+        assert image.mode == "L" and image.size[0] * image.size[1] <= MAX_RENDER_PIXELS

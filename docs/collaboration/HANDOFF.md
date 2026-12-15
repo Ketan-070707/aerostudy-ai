@@ -17,11 +17,11 @@
 - `documents/math_zones.py` : repérage du LaTeX existant et des formules imprimées.
 - `extract.py` : chapitres (signets, titres numérotés, styles Word, titres de diapositives, titre Markdown) et tableaux (pdfplumber, Word, PowerPoint).
 - `library.py` : OCR à l'import ou en différé, file `import_queue` (migration 0003) et reprise au démarrage, réimport sans recopie ; branché dans `app/bootstrap.py`.
-- Garde-fous après revue de sécurité : image réduite avant l'OCR, OCR plafonné (200 pages, 30 min), fichier sur lequel l'app s'est arrêtée jamais réimporté automatiquement, OCR différé limité à 2 tentatives.
+- Garde-fous après revue de sécurité : image réduite avant l'OCR (taille lue dans l'en-tête, refus au-delà de 64 Mpx), OCR plafonné (200 pages, 30 min), fichier sur lequel l'app s'est arrêtée jamais réimporté automatiquement, OCR différé limité à 2 tentatives.
 - pdfplumber ajouté (≈ 11 Mo avec ses dépendances, accord de Ketan) ; pytesseract non retenu. ADR-021.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **491 réussis** (Tesseract présent).
+- ruff OK, pyright 0 erreur, pytest **493 réussis** (Tesseract présent).
 
 ### En cours / interrompu
 - Rien.

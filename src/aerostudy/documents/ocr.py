@@ -34,6 +34,9 @@ POLL_S: Final = 0.05
 LOW_CONFIDENCE: Final = 60.0  # below this, the interface calls the text approximate
 PDF_RENDER_DPI: Final = 300
 MAX_RENDER_PIXELS: Final = 40_000_000
+# Largest picture decoded for OCR (a 64 Mpx photo is about 200 MB in RGB): photos of a
+# board or a page stay far below; anything larger is refused before decoding.
+MAX_PICTURE_PIXELS: Final = 64_000_000
 _NO_WINDOW: Final = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
 
 
@@ -148,16 +151,22 @@ def downscale_for_ocr(picture: Path, target: Path) -> Path:
     """Copy a picture as a grayscale PNG for Tesseract, reduced to MAX_RENDER_PIXELS.
 
     Tesseract never reads the imported file itself: a huge picture cannot make it use
-    unbounded memory or time. Pillow already refuses decompression bombs when opening.
+    unbounded memory or time. The size is checked from the header, **before** any decoding:
+    above MAX_PICTURE_PIXELS the picture is refused (OcrError). JPEG pictures are decoded
+    directly at a reduced size (``draft``), so the full image never sits in memory.
     """
     from PIL import Image
 
     with Image.open(picture) as image:
-        width, height = image.size
+        width, height = image.size  # header only: nothing decoded yet
+        if width * height > MAX_PICTURE_PIXELS:
+            raise OcrError(f"picture too large for OCR: {width}x{height} pixels")
+        ratio = min(1.0, (MAX_RENDER_PIXELS / (width * height)) ** 0.5)
+        size = (max(1, int(width * ratio)), max(1, int(height * ratio)))
+        image.draft("L", size)  # JPEG: decode at reduced scale; no effect on other formats
         gray = image.convert("L")
-    if width * height > MAX_RENDER_PIXELS:
-        ratio = (MAX_RENDER_PIXELS / (width * height)) ** 0.5
-        gray = gray.resize((max(1, int(width * ratio)), max(1, int(height * ratio))))
+    if gray.size[0] * gray.size[1] > MAX_RENDER_PIXELS:
+        gray = gray.resize(size)
     gray.save(target, "PNG")
     return target
 
