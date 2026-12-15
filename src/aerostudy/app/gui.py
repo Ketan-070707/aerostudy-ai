@@ -24,6 +24,7 @@ from aerostudy.ui.bridge import EventBridge
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.first_run import FirstRunWizard
 from aerostudy.ui.main_window import MainWindow
+from aerostudy.ui.search_controller import EmbedderFactory, SearchController, ollama_embedder
 from aerostudy.ui.settings_controller import SettingsController
 from aerostudy.ui.theme import ASSETS, ThemeManager
 
@@ -50,10 +51,13 @@ def install_qt_message_handler(services: Services) -> None:
 
 
 def build_context(
-    app: QApplication, services: Services, checker: Checker | None = None
+    app: QApplication,
+    services: Services,
+    checker: Checker | None = None,
+    embedder_factory: EmbedderFactory = ollama_embedder,
 ) -> UiContext:
-    """Theme, AI watcher (not started) and settings controller. ``checker`` replaces the
-    real Ollama check in tests and screenshots."""
+    """Theme, AI watcher (not started), settings controller and search (indexing started).
+    ``checker`` and ``embedder_factory`` replace the real Ollama in tests and screenshots."""
     settings = services.config.settings
     theme = ThemeManager(app, settings.appearance.theme)
     theme.reduce_animations = settings.appearance.reduce_animations
@@ -63,14 +67,20 @@ def build_context(
     )
     watcher = AiStatusWatcher(services.tasks, checker, services.translator.t("task.ai_status"))
     controller = SettingsController(services, theme, watcher, app)
-    return UiContext(services, theme, watcher, EventBridge(services.events, app), controller)
+    events = EventBridge(services.events, app)
+    search = SearchController(services, events, controller, watcher, embedder_factory, app)
+    search.request()  # passages of documents imported before this version, new vectors…
+    return UiContext(services, theme, watcher, events, controller, search)
 
 
 def build_ui(
-    app: QApplication, services: Services, checker: Checker | None = None
+    app: QApplication,
+    services: Services,
+    checker: Checker | None = None,
+    embedder_factory: EmbedderFactory = ollama_embedder,
 ) -> tuple[UiContext, MainWindow]:
     """Context and main window (not shown), without the first-run assistant."""
-    ctx = build_context(app, services, checker)
+    ctx = build_context(app, services, checker, embedder_factory)
     return ctx, MainWindow(ctx)
 
 

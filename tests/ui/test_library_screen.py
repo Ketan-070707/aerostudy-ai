@@ -469,3 +469,12 @@ def test_document_text_is_never_read_as_html(ui: Ui, qtbot: QtBot) -> None:
     )
     assert all(label.textFormat() == Qt.TextFormat.PlainText for label in shown)
     assert plain_tip("<b>x</b>") == "<p style='white-space:pre'>&lt;b&gt;x&lt;/b&gt;</p>"
+
+
+def test_search_without_embedding_model_says_why(ui: Ui, qtbot: QtBot) -> None:
+    screen = screen_of(ui)
+    import_and_wait(screen, qtbot, [CORPUS / "cm_mecanique_solide.pdf"])
+    qtbot.waitUntil(lambda: not ui.ctx.search.indexing, timeout=60_000)
+    screen.search.setText("levier")
+    assert screen.passages.list.count() > 0  # keywords work without Ollama
+    assert "Paramètres > IA locale" in screen.passages.status.text()

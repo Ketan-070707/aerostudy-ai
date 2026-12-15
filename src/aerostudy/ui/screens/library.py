@@ -79,7 +79,7 @@ from PySide6.QtWidgets import (
 
 from aerostudy.app.bootstrap import import_limits
 from aerostudy.core.config import Settings
-from aerostudy.core.tasks import FINAL_STATES, TaskHandle, TaskState
+from aerostudy.core.tasks import FINAL_STATES, TaskFinished, TaskHandle, TaskState
 from aerostudy.documents.classify import DocType
 from aerostudy.documents.library import (
     AnnotationInfo,
@@ -92,6 +92,7 @@ from aerostudy.documents.library import (
 )
 from aerostudy.documents.ocr import LOW_CONFIDENCE
 from aerostudy.documents.preview import Rect, pdf_page_count, render_pdf_page_png, select_text
+from aerostudy.rag.index import SearchHit, SearchResults
 from aerostudy.ui.components import (
     Card,
     EmptyState,
@@ -104,6 +105,7 @@ from aerostudy.ui.components import (
     set_tone,
     text_field,
 )
+from aerostudy.ui.search_controller import TEXT_TASKS
 from aerostudy.ui.theme import Tokens, make_icon
 
 if TYPE_CHECKING:
@@ -733,6 +735,17 @@ class PreviewPane(QWidget):
         if self._pdf is not None:
             self.show_page(self._page)
 
+    def show_unit(self, kind: str, ref: str) -> None:
+        """Show the page of a PDF, or scroll the extracted text to the unit."""
+        if self._pdf is not None and kind == "page" and ref.isdigit():
+            self.show_page(int(ref) - 1)
+            return
+        if self.stack.currentWidget() is self.text:
+            marker = "— " + self._ctx.t(f"library.unit.{kind}", ref=ref) + " —"
+            self.text.moveCursor(QTextCursor.MoveOperation.Start)
+            if self.text.find(marker):
+                self.text.ensureCursorVisible()
+
     def show_page(self, page: int) -> None:
         if self._pdf is None or not 0 <= page < max(1, self._pages):
             return
@@ -914,6 +927,60 @@ def _fill(combo: QComboBox, values: Sequence[str], current: str) -> None:
     combo.setEditText(current)
 
 
+class PassageList(QWidget):
+    """Passages of the courses that answer the search: one row per page, slide, sheet or
+    section, with the words around the match. A click opens the document at that place."""
+
+    open_passage = Signal(object)  # SearchHit
+
+    def __init__(self, ctx: UiContext) -> None:
+        super().__init__()
+        self._ctx = ctx
+        self._hits: list[SearchHit] = []
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(6)
+        self.status = plain_label()
+        self.status.setObjectName("Caption")
+        self.status.setWordWrap(True)
+        self.list = QListWidget()
+        self.list.setObjectName("PassageList")
+        self.list.setWordWrap(True)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.list.setVerticalScrollMode(QListWidget.ScrollMode.ScrollPerPixel)
+        self.list.setAccessibleName(ctx.t("library.passages.title"))
+        self.list.itemActivated.connect(self._activate)
+        self.list.itemClicked.connect(self._activate)
+        layout.addWidget(self.list, 1)
+        layout.addWidget(self.status)
+
+    @property
+    def hits(self) -> list[SearchHit]:
+        return list(self._hits)
+
+    def show_hits(self, hits: Sequence[SearchHit], status: str) -> None:
+        t = self._ctx.t
+        self._hits = list(hits)
+        self.list.clear()
+        for hit in hits:
+            where = t(f"library.unit.{hit.unit_kind}", ref=hit.unit_ref)
+            item = QListWidgetItem(f"{hit.title} · {where}\n{hit.snippet}")
+            item.setToolTip(plain_tip(hit.text))
+            self.list.addItem(item)
+        self.status.setText(status)
+        self.status.setVisible(bool(status))
+
+    def _activate(self, item: QListWidgetItem) -> None:
+        row = self.list.row(item)
+        if 0 <= row < len(self._hits):
+            self.open_passage.emit(self._hits[row])
+
+
+PASSAGE_CANDIDATES: Final = 40  # asked to the index, before the filters
+PASSAGES_SHOWN: Final = 20
+SEMANTIC_DELAY_MS: Final = 350  # meaning search once typing pauses
+
+
 class LibraryScreen(QWidget):
     documents_changed = Signal()  # import finished, metadata saved, document deleted
 
@@ -1024,10 +1091,45 @@ class LibraryScreen(QWidget):
         self.view.setWordWrap(True)
         self.view.setAccessibleName(t("screen.library"))
         self.view.selectionModel().currentChanged.connect(self._on_current)
+        self.passages = PassageList(ctx)
+        self.passages.open_passage.connect(self.open_passage)
         self.list_stack = QStackedWidget()
         self.list_stack.addWidget(self.view)
         self.list_stack.addWidget(self.no_match)
-        self.splitter.addWidget(self.list_stack)
+        self.list_stack.addWidget(self.passages)
+        self.documents_mode = self._toggle("library", t("library.mode.documents", count=0))
+        self.passages_mode = self._toggle("file-text", t("library.mode.passages", count=0))
+        for button in (self.documents_mode, self.passages_mode):
+            button.setObjectName("SecondaryButton")
+            button.setToolTip("")
+        self.documents_mode.clicked.connect(lambda: self.set_list_mode("documents"))
+        self.passages_mode.clicked.connect(lambda: self.set_list_mode("passages"))
+        modes = QHBoxLayout()
+        modes.setContentsMargins(0, 0, 0, 0)
+        modes.setSpacing(6)
+        modes.addWidget(self.documents_mode)
+        modes.addWidget(self.passages_mode)
+        modes.addStretch(1)
+        self.mode_bar = QWidget()
+        self.mode_bar.setLayout(modes)
+        self.mode_bar.setVisible(False)
+        left = QWidget()
+        left_layout = QVBoxLayout(left)
+        left_layout.setContentsMargins(0, 0, 0, 0)
+        left_layout.setSpacing(8)
+        left_layout.addWidget(self.mode_bar)
+        left_layout.addWidget(self.list_stack, 1)
+        self.splitter.addWidget(left)
+        self._list_mode = "documents"
+        self._mode_chosen = False
+        self._passage_hits: list[SearchHit] = []
+        self._allowed: set[int] = set()
+        self._semantic_state = "none"  # none, pending, done
+        self._semantic_timer = QTimer(self)
+        self._semantic_timer.setSingleShot(True)
+        self._semantic_timer.setInterval(SEMANTIC_DELAY_MS)
+        self._semantic_timer.timeout.connect(self._search_semantic)
+        ctx.search.changed.connect(self._on_search_changed)
 
         self.detail = Card()
         self.detail.setMinimumWidth(380)
@@ -1101,12 +1203,17 @@ class LibraryScreen(QWidget):
         if self._current is not None and self.preview.stack.currentWidget() is not None:
             self.preview.refresh_page()
 
-    def _on_task_finished(self, _event: object) -> None:
-        """Background work may have changed documents (deferred OCR, resumed import)."""
-        if not self.importing:
-            current = self._current
-            self.refresh()
-            self.select_document(current)
+    def _on_task_finished(self, event: TaskFinished) -> None:
+        """Background work may have changed documents (deferred OCR, resumed import).
+
+        Only those tasks: searches and checks finish all the time, and refreshing then would
+        reset the search the student is reading."""
+        if self.importing or event.title not in {self._ctx.t(k) for k in TEXT_TASKS}:
+            return
+        current = self._current
+        self.refresh()
+        if not self.search.text().strip():
+            self.select_document(current)  # it may clear filters: not during a search
 
     def header_texts(self) -> tuple[str, str]:
         count = len(self._all)
@@ -1185,22 +1292,109 @@ class LibraryScreen(QWidget):
         doc_type = self.type_filter.currentData() or ALL
         chapter = self.chapter_filter.currentData() or ALL
         query = self.search.text().strip()
-        rows = [
+        allowed = [
             d
             for d in self._all
             if (not subject or d.subject == subject)
             and (not doc_type or d.doc_type == doc_type)
             and (not chapter or d.chapter == chapter)
             and (not self.favorites_only.isChecked() or d.favorite)
-            and (not query or matches(self._ctx, d, query))
         ]
+        rows = [d for d in allowed if not query or matches(self._ctx, d, query)]
         rows.sort(key=lambda d: d.title.casefold())
         self.model.set_rows(rows)
-        self.list_stack.setCurrentWidget(self.view if rows else self.no_match)
+        self._allowed = {d.id for d in allowed}
+        if query:
+            self._passage_hits = self._ctx.search.keywords(query, PASSAGE_CANDIDATES).hits
+            self._semantic_state = "none"
+            self._semantic_timer.start()
+        else:
+            self._passage_hits = []
+            self._mode_chosen = False
+            self._semantic_timer.stop()
+        self._show_list(rows)
+        if self._list_mode == "passages":
+            return  # the detail keeps the document the student is reading
         keep = self._current if any(d.id == self._current for d in rows) else None
         if keep is None and rows:
             keep = rows[0].id
         self.select_document(keep)
+
+    # ------------------------------------------------------------------ passages
+
+    def _visible_hits(self) -> list[SearchHit]:
+        hits = [h for h in self._passage_hits if h.document_id in self._allowed]
+        return hits[:PASSAGES_SHOWN]
+
+    def _show_list(self, rows: Sequence[DocumentInfo]) -> None:
+        t = self._ctx.t
+        query = bool(self.search.text().strip())
+        hits = self._visible_hits()
+        self.mode_bar.setVisible(query)
+        self.documents_mode.setText(t("library.mode.documents", count=len(rows)))
+        self.passages_mode.setText(t("library.mode.passages", count=len(hits)))
+        if not query:
+            self._list_mode = "documents"
+        elif not self._mode_chosen:
+            self._list_mode = "passages" if hits else "documents"
+        self.documents_mode.setChecked(self._list_mode == "documents")
+        self.passages_mode.setChecked(self._list_mode == "passages")
+        if self._list_mode == "passages":
+            self.passages.show_hits(hits, self._passage_status(hits))
+            self.list_stack.setCurrentWidget(self.passages if hits else self.no_match)
+        else:
+            self.list_stack.setCurrentWidget(self.view if rows else self.no_match)
+
+    def _passage_status(self, hits: Sequence[SearchHit]) -> str:
+        t = self._ctx.t
+        search = self._ctx.search
+        parts: list[str] = []
+        if search.indexing:
+            parts.append(t("library.passages.indexing"))
+        if self._semantic_state == "pending":
+            parts.append(t("library.passages.searching"))
+        elif self._semantic_state == "done":
+            parts.append(t("library.passages.both"))
+        elif search.semantic_error is not None:
+            parts.append(t(search.semantic_error))
+        elif hits:
+            parts.append(t("library.passages.keywords"))
+        return " ".join(parts)
+
+    def set_list_mode(self, mode: str) -> None:
+        self._list_mode = mode
+        self._mode_chosen = True
+        self._show_list(self.model.rows)
+
+    def _search_semantic(self) -> None:
+        query = self.search.text().strip()
+        if not query:
+            return
+        started = self._ctx.search.search_async(
+            query, self._on_semantic_results, PASSAGE_CANDIDATES, channel="library"
+        )
+        self._semantic_state = "pending" if started else "none"
+        self._show_list(self.model.rows)
+
+    def _on_semantic_results(self, results: SearchResults) -> None:
+        if results.query != self.search.text().strip():
+            return  # an older query
+        self._passage_hits = results.hits
+        self._semantic_state = "done" if results.semantic_used else "none"
+        self._show_list(self.model.rows)
+
+    def _on_search_changed(self) -> None:
+        if self.search.text().strip():
+            self.apply_filters()  # new passages or vectors: search again
+
+    def open_passage(self, hit: SearchHit) -> None:
+        """Show the document of a passage at its page (or unit)."""
+        document = self._library.document(hit.document_id)
+        if document is None:
+            return
+        self._show_detail(document)
+        self.tabs.setCurrentWidget(self.preview)
+        self.preview.show_unit(hit.unit_kind, hit.unit_ref)
 
     def select_document(self, document_id: int | None) -> bool:
         """Select a document of the list (clearing the filters if they hide it)."""

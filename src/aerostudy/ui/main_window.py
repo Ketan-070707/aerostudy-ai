@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLay
 
 from aerostudy.ai.status import AiStatus
 from aerostudy.core.shortcuts import ACTIONS
+from aerostudy.rag.index import SearchHit
 from aerostudy.ui.components import ScreenHeader, ai_badge_text
 from aerostudy.ui.notifications import (
     NotificationButton,
@@ -134,6 +135,13 @@ class MainWindow(QMainWindow):
         library = self.screens["library"]
         assert isinstance(library, LibraryScreen)
         library.select_document(document_id)
+
+    def open_passage(self, hit: SearchHit) -> None:
+        """Show a passage found by the search at its page, in the library."""
+        self.show_screen("library")
+        library = self.screens["library"]
+        assert isinstance(library, LibraryScreen)
+        library.open_passage(hit)
 
     def _refresh_current_header(self) -> None:
         self._refresh_header(None, None)
@@ -282,7 +290,9 @@ class MainWindow(QMainWindow):
         if self.command_palette is not None:
             self.command_palette.close()
             self.command_palette.deleteLater()
-        self.command_palette = CommandPalette(self._ctx, self.commands(), self)
+        self.command_palette = CommandPalette(
+            self._ctx, self.commands(), self, open_passage=self.open_passage
+        )
         self.command_palette.open_centered()
         return self.command_palette
 

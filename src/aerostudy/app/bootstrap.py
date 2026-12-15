@@ -26,6 +26,7 @@ from aerostudy.database.service import DatabaseService
 from aerostudy.documents.checks import MIB, Limits
 from aerostudy.documents.library import ImportReport, Library
 from aerostudy.documents.ocr import find_engine
+from aerostudy.rag.index import SearchIndex
 
 _log = logging.getLogger(__name__)
 
@@ -49,6 +50,7 @@ class Services:
     database: DatabaseService
     shortcuts: ShortcutRegistry
     library: Library
+    search: SearchIndex
     notices: list[str] = field(default_factory=list[str])
     startup_backup: TaskHandle[BackupInfo | None] | None = None
     resumed_import: tuple[TaskHandle[ImportReport], ImportReport] | None = None
@@ -118,7 +120,17 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
         log_session.close()
         raise
     services = Services(
-        paths, log_session, config, translator, events, tasks, database, shortcuts, library, notices
+        paths,
+        log_session,
+        config,
+        translator,
+        events,
+        tasks,
+        database,
+        shortcuts,
+        library,
+        SearchIndex(database.db),
+        notices,
     )
     interval = timedelta(hours=settings.data.backup_interval_hours)
     services.startup_backup = tasks.submit(
