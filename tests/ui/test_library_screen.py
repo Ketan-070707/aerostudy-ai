@@ -271,3 +271,43 @@ def test_max_import_size_follows_the_settings(ui: Ui) -> None:
     assert library.limits.max_file_bytes == 200 * MIB
     assert ui.ctx.settings.update_section("data", import_max_mb=5)
     assert library.limits.max_file_bytes == 5 * MIB
+
+
+def test_markdown_preview_loads_nothing_it_refers_to(ui: Ui, tmp_path: Path) -> None:
+    from PIL import Image
+    from PySide6.QtGui import QTextDocument
+
+    from aerostudy.ui.screens.library import InertDocument, SafeTextBrowser
+
+    picture = tmp_path / "secret.png"
+    Image.new("RGB", (40, 40), "red").save(picture)
+    url = QUrl.fromLocalFile(str(picture)).toString()
+    browser = SafeTextBrowser("[image non affichée]")
+    text = "# Notes\n\nVoir ![schéma](" + url + ") ici.\n\n[lien](https://example.org)"
+    browser.show_markdown(text)
+    document = browser.document()
+    assert isinstance(document, InertDocument)
+    browser.resize(400, 300)
+    document.size()  # layout: this is when Qt would read the picture
+    assert document.refused == 0  # nothing even asked for
+    resource = document.resource(QTextDocument.ResourceType.ImageResource, QUrl(url))
+    assert resource is None and document.refused == 1  # asked on purpose: refused
+    assert "Voir [image non affichée] ici." in document.toPlainText()
+    assert not browser.openLinks() and not browser.openExternalLinks()
+    assert browser.searchPaths() == []
+
+
+def test_markdown_preview_in_the_library_strips_pictures(
+    ui: Ui, qtbot: QtBot, tmp_path: Path
+) -> None:
+    from PIL import Image
+
+    picture = tmp_path / "secret.png"
+    Image.new("RGB", (40, 40), "red").save(picture)
+    note = tmp_path / "note.md"
+    url = QUrl.fromLocalFile(str(picture)).toString()
+    note.write_text("# Note\n\n![x](" + url + ")", encoding="utf-8")
+    screen = screen_of(ui)
+    import_and_wait(screen, qtbot, [note])
+    assert screen.preview.stack.currentWidget() is screen.preview.markdown
+    assert "[image non affichée]" in screen.preview.markdown.toPlainText()

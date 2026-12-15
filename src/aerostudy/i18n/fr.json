@@ -383,5 +383,6 @@
   "overview.recent.open_library": "Ouvrir la Bibliothèque",
   "settings.import_max": "Taille maximale d'un fichier importé",
   "settings.import_max_tip": "Un fichier plus gros est refusé à l'import (protection contre les fichiers piégés ou démesurés).",
-  "settings.mb_suffix": " Mo"
+  "settings.mb_suffix": " Mo",
+  "library.preview.image_removed": "[image non affichée]"
 }

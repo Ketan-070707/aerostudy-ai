@@ -19,7 +19,7 @@
 - 12 icônes dessinées pour le projet. ADR-022.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **522 réussis** ; captures vérifiées en clair et en sombre.
+- ruff OK, pyright 0 erreur, pytest **524 réussis** ; captures vérifiées en clair et en sombre.
 
 ### En cours / interrompu
 - Rien.

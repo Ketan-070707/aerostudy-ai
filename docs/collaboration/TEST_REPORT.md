@@ -34,7 +34,7 @@
 | Lint | `uv run ruff check .` | All checks passed |
 | Formatage | `uv run ruff format --check .` | 164 fichiers déjà formatés |
 | Types | `uv run pyright` | 0 erreur, 0 avertissement |
-| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **522 passés**, 0 échoué, 0 ignoré |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **524 passés**, 0 échoué, 0 ignoré (dont 2 sur l'aperçu Markdown qui ne charge aucune image) |
 | Captures | `uv run python scripts/screenshots.py` | 84 PNG, dont 28 de la Bibliothèque remplie avec le corpus fictif (liste, grille, PDF, Office, scan, informations, aucun résultat) et la Vue d'ensemble avec documents récents |
 
 **Vérification visuelle** : Bibliothèque vide et remplie, Vue d'ensemble, Paramètres > Données, en clair et en sombre, à 1280×800 et 1920×1080. Défauts trouvés et corrigés avant le commit : barre d'outils trop chargée à 1280 px (passée sur deux lignes), icônes qui ne suivaient pas le thème (invisibles en clair), barre de défilement horizontale blanche sous la liste et l'aperçu, libellés de la grille coupés à 130 px (dessin personnalisé), texte « ce que contient cette version » périmé.

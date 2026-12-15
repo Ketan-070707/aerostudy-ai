@@ -383,5 +383,6 @@
   "overview.recent.open_library": "Open the Library",
   "settings.import_max": "Largest file imported",
   "settings.import_max_tip": "A larger file is refused at import (protection against booby-trapped or oversized files).",
-  "settings.mb_suffix": " MB"
+  "settings.mb_suffix": " MB",
+  "library.preview.image_removed": "[picture not shown]"
 }

@@ -15,7 +15,7 @@ import logging
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from PySide6.QtCore import (
     QAbstractListModel,
@@ -40,6 +40,9 @@ from PySide6.QtGui import (
     QPainter,
     QPixmap,
     QResizeEvent,
+    QTextCharFormat,
+    QTextCursor,
+    QTextDocument,
 )
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -251,6 +254,60 @@ class GridDelegate(QStyledItemDelegate):
         painter.restore()
 
 
+class InertDocument(QTextDocument):
+    """A document that never loads a resource it refers to (it only counts the requests)."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.refused = 0
+
+    def loadResource(self, type: int, name: QUrl | str, /) -> Any:  # noqa: N802
+        self.refused += 1
+        _log.debug("Preview: resource of type %d not loaded", type)
+        return None
+
+
+class SafeTextBrowser(QTextBrowser):
+    """Shows Markdown as data: links are never followed and **nothing it refers to is
+    loaded**. A picture on a network path (``\\\\server\\x.png``) would make Windows contact
+    that machine with the account's credentials, and a local path would read files the
+    document has no business showing.
+
+    Overriding ``loadResource`` is not enough: Qt's image handler then reads local and
+    network files by itself. So pictures are removed from the document before it is laid
+    out, and replaced by a short text.
+    """
+
+    def __init__(self, placeholder: str = "[image]", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._placeholder = placeholder
+        self.setOpenLinks(False)
+        self.setOpenExternalLinks(False)
+        self.setSearchPaths([])
+
+    def show_markdown(self, text: str) -> None:
+        document = InertDocument(self)
+        document.setMarkdown(text)  # parsing alone loads nothing; layout would
+        images: list[tuple[int, int]] = []
+        block = document.begin()
+        while block.isValid():
+            fragments = block.begin()
+            while not fragments.atEnd():
+                fragment = fragments.fragment()
+                if fragment.isValid() and fragment.charFormat().isImageFormat():
+                    images.append((fragment.position(), fragment.length()))
+                fragments += 1
+            block = block.next()
+        for position, length in reversed(images):
+            cursor = QTextCursor(document)
+            cursor.setPosition(position)
+            cursor.setPosition(position + length, QTextCursor.MoveMode.KeepAnchor)
+            cursor.insertText(self._placeholder, QTextCharFormat())
+        if images:
+            _log.info("Markdown preview: %d picture(s) not loaded", len(images))
+        self.setDocument(document)
+
+
 class PreviewPane(QWidget):
     """Shows the stored copy: PDF pages, picture, text or Markdown, or the extracted text."""
 
@@ -302,11 +359,8 @@ class PreviewPane(QWidget):
         self.text = QPlainTextEdit()
         self.text.setReadOnly(True)
         self.text.setObjectName("PreviewText")
-        self.markdown = QTextBrowser()
+        self.markdown = SafeTextBrowser(ctx.t("library.preview.image_removed"))
         self.markdown.setObjectName("PreviewText")
-        # Course content is data: links are never followed, nothing is loaded from outside.
-        self.markdown.setOpenLinks(False)
-        self.markdown.setOpenExternalLinks(False)
         for widget in (self.image_scroll, self.text, self.markdown):
             self.stack.addWidget(widget)
         layout.addWidget(self.stack, 1)
@@ -334,7 +388,7 @@ class PreviewPane(QWidget):
             elif kind in {"png", "jpeg"}:
                 self._show_picture(stored)
             elif kind == "markdown":
-                self.markdown.setMarkdown(stored.read_text(encoding="utf-8", errors="replace"))
+                self.markdown.show_markdown(stored.read_text(encoding="utf-8", errors="replace"))
                 self.stack.setCurrentWidget(self.markdown)
             elif kind in TEXT_KINDS:
                 self.text.setPlainText(stored.read_text(encoding="utf-8", errors="replace"))
