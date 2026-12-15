@@ -89,4 +89,6 @@ Phase 2, lot F (branche `phase-2/assistant`) : écran **Assistant** (groupe Rév
 
 - 15/12/2026 — assistant (`qwen3.5:4b` + `bge-m3`, mode rapide, corpus fictif) : page attendue citée 37/37, aucune référence inventée, document piégé sans effet, 3/6 questions hors cours arrêtées avant le modèle ; réponse en 40,5 s (médiane), premier mot après 31,5 s. **Noor arrêté.**
 
+- 15/12/2026 (soir) — assistant après T-112 (3 passages + rappel de citation) : page attendue citée 37/37, 4/6 questions hors cours arrêtées avant le modèle, piège sans effet ; premier mot après 18,0 s, réponse en 27,6 s (médianes). **Noor arrêté.**
+
 Chaque mesure est datée, précise si Noor tournait, et est décrite dans `TEST_REPORT.md` ou `docs/PERFORMANCE.md`.

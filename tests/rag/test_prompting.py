@@ -5,6 +5,7 @@ from aerostudy.rag.prompting import (
     MAX_PASSAGES,
     MODES,
     OUT_MARKER,
+    REMINDER,
     Budget,
     Passage,
     build_messages,
@@ -79,7 +80,8 @@ def test_messages_put_rules_first_and_passages_as_data() -> None:
     assert "trois phrases" in messages[0].content
     last = messages[-1].content
     assert '<passage n="1" document="Cours 1" lieu="Page 1">' in last
-    assert last.endswith("Question de l'étudiant : Comment ?")
+    assert "Question de l'étudiant : Comment ?" in last
+    assert last.endswith(REMINDER)  # repeated last: small models follow it best
 
 
 def test_budget_fits_the_context_window() -> None:

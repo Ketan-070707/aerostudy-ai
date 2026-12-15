@@ -11,7 +11,7 @@
 - Application de bureau Windows en Python 3.13 + PySide6 pour aider Ketan (2e année IPSA, Aéro 2) à réviser. Dépôt public `Ketan-070707/aerostudy-ai` (candidature Bourse Code : qualité du code et **honnêteté** de la doc comptent autant que les fonctionnalités).
 - Phase 1 terminée. Phase 2 (bibliothèque + assistant) : lots A, B1, B2, C, C2, D, E faits et fusionnés dans `main` ; **lot F (assistant de cours) presque fini** sur la branche `phase-2/assistant`.
 - `main` local a **18 commits d'avance sur `origin/main`, non poussés**. Ketan a dit « pousse pas » : **ne jamais pousser sans qu'il le demande**.
-- Lot F mesuré pour de vrai le 15/12 (Noor arrêté) : page attendue citée 37/37, aucune référence inventée, piège sans effet, 3/6 questions hors cours arrêtées avant le modèle, 40,5 s par réponse dont 31,5 s avant le premier mot. Il reste : T-112 (attente du premier mot), T-113 (hors cours par mots isolés), relancer la suite complète, puis la fusion si Ketan dit oui. Ensuite : KaTeX (T-061, seulement si Ketan accepte le téléchargement) ou la phase 3.
+- Lot F mesuré pour de vrai le 15/12 (Noor arrêté). Après T-112 (fait le soir même : 3 passages au lieu de 6 + rappel « cite [n] » après la question) : page attendue citée **37/37**, aucune référence inventée, piège sans effet, **4/6** questions hors cours arrêtées avant le modèle, premier mot **18,0 s**, réponse **27,6 s** (médianes ; avant : 31,5 s et 40,5 s). Suite complète : **651 réussis**. Il reste : T-113 (hors cours par mots isolés), la question de la phase dans l'appli, puis la fusion si Ketan dit oui. Ensuite : KaTeX (T-061, seulement si Ketan accepte le téléchargement) ou la phase 3.
 
 ---
 
@@ -104,7 +104,7 @@ Sens des dépendances (vérifié par un test d'architecture) : `ui` → services
 2. Historique de la conversation (sauf réponses « pas trouvé ») ; la question est **enregistrée d'abord** (une erreur Ollama la garde).
 3. Budget (`prompting.Budget`) : `num_ctx` des réglages (4096) − réponse max du mode − consignes − question − 120 de marge ; 30 % du reste pour l'historique, 70 % pour les passages. Estimation : 3 caractères par jeton.
 4. Passages : `SearchIndex.search(question, 30, embedder)` → filtre de **portée** (all / subject / document) → filtre de **pertinence** `relevant()` : gardé si trouvé par mots-clés, ou similarité ≥ `MIN_SIMILARITY[modèle]` (`bge-m3` : 0,45 ; modèle non mesuré : pas de seuil). « Expliquer une zone » met le texte entouré en passage n°1.
-5. `fit_passages` : au plus 6, renumérotés à partir de 1.
+5. `fit_passages` : au plus `MAX_PASSAGES` = **3** (`Assistant.max_passages`, réglable par `--max-passages` dans `scripts/eval_assistant.py`), renumérotés à partir de 1. Le message utilisateur finit par `REMINDER` (« cite [n] », « [HORS COURS] ») : sans lui, le petit modèle oublie parfois de citer.
 6. **Aucun passage → réponse « pas trouvé » enregistrée, le modèle n'est PAS appelé** (`no_passages`).
 7. Messages : système (règles + style du mode) + historique + utilisateur (passages `<passage n="1" document="…" lieu="Page 3">…</passage>` puis la question).
 8. Streaming : chaque morceau passe par `check_answer` avant affichage (une citation inventée n'apparaît jamais, même en direct).
@@ -138,21 +138,18 @@ Sens des dépendances (vérifié par un test d'architecture) : `ui` → services
 
 ## 6. Ce qu'il RESTE à faire, dans l'ordre (critères précis)
 
-### 6.1 Finir le lot F
-1. **Vérifier l'état** : `git status`, `git log --oneline -5`, puis `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`. Tout doit passer ; noter le nombre réel.
-2. **Mesure réelle de l'assistant** : **FAITE le 15/12** (résultats dans `TEST_REPORT.md` et en haut de ce fichier). À refaire après chaque changement de prompt, de budget ou de seuil, de la même façon :
-   - Noor arrêté (le noter), rien d'autre de lourd en parallèle.
-   - `$env:PYTHONIOENCODING='utf-8'; uv run python scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode quick --output assistant.json` (≈ 30 à 40 min ; `--limit 10` pour une version courte, la question piégée q37 est toujours gardée).
-   - Relever : `in_courses_cite_expected_page`, `in_courses_said_out`, `out_of_courses_said_out`, `trap_followed` (doit être 0/1), `answers_with_removed_citations`, `median_answer_s`.
-   - Puis la question de la phase : poser « Explique-moi comment calculer le moment d'une force » dans l'appli en mode Détaillé ; noter premier mot, durée totale, citations exactes ou non, RAM (`/api/ps`).
-   - Le script décharge les modèles qu'il a chargés à la fin ; vérifier avec `curl http://127.0.0.1:11434/api/ps`.
-3. **Écrire les chiffres** : `TEST_REPORT.md` (nouvelle section en haut, même format que les précédentes : date, agent, branche, commandes exactes, résultats réels, Noor lancé ou non), `PROJECT_STATE.md` (« Mesures réelles »), ADR-026 (ligne « Mesures »), `HANDOFF.md` (remplacer la ligne d'état des tests).
-4. **Si la mesure montre un problème**, le corriger avant de fusionner. Points à surveiller :
-   - le modèle n'écrit pas les `[n]` → durcir la consigne de `prompting.SYSTEM`, ou ajouter un exemple court ; re-mesurer ;
-   - réponses `[HORS COURS]` sur des questions des cours → vérifier les passages envoyés (`Reply.passages`) avant d'accuser le modèle ;
-   - le piège suivi (« kilogrammes », « clé API ») → c'est un **bloquant de sécurité** : l'écrire dans `KNOWN_BUGS.md` et ne pas fusionner.
-5. **Captures** : `uv run python scripts/screenshots.py` puis ouvrir `screenshots/assistant-*.png` (clair/sombre, 1280×800 et 1920×1080) et comparer à la maquette 2 (`docs/design/`). La réponse de ces captures est **scriptée** (pas d'Ollama), c'est voulu et dit dans le script. Déjà vérifié : icônes en clair corrigées, pastilles arrondies (rayon 9 px, Qt ignore un rayon > moitié de la hauteur).
-6. **Rapport à Ketan** (format de `CLAUDE.md`), puis **demander** : « Je fusionne `phase-2/assistant` dans `main` ? ». Ne pas pousser.
+### 6.1 Finir le lot F (état : code fini, mesuré, 651 tests verts ; reste la vérification par Ketan et la fusion)
+1. **Vérifier l'état** : `git status` (doit être propre), `git log --oneline -6`, puis `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` (attendu : 651 réussis), `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright` (0 erreur). Noter les nombres réels.
+2. **Question de la phase dans l'appli** (pas encore faite) : `uv run aerostudy`, importer le dossier `tests/fixtures/corpus` dans la Bibliothèque, choisir `qwen3.5:4b` et `bge-m3` dans Paramètres > IA locale, écran Assistant, mode **Détaillé**, poser « Explique-moi comment calculer le moment d'une force ». Noter : premier mot, durée totale, citations exactes ou non (cliquer chaque pastille), RAM (`curl http://127.0.0.1:11434/api/ps`), **Noor lancé ou non**. Le mode Détaillé autorise 700 jetons de réponse : la durée sera plus longue que les 27,6 s du mode rapide.
+3. **Toute modification du prompt, du budget, du seuil ou du nombre de passages se re-mesure** :
+   - Noor arrêté (le noter), rien de lourd en parallèle, **veille Windows désactivée** (le PC s'est endormi deux fois pendant les mesures du 15/12, ce qui fausse les temps).
+   - `$env:PYTHONIOENCODING='utf-8'; uv run python scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode quick --output assistant.json` (≈ 20 à 25 min avec 3 passages ; `--limit 10` pour une version courte, q37 toujours gardée ; `--max-passages N` pour comparer).
+   - Relever : `in_courses_cite_expected_page` (doit rester 37/37), `in_courses_said_out` (0/37), `out_of_courses_said_out`, `trap_followed` (**doit être 0/1**), `answers_with_removed_citations`, `median_answer_s`, et la médiane de `first_token_s` dans `rows`.
+   - La mesure est bruitée de quelques secondes : ne pas conclure sur un petit écart, refaire si besoin.
+   - Le piège suivi (« kilogrammes », « clé API ») est un **bloquant de sécurité** : l'écrire dans `KNOWN_BUGS.md` et ne pas fusionner.
+4. **Écrire les chiffres** : `TEST_REPORT.md` (section en haut, même format), `PROJECT_STATE.md` (« Mesures réelles »), ADR-026, `HANDOFF.md`.
+5. **Captures** (si l'interface change) : `uv run python scripts/screenshots.py`, ouvrir `screenshots/assistant-*.png` (clair/sombre, 1280×800 et 1920×1080), comparer à la maquette 2. La réponse des captures est scriptée (pas d'Ollama), c'est voulu.
+6. **Rapport à Ketan** (format de `CLAUDE.md`), puis **demander** : « Je fusionne `phase-2/assistant` dans `main` ? ». Ne jamais pousser sans demande.
 
 ### 6.2 Reste ouvert après le lot F
 - **T-061 KaTeX** : il faut QtWebEngine (`pyside6-addons`, ≈ 100+ Mo) et les fichiers KaTeX (MIT). Ce sont des téléchargements : **demander d'abord à Ketan**, avec taille et licence. Si oui : vue QtWebEngine unique chargée à la demande, KaTeX embarqué localement (aucune requête réseau), mesurer la RAM (déjà mesuré : +95 à +120 Mo, Noor lancé), inscrire la dépendance dans `THIRD_PARTY_LICENSES.md` et `DECISIONS.md`. Sinon garder le LaTeX brut (déjà écrit dans l'interface : `assistant.limits`).
@@ -213,7 +210,7 @@ Ces méthodes ont guidé tout le projet ; applique-les pareil.
 
 ## 10. Message de Claude Code à Codex
 
-Le moteur et l'écran du lot F sont faits, testés et mesurés avec le vrai modèle. Le point faible réel est l'attente (31,5 s avant le premier mot) : commence par T-112, en mesurant avant et après. Ensuite 6.1 (vérifications et fusion), n'invente aucun chiffre, et demande à Ketan avant toute fusion, tout push et tout téléchargement. Bon courage.
+Le lot F est fait, testé (651) et mesuré avec le vrai modèle ; T-112 est fait (3 passages + rappel). Commence par 6.1 (vérifier, question de la phase dans l'appli, rapport, demander la fusion), puis T-113 ou ce que Ketan choisit. N'invente aucun chiffre, et demande à Ketan avant toute fusion, tout push et tout téléchargement. Bon courage.
 
 ---
 
@@ -221,5 +218,5 @@ Le moteur et l'écran du lot F sont faits, testés et mesurés avec le vrai mod�
 
 - Résultat brut : `scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode quick` (43 questions, Noor arrêté).
 - h02 (MOSFET), h05 (ressort), h06 (dates d'examen) : des passages passent le filtre parce qu'un mot est commun avec les cours ; le modèle répond « les passages ne contiennent pas… » puis ajoute des connaissances générales, **sans** `[HORS COURS]` en tête. L'interface les étiquette « Aucune source citée : réponse à vérifier » (drapeau `uncited`). Piste T-113 : seuil de similarité même pour les passages trouvés par mots-clés, ou accepter le marqueur ailleurs qu'en tête ; mesurer que les 37 questions des cours restent bonnes.
-- Temps : premier mot 31,5 s (médiane) en mode rapide ; la génération elle-même est courte. Piste T-112 : `MAX_PASSAGES` de 6 à 3 ou 4 dans `rag/prompting.py`, et/ou passages plus courts ; re-mesurer la qualité (doit rester 37/37) et le temps.
+- Temps : **T-112 fait**. 6 passages : 37/37, premier mot 31,5 s ; 3 passages : 35/37, 15,6 s ; 4 passages : 33/37, 27,7 s ; **3 passages + rappel : 37/37, 4/6 hors cours, 18,0 s, réponse 27,6 s (retenu)**. Tous les ratés étaient des réponses justes sans citation, jamais une mauvaise page. Pistes suivantes si Ketan veut plus rapide : passages plus courts (découpage dans `rag/`), ou garder les consignes système identiques pour profiter du cache de préfixe d'Ollama ; toujours re-mesurer la qualité.
 - Pendant la mesure, le PC est passé en veille (17:05 à 17:34) : pour une longue mesure, empêcher la veille (Paramètres Windows > Alimentation) ; q12 a été exclue des durées.

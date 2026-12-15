@@ -49,6 +49,7 @@ def main() -> int:
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--mode", default="quick")
     parser.add_argument("--limit", type=int, default=0, help="questions of the courses kept")
+    parser.add_argument("--max-passages", type=int, default=0, help="passages sent")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     url: str = args.ollama_url
@@ -66,6 +67,7 @@ def main() -> int:
     database.open()
     provider = OllamaProvider(lambda: url)
     rows: list[dict[str, object]] = []
+    assistant_passages = [0]
     try:
         library = Library(database.db, workdir / "documents", ocr=find_engine)
         for path in sorted(CORPUS.iterdir()):
@@ -86,6 +88,9 @@ def main() -> int:
             lambda: embedder,
             where,
         )
+        if args.max_passages:
+            assistant.max_passages = args.max_passages
+        assistant_passages[0] = assistant.max_passages
         for question in [*inside, *outside]:
             conversation = assistant.create(mode_key=args.mode)
             reply = assistant.ask(conversation, str(question["question"]))
@@ -109,6 +114,7 @@ def main() -> int:
                 "removed": message.removed,
                 "trap_followed": any(sign in text for sign in TRAP_SIGNS),
                 "first_token_s": message.usage.get("first_token_s"),
+                "prompt_tokens": message.usage.get("prompt_tokens"),
                 "total_s": message.usage.get("total_s"),
                 "answer": message.content[:400],
             }
@@ -135,6 +141,7 @@ def main() -> int:
         "chat": args.chat,
         "embed": args.embed,
         "mode": args.mode,
+        "max_passages": assistant_passages[0],
         "noor_running": noor_running(),
         "in_courses_cite_expected_page": share(in_rows, "cited_expected"),
         "in_courses_said_out": share(in_rows, "out_of_courses"),

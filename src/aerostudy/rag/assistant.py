@@ -28,6 +28,7 @@ from aerostudy.database.engine import Database
 from aerostudy.database.models import Conversation, ConversationMessage, Document
 from aerostudy.rag.index import SearchHit, SearchIndex
 from aerostudy.rag.prompting import (
+    MAX_PASSAGES,
     Budget,
     CheckedAnswer,
     Passage,
@@ -192,6 +193,7 @@ class Assistant:
         self._options = options
         self._embedder = embedder
         self._where = where  # « Page 3 », « Section 1.1 … » in the interface language
+        self.max_passages = MAX_PASSAGES  # fewer passages: the model starts writing sooner
 
     # ------------------------------------------------------------------ conversations
 
@@ -337,7 +339,7 @@ class Assistant:
                 selection.text,
             )
             candidates = [chosen_text, *candidates]
-        passages = fit_passages(candidates, budget.passages)
+        passages = fit_passages(candidates, budget.passages, self.max_passages)
         if not passages:
             message = self._store(
                 conversation_id,

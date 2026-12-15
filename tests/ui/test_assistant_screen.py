@@ -139,7 +139,7 @@ def test_explain_area_sends_the_selected_text(ui: Ui, qtbot: QtBot, provider: Fa
     qtbot.waitUntil(lambda: not screen.busy, timeout=20_000)
     _model, messages = provider.calls[-1]
     assert messages[-1].content.count('<passage n="1"') == 1
-    assert messages[-1].content.endswith("Question de l'étudiant : Explique-moi ce passage.")
+    assert "Question de l'étudiant : Explique-moi ce passage." in messages[-1].content
     assert not screen.explain_area(0, (0.0, 0.0, 0.0001, 0.0001))  # no text there
     assert screen.status.text().startswith("Pas de texte lisible")
 
