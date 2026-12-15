@@ -27,6 +27,22 @@
 
 ## Historique
 
+### 15/12/2026 — Claude Code — branche `phase-2/library-screen` — phase 2, lot C
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed |
+| Formatage | `uv run ruff format --check .` | 164 fichiers déjà formatés |
+| Types | `uv run pyright` | 0 erreur, 0 avertissement |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **522 passés**, 0 échoué, 0 ignoré |
+| Captures | `uv run python scripts/screenshots.py` | 84 PNG, dont 28 de la Bibliothèque remplie avec le corpus fictif (liste, grille, PDF, Office, scan, informations, aucun résultat) et la Vue d'ensemble avec documents récents |
+
+**Vérification visuelle** : Bibliothèque vide et remplie, Vue d'ensemble, Paramètres > Données, en clair et en sombre, à 1280×800 et 1920×1080. Défauts trouvés et corrigés avant le commit : barre d'outils trop chargée à 1280 px (passée sur deux lignes), icônes qui ne suivaient pas le thème (invisibles en clair), barre de défilement horizontale blanche sous la liste et l'aperçu, libellés de la grille coupés à 130 px (dessin personnalisé), texte « ce que contient cette version » périmé.
+
+**Mesures** (Noor arrêté) : rendu d'une page PDF pour l'aperçu 42 ms (page de cours), 154 ms (page scannée).
+
+**Remarques** : 30 nouveaux tests (`test_classify.py`, `test_metadata.py`, `tests/ui/test_library_screen.py`) : import par bouton et par dépôt, rapport avec fichier refusé, second import refusé pendant le premier, annulation, filtres et recherche, favoris, liste et grille, validation du classement, aperçus de chaque type, copie en lecture seule, suppression avec confirmation, documents récents, réglage de taille. Défaut trouvé par un test : un fichier de `C:\Users\<compte>\Downloads` aurait reçu le nom du compte comme matière (corrigé : les dossiers au-dessus du dossier personnel ne comptent plus).
+
 ### 15/12/2026 — Claude Code — branche `phase-2/extraction` — phase 2, lot B2
 
 | Vérification | Commande | Résultat réel |

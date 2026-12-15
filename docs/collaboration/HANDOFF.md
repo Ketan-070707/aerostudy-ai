@@ -9,41 +9,40 @@
 
 - **Date** : 15/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-2/extraction` (non fusionnée, non poussée)
-- **Phase / lot** : phase 2, lot B2 (T-051, T-052, fin de T-048 côté service)
+- **Branche** : `phase-2/library-screen` (non fusionnée, non poussée)
+- **Phase / lot** : phase 2, lot C (T-048 interface, T-053, T-054)
 
 ### Ce qui a été fait
-- `documents/ocr.py` : Tesseract appelé directement (TSV, confiance, délai, annulation, sans console) ; rendu des pages scannées à 300 dpi.
-- `documents/math_zones.py` : repérage du LaTeX existant et des formules imprimées.
-- `extract.py` : chapitres (signets, titres numérotés, styles Word, titres de diapositives, titre Markdown) et tableaux (pdfplumber, Word, PowerPoint).
-- `library.py` : OCR à l'import ou en différé, file `import_queue` (migration 0003) et reprise au démarrage, réimport sans recopie ; branché dans `app/bootstrap.py`.
-- Garde-fous après revue de sécurité : image réduite avant l'OCR (taille lue dans l'en-tête, refus au-delà de 64 Mpx), OCR plafonné (200 pages, 30 min), fichier sur lequel l'app s'est arrêtée jamais réimporté automatiquement, OCR différé limité à 2 tentatives.
-- pdfplumber ajouté (≈ 11 Mo avec ses dépendances, accord de Ketan) ; pytesseract non retenu. ADR-021.
+- `ui/screens/library.py` : écran Bibliothèque (import par boutons et glisser-déposer, progression, annulation, rapport ; liste et grille ; filtres ; recherche sur les métadonnées ; aperçu ; métadonnées ; versions ; suppression ; ouverture d'une copie en lecture seule).
+- `documents/classify.py` (classement proposé), `documents/preview.py` (pages PDF en PNG), API de métadonnées dans `library.py`, migration 0004.
+- Documents récents sur la Vue d'ensemble ; taille maximale d'import dans Paramètres > Données.
+- 12 icônes dessinées pour le projet. ADR-022.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **493 réussis** (Tesseract présent).
+- ruff OK, pyright 0 erreur, pytest **522 réussis** ; captures vérifiées en clair et en sombre.
 
 ### En cours / interrompu
 - Rien.
 
 ### Prochaine étape
-- Lot C : écran Bibliothèque (glisser-déposer, progression, liste et grille, filtres, aperçu, métadonnées, taille maximale dans Paramètres, confiance OCR « approximatif » sous 60).
+- Lot C2 (annotations et surlignage des PDF, T-055) ou lot D (recherche : FTS5, embeddings, rappel à 5), au choix de Ketan.
 
 ### Message pour Claude Code
-- Tesseract est hors PATH (`C:\Program Files\Tesseract-OCR`) : `find_engine()` le trouve ; il est mis en cache pour la session.
-- PDFium perd parfois une espace (« M_Δ =M_O ») : la recherche (lot D) devra normaliser.
-- Ne jamais lancer de remplacement de texte contenant des antislashs ou des accents par un script passé dans le shell Bash : passer par l'outil d'édition (deux lignes abîmées pendant ce lot, réparées).
+- Les remplacements de texte contenant des antislashs, `\n` ou des accents passés par un script dans le shell Bash se sont encore abîmés pendant ce lot : passer par l'outil d'édition pour ces lignes-là.
+- Les tests d'interface ne montrent pas la fenêtre : attendre avec `isVisibleTo(parent)`, jamais `isVisible()`.
+- Tesseract est trouvé aussi dans les tests d'interface (installé sur cette machine) : les assertions doivent être vraies avec et sans lui (CI).
 
 ### Message pour ChatGPT
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Rien de visible dans l'application pour l'instant (l'écran Bibliothèque vient au lot C).
+- Lancer l'application (`uv run aerostudy`), importer un vrai dossier de cours par glisser-déposer et regarder si le classement proposé est juste.
 
 ---
 
 ## Sessions précédentes (archive)
 
+- 15/12/2026 — Claude Code — phase 2, lot B2 : OCR, tableaux, chapitres, zones mathématiques, reprise, plus deux correctifs de sécurité ; fusionné dans `main` et poussé.
 - 14-15/12/2026 — Claude Code — phase 2, lot B1 : import sûr et extraction du texte, plus correction de sécurité (contrôle de la copie privée), fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — phase 2, lot A : corpus fictif et jeu d'évaluation de 43 questions, fusionné dans `main` et poussé.
 - 14/12/2026 — Claude Code — phase 1, lot D : installateur sans uv, démarrage, diagnostic, désinstallation, icône, fusionné dans `main` et poussé.
