@@ -27,6 +27,15 @@
 
 ## Historique
 
+### 15/12/2026 — Claude Code — branche `phase-2/assistant` — phase 2, lot F
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` : **649 réussis, 2 échoués** en 387 s. Les 2 échecs : `test_palette_lists_only_real_commands` et `test_f1_lists_bound_shortcuts_only`, qui attendaient la liste d'avant l'écran Assistant (nouvelle commande `screen.assistant`, raccourcis Ctrl+3 et Échap). Attentes mises à jour ; `tests/ui/test_palette.py` relancé seul : 7 réussis. La suite complète n'a pas été relancée après cette correction.
+- `uv run ruff check .` : OK ; `uv run ruff format --check .` : 198 fichiers déjà formatés ; `uv run pyright` : 0 erreur.
+- Nouveaux tests : `tests/rag/test_prompting.py`, `tests/rag/test_assistant.py`, `tests/ui/test_assistant_screen.py` (faux fournisseur, jamais Ollama).
+- Mesure (`scripts/eval_rag.py --model bge-m3 --model qwen3-embedding:0.6b`, **Noor arrêté**) : meilleure similarité `bge-m3` : questions des cours 0,484 à 0,739, autres questions 0,296 à 0,495 → seuil 0,45 ; `qwen3-embedding:0.6b` : 0,545 à 0,931 contre 0,299 à 0,679 → pas de seuil. Rappel à 5 inchangé (36/37 mots-clés, 37/37 pour les deux modèles).
+- **Non mesuré** : l'assistant avec `qwen3.5:4b` (`scripts/eval_assistant.py`) a été lancé puis arrêté après environ 25 min, avant la fin : aucun chiffre. À faire (voir `CODEX_BRIEF.md`, 6.1).
+- Captures `screenshots/assistant-*.png` (clair et sombre, 1280×800 et 1920×1080), réponse scriptée sans Ollama : défauts trouvés et corrigés (icônes invisibles en clair, pastilles non arrondies, espace français avant « : » retiré par le nettoyage des citations).
+
 ### 15/12/2026 — Claude Code — branche `phase-2/providers` — phase 2, lot E
 
 | Vérification | Commande | Résultat réel |

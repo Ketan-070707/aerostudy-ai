@@ -283,3 +283,17 @@
 - **Mesures** (Noor arrêté, `qwen3.5:4b`) : premier mot 13,3 s à froid (11,9 s de chargement), 0,8 s ensuite ; 13,3 jetons/s ; 3,1 Go en mémoire ; Stop en 6 ms. Détail dans `TEST_REPORT.md`.
 - **Limites connues** : mesure de l'alternance avec **Noor lancé** encore à faire (T-046) ; cache des réponses reporté avec l'assistant (T-111) ; la taille d'un modèle non suggéré n'est connue qu'au début du téléchargement ; le modèle d'embeddings, chargé pour 2 min par la recherche, n'est pas déchargé par « Libérer la mémoire » (il se libère seul).
 - **Statut** : acceptée (15/12/2026).
+
+## ADR-026 — Lot 2-F : assistant de cours avec citations vérifiées
+
+- **Contexte** : phase 2, lot F (T-057 à T-062), docs/SPEC.md §8.4, maquette 2. S'appuie sur `Provider.chat` (ADR-025) et `SearchIndex.search` (ADR-024).
+- **Décision** :
+  - **pipeline** (`rag/assistant.py`, `rag/prompting.py`) : question → passages de la portée de la conversation (tous les cours, une matière, un document ; recherche hybride) → passages qui tiennent dans le budget (au plus 6 ; fenêtre des réglages, 4 096 jetons par défaut, moins la réponse du mode, les consignes et la question ; 30 % du reste pour l'historique) → prompt numéroté → réponse en streaming → citations vérifiées → question et réponse enregistrées ;
+  - **citations** : le modèle cite `[n]` ; seuls les numéros des passages réellement envoyés sont gardés, les autres sont retirés (avec l'espace qui les précède) et comptés ; le document et la page d'une citation viennent **toujours** de la base, jamais du texte du modèle. Une réponse sans citation est marquée « à vérifier » ;
+  - **hors cours** : aucun passage pertinent dans la portée → « Je n'ai pas trouvé ça dans tes cours », **le modèle n'est pas interrogé**. Un passage est pertinent s'il est trouvé par mots-clés, ou si sa similarité dépasse un **seuil mesuré par modèle** (`bge-m3` : 0,45 ; questions des cours 0,48 à 0,74, autres questions 0,30 à 0,50 sur `rag_eval.json`) ; un modèle non mesuré n'a pas de seuil. Sinon le modèle répond `[HORS COURS]`, et la réponse est étiquetée « connaissances générales, à vérifier » ;
+  - **injection** : passages délimités `<passage n=…>`, toute balise `passage` dans un document neutralisée, attributs nettoyés ; le message système dit que les passages sont des données, jamais des consignes ; le modèle n'a aucun outil. Testé avec le document piégé du corpus ;
+  - **neuf modes** (rapide, détaillé, professeur, débutant, expert, socratique, partiel, correction, oral) : consigne de style, longueur maximale et température propres ;
+  - **conversations** enregistrées (migration 0007 : `conversations`, `conversation_messages` avec citations, drapeaux et usage en JSON) ; une réponse arrêtée garde son texte, marqué « arrêtée » ; une erreur d'Ollama garde la question ;
+  - **écran Assistant** (groupe Réviser) : page du cours à gauche, conversation à droite ; pastilles de source qui ouvrent la bonne page ; « Expliquer une zone » envoie le texte entouré sur la page comme passage 1 ; Stop et Échap ;
+  - **formules** : affichées en LaTeX brut. KaTeX demande QtWebEngine et les fichiers KaTeX, donc des téléchargements : reporté (T-061) en attendant l'accord de Ketan.
+- **Statut** : acceptée (15/12/2026).

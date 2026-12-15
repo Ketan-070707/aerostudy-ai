@@ -2,7 +2,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 15/12/2026 — phase 2, lot E (Claude Code, branche `phase-2/providers`, non fusionnée ; les lots C2 et D sont fusionnés dans `main`, non poussé)
+- **Dernière mise à jour** : 15/12/2026 — phase 2, lot F (Claude Code, branche `phase-2/assistant`, non fusionnée ; les lots C, C2, D et E sont fusionnés dans `main`, non poussé)
 - **Phase en cours** : 2 (bibliothèque et assistant) ; lot A (corpus d'exemple et jeu d'évaluation) fait ; lots B1 et B2 (import sûr, extraction, OCR, tableaux, chapitres, formules, reprise) faits, sans interface. Phase 1 terminée, reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
@@ -48,6 +48,8 @@ Phase 2, lot D (branche `phase-2/search`) : recherche dans le texte des cours. D
 
 Phase 2, lot E (branche `phase-2/providers`) : dans Paramètres > IA locale, « Tester le modèle » pose une courte question fixe au modèle de discussion (réponse en direct, bouton Arrêter, puis délai du premier mot, vitesse et nombre de jetons), « Télécharger un modèle… » (seulement après une confirmation qui montre la taille, la licence et l'espace libre ; annulable) et « Libérer la mémoire » (seulement les modèles chargés par AeroStudy). À la fermeture, AeroStudy décharge les modèles qu'il a chargés, jamais ceux de Noor.
 
+Phase 2, lot F (branche `phase-2/assistant`) : écran **Assistant** (groupe Réviser). On pose une question sur ses cours (tous, une matière ou un document) dans l'un des neuf modes ; la réponse arrive en direct et cite ses sources : chaque pastille « [1] Document · Page n » ouvre la page à gauche. Les références inventées par le modèle sont retirées et signalées ; sans passage pertinent, l'assistant répond « Je n'ai pas trouvé ça dans tes cours » sans interroger le modèle ; une réponse hors des cours est étiquetée « connaissances générales, à vérifier ». « Expliquer une zone » fait expliquer un passage entouré sur la page. Arrêter (ou Échap) coupe la réponse ; les conversations sont gardées et rouvrables. Formules en LaTeX brut pour l'instant (KaTeX : T-061).
+
 ## État des modules
 
 États possibles : `non commencé` · `en cours` · `v1 terminée` (Définition de terminé respectée) · `v1 vérifiée` (testée par Ketan).
@@ -58,7 +60,7 @@ Phase 2, lot E (branche `phase-2/providers`) : dans Paramètres > IA locale, « 
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
 | INST | Installation | 1 → 7 | en cours | Installateur sans uv (venv isolé, dépendances figées avec empreintes, raccourcis, icône), lancement sans console, diagnostic texte, désinstallation qui garde les données ; essai réel fait. Reste : empaquetage (phase 7) |
 | BIB | Bibliothèque | 2 | en cours | Import complet et écran Bibliothèque (lots 2-B1, 2-B2, 2-C) : import par boutons ou glisser-déposer, progression, filtres, aperçu, métadonnées proposées puis validées, versions, suppression, annotations et surlignage des PDF (lot C2), recherche dans le texte des cours (lot D) |
-| IA | Assistant avec citations | 2 | non commencé | |
+| IA | Assistant avec citations | 2 | en cours | Lot 2-F : écran Assistant, citations vérifiées, hors cours, protection contre l'injection, modes, conversations ; reste KaTeX (T-061) et l'essai par Ketan |
 | PROV | Fournisseurs IA | 2 et 6 | en cours | Lot 2-E : interface `Provider`, `OllamaProvider` local (streaming, Stop, cohabitation avec Noor), téléchargement confirmé, test et libération de la mémoire dans les Paramètres ; reste la mesure Noor lancé, puis les API en ligne (phase 6) |
 | MATH | Solveur mathématique | 3 | non commencé | |
 | AERO | Laboratoire aéronautique | 3 | non commencé | |
