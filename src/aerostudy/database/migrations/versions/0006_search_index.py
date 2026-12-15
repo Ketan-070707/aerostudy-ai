@@ -45,6 +45,7 @@ def upgrade() -> None:
         sa.Column("unit_kind", sa.String(16), nullable=False),
         sa.Column("unit_ref", sa.String(300), nullable=False),
         sa.Column("chapter", sa.String(300), nullable=True),
+        sa.Column("heading", sa.String(300), nullable=True),
         sa.Column("ordinal", sa.Integer, nullable=False),
         sa.Column("text", sa.Text, nullable=False),
     )
@@ -64,25 +65,27 @@ def upgrade() -> None:
     op.create_index("ix_search_vectors_model", "search_vectors", ["model"])
     op.execute(
         "CREATE VIRTUAL TABLE search_fts USING fts5("
-        "text, chapter, content='search_chunks', content_rowid='id', "
+        "text, chapter, heading, content='search_chunks', content_rowid='id', "
         "tokenize='unicode61 remove_diacritics 2')"
     )
     op.execute(
         "CREATE TRIGGER search_chunks_ai AFTER INSERT ON search_chunks BEGIN "
-        "INSERT INTO search_fts(rowid, text, chapter) VALUES (new.id, new.text, new.chapter); "
+        "INSERT INTO search_fts(rowid, text, chapter, heading) "
+        "VALUES (new.id, new.text, new.chapter, new.heading); "
         "END"
     )
     op.execute(
         "CREATE TRIGGER search_chunks_ad AFTER DELETE ON search_chunks BEGIN "
-        "INSERT INTO search_fts(search_fts, rowid, text, chapter) "
-        "VALUES ('delete', old.id, old.text, old.chapter); "
+        "INSERT INTO search_fts(search_fts, rowid, text, chapter, heading) "
+        "VALUES ('delete', old.id, old.text, old.chapter, old.heading); "
         "END"
     )
     op.execute(
         "CREATE TRIGGER search_chunks_au AFTER UPDATE ON search_chunks BEGIN "
-        "INSERT INTO search_fts(search_fts, rowid, text, chapter) "
-        "VALUES ('delete', old.id, old.text, old.chapter); "
-        "INSERT INTO search_fts(rowid, text, chapter) VALUES (new.id, new.text, new.chapter); "
+        "INSERT INTO search_fts(search_fts, rowid, text, chapter, heading) "
+        "VALUES ('delete', old.id, old.text, old.chapter, old.heading); "
+        "INSERT INTO search_fts(rowid, text, chapter, heading) "
+        "VALUES (new.id, new.text, new.chapter, new.heading); "
         "END"
     )
 

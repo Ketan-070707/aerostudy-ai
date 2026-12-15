@@ -102,6 +102,17 @@ def test_keyword_search_ignores_accents_and_knows_the_page(
     assert index.search("le la les").hits == []  # only stop words
 
 
+def test_section_titles_are_searched(library: Library, index: SearchIndex) -> None:
+    # « Tropopause » is only in the title of section 1.1, not in its text.
+    imported(library, "cours_aero_atmosphere_portance.docx")
+    index.sync()
+    hits = index.search("tropopause").hits
+    assert hits and (hits[0].unit_kind, hits[0].unit_ref) == (
+        "section",
+        "1.1 Tropopause et stratosphère",
+    )
+
+
 def test_one_hit_per_unit(library: Library, index: SearchIndex) -> None:
     imported(library, "cm_mecanique_solide.pdf")
     index.sync()
@@ -239,9 +250,19 @@ def test_indexing_task(library: Library, index: SearchIndex, embedder: FakeEmbed
     tasks = TaskManager()
     try:
         handle = index.start_indexing(tasks, "Indexation", embedder)
-        assert handle.result(timeout=60) > 0
+        outcome = handle.result(timeout=60)
+        assert outcome.documents_cut == 2 and outcome.passages_embedded > 0
+        assert outcome.semantic_error is None
         assert handle.state is TaskState.SUCCEEDED
         assert handle.progress[0] == 1.0
-        assert index.start_indexing(tasks, "Indexation", None).result(timeout=60) == 0
+        again = index.start_indexing(tasks, "Indexation", None).result(timeout=60)
+        assert (again.documents_cut, again.passages_embedded) == (0, 0)
+        # Ollama stopped: the task succeeds (keywords are ready) and says why.
+        library.import_one(CORPUS / "fiche_thermo.txt")
+        down = index.start_indexing(tasks, "Indexation", FakeEmbedder("autre", fail_after=0))
+        result = down.result(timeout=60)
+        assert down.state is TaskState.SUCCEEDED
+        assert result.documents_cut == 1
+        assert result.semantic_error == "search.semantic.unavailable"
     finally:
         tasks.shutdown()

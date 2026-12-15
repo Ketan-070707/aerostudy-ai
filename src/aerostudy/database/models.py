@@ -159,6 +159,8 @@ class SearchChunk(Base):
     unit_kind: Mapped[str] = mapped_column(String(16))
     unit_ref: Mapped[str] = mapped_column(String(300))
     chapter: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # Title of a section or name of a sheet: searched too, it is often not in the text.
+    heading: Mapped[str | None] = mapped_column(String(300), nullable=True)
     ordinal: Mapped[int] = mapped_column(Integer)  # 0-based order inside the unit
     text: Mapped[str] = mapped_column(Text)
 

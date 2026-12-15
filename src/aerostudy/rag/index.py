@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
 import unicodedata
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
 
 _log = logging.getLogger(__name__)
 
+HEADING_KINDS: Final = frozenset({"section", "sheet"})  # their reference is a title
 RRF_K: Final = 60  # Cormack et al. 2009: robust default
 CANDIDATES: Final = 50  # passages taken from each ranking before the fusion
 EMBED_BATCH: Final = 16
@@ -89,6 +91,13 @@ class SearchResults:
     hits: list[SearchHit]
     semantic_used: bool
     semantic_error: str | None = None  # message key when meaning search was not possible
+
+
+@dataclass(frozen=True)
+class IndexingOutcome:
+    documents_cut: int
+    passages_embedded: int
+    semantic_error: str | None = None  # message key when embeddings could not be computed
 
 
 @dataclass(frozen=True)
@@ -154,6 +163,7 @@ class SearchIndex:
     def __init__(self, db: Database, now: Callable[[], datetime] = lambda: datetime.now(UTC)):
         self.db = db
         self._now = now
+        self._lock = threading.Lock()  # searches and indexing run in worker threads
         self._matrix_key: tuple[str, int, int] | None = None
         self._matrix_ids: NDArray[np.int64] = np.zeros(0, dtype=np.int64)
         self._matrix: NDArray[np.float32] = np.zeros((0, 0), dtype=np.float32)
@@ -204,6 +214,7 @@ class SearchIndex:
                     unit_kind=unit.unit_kind,
                     unit_ref=unit.unit_ref,
                     chapter=unit.chapter,
+                    heading=unit.unit_ref if unit.unit_kind in HEADING_KINDS else None,
                     ordinal=ordinal,
                     text=passage,
                 )
@@ -272,7 +283,13 @@ class SearchIndex:
                 _log.info("Dropped %d embedding(s) of another model", other)
             todo = list(
                 session.execute(
-                    select(SearchChunk.id, SearchChunk.text, SearchChunk.chapter, Document.title)
+                    select(
+                        SearchChunk.id,
+                        SearchChunk.text,
+                        SearchChunk.chapter,
+                        SearchChunk.heading,
+                        Document.title,
+                    )
                     .join(Document, Document.id == SearchChunk.document_id)
                     .outerjoin(
                         SearchVector,
@@ -289,7 +306,7 @@ class SearchIndex:
             if cancelled():
                 raise TaskCancelledError("indexing cancelled")
             part = todo[start : start + batch]
-            vectors = embedder.embed([_document_text(t, c, title) for _, t, c, title in part])
+            vectors = embedder.embed([_document_text(t, c, h, title) for _, t, c, h, title in part])
             self._store(model, [chunk_id for chunk_id, *_ in part], vectors)
             done += len(part)
             progress(done, total)
@@ -317,25 +334,34 @@ class SearchIndex:
 
     def start_indexing(
         self, tasks: TaskManager, title: str, embedder: Embedder | None
-    ) -> TaskHandle[int]:
-        """Cut new passages, then compute their embeddings when a model is available."""
+    ) -> TaskHandle[IndexingOutcome]:
+        """Cut new passages, then compute their embeddings when a model is available.
 
-        def run(context: TaskContext) -> int:
-            self.sync(lambda: context.cancelled)
+        An unavailable Ollama is not a failure of the task: keyword search is ready, and the
+        outcome says why meaning search is not (so no error is shown at every retry).
+        """
+
+        def run(context: TaskContext) -> IndexingOutcome:
+            cut = self.sync(lambda: context.cancelled)
             if embedder is None:
-                return 0
+                return IndexingOutcome(cut, 0)
 
             def report(done: int, total: int) -> None:
                 context.report(done / total if total else 1.0, f"{done}/{total}")
 
-            return self.embed_pending(embedder, lambda: context.cancelled, report)
+            try:
+                embedded = self.embed_pending(embedder, lambda: context.cancelled, report)
+            except EmbeddingError as exc:
+                _log.warning("Embeddings not computed: %s", exc.detail)
+                return IndexingOutcome(cut, 0, exc.message_key)
+            return IndexingOutcome(cut, embedded)
 
         return tasks.submit(title, run)
 
     # ------------------------------------------------------------------ search
 
     def lexical(self, terms: Sequence[str], limit: int = CANDIDATES) -> list[int]:
-        """Passage ids found by keywords, best first (BM25, text weighs more than chapter)."""
+        """Passage ids found by keywords, best first (BM25: text, section, chapter)."""
         if not terms:
             return []
         with self.db.session() as session:
@@ -343,7 +369,7 @@ class SearchIndex:
                 session.execute(
                     text(
                         "SELECT rowid FROM search_fts WHERE search_fts MATCH :q "
-                        "ORDER BY bm25(search_fts, 1.0, 0.5) LIMIT :n"
+                        "ORDER BY bm25(search_fts, 1.0, 0.5, 0.8) LIMIT :n"
                     ),
                     {"q": fts_query(terms), "n": limit},
                 ).scalars()
@@ -367,39 +393,47 @@ class SearchIndex:
         return [int(i) for i in ids[best]]
 
     def _vectors(self, model: str) -> tuple[NDArray[np.int64], NDArray[np.float32]]:
-        with self.db.session() as session:
-            count, last = session.execute(
-                select(func.count(), func.coalesce(func.sum(SearchVector.chunk_id), 0)).where(
-                    SearchVector.model == model
-                )
-            ).one()
-            key = (model, int(count), int(last))
-            if key != self._matrix_key:
-                rows = session.execute(
-                    select(SearchVector.chunk_id, SearchVector.vector)
-                    .where(SearchVector.model == model)
-                    .order_by(SearchVector.chunk_id)
-                )
-                ids: list[int] = []
-                vectors: list[NDArray[np.float32]] = []
-                for chunk_id, blob in rows:
-                    ids.append(chunk_id)
-                    vectors.append(np.frombuffer(blob, dtype="<f4"))
-                self._matrix_ids = np.asarray(ids, dtype=np.int64)
-                self._matrix = (
-                    np.vstack(vectors).astype(np.float32)
-                    if vectors
-                    else np.zeros((0, 0), dtype=np.float32)
-                )
-                self._matrix_key = key
-        return self._matrix_ids, self._matrix
+        with self._lock:
+            with self.db.session() as session:
+                count, last = session.execute(
+                    select(func.count(), func.coalesce(func.sum(SearchVector.chunk_id), 0)).where(
+                        SearchVector.model == model
+                    )
+                ).one()
+                key = (model, int(count), int(last))
+                if key != self._matrix_key:
+                    rows = session.execute(
+                        select(SearchVector.chunk_id, SearchVector.vector)
+                        .where(SearchVector.model == model)
+                        .order_by(SearchVector.chunk_id)
+                    )
+                    ids: list[int] = []
+                    vectors: list[NDArray[np.float32]] = []
+                    for chunk_id, blob in rows:
+                        ids.append(chunk_id)
+                        vectors.append(np.frombuffer(blob, dtype="<f4"))
+                    self._matrix_ids = np.asarray(ids, dtype=np.int64)
+                    self._matrix = (
+                        np.vstack(vectors).astype(np.float32)
+                        if vectors
+                        else np.zeros((0, 0), dtype=np.float32)
+                    )
+                    self._matrix_key = key
+            return self._matrix_ids, self._matrix
 
     def search(
-        self, query: str, limit: int = 10, embedder: Embedder | None = None
+        self,
+        query: str,
+        limit: int = 10,
+        embedder: Embedder | None = None,
+        keywords: bool = True,
     ) -> SearchResults:
-        """The best passages for ``query``, one per unit, from the latest versions only."""
+        """The best passages for ``query``, one per unit, from the latest versions only.
+
+        ``keywords=False`` keeps the meaning ranking alone (measurements only).
+        """
         terms = query_terms(query)
-        lexical = self.lexical(terms)
+        lexical = self.lexical(terms) if keywords else []
         semantic: list[int] = []
         error: str | None = None
         if embedder is not None and query.strip():
@@ -476,9 +510,11 @@ class SearchIndex:
         return hits
 
 
-def _document_text(passage: str, chapter: str | None, title: str) -> str:
-    """What is embedded for a passage: its context (title, chapter) helps short passages."""
-    head = f"{title} — {chapter}" if chapter else title
+def _document_text(passage: str, chapter: str | None, heading: str | None, title: str) -> str:
+    """What is embedded for a passage: its context (title, chapter, section) helps short
+    passages."""
+    parts = [title, *(p for p in (chapter, heading) if p)]
+    head = " — ".join(dict.fromkeys(parts))  # without repeats, in order
     return f"{head}\n{passage}"
 
 
