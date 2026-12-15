@@ -22,6 +22,7 @@
 - Suite complète (`$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q`) : **649 réussis, 2 échoués** (tests de la palette qui ne connaissaient pas encore l'écran Assistant ni Échap) ; attentes mises à jour, `tests/ui/test_palette.py` relancé : 7 réussis. ruff OK, format OK, pyright 0 erreur. Captures assistant vérifiées en clair et en sombre (réponse scriptée). Mesure réelle de l'assistant faite (Noor arrêté) : page attendue citée 37/37, aucune référence inventée, piège sans effet, 3/6 hors cours arrêtées avant le modèle, 40,5 s par réponse dont 31,5 s avant le premier mot. **T-112 fait ensuite** : 3 passages + rappel de citation → 37/37, 4/6 hors cours, premier mot 18,0 s, réponse 27,6 s ; suite complète après ce changement : **651 réussis**, ruff, format et pyright propres.
 
 ### En cours / interrompu
+- Moodle (T-114) : **fait** sur `phase-2/moodle` (qui contient aussi `phase-2/katex`), 707 tests verts, ADR-028 ; à essayer par Ketan sur le vrai Moodle (bouton « Moodle » de la Bibliothèque), puis fusion à lui demander.
 - KaTeX (T-061) : **fait** sur `phase-2/katex` (téléchargement accepté par Ketan) ; 666 tests verts ; RAM ≈ +270 Mo à la première formule ; captures des formules avec `scripts/screenshots.py --native`. Fusion à demander à Ketan.
 - Mesure de l'alternance avec Noor lancé (T-046), toujours à faire.
 

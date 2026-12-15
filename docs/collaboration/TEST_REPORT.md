@@ -27,6 +27,14 @@
 
 ## Historique
 
+### 16/12/2026 — Claude Code — branche `phase-2/moodle` — T-114 import Moodle
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` → **707 réussis** après correction de la règle d'architecture (avant : 706 réussis, 1 échec `test_architecture[integrations]`, corrigé par ADR-028). `ruff check`, `ruff format --check` (208 fichiers), `pyright` : propres.
+- Nouveaux tests : `tests/integrations/test_moodle.py` (26 : adresses, noms de fichiers, clé fausse ou mal formée, service coupé, site injoignable, fichier d'un autre hôte, redirection vers un autre hôte, taille maximale, synchronisation puis re-synchronisation sans téléchargement puis fichier modifié → nouvelle version), `tests/security/test_secrets.py` (9 : DPAPI aller-retour, jamais en clair, fichier abîmé, noms refusés), `tests/ui/test_moodle_dialog.py` (6 : cours listés, clé gardée chiffrée et réutilisée, clé refusée non gardée, http refusé sans requête, oubli de la clé, cours coché importé dans la Bibliothèque). Tous contre un faux Moodle sur 127.0.0.1 : **aucun appel au vrai Moodle, aucune vraie clé**.
+- Captures (hors écran, clair et sombre) : `moodle-light.png`, `moodle-dark.png`, `library-*` (bouton « Moodle » à gauche des imports) : textes entiers, rien de coupé.
+- Correctif de sécurité au passage (revue automatique) : marqueur aléatoire pour les formules KaTeX, une réponse ne peut plus le deviner.
+- **Non vérifié** : le vrai Moodle de l'école (il faut la clé de Ketan, que l'agent ne doit pas manipuler).
+
 ### 15/12/2026 (nuit) — Claude Code — branche `phase-2/katex` — T-061 formules KaTeX
 
 - `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` → **666 réussis** (651 + 13 `tests/ui/test_math_view.py` + 2 tests d'écran), dont un vrai rendu KaTeX hors écran (nombre d'éléments `.katex` lu dans la page). `ruff check`, `ruff format --check` (200 fichiers) et `pyright` : propres.

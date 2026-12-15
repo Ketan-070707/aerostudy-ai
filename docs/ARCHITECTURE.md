@@ -24,7 +24,7 @@ flowchart TB
         learning["flashcards · revision · exams"]
         grades["grades"]
         voice["voice"]
-        integrations["integrations : Noor, Auriga, ICS"]
+        integrations["integrations : Moodle, Noor, Auriga, ICS"]
     end
 
     subgraph ENGINES["Moteurs déterministes (sans Qt, sans ai)"]
@@ -64,6 +64,7 @@ Le sens est toujours **interface → services → moteurs et données**. Une fl�
 | `app` | tout | — |
 | `ui` | services, moteurs, `core`, `database` (via les services de préférence) | — |
 | `documents`, `rag`, `flashcards`, `revision`, `exams`, `grades`, `voice`, `integrations` | moteurs, `ai`, `core`, `database`, `security` | `ui`, Qt (sauf `QtCore` pour les signaux du service de tâches si nécessaire, décision à tracer) |
+| `integrations` (en plus) | `documents` : un import venu de l'extérieur (Moodle) finit dans la bibliothèque (ADR-028) | — |
 | `ai` | `core`, `database`, `security` | `ui`, Qt |
 | `mathematics`, `aeronautics`, `mechanics`, `electronics` | `core` (erreurs, unités), NumPy, SciPy, SymPy, pint | `ui`, Qt, `ai`, `database`, tout autre service |
 | `core`, `database`, `security` | bibliothèque standard et dépendances tierces | `ui`, services, moteurs |

@@ -60,6 +60,7 @@ Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (grou
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
 | INST | Installation | 1 → 7 | en cours | Installateur sans uv (venv isolé, dépendances figées avec empreintes, raccourcis, icône), lancement sans console, diagnostic texte, désinstallation qui garde les données ; essai réel fait. Reste : empaquetage (phase 7) |
 | BIB | Bibliothèque | 2 | en cours | Import complet et écran Bibliothèque (lots 2-B1, 2-B2, 2-C) : import par boutons ou glisser-déposer, progression, filtres, aperçu, métadonnées proposées puis validées, versions, suppression, annotations et surlignage des PDF (lot C2), recherche dans le texte des cours (lot D) |
+| Intégrations | Import Moodle | 2 | fait, à essayer | T-114, ADR-028 : clé de l'étudiant chiffrée par Windows, cours cochés, seuls les fichiers nouveaux ou modifiés ; testé contre un faux Moodle |
 | IA | Assistant avec citations | 2 | en cours | Lot 2-F : écran Assistant, citations vérifiées, hors cours, protection contre l'injection, modes, conversations ; reste KaTeX (T-061) et l'essai par Ketan |
 | PROV | Fournisseurs IA | 2 et 6 | en cours | Lot 2-E : interface `Provider`, `OllamaProvider` local (streaming, Stop, cohabitation avec Noor), téléchargement confirmé, test et libération de la mémoire dans les Paramètres ; reste la mesure Noor lancé, puis les API en ligne (phase 6) |
 | MATH | Solveur mathématique | 3 | non commencé | |

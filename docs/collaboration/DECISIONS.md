@@ -313,3 +313,17 @@
 - **Mesures** : RAM mesurée le 15/12 (Noor arrêté, aucun modèle chargé) : à la première formule, le processus de l'appli passe de 49 à 243 Mo et un processus `QtWebEngineProcess` de 78 Mo s'ajoute, soit **≈ 270 Mo de plus** (plus que les ≈ 100 Mo annoncés à Ketan avant le téléchargement : ce chiffre-là venait d'un essai Noor). Le rendu prend moins d'une seconde après la fin de la réponse.
 - **Limites** : la plateforme hors écran (CI, `scripts/screenshots.py` sans option) ne dessine pas les vues web : pour vérifier les formules à l'œil, `uv run python scripts/screenshots.py --native` (fenêtres réelles). Pendant que la réponse s'écrit, les formules restent en LaTeX. Les questions de l'étudiant ne sont pas dessinées.
 - **Statut** : acceptée (15/12/2026).
+
+## ADR-028 — Import des cours depuis Moodle par le service mobile officiel (T-114)
+
+- **Contexte** : Ketan veut que l'application ait « tous les cours » de son Moodle d'école. Ce Moodle (public, vérifié sans connexion par `tool_mobile_get_public_config`) a le service mobile activé et se connecte uniquement par Office 365. AeroStudy ne doit jamais manipuler un mot de passe.
+- **Décision** :
+  - l'étudiant colle sa propre « clé de sécurité » (Moodle > Préférences > Clés de sécurité, clé « Moodle mobile web service ») : mêmes droits que l'appli Moodle, aucun mot de passe ;
+  - client `integrations/moodle.py`, bibliothèque standard seulement (`urllib`) : `core_webservice_get_site_info`, `core_enrol_get_users_courses`, `core_course_get_contents`, puis `pluginfile.php` ;
+  - sûreté : `https` obligatoire (http seulement sur 127.0.0.1 pour les tests) ; la clé n'est envoyée qu'à l'hôte tapé (fichier d'un autre hôte ignoré, redirection vers un autre hôte refusée) ; seuls les types importables par la bibliothèque, sous la limite de taille des Paramètres ; noms de fichiers nettoyés ; la clé n'apparaît dans aucun journal, aucun message d'erreur, aucun fichier en clair ;
+  - la clé est gardée par `security/secrets.py` : chiffrée par Windows (DPAPI, `ctypes`, aucune dépendance) pour le compte de l'utilisateur, dans `secrets/` du dossier de données ; elle n'est enregistrée qu'après avoir été acceptée par Moodle ; « Oublier la clé » l'efface ; « Supprimer toutes mes données » l'efface aussi ;
+  - `moodle.json` (sans secret) garde l'adresse, les cours cochés et la liste des fichiers déjà importés (adresse + date de modification) : une nouvelle synchronisation ne télécharge que ce qui est nouveau ou modifié ; un échec est retenté la fois suivante ;
+  - les téléchargements vont dans `moodle-download/`, sont importés un par un par `Library.import_one` (mêmes contrôles qu'un import de dossier), puis effacés ; le rapport s'affiche comme un import de dossier ;
+  - règle d'architecture : `integrations` peut importer `documents` (un import venu de l'extérieur finit dans la bibliothèque) ; écrit dans `ARCHITECTURE.md` et `tests/test_architecture.py`.
+- **Limites** : pas de connexion Office 365 dans l'application (T-115) ; seuls les fichiers des activités Moodle (ressources, dossiers) sont importés, pas les pages web, forums ni devoirs ; la synchronisation se lance à la main (bouton « Moodle » de la Bibliothèque) ; testé contre un faux Moodle local seulement, pas encore contre le Moodle de l'école.
+- **Statut** : acceptée (16/12/2026).
