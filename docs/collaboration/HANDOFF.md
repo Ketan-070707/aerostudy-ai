@@ -9,44 +9,45 @@
 
 - **Date** : 15/12/2026
 - **Agent** : Claude Code (Opus 5.5)
-- **Branche** : `phase-2/search`, construite sur `phase-2/pdf-annotations` (aucune des deux n'est fusionnée ni poussée ; `main` a le lot C fusionné, non poussé)
-- **Phase / lot** : phase 2, lot D (T-056, T-063)
+- **Branche** : `phase-2/providers`, créée depuis `main` (non fusionnée, non poussée ; `main` contient les lots C, C2 et D, non poussé)
+- **Phase / lot** : phase 2, lot E (T-044 à T-046)
 
 ### Ce qui a été fait
-- `rag/chunking.py` : passages d'environ 800 caractères par unité (page, diapositive, feuille, section), chevauchement de 120.
-- Migration 0006 : `search_sources`, `search_chunks` (avec le titre de section), `search_vectors`, table FTS5 `search_fts` et ses déclencheurs.
-- `ai/embeddings.py` : client Ollama `/api/embed`, local seulement ; `ai/local.py` : `is_local_url`.
-- `rag/index.py` : `SearchIndex` (synchronisation incrémentale, BM25, cosinus NumPy, fusion RRF, tâche d'indexation qui n'échoue pas quand Ollama manque).
-- `ui/search_controller.py` : relance l'indexation après import, OCR, restauration, changement de réglage ou retour d'Ollama ; recherches en tâche de fond, la dernière requête l'emporte.
-- Bibliothèque : bascule « Documents | Dans le texte », passages avec extrait, ouverture à la bonne page ou section ; palette Ctrl+K : section « Dans tes cours ».
-- `scripts/eval_rag.py` : mesure du rappel à 5 ; `bge-m3` suggéré (ADR-024). Note IA des Paramètres mise à jour.
+- `ai/providers/base.py` : interface `Provider` / `LocalProvider`, `ChatMessage`, `ChatOptions`, `Usage`, `ChatResult`, `Cancellation` (Stop depuis n'importe quel fil), `ProviderError` (avec le texte partiel).
+- `ai/providers/ollama.py` : `OllamaProvider` adapté de Noor, en `http.client` : streaming, Stop par fermeture du socket, réflexion masquée, `think` seulement pour les modèles qui le déclarent, règles de l'ADR-008 vérifiées par `/api/ps` avant chaque réponse, téléchargement (`/api/pull`) avec progression.
+- `ai/catalog.py` : modèles suggérés avec taille et licence relevées le 14/12/2026, espace libre.
+- `Services.ollama` : arrêt des réponses puis libération de la mémoire à la fermeture.
+- `ui/model_panel.py` : Paramètres > IA locale > « Tester et gérer les modèles » (tester, arrêter, télécharger après confirmation, libérer la mémoire).
+- `tests/ai/fake_ollama.py` (faux serveur HTTP) et `tests/ai/fake_provider.py` ; `scripts/measure_chat.py`. ADR-025.
 
 ### État des tests
-- ruff OK, pyright 0 erreur, pytest **585 réussis** ; captures vérifiées en clair et en sombre.
+- ruff OK, pyright 0 erreur, pytest **619 réussis** ; captures vérifiées en clair et en sombre.
 
 ### En cours / interrompu
-- Rien.
+- Mesure de l'alternance avec Noor lancé (T-046) : il faut que Ketan lance Noor, puis `uv run python scripts/measure_chat.py --model qwen3.5:4b`.
 
 ### Prochaine étape
-- Lot E : assistant avec citations (T-057 à T-060), qui s'appuie sur `SearchIndex.search`.
+- Lot F : assistant de cours (conversation, citations vérifiées, hors corpus, document piégé, KaTeX, vue côte à côte), sur `Provider.chat` et `SearchIndex.search`.
 
 ### Message pour Claude Code
 - Les remplacements de texte contenant des antislashs, `\n` ou des accents passés par un script dans le shell Bash se sont encore abîmés : passer par l'outil d'édition pour ces lignes-là.
 - Les tests d'interface ne montrent pas la fenêtre : attendre avec `isVisibleTo(parent)`, jamais `isVisible()`.
 - `ruff --fix` retire un import pas encore utilisé : ajouter l'import en même temps que son premier usage.
-- Un écran qui se rafraîchit à chaque `task_finished` se fait aussi réveiller par les recherches et les vérifications d'Ollama : filtrer sur les tâches qui changent vraiment les documents (`TEXT_TASKS`).
+- Pour faire tourner un écran sans le vrai Ollama, remplacer `ui.services.ollama` par un `FakeProvider` (voir `tests/ui/test_model_panel.py`).
 
 ### Message pour ChatGPT
 - Rien pour l'instant.
 
 ### À vérifier par Ketan
-- Dans Paramètres > IA locale, choisir `bge-m3` comme modèle d'embeddings, attendre la fin de l'indexation (notification), puis chercher une question dans la Bibliothèque et vérifier que le passage ouvert est le bon.
+- Paramètres > IA locale : choisir `qwen3.5:4b`, cliquer sur « Tester le modèle », vérifier la réponse, essayer « Arrêter », puis « Libérer la mémoire ».
+- Avec Noor lancé : refaire la mesure (T-046) et vérifier qu'AeroStudy ne décharge pas le modèle de Noor en se fermant.
 
 ---
 
 ## Sessions précédentes (archive)
 
-- 15/12/2026 — Claude Code — phase 2, lot C2 : surlignage et annotations des PDF, texte des documents jamais lu comme du HTML ; branche `phase-2/pdf-annotations`, non fusionnée.
+- 15/12/2026 — Claude Code — phase 2, lot D : recherche dans le texte des cours (FTS5, embeddings locaux, fusion RRF, Bibliothèque et Ctrl+K), `bge-m3` suggéré ; fusionné dans `main` avec le lot C2, non poussé.
+- 15/12/2026 — Claude Code — phase 2, lot C2 : surlignage et annotations des PDF, texte des documents jamais lu comme du HTML ; fusionné dans `main` avec le lot D, non poussé.
 - 15/12/2026 — Claude Code — phase 2, lot C : écran Bibliothèque, documents récents, deux correctifs de sécurité de l'aperçu Markdown ; fusionné dans `main`, non poussé.
 - 15/12/2026 — Claude Code — phase 2, lot B2 : OCR, tableaux, chapitres, zones mathématiques, reprise, plus deux correctifs de sécurité ; fusionné dans `main` et poussé.
 - 14-15/12/2026 — Claude Code — phase 2, lot B1 : import sûr et extraction du texte, plus correction de sécurité (contrôle de la copie privée), fusionné dans `main` et poussé.

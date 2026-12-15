@@ -65,10 +65,10 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
 | T-043 | 2 | — | Installer Tesseract (+ `fra`) et télécharger les modèles d'embedding (commandes redonnées par Claude Code) | P1 | Ketan | fait (14/12/2026 : Tesseract 5.5.3 avec `fra` dans `C:\Program Files\Tesseract-OCR`, hors PATH ; `bge-m3` et `qwen3-embedding:0.6b` dans `ollama list`) | `tesseract --list-langs` contient `fra` ; `ollama list` |
-| T-044 | 2 | PROV | Interface `Provider` + `FakeProvider` déterministe | P1 | Claude Code | à faire | Tests |
-| T-045 | 2 | PROV | `OllamaProvider` repris de Noor (ADR-006) : modèles, streaming annulable, embeddings, erreurs claires ; faux Ollama HTTP | P1 | Claude Code | à faire | Tests avec faux serveur ; Stop < 1 s |
-| T-046 | 2 | PROV | Règles de cohabitation avec Noor (ADR-008) + mesure réelle d'alternance Noor / AeroStudy | P1 | Claude Code | à faire | Tests ; mesure notée (Noor lancé) |
-| T-047 | 2 | RAG | Mesurer `qwen3-embedding:0.6b` puis `bge-m3` (rappel à 5, temps, RAM) et choisir | P1 | Claude Code | à faire | Mesures dans `TEST_REPORT.md` ; ADR mis à jour |
+| T-044 | 2 | PROV | Interface `Provider` + `FakeProvider` déterministe | P1 | Claude Code | **fait** (lot 2-E, ADR-025) : `ai/providers/base.py`, `tests/ai/fake_provider.py` | Tests |
+| T-045 | 2 | PROV | `OllamaProvider` repris de Noor (ADR-006) : modèles, streaming annulable, embeddings, erreurs claires ; faux Ollama HTTP | P1 | Claude Code | **fait** (lot 2-E, ADR-025) : streaming, Stop par fermeture de la connexion (6 ms mesurés), réflexion masquée, erreurs expliquées, téléchargement confirmé, faux Ollama HTTP (`tests/ai/fake_ollama.py`) | Tests avec faux serveur ; Stop < 1 s |
+| T-046 | 2 | PROV | Règles de cohabitation avec Noor (ADR-008) + mesure réelle d'alternance Noor / AeroStudy | P1 | Claude Code | en cours (lot 2-E) : règles appliquées et testées avec le faux Ollama ; reste la mesure réelle **Noor lancé** (`scripts/measure_chat.py`), à faire quand Ketan lance Noor | Tests ; mesure notée (Noor lancé) |
+| T-047 | 2 | RAG | Mesurer `qwen3-embedding:0.6b` puis `bge-m3` (rappel à 5, temps, RAM) et choisir | P1 | Claude Code | **fait** (lot 2-D, ADR-024) : `bge-m3` suggéré | Mesures dans `TEST_REPORT.md` ; ADR mis à jour |
 | T-048 | 2 | BIB | Import fichiers et dossiers (glisser-déposer, récursif), copie intacte, SHA-256, doublons, versions | P1 | Claude Code | fait (lots 2-B1, 2-B2, 2-C) : service complet et écran Bibliothèque (boutons, glisser-déposer de fichiers et dossiers, progression, annulation, rapport, reprise au démarrage) | Tests ; 50 fichiers sans figer l'UI |
 | T-049 | 2 | SECU | Vérification du type réel, taille maximale, archives Office bornées, aucune macro | P1 | Claude Code | fait (lot 2-B1 ; taille maximale à exposer dans Paramètres au lot C) | Tests avec fichiers piégés |
 | T-050 | 2 | BIB | Extraction par unité de référence (page, diapo, feuille, section) : PDF, DOCX, PPTX, XLSX, TXT, MD | P1 | Claude Code | fait pour le texte (lot 2-B1) : PDF, DOCX, PPTX, XLSX, TXT, MD ; les scans attendent l'OCR (T-052) | Chaque passage connaît document et page (tests) |
@@ -85,6 +85,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-061 | 2 | IA | Rendu KaTeX local dans une vue QtWebEngine partagée, chargée à la demande | P1 | Claude Code | à faire | Capture ; RAM mesurée |
 | T-062 | 2 | IA | Modes de prompt (rapide, détaillé, professeur, socratique…) et vue côte à côte document + conversation | P2 | Claude Code | à faire | Captures comparées à la maquette 2 |
 | T-063 | 2 | RAG | Corpus de cours fictifs + jeu de questions → rappel à 5 mesuré | P1 | Claude Code | **fait** (lot 2-D) : rappel à 5 mesuré (`scripts/eval_rag.py`) : mots-clés 36/37, `bge-m3` et `qwen3-embedding:0.6b` 37/37 ; à remesurer sur de vrais cours | Chiffre réel dans `TEST_REPORT.md` |
+| T-111 | 2 | PROV | Cache facultatif des réponses (clé = modèle + prompt + passages), avec l'assistant | P3 | Claude Code | à faire | Tests |
 | T-110 | 2 | RAG | Recherche dans les notes et citations des annotations PDF ; surlignage du passage trouvé dans la page | P3 | Claude Code | à faire | Tests ; capture |
 
 ## Phase 3 — Moteurs scientifiques et laboratoires
