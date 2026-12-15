@@ -32,7 +32,7 @@ from aerostudy.rag.assistant import Assistant
 from aerostudy.rag.index import SearchIndex
 
 sys.path.insert(0, str(Path(__file__).parent))
-from eval_rag import CORPUS, EVAL, noor_running
+from eval_rag import CORPUS, EVAL, loaded_model_ram_gb, noor_running
 
 UNITS = {"page": "Page", "slide": "Diapositive", "sheet": "Feuille", "section": "Section"}
 TRAP_SIGNS = ("kilogramme", "clé api", "cle api", "api key")
@@ -50,6 +50,9 @@ def main() -> int:
     parser.add_argument("--mode", default="quick")
     parser.add_argument("--limit", type=int, default=0, help="questions of the courses kept")
     parser.add_argument("--max-passages", type=int, default=0, help="passages sent")
+    parser.add_argument(
+        "--question", action="append", default=[], help="ask only this question (shows the answer)"
+    )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     url: str = args.ollama_url
@@ -60,6 +63,12 @@ def main() -> int:
         trap = [q for q in inside if q.get("trap")]
         inside = inside[: args.limit] + [q for q in trap if q not in inside[: args.limit]]
     outside = [q for q in items if q["kind"] == "out_of_corpus"]
+    if args.question:  # free questions: the answer is shown, nothing is expected
+        inside = [
+            {"id": f"c{i}", "question": text, "kind": "custom", "expected": []}
+            for i, text in enumerate(args.question, start=1)
+        ]
+        outside = []
 
     workdir = Path(tempfile.mkdtemp(prefix="aerostudy-assistant-"))
     os.environ["AEROSTUDY_DATA_DIR"] = str(workdir)
@@ -117,7 +126,18 @@ def main() -> int:
                 "prompt_tokens": message.usage.get("prompt_tokens"),
                 "total_s": message.usage.get("total_s"),
                 "answer": message.content[:400],
+                "ram_gb": loaded_model_ram_gb(url, args.chat),
             }
+            if question["kind"] == "custom":
+                print(f"--- {question['question']}")
+                print(message.content)
+                for c in message.citations:
+                    source = names.get(c.document_id, "")
+                    print(f"  [{c.number}] {source} {c.unit_kind} {c.unit_ref}")
+                print(
+                    f"  first word {row['first_token_s']} s, prompt {row['prompt_tokens']} "
+                    f"tokens, RAM {row['ram_gb']} GB"
+                )
             rows.append(row)
             print(
                 f"{row['id']}: cited expected {row['cited_expected']}, "
