@@ -9,7 +9,7 @@ shown as LaTeX text for now (T-061).
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, cast
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QResizeEvent, QShowEvent
@@ -49,6 +49,7 @@ from aerostudy.ui.components import (
     set_tone,
     text_field,
 )
+from aerostudy.ui.math_view import MathViewLike, has_math, make_math_view, math_available
 from aerostudy.ui.screens.library import IconSet, PreviewPane, SafeTextBrowser, confirm
 from aerostudy.ui.search_controller import TEXT_TASKS
 from aerostudy.ui.theme import Tokens, make_icon
@@ -107,6 +108,7 @@ class MessageView(QFrame):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 10, 12, 10)
         layout.setSpacing(6)
+        self.column = layout
         self.author = plain_label(ctx.t("assistant.you" if role == "user" else "assistant.name"))
         self.author.setObjectName("MessageAuthor")
         layout.addWidget(self.author)
@@ -131,16 +133,37 @@ class MessageView(QFrame):
         self.details.setVisible(False)
         layout.addWidget(self.details)
         self.chip_buttons: list[tuple[Citation, QWidget]] = []
+        self.math: MathViewLike | None = None  # finished answers with formulas (T-061)
+        self.math_text = ""
+        ctx.theme.changed.connect(self._on_theme)
 
     def set_text(self, text: str) -> None:
+        """Plain view: questions, and answers while they are being written."""
         self.body.show_markdown(text)
+
+    def set_answer(self, text: str) -> None:
+        """A finished answer: its formulas are drawn by KaTeX when they can be."""
+        self.set_text(text)
+        if self.role == "user" or not has_math(text) or not math_available():
+            return
+        if self.math is None:
+            view = make_math_view(self)
+            self.column.insertWidget(self.column.indexOf(self.body) + 1, view)
+            self.math = cast("MathViewLike", view)
+        self.math_text = text
+        self.math.show_answer(text, self._ctx.theme.tokens)
+        self.body.setVisible(False)
+
+    def _on_theme(self, tokens: Tokens) -> None:
+        if self.math is not None:
+            self.math.show_answer(self.math_text, tokens)
 
     def show_message(self, message: MessageInfo) -> None:
         t = self._ctx.t
         if message.role == "user":
             self.set_text(message.content)
             return
-        self.set_text(message.content or t("assistant.not_found"))
+        self.set_answer(message.content or t("assistant.not_found"))
         lines: list[str] = []
         if message.no_passages:
             lines.append(t("assistant.flag.no_passages"))

@@ -12,7 +12,7 @@ Not here yet (TASKS.md): full-text search (lot D) and PDF annotations (lot C2).
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final
@@ -92,6 +92,7 @@ from aerostudy.documents.library import (
 )
 from aerostudy.documents.ocr import LOW_CONFIDENCE
 from aerostudy.documents.preview import Rect, pdf_page_count, render_pdf_page_png, select_text
+from aerostudy.integrations.moodle import Course, MoodleClient, MoodleState, synchronise
 from aerostudy.rag.index import SearchHit, SearchResults
 from aerostudy.ui.components import (
     Card,
@@ -105,6 +106,7 @@ from aerostudy.ui.components import (
     set_tone,
     text_field,
 )
+from aerostudy.ui.moodle_dialog import MoodleDialog, ask_courses
 from aerostudy.ui.search_controller import TEXT_TASKS
 from aerostudy.ui.theme import Tokens, make_icon
 
@@ -1028,8 +1030,10 @@ class LibraryScreen(QWidget):
         self.icons.set(self.import_files_button, "upload", "on_primary")
         self.import_folder_button = secondary_button(t("library.import_folder"), self.pick_folder)
         self.icons.set(self.import_folder_button, "folder")
+        self.moodle_button = secondary_button(t("library.import_moodle"), self.open_moodle)
+        self.icons.set(self.moodle_button, "download")
         bar.addWidget(self.search, 1)
-        for widget in (self.import_folder_button, self.import_files_button):
+        for widget in (self.moodle_button, self.import_folder_button, self.import_files_button):
             bar.addWidget(widget)
         filters = QHBoxLayout()
         filters.setSpacing(8)
@@ -1181,6 +1185,8 @@ class LibraryScreen(QWidget):
         self.content.addWidget(self.splitter)
         root.addWidget(self.content, 1)
 
+        # Replaced in tests: no modal window.
+        self.ask_moodle: Callable[[UiContext, QWidget | None], MoodleDialog | None] = ask_courses
         self._timer = QTimer(self)
         self._timer.setInterval(POLL_MS)
         self._timer.timeout.connect(self._poll_import)
@@ -1583,6 +1589,41 @@ class LibraryScreen(QWidget):
         if folder:
             self.start_import([Path(folder)])
 
+    def open_moodle(self) -> bool:
+        """« Importer depuis Moodle »: choose the courses, then synchronise them."""
+        if self.importing:
+            self._show_message(self._ctx.t("library.import_busy"))
+            return False
+        dialog = self.ask_moodle(self._ctx, self)
+        if dialog is None or dialog.client is None:
+            return False
+        return self.start_moodle(dialog.client, dialog.chosen, dialog.state)
+
+    def start_moodle(self, client: MoodleClient, courses: list[Course], state: MoodleState) -> bool:
+        if self.importing:
+            self._show_message(self._ctx.t("library.import_busy"))
+            return False
+        services = self._ctx.services
+        paths = services.paths
+        max_bytes = self._library.limits.max_file_bytes  # the limit set in the settings
+        report = ImportReport()
+        handle = services.tasks.submit(
+            self._ctx.t("library.import_task"),  # same title: search and screens follow it
+            lambda task: synchronise(
+                client,
+                courses,
+                self._library,
+                state,
+                paths.moodle_state_file,
+                paths.moodle_download_dir,
+                max_bytes,
+                report,
+                task,
+            ),
+        )
+        self._follow((handle, report))
+        return True
+
     def start_import(self, paths: list[Path]) -> bool:
         if self.importing:
             self._show_message(self._ctx.t("library.import_busy"))
@@ -1607,6 +1648,7 @@ class LibraryScreen(QWidget):
         self.progress_bar.setValue(0)
         self.import_files_button.setEnabled(False)
         self.import_folder_button.setEnabled(False)
+        self.moodle_button.setEnabled(False)
         self._poll_import()
         self._timer.start()
 
@@ -1634,6 +1676,7 @@ class LibraryScreen(QWidget):
         t = self._ctx.t
         self.import_files_button.setEnabled(True)
         self.import_folder_button.setEnabled(True)
+        self.moodle_button.setEnabled(True)
         self.cancel_button.setVisible(False)
         self.cancel_button.setEnabled(True)
         self.close_report_button.setVisible(True)

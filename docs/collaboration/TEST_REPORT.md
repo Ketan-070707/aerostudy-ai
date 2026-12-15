@@ -27,6 +27,21 @@
 
 ## Historique
 
+### 16/12/2026 — Claude Code — branche `phase-2/moodle` — T-114 import Moodle
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` → **707 réussis** après correction de la règle d'architecture (avant : 706 réussis, 1 échec `test_architecture[integrations]`, corrigé par ADR-028). `ruff check`, `ruff format --check` (208 fichiers), `pyright` : propres.
+- Nouveaux tests : `tests/integrations/test_moodle.py` (26 : adresses, noms de fichiers, clé fausse ou mal formée, service coupé, site injoignable, fichier d'un autre hôte, redirection vers un autre hôte, taille maximale, synchronisation puis re-synchronisation sans téléchargement puis fichier modifié → nouvelle version), `tests/security/test_secrets.py` (9 : DPAPI aller-retour, jamais en clair, fichier abîmé, noms refusés), `tests/ui/test_moodle_dialog.py` (6 : cours listés, clé gardée chiffrée et réutilisée, clé refusée non gardée, http refusé sans requête, oubli de la clé, cours coché importé dans la Bibliothèque). Tous contre un faux Moodle sur 127.0.0.1 : **aucun appel au vrai Moodle, aucune vraie clé**.
+- Captures (hors écran, clair et sombre) : `moodle-light.png`, `moodle-dark.png`, `library-*` (bouton « Moodle » à gauche des imports) : textes entiers, rien de coupé.
+- Correctif de sécurité au passage (revue automatique) : marqueur aléatoire pour les formules KaTeX, une réponse ne peut plus le deviner.
+- **Non vérifié** : le vrai Moodle de l'école (il faut la clé de Ketan, que l'agent ne doit pas manipuler).
+
+### 15/12/2026 (nuit) — Claude Code — branche `phase-2/katex` — T-061 formules KaTeX
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` → **666 réussis** (651 + 13 `tests/ui/test_math_view.py` + 2 tests d'écran), dont un vrai rendu KaTeX hors écran (nombre d'éléments `.katex` lu dans la page). `ruff check`, `ruff format --check` (200 fichiers) et `pyright` : propres.
+- Vérification visuelle : `uv run python scripts/screenshots.py --native` (fenêtres réelles), écran Assistant clair 1280×800 et sombre 1920×1080 : formules dessinées ($M_O = F \cdot d$, $d$), sources et texte à leur place, rien de coupé. Sans `--native`, la zone de réponse est vide sur les captures : la plateforme hors écran ne dessine pas QtWebEngine (vérifié aussi sur une fenêtre isolée).
+- Contenu piégé essayé à la main : `<img src=http://…>`, `<script>`, image Markdown, `\href{http://…}{…}` → texte inerte ou erreur KaTeX en rouge, aucune requête.
+- RAM mesurée le 15/12 (Noor arrêté, aucun modèle chargé) : à la première formule, le processus de l'appli passe de 49 à 243 Mo et un processus `QtWebEngineProcess` de 78 Mo s'ajoute, soit **≈ 270 Mo de plus** (plus que les ≈ 100 Mo annoncés à Ketan avant le téléchargement : ce chiffre-là venait d'un essai Noor).
+
 ### 15/12/2026 (soir) — Claude Code — branche `phase-2/assistant-check` — question de la phase 2
 
 - Commande : `$env:PYTHONIOENCODING='utf-8'; uv run python scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode detailed --question "Explique-moi comment calculer le moment d'une force"` (nouvelle option `--question`). **Noor arrêté.** Corpus fictif importé dans un dossier de données temporaire, par le service de l'assistant (le même code que l'écran), pas par des clics dans l'interface.

@@ -295,8 +295,35 @@
   - **neuf modes** (rapide, détaillé, professeur, débutant, expert, socratique, partiel, correction, oral) : consigne de style, longueur maximale et température propres ;
   - **conversations** enregistrées (migration 0007 : `conversations`, `conversation_messages` avec citations, drapeaux et usage en JSON) ; une réponse arrêtée garde son texte, marqué « arrêtée » ; une erreur d'Ollama garde la question ;
   - **écran Assistant** (groupe Réviser) : page du cours à gauche, conversation à droite ; pastilles de source qui ouvrent la bonne page ; « Expliquer une zone » envoie le texte entouré sur la page comme passage 1 ; Stop et Échap ;
-  - **formules** : affichées en LaTeX brut. KaTeX demande QtWebEngine et les fichiers KaTeX, donc des téléchargements : reporté (T-061) en attendant l'accord de Ketan.
+  - **formules** : d'abord en LaTeX brut ; dessinées par KaTeX depuis T-061 (ADR-027).
 - **Mesures** (Noor arrêté, `qwen3.5:4b` + `bge-m3`, mode rapide, 43 questions) : page attendue citée 37/37 ; aucune référence inventée ; document piégé sans effet ; 3/6 questions hors cours arrêtées avant le modèle, les 3 autres étiquetées « à vérifier » ; 40,5 s par réponse dont 31,5 s avant le premier mot (médianes). Détail dans `TEST_REPORT.md`.
 - **T-112 (même jour)** : 3 passages au lieu de 6, et un rappel « cite [n] » répété après la question : 37/37 gardé, 4/6 hors cours arrêtées, premier mot 18,0 s au lieu de 31,5 s, réponse 27,6 s au lieu de 40,5 s (Noor arrêté). Sans le rappel, 3 passages donnaient 35/37 (réponses sans citation).
 - **Limites connues** : le premier mot arrive encore après environ 18 s sur cette machine (lecture des passages sur le processeur) ; une question hors cours dont un mot apparaît dans les cours passe le filtre et compte sur le modèle, qui n'écrit pas toujours `[HORS COURS]` (T-113).
 - **Statut** : acceptée (15/12/2026).
+
+## ADR-027 — Formules dessinées par KaTeX dans une vue web verrouillée (T-061)
+
+- **Contexte** : les réponses de l'assistant contiennent du LaTeX ($\sum$, $\varepsilon$, fractions…) affiché brut. Ketan a demandé le vrai rendu et accepté le téléchargement le 15/12/2026, après avoir vu tailles et licences.
+- **Décision** :
+  - dépendance `pyside6-webengine` (LGPL-3.0, tire `pyside6-addons`) ; KaTeX 0.19.1 (MIT) embarqué dans `src/aerostudy/assets/katex/`, aucune requête réseau ;
+  - `ui/math_view.py` : QtWebEngine importé seulement à la première réponse qui contient une formule (`$…$`, `$$…$$`, `\(…\)`, `\[…\]`) ; pendant l'écriture de la réponse, la vue texte reste (rapide), la vue KaTeX la remplace une fois la réponse finie ; à défaut de QtWebEngine, retour au texte, journalisé ;
+  - la réponse est du texte non fiable : Markdown sans HTML (`MarkdownNoHTML`), images retirées, formules échappées puis rendues par `katex.render` avec `trust: false` (pas de `\href`, `\url`, `\includegraphics`), `maxSize`/`maxExpand` limités, formules de plus de 2000 caractères laissées en texte ;
+  - page verrouillée : Content-Security-Policy `default-src 'none'` (scripts, styles et polices seulement depuis les fichiers), intercepteur qui refuse toute requête hors du dossier KaTeX, aucune navigation (liens refusés), aucune fenêtre, pas de menu contextuel, profil hors ligne en mémoire (rien sur le disque) ;
+  - `AA_ShareOpenGLContexts` posé avant la `QApplication` (application, captures, tests).
+- **Mesures** : RAM mesurée le 15/12 (Noor arrêté, aucun modèle chargé) : à la première formule, le processus de l'appli passe de 49 à 243 Mo et un processus `QtWebEngineProcess` de 78 Mo s'ajoute, soit **≈ 270 Mo de plus** (plus que les ≈ 100 Mo annoncés à Ketan avant le téléchargement : ce chiffre-là venait d'un essai Noor). Le rendu prend moins d'une seconde après la fin de la réponse.
+- **Limites** : la plateforme hors écran (CI, `scripts/screenshots.py` sans option) ne dessine pas les vues web : pour vérifier les formules à l'œil, `uv run python scripts/screenshots.py --native` (fenêtres réelles). Pendant que la réponse s'écrit, les formules restent en LaTeX. Les questions de l'étudiant ne sont pas dessinées.
+- **Statut** : acceptée (15/12/2026).
+
+## ADR-028 — Import des cours depuis Moodle par le service mobile officiel (T-114)
+
+- **Contexte** : Ketan veut que l'application ait « tous les cours » de son Moodle d'école. Ce Moodle (public, vérifié sans connexion par `tool_mobile_get_public_config`) a le service mobile activé et se connecte uniquement par Office 365. AeroStudy ne doit jamais manipuler un mot de passe.
+- **Décision** :
+  - l'étudiant colle sa propre « clé de sécurité » (Moodle > Préférences > Clés de sécurité, clé « Moodle mobile web service ») : mêmes droits que l'appli Moodle, aucun mot de passe ;
+  - client `integrations/moodle.py`, bibliothèque standard seulement (`urllib`) : `core_webservice_get_site_info`, `core_enrol_get_users_courses`, `core_course_get_contents`, puis `pluginfile.php` ;
+  - sûreté : `https` obligatoire (http seulement sur 127.0.0.1 pour les tests) ; la clé n'est envoyée qu'à l'hôte tapé (fichier d'un autre hôte ignoré, redirection vers un autre hôte refusée) ; seuls les types importables par la bibliothèque, sous la limite de taille des Paramètres ; noms de fichiers nettoyés ; la clé n'apparaît dans aucun journal, aucun message d'erreur, aucun fichier en clair ;
+  - la clé est gardée par `security/secrets.py` : chiffrée par Windows (DPAPI, `ctypes`, aucune dépendance) pour le compte de l'utilisateur, dans `secrets/` du dossier de données ; elle n'est enregistrée qu'après avoir été acceptée par Moodle ; « Oublier la clé » l'efface ; « Supprimer toutes mes données » l'efface aussi ;
+  - `moodle.json` (sans secret) garde l'adresse, les cours cochés et la liste des fichiers déjà importés (adresse + date de modification) : une nouvelle synchronisation ne télécharge que ce qui est nouveau ou modifié ; un échec est retenté la fois suivante ;
+  - les téléchargements vont dans `moodle-download/`, sont importés un par un par `Library.import_one` (mêmes contrôles qu'un import de dossier), puis effacés ; le rapport s'affiche comme un import de dossier ;
+  - règle d'architecture : `integrations` peut importer `documents` (un import venu de l'extérieur finit dans la bibliothèque) ; écrit dans `ARCHITECTURE.md` et `tests/test_architecture.py`.
+- **Limites** : pas de connexion Office 365 dans l'application (T-115) ; seuls les fichiers des activités Moodle (ressources, dossiers) sont importés, pas les pages web, forums ni devoirs ; la synchronisation se lance à la main (bouton « Moodle » de la Bibliothèque) ; testé contre un faux Moodle local seulement, pas encore contre le Moodle de l'école.
+- **Statut** : acceptée (16/12/2026).

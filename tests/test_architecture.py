@@ -19,6 +19,8 @@ ALLOWED_INTERNAL: dict[str, frozenset[str] | None] = {
     "app": None,
     "ui": None,
     **{name: ENGINES | {"ai"} | FOUNDATION for name in SERVICES},
+    # Imports from outside (Moodle…) end in the library (ADR-028).
+    "integrations": ENGINES | {"ai", "documents"} | FOUNDATION,
     "ai": FOUNDATION,
     **{name: frozenset({"core"}) for name in ENGINES},
     "core": frozenset(),

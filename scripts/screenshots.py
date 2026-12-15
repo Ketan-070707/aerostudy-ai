@@ -31,14 +31,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Capture every screen in both themes.")
     parser.add_argument("--ai-states", action="store_true", help="capture each AI badge state")
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument(
+        "--native",
+        action="store_true",
+        help="real Windows windows instead of offscreen: needed to see KaTeX formulas, "
+        "which the offscreen platform cannot draw (windows appear on screen)",
+    )
     args = parser.parse_args()
 
     data_dir = Path(tempfile.mkdtemp(prefix="aerostudy-screens-"))
     os.environ["AEROSTUDY_DATA_DIR"] = str(data_dir)
     # Relative path: Qt splits platform arguments on ":" (the drive letter would break it).
-    config = Path(os.path.relpath(ROOT / "tests" / "ui" / "offscreen.json")).as_posix()
-    os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={config}"
+    if not args.native:
+        config = Path(os.path.relpath(ROOT / "tests" / "ui" / "offscreen.json")).as_posix()
+        os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={config}"
 
+    from PySide6.QtCore import QCoreApplication, Qt
     from PySide6.QtWidgets import QApplication, QWidget
 
     from aerostudy.ai.status import AiState, AiStatus, check_ollama
@@ -46,10 +54,12 @@ def main() -> int:
     from aerostudy.app.gui import build_ui
     from aerostudy.ui.first_run import PAGES, FirstRunWizard
     from aerostudy.ui.gallery import ComponentGallery
+    from aerostudy.ui.moodle_dialog import MoodleDialog
     from aerostudy.ui.screens import SCREENS
     from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.settings import SECTIONS
 
+    QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     app = QApplication(sys.argv[:1])
     services = bootstrap.start()
     try:
@@ -91,6 +101,11 @@ def main() -> int:
             window.notification_button.open_panel()
             saved.append(grab(f"notifications-empty-{theme}", window.notification_button.panel))
             window.notification_button.panel.close()
+            moodle = MoodleDialog(ctx, window)  # empty: no site, no key, no request
+            moodle.resize(600, 420)
+            moodle.show()
+            saved.append(grab(f"moodle-{theme}", moodle))
+            moodle.close()
             for section in SECTIONS[1:]:  # the first one is in the screen captures
                 screen = window.open_settings(section)
                 if section == "diagnostics":  # wait for the sizes measured in the background
@@ -221,11 +236,25 @@ def main() -> int:
                 app.processEvents()
                 time.sleep(0.05)
             chips = screen.messages[-1].chip_buttons if screen.messages else []
+
+            def formulas_drawn() -> None:
+                # KaTeX draws in its own process; then the fonts settle the height.
+                math = screen.messages[-1].math if screen.messages else None
+                end = time.monotonic() + 20
+                while math is not None and not math.rendered and time.monotonic() < end:
+                    app.processEvents()
+                    time.sleep(0.05)
+                end = time.monotonic() + 2
+                while time.monotonic() < end:
+                    app.processEvents()
+                    time.sleep(0.05)
+
             for theme in THEMES:
                 ctx.theme.apply(theme)
                 for width, height in SIZES:
                     window.resize(width, height)
                     window.show_screen("assistant")
+                    formulas_drawn()
                     saved.append(grab(f"assistant-answer-{theme}-{width}x{height}"))
                     if chips:
                         screen.open_citation(chips[0][0])

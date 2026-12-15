@@ -7,9 +7,9 @@
 
 | Paquet | Version vérifiée | Licence | Phase | Usage | Statut |
 |---|---|---|---|---|---|
-| PySide6-Essentials + shiboken6 | 6.12.1 | LGPL-3.0-only (ou GPL-2.0 / GPL-3.0) | 1 | Interface | **Utilisée** (lot B1) ; liaison dynamique ; Addons non installés tant qu'inutiles |
+| PySide6-Essentials + shiboken6 | 6.12.1 | LGPL-3.0-only (ou GPL-2.0 / GPL-3.0) | 1 | Interface | **Utilisée** (lot B1) ; liaison dynamique |
 | PySide6-Pdf | 6.12.1.140 | LGPL-3.0-only | 2 | Aperçu PDF | Prévue |
-| PySide6-WebEngine | 6.12.1.140 | LGPL-3.0-only | 2 | Rendu KaTeX, export PDF | Prévue ; chargée à la demande |
+| PySide6-WebEngine (+ PySide6-Addons 6.12.1, même licence) | 6.12.1.140 | LGPL-3.0-only (ou GPL-2.0 / GPL-3.0) | 2 | Rendu KaTeX | **Utilisée** (T-061, 15/12/2026, téléchargement accepté par Ketan : 126 + 39 Mo) ; liaison dynamique ; importée seulement à la première formule |
 | SQLAlchemy | 2.1.10 | MIT | 1 | ORM | **Utilisée** (lot A2) |
 | alembic | 1.20.1 | MIT | 1 | Migrations | **Utilisée** (lot A2) |
 | Mako | 1.4.3 | MIT | 1 | (dépendance d'Alembic : modèles de migration) | **Utilisée** (lot A2) |
@@ -60,7 +60,7 @@
 
 | Ressource | Version vérifiée | Licence | Phase | État |
 |---|---|---|---|---|
-| KaTeX | 0.19.1 | MIT | 2 | Prévue |
+| KaTeX | 0.19.1 | MIT | 2 | **Embarqué** (T-061) : `katex.min.js`, `katex.min.css`, `contrib/auto-render.min.js` et 20 polices woff2 dans `src/aerostudy/assets/katex/` (612 Ko), avec `LICENSE-KaTeX-MIT.txt` ; archive npm vérifiée par son empreinte SHA-512 |
 | Lucide (icônes SVG, `lucide-static`) | 1.91.0 | ISC | 1 | **Embarquées** : 12 icônes (layout-dashboard, panel-left-close/open, settings, bell, x, search, keyboard, inbox, sun, moon, monitor) + `src/aerostudy/assets/icons/LICENSE-Lucide-ISC.txt`. Les 12 icônes ajoutées au lot 2-C et l'icône highlighter du lot 2-C2 (library, file-text, file-image, upload, folder, star, grid, list, trash, external-link, chevron-left/right) sont dessinées pour le projet (licence du projet) |
 | Inter (police) | v4.1 | SIL OFL 1.1 | 1 | **Embarquée** : `InterVariable.ttf` + `src/aerostudy/assets/fonts/LICENSE-Inter-OFL.txt` |
 
