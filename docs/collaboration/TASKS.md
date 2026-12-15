@@ -77,14 +77,15 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-053 | 2 | BIB | Métadonnées et classement proposé (matière, type, chapitre), toujours modifiable | P2 | Claude Code | fait (lot 2-C) : matière, type, chapitre proposés par règles (nom, dossiers sous le dossier personnel, première page), affichés comme proposition jusqu'à validation ; date et favori ; une nouvelle version garde le classement validé | Tests des règles |
 | T-054 | 2 | BIB | Aperçu PDF (QtPdf), images, texte, Markdown ; Office = texte extrait + ouvrir dans l'appli | P1 | Claude Code | fait (lot 2-C) : pages PDF rendues par pypdfium2 (pas QtPdf, ADR-022), images, texte, Markdown (liens jamais suivis), Office = texte extrait + ouverture d'une copie en lecture seule | Captures |
 | T-055 | 2 | BIB | Annotations et surlignage stockés en base | P3 | Claude Code | **fait** (lot 2-C2, ADR-023) : surlignage à la souris sur les pages PDF, texte retrouvé sous la zone, note par passage, liste des annotations, suppression confirmée ; le PDF n'est jamais modifié | 7 tests de persistance et de sélection, 4 tests d'interface |
-| T-056 | 2 | RAG | Découpage, FTS5, vecteurs NumPy, recherche hybride RRF, indexation incrémentale, suppression en cascade | P1 | Claude Code | à faire | Tests ; supprimer un document vide ses entrées |
+| T-056 | 2 | RAG | Découpage, FTS5, vecteurs NumPy, recherche hybride RRF, indexation incrémentale, suppression en cascade | P1 | Claude Code | **fait** (lot 2-D, ADR-024) : passages par unité, FTS5, embeddings Ollama locaux (NumPy), fusion RRF, indexation incrémentale en tâche de fond, recherche dans la Bibliothèque et la palette Ctrl+K ; reste la recherche dans les notes d'annotation (T-110) | Tests ; supprimer un document vide ses entrées (vérifié par test) |
 | T-057 | 2 | IA | Assistant : streaming, Stop (Échap), historique, portée par conversation, budget ≤ 4 096 jetons | P1 | Claude Code | à faire | Tests ; UI fluide pendant la génération |
 | T-058 | 2 | IA | Citations vérifiées, inconnues retirées, document / page tirés des métadonnées, clic → bonne page | P1 | Claude Code | à faire | Tests ; capture |
 | T-059 | 2 | IA | Hors corpus → « pas trouvé dans tes cours » ; connaissances générales étiquetées | P1 | Claude Code | à faire | Test |
 | T-060 | 2 | SECU | Protection contre l'injection (passages délimités, document piégé sans effet) | P1 | Claude Code | à faire | Test avec document piégé |
 | T-061 | 2 | IA | Rendu KaTeX local dans une vue QtWebEngine partagée, chargée à la demande | P1 | Claude Code | à faire | Capture ; RAM mesurée |
 | T-062 | 2 | IA | Modes de prompt (rapide, détaillé, professeur, socratique…) et vue côte à côte document + conversation | P2 | Claude Code | à faire | Captures comparées à la maquette 2 |
-| T-063 | 2 | RAG | Corpus de cours fictifs + jeu de questions → rappel à 5 mesuré | P1 | Claude Code | en cours (corpus et jeu de 43 questions faits, lot 2-A ; rappel à mesurer quand la recherche existera, lot 2-D) | Chiffre réel dans `TEST_REPORT.md` |
+| T-063 | 2 | RAG | Corpus de cours fictifs + jeu de questions → rappel à 5 mesuré | P1 | Claude Code | **fait** (lot 2-D) : rappel à 5 mesuré (`scripts/eval_rag.py`) : mots-clés 36/37, `bge-m3` et `qwen3-embedding:0.6b` 37/37 ; à remesurer sur de vrais cours | Chiffre réel dans `TEST_REPORT.md` |
+| T-110 | 2 | RAG | Recherche dans les notes et citations des annotations PDF ; surlignage du passage trouvé dans la page | P3 | Claude Code | à faire | Tests ; capture |
 
 ## Phase 3 — Moteurs scientifiques et laboratoires
 

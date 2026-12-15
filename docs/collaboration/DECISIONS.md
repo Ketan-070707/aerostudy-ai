@@ -79,7 +79,7 @@
 
 - **Contexte** : un seul modèle installé (`qwen3.5:4b`, Q4_K_M, 3,3 Go, Apache-2.0). Modèles d'embedding multilingues dont l'existence a été vérifiée sur le registre Ollama le 14/12/2026 : `qwen3-embedding:0.6b` (0,64 Go ; pas de licence dans le manifeste Ollama, Apache-2.0 selon la fiche d'origine, à confirmer), `bge-m3` (1,16 Go, MIT), `embeddinggemma:300m` (0,62 Go, conditions Gemma), `granite-embedding:278m` (0,56 Go, Apache-2.0).
 - **Décision** : modèle de discussion suggéré `qwen3.5:4b` (même que Noor). Embeddings : mesurer **d'abord `qwen3-embedding:0.6b`** (plus léger vu la RAM libre), **puis `bge-m3`**, sur le corpus fictif de la phase 2 (rappel à 5, temps, RAM), puis choisir. **Rien n'est téléchargé sans l'accord de Ketan.** Les noms vivent dans la configuration, jamais en dur.
-- **Statut** : acceptée (Ketan, phase 0) ; choix final de l'embedding en phase 2.
+- **Statut** : acceptée (Ketan, phase 0) ; choix final de l'embedding fait en phase 2 : **`bge-m3` suggéré** (mesures et raisons dans l'ADR-024).
 
 ## ADR-010 — Environnement : uv pour le développement, venv + pip pour l'utilisateur
 
@@ -251,4 +251,19 @@
   - **texte des documents jamais lu comme du HTML** : Qt devine le HTML dans les étiquettes, les boîtes de dialogue et les infobulles ; une citation contenant `<img src=...>` aurait été interprétée (et aurait pu faire lire un fichier ou un chemin réseau). Toutes les étiquettes de la Bibliothèque passent par `plain_label` (texte brut), les confirmations par `confirm` (texte brut), les infobulles par `plain_tip` (texte échappé). Point relevé par la revue de sécurité automatique, vérifié par un test ;
   - PDF seulement : les autres formats affichent « Les annotations sont disponibles pour les PDF uniquement ».
 - **Limites connues** : pas de sélection caractère par caractère ni de surlignage multicolore ; une annotation appartient à une version du document (une nouvelle version importée ne reprend pas les annotations de l'ancienne) ; pas encore d'export des annotations ni de recherche dans les notes (lot D).
+- **Statut** : acceptée (15/12/2026).
+
+## ADR-024 — Lot 2-D : recherche dans le texte des cours
+
+- **Contexte** : phase 2, lot D (T-056, T-063), docs/SPEC.md §8.4. Trouver le passage d'un cours qui répond à une question, par les mots et par le sens, entièrement en local ; c'est aussi la base de l'assistant à citations (T-057, T-058).
+- **Décision** :
+  - **passages qui respectent les unités** : chaque page, diapositive, feuille ou section est découpée séparément (≈ 800 caractères, chevauchement de 120, coupure aux paragraphes, puis aux phrases, puis aux mots) ; un passage ne mélange jamais deux pages, donc une citation pointe toujours vers une seule page ;
+  - **index par mots-clés SQLite FTS5** (table virtuelle à contenu externe `search_fts`, migration 0006, tokenizer `unicode61 remove_diacritics 2`, déclencheurs qui le maintiennent, y compris lors des suppressions en cascade) ; classement BM25 sur le texte, le titre de section et le chapitre ; préfixe pour les mots de 4 lettres et plus ; mots vides français et anglais retirés. Le titre d'une section est indexé, car il n'est souvent pas répété dans son texte ;
+  - **recherche par le sens avec un modèle d'embeddings d'Ollama, uniquement local** (`/api/embed`, 4 threads, `keep_alive` de 2 min, adresse refusée si elle n'est pas locale) ; vecteurs float32 normalisés stockés en base (`search_vectors`), cosinus calculé par **NumPy** (dépendance ajoutée avec l'accord de Ketan, licence BSD-3) ; une instruction de requête pour la famille `qwen3-embedding` ;
+  - **fusion par rang réciproque** (RRF, k = 60) des deux listes ; un seul résultat par unité ; versions remplacées exclues ;
+  - **indexation incrémentale en tâche de fond** : empreinte par document, seuls les documents modifiés sont redécoupés ; vecteurs calculés par lots de 16, annulables ; changer de modèle supprime les anciens vecteurs et recalcule ; relancée après un import, l'OCR différé, une restauration, un changement de réglage ou le retour d'Ollama ;
+  - **dégradation honnête** : sans modèle d'embeddings, sans Ollama ou en cas d'erreur, la recherche par mots-clés fonctionne seule et l'interface dit pourquoi (« Recherche par le sens désactivée : … ») ;
+  - **interface** : dans la Bibliothèque, pendant une recherche, bascule « Documents (n) | Dans le texte (n) » ; les mots-clés s'affichent pendant la frappe, puis le classement fusionné remplace la liste après une pause de 350 ms ; un clic ouvre le document à la bonne page (PDF) ou fait défiler l'aperçu jusqu'à la section ; les filtres s'appliquent aussi aux passages. Dans la palette Ctrl+K, section « Dans tes cours » (5 passages, à partir de 3 caractères) ;
+  - **modèle suggéré : `bge-m3`**. Sur le corpus fictif (10 documents, 29 passages, 37 questions dans le corpus) : même rappel à 5 que `qwen3-embedding:0.6b` (37/37, contre 36/37 pour les mots-clés seuls), requêtes plus rapides (117 ms contre 224 ms en médiane), même RAM (1,24 Go avec un contexte de 4096), licence MIT claire. Mesures dans `TEST_REPORT.md`, Noor arrêté. Le nom reste un réglage, jamais en dur ; rien n'a été téléchargé (les deux modèles étaient déjà installés).
+- **Limites connues** : corpus de mesure trop petit pour vraiment départager les modèles (à remesurer sur de vrais cours) ; recherche par le sens en mémoire (matrice de tous les vecteurs) : suffisant pour quelques milliers de passages, pas pour des centaines de milliers ; pas encore de recherche dans les notes d'annotation ; pas de surlignage du passage trouvé dans la page ; les passages d'une image sans OCR ne sont pas indexés.
 - **Statut** : acceptée (15/12/2026).

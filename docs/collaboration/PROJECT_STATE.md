@@ -2,7 +2,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 15/12/2026 — phase 2, lot C2 (Claude Code, branche `phase-2/pdf-annotations`, non fusionnée)
+- **Dernière mise à jour** : 15/12/2026 — phase 2, lot D (Claude Code, branche `phase-2/search`, construite sur `phase-2/pdf-annotations` ; aucune des deux n'est fusionnée)
 - **Phase en cours** : 2 (bibliothèque et assistant) ; lot A (corpus d'exemple et jeu d'évaluation) fait ; lots B1 et B2 (import sûr, extraction, OCR, tableaux, chapitres, formules, reprise) faits, sans interface. Phase 1 terminée, reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair)
 - **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
 - **Branche principale** : `main`
@@ -44,6 +44,8 @@ Phase 2, lot C (fusionné dans `main`, non poussé) : écran Bibliothèque (impo
 
 Phase 2, lot C2 (branche `phase-2/pdf-annotations`) : surlignage des pages PDF à la souris (bouton « Surligner », cadre tracé sur la page), texte retrouvé sous la zone par pypdfium2, ligne par ligne ; onglet Annotations avec la liste des passages, une note par passage, « Voir dans la page » et suppression confirmée. Tout est en base (migration 0005), le PDF n'est jamais modifié. Une zone sans texte (page scannée) est surlignée sans citation.
 
+Phase 2, lot D (branche `phase-2/search`) : recherche dans le texte des cours. Dans la Bibliothèque, la recherche montre aussi les passages trouvés (« Dans le texte (n) »), par mots-clés pendant la frappe puis classés aussi par le sens si un modèle d'embeddings local est choisi dans les Paramètres ; un clic ouvre le document à la bonne page. La palette Ctrl+K a une section « Dans tes cours ». Sans modèle ou sans Ollama, les mots-clés fonctionnent seuls et l'interface le dit. Rappel à 5 mesuré : 36/37 par mots-clés, 37/37 avec `bge-m3` (Noor arrêté).
+
 ## État des modules
 
 États possibles : `non commencé` · `en cours` · `v1 terminée` (Définition de terminé respectée) · `v1 vérifiée` (testée par Ketan).
@@ -53,7 +55,7 @@ Phase 2, lot C2 (branche `phase-2/pdf-annotations`) : surlignage des pages PDF �
 | SOC | Socle de l'application | 1 | en cours | Lots A1 à D faits (noyau, base, fenêtre, thème, palette, notifications, Paramètres, premier démarrage, confidentialité, diagnostic, installation) |
 | DASH | Tableau de bord | 1 → 5 | non commencé | |
 | INST | Installation | 1 → 7 | en cours | Installateur sans uv (venv isolé, dépendances figées avec empreintes, raccourcis, icône), lancement sans console, diagnostic texte, désinstallation qui garde les données ; essai réel fait. Reste : empaquetage (phase 7) |
-| BIB | Bibliothèque | 2 | en cours | Import complet et écran Bibliothèque (lots 2-B1, 2-B2, 2-C) : import par boutons ou glisser-déposer, progression, filtres, aperçu, métadonnées proposées puis validées, versions, suppression, annotations et surlignage des PDF (lot C2) ; reste la recherche dans le texte (lot D) |
+| BIB | Bibliothèque | 2 | en cours | Import complet et écran Bibliothèque (lots 2-B1, 2-B2, 2-C) : import par boutons ou glisser-déposer, progression, filtres, aperçu, métadonnées proposées puis validées, versions, suppression, annotations et surlignage des PDF (lot C2), recherche dans le texte des cours (lot D) |
 | IA | Assistant avec citations | 2 | non commencé | |
 | PROV | Fournisseurs IA | 2 et 6 | non commencé | |
 | MATH | Solveur mathématique | 3 | non commencé | |
@@ -76,5 +78,7 @@ Phase 2, lot C2 (branche `phase-2/pdf-annotations`) : surlignage des pages PDF �
 
 - 14/12/2026 — surcoût mémoire de QtWebEngine (PySide6 6.12.1, venv de Noor, une vue avec une page simple) : +95 à +120 Mo de mémoire privée (USS), 3 mesures. **Noor lancé** pendant la mesure.
 - 14/12/2026 — RAM libre avec Noor lancé et `qwen3.5:4b` chargé : 1,5 Go sur 15,5 Go.
+
+- 15/12/2026 — recherche (corpus fictif, 37 questions) : rappel à 5 de 36/37 par mots-clés (3 ms), 37/37 avec `bge-m3` (117 ms) et `qwen3-embedding:0.6b` (224 ms) ; 1,24 Go de RAM pour chaque modèle. **Noor arrêté.**
 
 Chaque mesure est datée, précise si Noor tournait, et est décrite dans `TEST_REPORT.md` ou `docs/PERFORMANCE.md`.
