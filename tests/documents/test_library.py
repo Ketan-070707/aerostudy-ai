@@ -226,3 +226,24 @@ def test_cancellation_keeps_what_is_done(library: Library) -> None:
     assert handle.state is TaskState.CANCELLED
     assert report.cancelled and len(report.results) == 2 < report.total
     assert len(library.documents()) == 2
+
+
+def test_file_swapped_after_the_check_is_refused(
+    library: Library, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The private copy is checked too: a file replaced between check and copy is refused."""
+    source = tmp_path / "cours.pdf"
+    shutil.copyfile(CORPUS / "cm_mecanique_solide.pdf", source)
+    real_copy = library._copy  # pyright: ignore[reportPrivateUsage]
+
+    def swap_then_copy(path: Path) -> tuple[Path, str, int]:
+        path.write_bytes((CORPUS / "scan_electronique.png").read_bytes())  # no longer a PDF
+        return real_copy(path)
+
+    monkeypatch.setattr(library, "_copy", swap_then_copy)
+    result = library.import_one(source)
+    assert result.outcome is Outcome.REJECTED
+    assert result.message_key == "import.rejected.type_mismatch"
+    assert result.params["name"] == "cours.pdf"
+    assert library.documents() == []
+    assert not any(p.is_file() for p in library.documents_dir.iterdir())

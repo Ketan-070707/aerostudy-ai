@@ -27,6 +27,16 @@
 
 ## Historique
 
+### 15/12/2026 — Claude Code — branche `fix/import-check-copy` — correction de sécurité du lot B1
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed |
+| Types | `uv run pyright` | 0 erreur |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **456 passés**, 0 échoué |
+
+**Remarques** : la revue de sécurité automatique a signalé un écart entre le fichier contrôlé (l'original) et le fichier lu (la copie). Les contrôles sont maintenant refaits sur la copie privée. Nouveau test : un PDF remplacé par une image juste avant la copie est refusé (« type ne correspond pas »), rien n'est stocké.
+
 ### 14/12/2026 — Claude Code — branche `phase-2/import` — phase 2, lot B1
 
 | Vérification | Commande | Résultat réel |

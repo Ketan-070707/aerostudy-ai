@@ -91,10 +91,14 @@ def signature_kind(head: bytes) -> str | None:
     return None
 
 
-def check_file(path: Path, limits: Limits | None = None) -> FileKind:
-    """Return the kind of ``path`` if it may be imported, else raise DocumentRejectedError."""
+def check_file(path: Path, limits: Limits | None = None, suffix: str | None = None) -> FileKind:
+    """Return the kind of ``path`` if it may be imported, else raise DocumentRejectedError.
+
+    ``suffix`` replaces the extension of ``path`` (to check a temporary copy as the file it
+    was copied from).
+    """
     limits = limits or Limits()
-    suffix = path.suffix.lower()
+    suffix = (suffix if suffix is not None else path.suffix).lower()
     if suffix in MACRO_EXTENSIONS:
         raise _reject("import.rejected.macros", path)
     if suffix in LEGACY_EXTENSIONS:
@@ -136,11 +140,11 @@ def check_file(path: Path, limits: Limits | None = None) -> FileKind:
     if found != expected:
         raise _reject("import.rejected.type_mismatch", path, extension=suffix)
     if expected == "ZIP":
-        _check_office_archive(path, kind, limits)
+        _check_office_archive(path, kind, limits, suffix)
     return kind
 
 
-def _check_office_archive(path: Path, kind: FileKind, limits: Limits) -> None:
+def _check_office_archive(path: Path, kind: FileKind, limits: Limits, suffix: str) -> None:
     try:
         with zipfile.ZipFile(path) as archive:
             entries = archive.infolist()
@@ -152,7 +156,7 @@ def _check_office_archive(path: Path, kind: FileKind, limits: Limits) -> None:
             if any(name.lower().endswith("vbaproject.bin") for name in names):
                 raise _reject("import.rejected.macros", path)
             if OFFICE_MAIN_PART[kind] not in names:
-                raise _reject("import.rejected.type_mismatch", path, extension=path.suffix)
+                raise _reject("import.rejected.type_mismatch", path, extension=suffix)
             if "[Content_Types].xml" in names:
                 types = archive.read("[Content_Types].xml")[: 1024 * 1024]
                 if b"macroenabled" in types.lower():
