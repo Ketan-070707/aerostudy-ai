@@ -201,3 +201,18 @@
 - **Limites connues** : PDFium perd parfois une espace entre deux caractères (« M_Δ =M_O ») ; la recherche du lot D devra en tenir compte. La taille maximale n'est pas encore réglable depuis l'interface (lot C).
 - **Statut** : acceptée (14/12/2026).
 
+## ADR-021 — Lot 2-B2 : OCR, tableaux, chapitres, zones mathématiques, reprise
+
+- **Contexte** : phase 2, lot B, seconde moitié (T-051, T-052, fin de T-048), docs/SPEC.md §8.3.
+- **Décision** :
+  - **Tesseract est appelé directement** (sortie TSV mot par mot), sans pytesseract : une dépendance de moins, et le contrôle du délai (120 s par image), de l'annulation immédiate et de l'absence de fenêtre de console (`CREATE_NO_WINDOW`). Langues : `fra+eng` si installées. Confiance d'une unité = moyenne des confiances des mots pondérée par leur longueur ; sous 60, l'interface dira « approximatif » ;
+  - pages scannées rendues à 300 dpi par pypdfium2 (plafond de 40 millions de pixels) dans `documents/.incoming/`, effacées aussitôt lues ;
+  - sans Tesseract, le document reste « à passer à l'OCR » ; au démarrage, l'application relance l'OCR des documents en attente (tâche de fond) ;
+  - tableaux : pdfplumber pour les PDF (après dédoublonnage des caractères, sinon le gras dessiné deux fois double chaque lettre ; 300 premières pages), python-docx et python-pptx ; stockés en JSON par unité, leur texte reste aussi dans l'unité ;
+  - chapitres : signets PDF de premier niveau, sinon première ligne d'une page qui ressemble à un titre (« 2. … », « Chapitre », « Exercice », « Corrigé »…) ; titres Word de niveau 1 ; titre de chaque diapositive ; premier titre `#` d'un Markdown ;
+  - zones mathématiques **repérées seulement** (pas de calcul, pas de conversion) : LaTeX déjà écrit (`$…$` sans espace juste à l'intérieur, `$$…$$`, `\(…\)`, `\[…\]`) et formules imprimées (suite de « mots mathématiques » contenant une relation, avec quelque chose de chaque côté) ; positions stockées en JSON ;
+  - reprise : les fichiers à importer sont écrits dans la table `import_queue` (migration 0003) et retirés un à un ; à la fermeture de l'application la file est gardée et reprise au démarrage suivant ; une annulation par l'utilisateur la vide ; un fichier supprimé entre-temps est ignoré ;
+  - un fichier dont l'empreinte est déjà connue est signalé comme doublon **sans être recopié** (réimport rapide d'un dossier).
+- **Limites connues** : le repérage des formules est une heuristique (testé sur le corpus, des faux positifs ou négatifs restent possibles sur de vrais cours) ; l'OCR lit mal certains symboles (« · », « / ») ; l'écriture manuscrite n'est pas encore signalée à part.
+- **Statut** : acceptée (15/12/2026).
+

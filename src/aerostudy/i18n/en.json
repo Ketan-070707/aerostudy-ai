@@ -297,5 +297,7 @@
   "import.rejected.encrypted": "\"{name}\" is protected by a password: remove the protection and import it again.",
   "import.rejected.archive_too_large": "\"{name}\" would become far too large once unzipped: it is refused for safety.",
   "import.duplicate": "\"{name}\" is already in your library (\"{title}\").",
-  "import.failed": "Importing \"{name}\" failed. Details are in the log."
+  "import.failed": "Importing \"{name}\" failed. Details are in the log.",
+  "task.import_resume": "Resuming the interrupted import",
+  "task.ocr_pending": "Reading scans (OCR)"
 }

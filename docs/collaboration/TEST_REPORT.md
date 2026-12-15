@@ -27,6 +27,23 @@
 
 ## Historique
 
+### 15/12/2026 — Claude Code — branche `phase-2/extraction` — phase 2, lot B2
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | All checks passed |
+| Formatage | `uv run ruff format --check .` | 157 fichiers déjà formatés |
+| Types | `uv run pyright` | 0 erreur, 0 avertissement |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **484 passés**, 0 échoué, 0 ignoré (Tesseract installé : les tests OCR réels ont tourné) |
+| Diagnostic | `uv run python -m aerostudy.app.doctor --check` | « AeroStudy AI: OK » |
+| CI GitHub | — | non poussée (sans Tesseract, les 2 tests OCR réels y seront sautés) |
+
+**Vérification visuelle** : sans objet (aucune interface dans ce lot).
+
+**Mesures** (Noor arrêté, vérifié dans la liste des processus) : OCR réel du PDF scanné du corpus (rendu 300 dpi + Tesseract `fra+eng`) 1,6 s, confiance 90,2 ; 50 fichiers importés en 2,5 s (avec tableaux pdfplumber et formules).
+
+**Remarques** : 28 nouveaux tests (`test_ocr.py`, `test_enrichment.py`, reprise au démarrage dans `test_bootstrap.py`). Faux moteur OCR pour tout ce qui ne dépend pas de Tesseract. Défauts trouvés par les tests et corrigés : remplacer les unités d'un document après un OCR différé violait la contrainte d'unicité (anciennes unités maintenant supprimées d'abord) ; « 5 $ et 6 $ » était pris pour du LaTeX.
+
 ### 15/12/2026 — Claude Code — branche `fix/import-check-copy` — correction de sécurité du lot B1
 
 | Vérification | Commande | Résultat réel |

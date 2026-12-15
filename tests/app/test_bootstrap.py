@@ -117,3 +117,26 @@ def test_failed_migration_stops_start_cleanly(isolated_data_dir: Path) -> None:
     else:
         raise AssertionError("start() should refuse a newer database")
     assert (sys.excepthook, threading.excepthook) == hooks_before
+
+
+def test_interrupted_import_is_resumed_at_start(isolated_data_dir: Path, tmp_path: Path) -> None:
+    course = tmp_path / "cours.md"
+    course.write_text("# Statique\n\nΣF = 0", encoding="utf-8")
+    services = bootstrap.start()
+    try:
+        services.library._enqueue([course])  # pyright: ignore[reportPrivateUsage]
+        assert services.resumed_import is None  # nothing was waiting at this start
+    finally:
+        services.shutdown()
+
+    services = bootstrap.start()  # next start: the queued file is imported
+    try:
+        assert services.resumed_import is not None
+        handle, report = services.resumed_import
+        assert handle.wait(30)
+        assert report.total == 1 and [d.original_name for d in services.library.documents()] == [
+            "cours.md"
+        ]
+        assert services.library.pending_imports() == []
+    finally:
+        services.shutdown()

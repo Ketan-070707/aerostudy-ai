@@ -297,5 +297,7 @@
   "import.rejected.encrypted": "« {name} » est protégé par un mot de passe : enlève la protection puis réimporte-le.",
   "import.rejected.archive_too_large": "« {name} » deviendrait beaucoup trop gros une fois décompressé : il est refusé par sécurité.",
   "import.duplicate": "« {name} » est déjà dans ta bibliothèque (« {title} »).",
-  "import.failed": "L'import de « {name} » a échoué. Le détail est dans le journal."
+  "import.failed": "L'import de « {name} » a échoué. Le détail est dans le journal.",
+  "task.import_resume": "Reprise de l'import interrompu",
+  "task.ocr_pending": "Lecture des scans (OCR)"
 }

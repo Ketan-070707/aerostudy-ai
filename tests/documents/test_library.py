@@ -41,7 +41,13 @@ def test_import_copies_the_original_intact(library: Library, tmp_path: Path) -> 
     assert info.title == "Mon cours é" and info.original_name == "Mon cours é.pdf"
     assert info.sha256 == sha(source) and stored.name == f"{info.sha256}.pdf"
     assert (info.file_kind, info.status, info.version, info.unit_count) == ("pdf", "ready", 1, 6)
-    assert library.units(result.document_id)[1][:2] == ("page", "2")
+    page2 = library.units(result.document_id)[1]
+    assert (page2.kind, page2.ref, page2.source, page2.ocr_confidence) == (
+        "page",
+        "2",
+        "text",
+        None,
+    )
 
 
 def test_whole_corpus(library: Library) -> None:
@@ -92,7 +98,13 @@ def test_same_name_new_content_is_a_new_version(library: Library, tmp_path: Path
     assert two.outcome is Outcome.NEW_VERSION
     latest = library.documents()[-1]
     assert latest.version == 2 and latest.previous_version_id == one.document_id
-    assert library.units(latest.id) == [("file", "1", "# Version 2")]
+    [unit] = library.units(latest.id)
+    assert (unit.kind, unit.ref, unit.text, unit.chapter) == (
+        "file",
+        "1",
+        "# Version 2",
+        "Version 2",
+    )
 
 
 def test_delete_removes_units_and_copy(library: Library) -> None:
