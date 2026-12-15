@@ -13,6 +13,7 @@ from typing import Final, Protocol
 from PySide6.QtWidgets import QWidget
 
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.overview import OverviewScreen
 from aerostudy.ui.screens.settings import SettingsScreen
 
@@ -37,6 +38,7 @@ class ScreenSpec:
 
 SCREENS: Final[tuple[ScreenSpec, ...]] = (
     ScreenSpec("overview", "review", "screen.overview", "layout-dashboard", OverviewScreen),
+    ScreenSpec("library", "review", "screen.library", "library", LibraryScreen),
     ScreenSpec("settings", BOTTOM, "screen.settings", "settings", SettingsScreen),
 )
 # Ctrl+1..9 go to the navigation screens, in sidebar order; settings has its own shortcut.

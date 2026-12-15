@@ -6,9 +6,10 @@ No figure is displayed until real data exists (golden rule 1).
 
 from __future__ import annotations
 
+from functools import partial
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QDate, QDateTime, QLocale, QTime, Signal
+from PySide6.QtCore import QDate, QDateTime, QLocale, Qt, QTime, Signal
 from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
@@ -38,6 +39,8 @@ def long_date(language: str, date: QDate) -> str:
 class OverviewScreen(QWidget):
     open_settings = Signal(str)  # section to show
     open_palette = Signal()
+    open_document = Signal(int)  # document id, shown in the library
+    open_library = Signal()
 
     def __init__(self, ctx: UiContext) -> None:
         super().__init__()
@@ -106,6 +109,21 @@ class OverviewScreen(QWidget):
         self.action_row.addStretch(1)
         actions.body.addLayout(self.action_row)
 
+        self.recent = Card(ctx.t("overview.recent.title"))
+        self.recent_list = QVBoxLayout()
+        self.recent_list.setSpacing(4)
+        self.recent.body.addLayout(self.recent_list)
+        self.recent_empty = QLabel(ctx.t("overview.recent.empty"))
+        self.recent_empty.setObjectName("Secondary")
+        self.recent_empty.setWordWrap(True)
+        self.recent_library = secondary_button(
+            ctx.t("overview.recent.open_library"), self.open_library.emit
+        )
+        self.recent.body.addWidget(self.recent_empty)
+        self.recent.body.addWidget(self.recent_library, 0, Qt.AlignmentFlag.AlignLeft)
+        self.recent_buttons: list[QPushButton] = []
+
+        layout.addWidget(self.recent)
         layout.addWidget(services)
         layout.addWidget(actions)
         layout.addWidget(scope)
@@ -113,6 +131,7 @@ class OverviewScreen(QWidget):
 
         self._ai_status = ctx.ai.status
         self.refresh_database()
+        self.refresh_recent()
         self.show_ai_status(ctx.ai.status)
         ctx.ai.status_changed.connect(self.show_ai_status)
         ctx.settings.changed.connect(self._on_settings_changed)
@@ -160,6 +179,28 @@ class OverviewScreen(QWidget):
 
     def _on_task_finished(self, _event: object) -> None:
         self.refresh_database()
+        self.refresh_recent()
+
+    def refresh_recent(self) -> None:
+        """The last imported documents (real ones only; an invitation when there is none)."""
+        for button in self.recent_buttons:
+            self.recent_list.removeWidget(button)
+            button.deleteLater()
+        self.recent_buttons = []
+        documents = self._ctx.services.library.recent(5)
+        for document in documents:
+            label = document.title
+            if document.subject:
+                label += f" — {document.subject}"
+            button = QPushButton(label)
+            button.setObjectName("RecentDocument")
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setToolTip(document.original_name)
+            button.clicked.connect(partial(self.open_document.emit, document.id))
+            self.recent_list.addWidget(button)
+            self.recent_buttons.append(button)
+        self.recent_empty.setVisible(not documents)
+        self.recent_library.setVisible(not documents)
 
     def refresh_database(self) -> None:
         latest = self._ctx.services.database.backups.latest()

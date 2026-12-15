@@ -1,0 +1,1080 @@
+"""Library screen (docs/SPEC.md §8.3, phase 2 lot C).
+
+Import (buttons, drag and drop of files and folders) in the background with a visible,
+cancellable progress; list or grid; filters (subject, type, chapter, favourites) and a
+search on the metadata; preview (PDF pages, pictures, text, Markdown, extracted text of
+Office files); editable metadata with the automatic classification shown as a proposal;
+versions; deletion.
+
+Not here yet (TASKS.md): full-text search (lot D) and PDF annotations (lot C2).
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Sequence
+from datetime import date
+from pathlib import Path
+from typing import TYPE_CHECKING, Final
+
+from PySide6.QtCore import (
+    QAbstractListModel,
+    QDate,
+    QModelIndex,
+    QPersistentModelIndex,
+    QRect,
+    QSize,
+    Qt,
+    QTimer,
+    QUrl,
+    Signal,
+)
+from PySide6.QtGui import (
+    QColor,
+    QDesktopServices,
+    QDragEnterEvent,
+    QDropEvent,
+    QFontMetrics,
+    QIcon,
+    QImageReader,
+    QPainter,
+    QPixmap,
+    QResizeEvent,
+)
+from PySide6.QtWidgets import (
+    QAbstractButton,
+    QCheckBox,
+    QComboBox,
+    QDateEdit,
+    QFileDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListView,
+    QListWidget,
+    QListWidgetItem,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QScrollArea,
+    QSplitter,
+    QStackedWidget,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
+    QTabWidget,
+    QTextBrowser,
+    QVBoxLayout,
+    QWidget,
+)
+
+from aerostudy.app.bootstrap import import_limits
+from aerostudy.core.config import Settings
+from aerostudy.core.tasks import FINAL_STATES, TaskHandle, TaskState
+from aerostudy.documents.classify import DocType
+from aerostudy.documents.library import (
+    DocumentInfo,
+    DocumentStatus,
+    ImportReport,
+    Metadata,
+    Outcome,
+    UnitInfo,
+)
+from aerostudy.documents.ocr import LOW_CONFIDENCE
+from aerostudy.documents.preview import pdf_page_count, render_pdf_page_png
+from aerostudy.ui.components import (
+    Card,
+    EmptyState,
+    ProgressBar,
+    form_row,
+    primary_button,
+    secondary_button,
+    set_tone,
+    text_field,
+)
+from aerostudy.ui.theme import Tokens, make_icon
+
+if TYPE_CHECKING:
+    from aerostudy.ui.context import UiContext
+
+_log = logging.getLogger(__name__)
+
+ID_ROLE: Final = Qt.ItemDataRole.UserRole + 1
+POLL_MS: Final = 150
+PREVIEW_WIDTH: Final = 900  # pixels the PDF pages are rendered at
+MAX_PICTURE_SIDE: Final = 4000  # a picture preview is decoded at most this big
+KIND_ICONS: Final = {"png": "file-image", "jpeg": "file-image"}
+TEXT_KINDS: Final = frozenset({"text"})
+OFFICE_KINDS: Final = frozenset({"docx", "pptx", "xlsx"})
+ALL: Final = ""  # filter value meaning « no filter »
+
+
+class IconSet:
+    """Icons drawn in a colour of the theme, redrawn when the theme changes."""
+
+    def __init__(self, ctx: UiContext) -> None:
+        self._ctx = ctx
+        self._items: list[tuple[QAbstractButton, str, str]] = []
+
+    def set(self, button: QAbstractButton, name: str, role: str = "text_primary") -> None:
+        self._items.append((button, name, role))
+        button.setIcon(make_icon(name, getattr(self._ctx.theme.tokens, role)))
+
+    def apply(self, tokens: Tokens) -> None:
+        for button, name, role in self._items:
+            button.setIcon(make_icon(name, getattr(tokens, role)))
+
+
+def size_text(ctx: UiContext, size: int) -> str:
+    if size < 1024 * 1024:
+        return ctx.t("library.size_kb", size=max(1, round(size / 1024)))
+    return ctx.t("library.size_mb", size=round(size / (1024 * 1024), 1))
+
+
+def type_label(ctx: UiContext, doc_type: str | None) -> str:
+    return ctx.t(f"library.type.{doc_type}") if doc_type else ""
+
+
+def subtitle(ctx: UiContext, document: DocumentInfo) -> str:
+    parts = [document.subject or "", type_label(ctx, document.doc_type)]
+    return " · ".join(p for p in parts if p) or ctx.t("library.unclassified")
+
+
+def matches(ctx: UiContext, document: DocumentInfo, query: str) -> bool:
+    """Search on what the library knows now: title, file name, subject, type, chapter."""
+    words = query.casefold().split()
+    haystack = " ".join(
+        (
+            document.title,
+            document.original_name,
+            document.subject or "",
+            type_label(ctx, document.doc_type),
+            document.chapter or "",
+        )
+    ).casefold()
+    return all(word in haystack for word in words)
+
+
+class DocumentModel(QAbstractListModel):
+    """The documents shown, after filtering; two lines of text and an icon per item."""
+
+    def __init__(self, ctx: UiContext) -> None:
+        super().__init__()
+        self._ctx = ctx
+        self.rows: list[DocumentInfo] = []
+        self._icons: dict[str, QIcon] = {}
+
+    def clear_icons(self) -> None:
+        self._icons = {}
+        if self.rows:
+            self.dataChanged.emit(self.index(0), self.index(len(self.rows) - 1))
+
+    def set_rows(self, rows: list[DocumentInfo]) -> None:
+        self.beginResetModel()
+        self.rows = rows
+        self._icons = {}
+        self.endResetModel()
+
+    def rowCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:  # noqa: B008, N802
+        return 0 if parent.isValid() else len(self.rows)
+
+    def data(self, index: QModelIndex | QPersistentModelIndex, role: int = 0) -> object:
+        if not index.isValid():
+            return None
+        document = self.rows[index.row()]
+        if role == Qt.ItemDataRole.DisplayRole:
+            star = "★ " if document.favorite else ""
+            return f"{star}{document.title}\n{subtitle(self._ctx, document)}"
+        if role == Qt.ItemDataRole.ToolTipRole:
+            return document.original_name
+        if role == Qt.ItemDataRole.DecorationRole:
+            name = KIND_ICONS.get(document.file_kind, "file-text")
+            if name not in self._icons:
+                self._icons[name] = make_icon(name, self._ctx.theme.tokens.accent, 32)
+            return self._icons[name]
+        if role == ID_ROLE:
+            return document.id
+        return None
+
+
+class GridDelegate(QStyledItemDelegate):
+    """Grid items: icon on top, title and subtitle below, each elided to the cell width (the
+    built-in icon mode cuts them much shorter)."""
+
+    CELL: Final = QSize(220, 104)
+
+    def __init__(self, ctx: UiContext, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._ctx = ctx
+
+    def sizeHint(  # noqa: N802
+        self, _option: QStyleOptionViewItem, _index: QModelIndex | QPersistentModelIndex
+    ) -> QSize:
+        return self.CELL
+
+    def paint(
+        self,
+        painter: QPainter,
+        option: QStyleOptionViewItem,
+        index: QModelIndex | QPersistentModelIndex,
+    ) -> None:
+        tokens = self._ctx.theme.tokens
+        rect = option.rect.adjusted(4, 4, -4, -4)  # pyright: ignore[reportAttributeAccessIssue]
+        state = option.state  # pyright: ignore[reportAttributeAccessIssue]
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if state & QStyle.StateFlag.State_Selected:
+            painter.setBrush(QColor(tokens.bg_elevated))
+        elif state & QStyle.StateFlag.State_MouseOver:
+            painter.setBrush(QColor(tokens.bg_hover))
+        else:
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawRoundedRect(rect, 8, 8)
+        icon = index.data(Qt.ItemDataRole.DecorationRole)
+        if isinstance(icon, QIcon):
+            icon.paint(painter, QRect(rect.center().x() - 16, rect.top() + 10, 32, 32))
+        text = str(index.data(Qt.ItemDataRole.DisplayRole) or "")
+        title, _, sub = text.partition(chr(10))  # the model gives « title⏎subtitle »
+        metrics = QFontMetrics(option.font)  # pyright: ignore[reportAttributeAccessIssue]
+        width = rect.width() - 16
+        line = metrics.height()
+        top = rect.top() + 50
+        for value, color in ((title, tokens.text_primary), (sub, tokens.text_secondary)):
+            painter.setPen(QColor(color))
+            elided = metrics.elidedText(value, Qt.TextElideMode.ElideRight, width)
+            painter.drawText(
+                QRect(rect.left() + 8, top, width, line), Qt.AlignmentFlag.AlignHCenter, elided
+            )
+            top += line + 2
+        painter.restore()
+
+
+class PreviewPane(QWidget):
+    """Shows the stored copy: PDF pages, picture, text or Markdown, or the extracted text."""
+
+    open_external = Signal()
+
+    def __init__(self, ctx: UiContext) -> None:
+        super().__init__()
+        self._ctx = ctx
+        self._pdf: Path | None = None
+        self._page = 0
+        self._pages = 0
+        self._source: QPixmap | None = None
+        self.icons = IconSet(ctx)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 8, 0, 0)
+        layout.setSpacing(8)
+        self.note = QLabel()
+        self.note.setWordWrap(True)
+        self.note.setObjectName("Caption")
+        layout.addWidget(self.note)
+
+        nav = QHBoxLayout()
+        self.previous_button = secondary_button("", lambda: self.show_page(self._page - 1))
+        self.icons.set(self.previous_button, "chevron-left")
+        self.previous_button.setToolTip(ctx.t("library.preview.previous"))
+        self.previous_button.setAccessibleName(ctx.t("library.preview.previous"))
+        self.next_button = secondary_button("", lambda: self.show_page(self._page + 1))
+        self.icons.set(self.next_button, "chevron-right")
+        self.next_button.setToolTip(ctx.t("library.preview.next"))
+        self.next_button.setAccessibleName(ctx.t("library.preview.next"))
+        self.page_label = QLabel()
+        self.page_label.setObjectName("Secondary")
+        nav.addWidget(self.previous_button)
+        nav.addWidget(self.page_label)
+        nav.addWidget(self.next_button)
+        nav.addStretch(1)
+        self.nav = QWidget()
+        self.nav.setLayout(nav)
+        nav.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.nav)
+
+        self.stack = QStackedWidget()
+        self.image = QLabel()
+        self.image.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+        self.image_scroll = QScrollArea()
+        self.image_scroll.setWidgetResizable(True)
+        self.image_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.image_scroll.setWidget(self.image)
+        self.text = QPlainTextEdit()
+        self.text.setReadOnly(True)
+        self.text.setObjectName("PreviewText")
+        self.markdown = QTextBrowser()
+        self.markdown.setObjectName("PreviewText")
+        # Course content is data: links are never followed, nothing is loaded from outside.
+        self.markdown.setOpenLinks(False)
+        self.markdown.setOpenExternalLinks(False)
+        for widget in (self.image_scroll, self.text, self.markdown):
+            self.stack.addWidget(widget)
+        layout.addWidget(self.stack, 1)
+
+        self.external_button = secondary_button(
+            ctx.t("library.open_external"), self.open_external.emit
+        )
+        self.icons.set(self.external_button, "external-link")
+        layout.addWidget(self.external_button, 0, Qt.AlignmentFlag.AlignLeft)
+
+    def show_document(self, document: DocumentInfo, stored: Path, units: list[UnitInfo]) -> None:
+        t = self._ctx.t
+        self._pdf = None
+        self.nav.setVisible(False)
+        self.external_button.setVisible(document.file_kind in OFFICE_KINDS)
+        self.note.setText(self._note(document, units))
+        self.note.setVisible(bool(self.note.text()))
+        kind = document.file_kind
+        try:
+            if kind == "pdf":
+                self._pdf = stored
+                self._pages = pdf_page_count(stored)
+                self.nav.setVisible(self._pages > 1)
+                self.show_page(0)
+            elif kind in {"png", "jpeg"}:
+                self._show_picture(stored)
+            elif kind == "markdown":
+                self.markdown.setMarkdown(stored.read_text(encoding="utf-8", errors="replace"))
+                self.stack.setCurrentWidget(self.markdown)
+            elif kind in TEXT_KINDS:
+                self.text.setPlainText(stored.read_text(encoding="utf-8", errors="replace"))
+                self.stack.setCurrentWidget(self.text)
+            else:  # Office: the extracted text, unit by unit
+                blocks = [
+                    f"— {t(f'library.unit.{u.kind}', ref=u.ref)} —\n{u.text.strip()}" for u in units
+                ]
+                self.text.setPlainText("\n\n".join(blocks) or t("library.preview.no_text"))
+                self.stack.setCurrentWidget(self.text)
+        except (OSError, ValueError, RuntimeError) as exc:  # damaged copy, PDFium error…
+            _log.warning("Preview of document %d failed: %s", document.id, exc)
+            self.text.setPlainText(t("library.preview.failed"))
+            self.stack.setCurrentWidget(self.text)
+
+    def _note(self, document: DocumentInfo, units: list[UnitInfo]) -> str:
+        t = self._ctx.t
+        if document.status == DocumentStatus.NEEDS_OCR:
+            return t("library.preview.needs_ocr")
+        scores = [u.ocr_confidence for u in units if u.ocr_confidence is not None]
+        if not scores:
+            return t("library.preview.office") if document.file_kind in OFFICE_KINDS else ""
+        average = round(sum(scores) / len(scores))
+        key = "library.preview.ocr_low" if average < LOW_CONFIDENCE else "library.preview.ocr"
+        text = t(key, confidence=average)
+        if document.status == DocumentStatus.OCR_PARTIAL:
+            text += " " + t("library.preview.ocr_partial")
+        return text
+
+    def refresh_page(self) -> None:
+        if self._pdf is not None:
+            self.show_page(self._page)
+
+    def show_page(self, page: int) -> None:
+        if self._pdf is None or not 0 <= page < max(1, self._pages):
+            return
+        self._page = page
+        data = render_pdf_page_png(self._pdf, page, PREVIEW_WIDTH)
+        pixmap = QPixmap()
+        pixmap.loadFromData(data, "PNG")
+        self._set_pixmap(pixmap)
+        self.page_label.setText(
+            self._ctx.t("library.preview.page", page=page + 1, pages=self._pages)
+        )
+        self.previous_button.setEnabled(page > 0)
+        self.next_button.setEnabled(page < self._pages - 1)
+
+    def _show_picture(self, stored: Path) -> None:
+        reader = QImageReader(str(stored))
+        reader.setAutoTransform(True)
+        size = reader.size()
+        if size.isValid() and max(size.width(), size.height()) > MAX_PICTURE_SIDE:
+            reader.setScaledSize(
+                size.scaled(MAX_PICTURE_SIDE, MAX_PICTURE_SIDE, Qt.AspectRatioMode.KeepAspectRatio)
+            )
+        image = reader.read()
+        if image.isNull():
+            raise ValueError(reader.errorString())
+        self._set_pixmap(QPixmap.fromImage(image))
+
+    def _set_pixmap(self, pixmap: QPixmap) -> None:
+        self._source = pixmap
+        self._fit()
+        self.stack.setCurrentWidget(self.image_scroll)
+
+    def _fit(self) -> None:
+        """Show the page or picture at the width of the pane (never enlarged)."""
+        if self._source is None:
+            return
+        scrollbar = self.image_scroll.verticalScrollBar().sizeHint().width()
+        width = max(200, self.image_scroll.width() - scrollbar - 4)
+        pixmap = self._source
+        if pixmap.width() > width:
+            pixmap = pixmap.scaledToWidth(width, Qt.TransformationMode.SmoothTransformation)
+        self.image.setPixmap(pixmap)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._fit()
+
+
+class MetadataForm(QWidget):
+    """Editable metadata; the automatic classification is a proposal until validated."""
+
+    saved = Signal(int)
+
+    def __init__(self, ctx: UiContext) -> None:
+        super().__init__()
+        self._ctx = ctx
+        self._document: DocumentInfo | None = None
+        t = ctx.t
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 8, 0, 0)
+        layout.setSpacing(10)
+        self.proposal = QLabel(t("library.proposal"))
+        self.proposal.setObjectName("ProposalBanner")
+        self.proposal.setWordWrap(True)
+        layout.addWidget(self.proposal)
+
+        form = QFormLayout()
+        form.setHorizontalSpacing(16)
+        form.setVerticalSpacing(10)
+        self.title = QLineEdit()
+        self.title.setMaxLength(300)
+        self.subject = QComboBox()
+        self.subject.setEditable(True)
+        self.subject.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.doc_type = QComboBox()
+        self.doc_type.addItem(t("library.type.none"), "")
+        for kind in DocType:
+            self.doc_type.addItem(t(f"library.type.{kind.value}"), kind.value)
+        self.chapter = QComboBox()
+        self.chapter.setEditable(True)
+        self.chapter.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.has_date = QCheckBox(t("library.has_date"))
+        self.doc_date = QDateEdit()
+        self.doc_date.setCalendarPopup(True)
+        self.doc_date.setDisplayFormat("dd/MM/yyyy")
+        self.has_date.toggled.connect(self.doc_date.setEnabled)
+        dates = QHBoxLayout()
+        dates.addWidget(self.has_date)
+        dates.addWidget(self.doc_date, 1)
+        date_row = QWidget()
+        date_row.setLayout(dates)
+        dates.setContentsMargins(0, 0, 0, 0)
+        self.favorite = QCheckBox(t("library.favorite"))
+        form_row(form, t("library.field.title"), self.title)
+        form_row(form, t("library.field.subject"), self.subject)
+        form_row(form, t("library.field.type"), self.doc_type)
+        form_row(form, t("library.field.chapter"), self.chapter)
+        form_row(form, t("library.field.date"), date_row)
+        form.addRow("", self.favorite)
+        layout.addLayout(form)
+
+        self.error = QLabel()
+        self.error.setWordWrap(True)
+        set_tone(self.error, "danger")
+        self.error.setVisible(False)
+        layout.addWidget(self.error)
+        self.save_button = primary_button(t("library.validate"), self.save)
+        layout.addWidget(self.save_button, 0, Qt.AlignmentFlag.AlignLeft)
+
+        self.facts = QLabel()
+        self.facts.setObjectName("Caption")
+        self.facts.setWordWrap(True)
+        self.facts.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addSpacing(6)
+        layout.addWidget(self.facts)
+        layout.addStretch(1)
+
+    def show_document(
+        self, document: DocumentInfo, subjects: Sequence[str], chapters: Sequence[str]
+    ) -> None:
+        self._document = document
+        t = self._ctx.t
+        self.proposal.setVisible(not document.metadata_confirmed)
+        self.save_button.setText(
+            t("library.save") if document.metadata_confirmed else t("library.validate")
+        )
+        self.error.setVisible(False)
+        self.title.setText(document.title)
+        _fill(self.subject, subjects, document.subject or "")
+        _fill(self.chapter, chapters, document.chapter or "")
+        self.doc_type.setCurrentIndex(max(0, self.doc_type.findData(document.doc_type or "")))
+        self.has_date.setChecked(document.doc_date is not None)
+        self.doc_date.setEnabled(document.doc_date is not None)
+        when = document.doc_date or document.imported_at.date()
+        self.doc_date.setDate(QDate(when.year, when.month, when.day))
+        self.favorite.setChecked(document.favorite)
+        status = t(f"library.status.{document.status}")
+        imported = document.imported_at.astimezone().strftime("%d/%m/%Y %H:%M")
+        self.facts.setText(
+            t(
+                "library.facts",
+                name=document.original_name,
+                size=size_text(self._ctx, document.size_bytes),
+                units=document.unit_count,
+                imported=imported,
+                status=status,
+                version=document.version,
+            )
+        )
+
+    def save(self) -> None:
+        if self._document is None:
+            return
+        title = self.title.text().strip()
+        if not title:
+            self.error.setText(self._ctx.t("library.error.title"))
+            self.error.setVisible(True)
+            return
+        when: date | None = None
+        if self.has_date.isChecked():
+            picked = self.doc_date.date()
+            when = date(picked.year(), picked.month(), picked.day())
+        metadata = Metadata(
+            title=title,
+            subject=self.subject.currentText(),
+            doc_type=self.doc_type.currentData() or None,
+            chapter=self.chapter.currentText(),
+            doc_date=when,
+            favorite=self.favorite.isChecked(),
+        )
+        self._ctx.services.library.update_metadata(self._document.id, metadata)
+        self.saved.emit(self._document.id)
+
+
+def _fill(combo: QComboBox, values: Sequence[str], current: str) -> None:
+    combo.clear()
+    combo.addItems(sorted({v for v in values if v}, key=str.casefold))
+    combo.setEditText(current)
+
+
+class LibraryScreen(QWidget):
+    documents_changed = Signal()  # import finished, metadata saved, document deleted
+
+    def __init__(self, ctx: UiContext) -> None:
+        super().__init__()
+        self._ctx = ctx
+        self._library = ctx.services.library
+        self._all: list[DocumentInfo] = []
+        self._import: tuple[TaskHandle[ImportReport], ImportReport] | None = None
+        self._current: int | None = None
+        self.icons = IconSet(ctx)
+        self.setAcceptDrops(True)
+        t = ctx.t
+        tokens = ctx.theme.tokens
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(12)
+
+        # Toolbar: search, filters, view, import
+        bar = QHBoxLayout()
+        bar.setSpacing(8)
+        self.search = text_field(t("library.search_placeholder"))
+        self.search.setAccessibleName(t("library.search_placeholder"))
+        self.search.textChanged.connect(self.apply_filters)
+        self.subject_filter = QComboBox()
+        self.type_filter = QComboBox()
+        self.chapter_filter = QComboBox()
+        for combo, name in (
+            (self.subject_filter, "library.filter.subject"),
+            (self.type_filter, "library.filter.type"),
+            (self.chapter_filter, "library.filter.chapter"),
+        ):
+            combo.setAccessibleName(t(name))
+            combo.setToolTip(t(name))
+            combo.currentIndexChanged.connect(self.apply_filters)
+        self.favorites_only = self._toggle("star", t("library.filter.favorites"))
+        self.favorites_only.toggled.connect(self.apply_filters)
+        self.list_button = self._toggle("list", t("library.view.list"))
+        self.grid_button = self._toggle("grid", t("library.view.grid"))
+        self.list_button.setChecked(True)
+        self.list_button.clicked.connect(lambda: self.set_view("list"))
+        self.grid_button.clicked.connect(lambda: self.set_view("grid"))
+        self.import_files_button = primary_button(t("library.import_files"), self.pick_files)
+        self.icons.set(self.import_files_button, "upload", "on_primary")
+        self.import_folder_button = secondary_button(t("library.import_folder"), self.pick_folder)
+        self.icons.set(self.import_folder_button, "folder")
+        bar.addWidget(self.search, 1)
+        for widget in (self.import_folder_button, self.import_files_button):
+            bar.addWidget(widget)
+        filters = QHBoxLayout()
+        filters.setSpacing(8)
+        for widget in (self.subject_filter, self.type_filter, self.chapter_filter):
+            widget.setMinimumWidth(170)
+            filters.addWidget(widget, 1)
+        filters.addStretch(1)
+        for widget in (self.favorites_only, self.list_button, self.grid_button):
+            filters.addWidget(widget)
+        root.addLayout(bar)
+        root.addLayout(filters)
+
+        # Import progress (only while importing) and the last report
+        self.progress_card = Card()
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        self.progress_label = QLabel()
+        self.progress_label.setWordWrap(True)
+        self.progress_bar = ProgressBar()
+        self.cancel_button = secondary_button(t("library.cancel_import"), self.cancel_import)
+        self.close_report_button = secondary_button(t("library.close_report"), self._close_report)
+        row.addWidget(self.progress_label, 1)
+        row.addWidget(self.cancel_button)
+        row.addWidget(self.close_report_button)
+        self.progress_card.body.addLayout(row)
+        self.progress_card.body.addWidget(self.progress_bar)
+        self.report_details = QLabel()
+        self.report_details.setObjectName("Caption")
+        self.report_details.setWordWrap(True)
+        self.report_details.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.progress_card.body.addWidget(self.report_details)
+        self.progress_card.setVisible(False)
+        root.addWidget(self.progress_card)
+
+        # Documents (or the empty state) and the selected document
+        self.content = QStackedWidget()
+        self.empty = EmptyState(
+            "library",
+            t("library.empty.title"),
+            t("library.empty.text"),
+            tokens,
+            (t("library.import_files"), self.pick_files),
+        )
+        self.no_match = EmptyState(
+            "search", t("library.no_match.title"), t("library.no_match.text"), tokens
+        )
+        self.splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.splitter.setChildrenCollapsible(False)
+        self.model = DocumentModel(ctx)
+        self.view = QListView()
+        self.view.setObjectName("DocumentList")
+        self.view.setMouseTracking(True)  # hover highlight in the grid
+        self._list_delegate = QStyledItemDelegate(self.view)
+        self._grid_delegate = GridDelegate(ctx, self.view)
+        self.view.setModel(self.model)
+        self.view.setUniformItemSizes(True)
+        self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.view.setTextElideMode(Qt.TextElideMode.ElideRight)
+        self.view.setWordWrap(True)
+        self.view.setAccessibleName(t("screen.library"))
+        self.view.selectionModel().currentChanged.connect(self._on_current)
+        self.list_stack = QStackedWidget()
+        self.list_stack.addWidget(self.view)
+        self.list_stack.addWidget(self.no_match)
+        self.splitter.addWidget(self.list_stack)
+
+        self.detail = Card()
+        self.detail.setMinimumWidth(380)
+        head = QHBoxLayout()
+        self.detail_title = QLabel()
+        self.detail_title.setObjectName("CardTitle")
+        self.detail_title.setWordWrap(True)
+        self.favorite_button = self._toggle("star", t("library.favorite"))
+        self.favorite_button.clicked.connect(self._toggle_favorite)
+        self.open_button = secondary_button("", self.open_external)
+        self.icons.set(self.open_button, "external-link")
+        self.open_button.setToolTip(t("library.open_external"))
+        self.open_button.setAccessibleName(t("library.open_external"))
+        self.delete_button = QPushButton()
+        self.delete_button.setObjectName("DangerButton")
+        self.icons.set(self.delete_button, "trash", "danger")
+        self.delete_button.setToolTip(t("library.delete"))
+        self.delete_button.setAccessibleName(t("library.delete"))
+        self.delete_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.delete_button.clicked.connect(self.delete_current)
+        head.addWidget(self.detail_title, 1)
+        for widget in (self.favorite_button, self.open_button, self.delete_button):
+            head.addWidget(widget, 0, Qt.AlignmentFlag.AlignTop)
+        self.detail.body.addLayout(head)
+        self.tabs = QTabWidget()
+        self.preview = PreviewPane(ctx)
+        self.preview.open_external.connect(self.open_external)
+        self.metadata = MetadataForm(ctx)
+        self.metadata.saved.connect(self._on_saved)
+        self.versions = QListWidget()
+        self.versions.setObjectName("BackupList")
+        self.versions.itemActivated.connect(self._on_version)
+        self.versions.itemClicked.connect(self._on_version)
+        self.tabs.addTab(self.preview, t("library.tab.preview"))
+        self.tabs.addTab(self.metadata, t("library.tab.info"))
+        self.tabs.addTab(self.versions, t("library.tab.versions"))
+        self.detail.body.addWidget(self.tabs, 1)
+        self.splitter.addWidget(self.detail)
+        self.splitter.setStretchFactor(0, 1)
+        self.splitter.setStretchFactor(1, 2)
+        self.content.addWidget(self.empty)
+        self.content.addWidget(self.splitter)
+        root.addWidget(self.content, 1)
+
+        self._timer = QTimer(self)
+        self._timer.setInterval(POLL_MS)
+        self._timer.timeout.connect(self._poll_import)
+        self.set_view("list")
+        ctx.settings.changed.connect(self._on_settings_changed)
+        ctx.theme.changed.connect(self._on_theme)
+        ctx.events.task_finished.connect(self._on_task_finished)
+        self.refresh()
+        if ctx.services.resumed_import is not None:  # interrupted last time: show it
+            self._follow(ctx.services.resumed_import)
+
+    # ------------------------------------------------------------------ header and view
+
+    def _on_theme(self, tokens: Tokens) -> None:
+        self.icons.apply(tokens)
+        self.preview.icons.apply(tokens)
+        self.model.clear_icons()
+        for state, icon in ((self.empty, "library"), (self.no_match, "search")):
+            state.icon_label.setPixmap(make_icon(icon, tokens.text_secondary, 32).pixmap(32, 32))
+        if self._current is not None and self.preview.stack.currentWidget() is not None:
+            self.preview.refresh_page()
+
+    def _on_task_finished(self, _event: object) -> None:
+        """Background work may have changed documents (deferred OCR, resumed import)."""
+        if not self.importing:
+            current = self._current
+            self.refresh()
+            self.select_document(current)
+
+    def header_texts(self) -> tuple[str, str]:
+        count = len(self._all)
+        subtitle_text = (
+            self._ctx.t("library.subtitle", count=count)
+            if count
+            else self._ctx.t("library.subtitle_empty")
+        )
+        return self._ctx.t("screen.library"), subtitle_text
+
+    def _toggle(self, icon: str, tip: str) -> QPushButton:
+        button = QPushButton()
+        button.setObjectName("SecondaryButton")
+        button.setCheckable(True)
+        self.icons.set(button, icon)
+        button.setToolTip(tip)
+        button.setAccessibleName(tip)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        return button
+
+    def set_view(self, mode: str) -> None:
+        grid = mode == "grid"
+        self.list_button.setChecked(not grid)
+        self.grid_button.setChecked(grid)
+        if grid:
+            self.view.setViewMode(QListView.ViewMode.IconMode)
+            self.view.setItemDelegate(self._grid_delegate)
+            self.view.setIconSize(QSize(32, 32))
+            self.view.setGridSize(GridDelegate.CELL)
+            self.view.setResizeMode(QListView.ResizeMode.Adjust)
+            self.view.setMovement(QListView.Movement.Static)
+        else:
+            self.view.setViewMode(QListView.ViewMode.ListMode)
+            self.view.setItemDelegate(self._list_delegate)
+            self.view.setIconSize(QSize(28, 28))
+            self.view.setGridSize(QSize())
+        self.view.setWordWrap(True)
+
+    # ------------------------------------------------------------------ data
+
+    def refresh(self) -> None:
+        self._all = self._library.documents()
+        self._fill_filter(self.subject_filter, "library.filter.all_subjects", self._subjects())
+        types = sorted({d.doc_type for d in self._all if d.doc_type})
+        self._fill_filter(
+            self.type_filter,
+            "library.filter.all_types",
+            [(type_label(self._ctx, k), k) for k in types],
+        )
+        chapters = sorted({d.chapter for d in self._all if d.chapter}, key=str.casefold)
+        self._fill_filter(
+            self.chapter_filter, "library.filter.all_chapters", [(c, c) for c in chapters]
+        )
+        self.content.setCurrentWidget(self.splitter if self._all else self.empty)
+        self.apply_filters()
+
+    def _subjects(self) -> list[tuple[str, str]]:
+        subjects = sorted({d.subject for d in self._all if d.subject}, key=str.casefold)
+        return [(s, s) for s in subjects]
+
+    def _fill_filter(
+        self, combo: QComboBox, all_key: str, items: Sequence[tuple[str, str]]
+    ) -> None:
+        current = combo.currentData()
+        combo.blockSignals(True)
+        combo.clear()
+        combo.addItem(self._ctx.t(all_key), ALL)
+        for label, value in items:
+            combo.addItem(label, value)
+        combo.setCurrentIndex(max(0, combo.findData(current)))
+        combo.setEnabled(bool(items))
+        combo.blockSignals(False)
+
+    def apply_filters(self) -> None:
+        subject = self.subject_filter.currentData() or ALL
+        doc_type = self.type_filter.currentData() or ALL
+        chapter = self.chapter_filter.currentData() or ALL
+        query = self.search.text().strip()
+        rows = [
+            d
+            for d in self._all
+            if (not subject or d.subject == subject)
+            and (not doc_type or d.doc_type == doc_type)
+            and (not chapter or d.chapter == chapter)
+            and (not self.favorites_only.isChecked() or d.favorite)
+            and (not query or matches(self._ctx, d, query))
+        ]
+        rows.sort(key=lambda d: d.title.casefold())
+        self.model.set_rows(rows)
+        self.list_stack.setCurrentWidget(self.view if rows else self.no_match)
+        keep = self._current if any(d.id == self._current for d in rows) else None
+        if keep is None and rows:
+            keep = rows[0].id
+        self.select_document(keep)
+
+    def select_document(self, document_id: int | None) -> bool:
+        """Select a document of the list (clearing the filters if they hide it)."""
+        if document_id is None:
+            self._show_detail(None)
+            return False
+        row = next((i for i, d in enumerate(self.model.rows) if d.id == document_id), None)
+        if row is None and any(d.id == document_id for d in self._all):
+            self.clear_filters()
+            row = next((i for i, d in enumerate(self.model.rows) if d.id == document_id), None)
+        if row is None:
+            return False
+        index = self.model.index(row)
+        self.view.setCurrentIndex(index)
+        self.view.scrollTo(index)
+        self._show_detail(self.model.rows[row])
+        return True
+
+    def clear_filters(self) -> None:
+        for widget in (self.subject_filter, self.type_filter, self.chapter_filter):
+            widget.blockSignals(True)
+            widget.setCurrentIndex(0)
+            widget.blockSignals(False)
+        self.favorites_only.blockSignals(True)
+        self.favorites_only.setChecked(False)
+        self.favorites_only.blockSignals(False)
+        self.search.blockSignals(True)
+        self.search.clear()
+        self.search.blockSignals(False)
+        self.apply_filters()
+
+    def _on_current(self, current: QModelIndex, _previous: QModelIndex) -> None:
+        if current.isValid():
+            document = self.model.rows[current.row()]
+            if document.id != self._current:
+                self._show_detail(document)
+
+    def _show_detail(self, document: DocumentInfo | None) -> None:
+        self._current = document.id if document is not None else None
+        self.detail.setVisible(document is not None)
+        if document is None:
+            return
+        self.detail_title.setText(document.title)
+        self.favorite_button.setChecked(document.favorite)
+        units = self._library.units(document.id)
+        stored = self._library.stored_path(document.id)
+        self.preview.show_document(document, stored, units)
+        chapters = [u.chapter for u in units if u.chapter]
+        subjects = [s for s, _ in self._subjects()]
+        self.metadata.show_document(document, subjects, chapters)
+        self.versions.clear()
+        for version in self._library.versions(document.id):
+            when = version.imported_at.astimezone().strftime("%d/%m/%Y %H:%M")
+            text = self._ctx.t("library.version_item", version=version.version, date=when)
+            if version.id == document.id:
+                text += self._ctx.t("library.version_current")
+            item = QListWidgetItem(text)
+            item.setData(ID_ROLE, version.id)
+            self.versions.addItem(item)
+
+    @property
+    def current_document(self) -> int | None:
+        return self._current
+
+    # ------------------------------------------------------------------ actions
+
+    def _toggle_favorite(self) -> None:
+        if self._current is None:
+            return
+        self._library.set_favorite(self._current, self.favorite_button.isChecked())
+        self._after_change()
+
+    def _on_saved(self, _document_id: int) -> None:
+        self._after_change()
+
+    def _after_change(self) -> None:
+        current = self._current
+        self.refresh()
+        self.select_document(current)
+        self.documents_changed.emit()
+
+    def _on_version(self, item: QListWidgetItem) -> None:
+        document_id = item.data(ID_ROLE)
+        if isinstance(document_id, int) and document_id != self._current:
+            self.select_document(document_id)
+
+    def open_external(self) -> None:
+        """Open a read-only copy in the default application (the original stays intact)."""
+        if self._current is None:
+            return
+        try:
+            copy = self._library.copy_for_opening(self._current)
+        except OSError:
+            _log.exception("Could not prepare document %s for opening", self._current)
+            QMessageBox.warning(
+                self, self._ctx.t("screen.library"), self._ctx.t("library.open_failed")
+            )
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(copy)))
+
+    def delete_current(self) -> None:
+        if self._current is None:
+            return
+        document = self._library.document(self._current)
+        if document is None:
+            return
+        answer = QMessageBox.question(
+            self,
+            self._ctx.t("library.delete"),
+            self._ctx.t("library.delete_confirm", title=document.title),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        self._library.delete(document.id)
+        self._current = None
+        self.refresh()
+        self.documents_changed.emit()
+
+    # ------------------------------------------------------------------ import
+
+    def pick_files(self) -> None:
+        patterns = " ".join(f"*.{e}" for e in sorted(_extensions()))
+        files, _ = QFileDialog.getOpenFileNames(
+            self,
+            self._ctx.t("library.import_files"),
+            "",
+            f"{self._ctx.t('library.filter_files')} ({patterns})",
+        )
+        if files:
+            self.start_import([Path(f) for f in files])
+
+    def pick_folder(self) -> None:
+        folder = QFileDialog.getExistingDirectory(self, self._ctx.t("library.import_folder"))
+        if folder:
+            self.start_import([Path(folder)])
+
+    def start_import(self, paths: list[Path]) -> bool:
+        if self.importing:
+            self._show_message(self._ctx.t("library.import_busy"))
+            return False
+        handle_report = self._library.start_import(
+            self._ctx.services.tasks, paths, self._ctx.t("library.import_task")
+        )
+        self._follow(handle_report)
+        return True
+
+    @property
+    def importing(self) -> bool:
+        return self._import is not None and self._import[0].state not in FINAL_STATES
+
+    def _follow(self, handle_report: tuple[TaskHandle[ImportReport], ImportReport]) -> None:
+        self._import = handle_report
+        self.progress_card.setVisible(True)
+        self.cancel_button.setVisible(True)
+        self.close_report_button.setVisible(False)
+        self.report_details.setVisible(False)
+        self.progress_bar.setVisible(True)
+        self.progress_bar.setValue(0)
+        self.import_files_button.setEnabled(False)
+        self.import_folder_button.setEnabled(False)
+        self._poll_import()
+        self._timer.start()
+
+    def cancel_import(self) -> None:
+        if self._import is not None:
+            self._import[0].cancel()
+            self.cancel_button.setEnabled(False)
+
+    def _poll_import(self) -> None:
+        if self._import is None:
+            self._timer.stop()
+            return
+        handle, report = self._import
+        fraction, name = handle.progress
+        done = len(report.results)
+        self.progress_bar.setValue(round((fraction or 0.0) * 100))
+        self.progress_label.setText(
+            self._ctx.t("library.importing", done=done, total=max(report.total, done), name=name)
+        )
+        if handle.state in FINAL_STATES:
+            self._timer.stop()
+            self._finish_import(handle.state, report)
+
+    def _finish_import(self, state: TaskState, report: ImportReport) -> None:
+        t = self._ctx.t
+        self.import_files_button.setEnabled(True)
+        self.import_folder_button.setEnabled(True)
+        self.cancel_button.setVisible(False)
+        self.cancel_button.setEnabled(True)
+        self.close_report_button.setVisible(True)
+        self.progress_bar.setVisible(False)
+        imported = report.count(Outcome.IMPORTED) + report.count(Outcome.NEW_VERSION)
+        summary = t(
+            "library.report",
+            imported=imported,
+            duplicates=report.count(Outcome.DUPLICATE),
+            problems=report.count(Outcome.REJECTED) + report.count(Outcome.FAILED),
+        )
+        if state is TaskState.CANCELLED:
+            summary = t("library.report_cancelled", summary=summary)
+        elif state is TaskState.FAILED:
+            summary = t("library.report_failed")
+        self.progress_label.setText(summary)
+        details = [
+            t(r.message_key, **r.params)
+            for r in report.results
+            if r.outcome in (Outcome.REJECTED, Outcome.FAILED) and r.message_key
+        ]
+        self.report_details.setText("\n".join(details))
+        self.report_details.setVisible(bool(details))
+        last = next(
+            (r.document_id for r in reversed(report.results) if r.document_id is not None), None
+        )
+        self.refresh()
+        if last is not None:
+            self.select_document(last)
+        self.documents_changed.emit()
+
+    def _close_report(self) -> None:
+        self.progress_card.setVisible(False)
+        self._import = None
+
+    def _show_message(self, text: str) -> None:
+        self.progress_card.setVisible(True)
+        self.progress_bar.setVisible(False)
+        self.cancel_button.setVisible(self.importing)
+        self.progress_label.setText(text)
+
+    def _on_settings_changed(self, _old: Settings, new: Settings) -> None:
+        self._library.limits = import_limits(new)
+
+    # ------------------------------------------------------------------ drag and drop
+
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:  # noqa: N802
+        if any(url.isLocalFile() for url in event.mimeData().urls()):
+            event.acceptProposedAction()
+
+    def dropEvent(self, event: QDropEvent) -> None:  # noqa: N802
+        paths = [Path(url.toLocalFile()) for url in event.mimeData().urls() if url.isLocalFile()]
+        if paths:
+            event.acceptProposedAction()
+            self.start_import(paths)
+
+
+def _extensions() -> frozenset[str]:
+    from aerostudy.documents.checks import KNOWN_EXTENSIONS
+
+    return frozenset(e.lstrip(".") for e in KNOWN_EXTENSIONS)
