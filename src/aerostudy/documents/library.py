@@ -46,18 +46,21 @@ from sqlalchemy import delete, func, select
 from aerostudy.core.errors import AeroStudyError, DocumentRejectedError, TaskCancelledError
 from aerostudy.core.tasks import TaskContext, TaskHandle, TaskManager
 from aerostudy.database.engine import Database
-from aerostudy.database.models import Document, DocumentUnit, ImportQueueItem
+from aerostudy.database.models import Document, DocumentUnit, ImportQueueItem, PdfAnnotation
 from aerostudy.documents.checks import KNOWN_EXTENSIONS, MIB, Limits, check_file
 from aerostudy.documents.classify import Proposal, propose
 from aerostudy.documents.extract import Table, Unit, UnitKind, extract, heading_of
 from aerostudy.documents.math_zones import find_math_zones
 from aerostudy.documents.ocr import OcrError, OcrReader, downscale_for_ocr, render_pdf_page
+from aerostudy.documents.preview import Rect, Selection
 
 _log = logging.getLogger(__name__)
 
 CHUNK: Final = MIB
 INCOMING: Final = ".incoming"
 OPENED: Final = ".opened"  # read-only copies opened in other applications
+MAX_QUOTE: Final = 4000  # characters kept of a highlighted passage
+MAX_NOTE: Final = 10_000  # characters of a note
 MAX_OCR_ATTEMPTS: Final = 2  # deferred OCR tries before a document is left alone
 SKIPPED_NAMES: Final = frozenset({"desktop.ini", "thumbs.db", ".ds_store"})
 
@@ -153,6 +156,26 @@ class _Content:
 
 
 OcrFinder = Callable[[], OcrReader | None]
+
+
+@dataclass(frozen=True)
+class AnnotationInfo:
+    id: int
+    document_id: int
+    page: int  # from 0
+    rects: tuple[Rect, ...]
+    quote: str
+    note: str
+    created_at: datetime
+
+
+def _annotation_info(row: PdfAnnotation) -> AnnotationInfo:
+    rects = tuple(
+        (float(r[0]), float(r[1]), float(r[2]), float(r[3])) for r in json.loads(row.rects)
+    )
+    return AnnotationInfo(
+        row.id, row.document_id, row.page, rects, row.quote, row.note, row.created_at
+    )
 
 
 def _clean(value: str | None, limit: int) -> str | None:
@@ -298,6 +321,55 @@ class Library:
             document = session.get(Document, document_id)
             if document is not None:
                 document.favorite = favorite
+
+    # ------------------------------------------------------------------ annotations
+
+    def annotations(self, document_id: int) -> list[AnnotationInfo]:
+        """The highlighted passages of a document, by page then position."""
+        with self.db.session() as session:
+            rows = session.execute(
+                select(PdfAnnotation).where(PdfAnnotation.document_id == document_id)
+            ).scalars()
+            found = [_annotation_info(a) for a in rows]
+        return sorted(found, key=lambda a: (a.page, a.rects[0][1] if a.rects else 0, a.id))
+
+    def add_annotation(
+        self, document_id: int, page: int, selection: Selection, note: str = ""
+    ) -> int:
+        """Highlight a passage (in the database: the PDF itself is never changed)."""
+        if not selection.rects:
+            raise ValueError("an annotation needs at least one rectangle")
+        now = self._now()
+        with self.db.session() as session:
+            document = session.get(Document, document_id)
+            if document is None:
+                raise KeyError(document_id)
+            if document.file_kind != "pdf":
+                raise ValueError("only PDF pages can be annotated")
+            annotation = PdfAnnotation(
+                document_id=document_id,
+                page=page,
+                rects=json.dumps([list(r) for r in selection.rects]),
+                quote=selection.quote[:MAX_QUOTE],
+                note=note.strip()[:MAX_NOTE],
+                created_at=now,
+                updated_at=now,
+            )
+            session.add(annotation)
+            session.flush()
+            return annotation.id
+
+    def update_annotation_note(self, annotation_id: int, note: str) -> None:
+        with self.db.session() as session:
+            annotation = session.get(PdfAnnotation, annotation_id)
+            if annotation is None:
+                raise KeyError(annotation_id)
+            annotation.note = note.strip()[:MAX_NOTE]
+            annotation.updated_at = self._now()
+
+    def delete_annotation(self, annotation_id: int) -> None:
+        with self.db.session() as session:
+            session.execute(delete(PdfAnnotation).where(PdfAnnotation.id == annotation_id))
 
     def copy_for_opening(self, document_id: int) -> Path:
         """A read-only copy of the original, for « open in the default application »: the

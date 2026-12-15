@@ -270,15 +270,18 @@ QCheckBox::indicator:focus {{ border: 1px solid {t.accent}; }}
 #SecondaryButton:checked {{
     background: {t.bg_elevated}; border: 1px solid {t.accent}; color: {t.text_primary};
 }}
-#DocumentList {{
+#DocumentList, #PassageList {{
     background: {t.bg_card}; border: 1px solid {t.border}; border-radius: 10px;
     padding: 6px; outline: none;
 }}
-#DocumentList::item {{
+#DocumentList::item, #PassageList::item {{
     padding: 8px 10px; border-radius: 7px; color: {t.text_primary}; margin-bottom: 2px;
 }}
-#DocumentList::item:hover {{ background: {t.bg_hover}; }}
-#DocumentList::item:selected {{ background: {t.bg_elevated}; color: {t.text_primary}; }}
+#DocumentList::item:hover, #PassageList::item:hover {{ background: {t.bg_hover}; }}
+#DocumentList::item:selected, #PassageList::item:selected {{
+    background: {t.bg_elevated}; color: {t.text_primary};
+}}
+#PassageList::item {{ margin-bottom: 6px; border-bottom: 1px solid {t.border}; }}
 #PreviewText {{
     background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 7px;
     padding: 6px; color: {t.text_primary}; selection-background-color: {t.primary};

@@ -18,7 +18,7 @@
 | httpx | 0.29.0 | BSD-3-Clause | 1-2 | HTTP (Ollama) | Prévue |
 | psutil | 7.2.2 | BSD-3-Clause | 1 | Diagnostic | Prévue |
 | keyring | 25.7.0 | MIT | 6 | Secrets | Prévue |
-| numpy | 2.5.5 | BSD-3-Clause (et licences de composants : 0BSD, MIT, Zlib…) | 2 | Vecteurs, calcul | Prévue |
+| numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (métadonnées du paquet) | 2 | Vecteurs de la recherche par le sens, calcul (phase 3) | Installée (lot 2-D, accord de Ketan pour le téléchargement) |
 | scipy | 1.18.1 | BSD-3-Clause | 3 | Calcul numérique | Prévue |
 | sympy | 1.14.0 | BSD-3-Clause | 3 | Calcul symbolique | Prévue |
 | pint | 0.26.2 | BSD-3-Clause | 3 | Unités | Prévue |
@@ -61,7 +61,7 @@
 | Ressource | Version vérifiée | Licence | Phase | État |
 |---|---|---|---|---|
 | KaTeX | 0.19.1 | MIT | 2 | Prévue |
-| Lucide (icônes SVG, `lucide-static`) | 1.91.0 | ISC | 1 | **Embarquées** : 12 icônes (layout-dashboard, panel-left-close/open, settings, bell, x, search, keyboard, inbox, sun, moon, monitor) + `src/aerostudy/assets/icons/LICENSE-Lucide-ISC.txt`. Les 12 icônes ajoutées au lot 2-C (library, file-text, file-image, upload, folder, star, grid, list, trash, external-link, chevron-left/right) sont dessinées pour le projet (licence du projet) |
+| Lucide (icônes SVG, `lucide-static`) | 1.91.0 | ISC | 1 | **Embarquées** : 12 icônes (layout-dashboard, panel-left-close/open, settings, bell, x, search, keyboard, inbox, sun, moon, monitor) + `src/aerostudy/assets/icons/LICENSE-Lucide-ISC.txt`. Les 12 icônes ajoutées au lot 2-C et l'icône highlighter du lot 2-C2 (library, file-text, file-image, upload, folder, star, grid, list, trash, external-link, chevron-left/right) sont dessinées pour le projet (licence du projet) |
 | Inter (police) | v4.1 | SIL OFL 1.1 | 1 | **Embarquée** : `InterVariable.ttf` + `src/aerostudy/assets/fonts/LICENSE-Inter-OFL.txt` |
 
 ## Logiciels externes (installés à part par l'utilisateur, jamais distribués)

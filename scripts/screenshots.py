@@ -129,7 +129,18 @@ def main() -> int:
                 app.processEvents()
                 time.sleep(0.02)
             app.processEvents()
+            deadline = time.monotonic() + 60  # passages cut for the search
+            while (ctx.search.indexing or ctx.search.index.stats().passages == 0) and (
+                time.monotonic() < deadline
+            ):
+                app.processEvents()
+                time.sleep(0.01)
             by_name = {d.original_name: d.id for d in services.library.documents()}
+            library.select_document(by_name["cm_mecanique_solide.pdf"])
+            library.add_highlight(0, (0.05, 0.05, 0.9, 0.12))
+            note_id = library.add_highlight(0, (0.05, 0.13, 0.95, 0.3))
+            if note_id is not None:
+                services.library.update_annotation_note(note_id, "À relire avant le TD")
             for theme in THEMES:
                 ctx.theme.apply(theme)
                 for width, height in SIZES:
@@ -139,7 +150,10 @@ def main() -> int:
                     library.tabs.setCurrentIndex(0)
                     library.select_document(by_name["cm_mecanique_solide.pdf"])
                     saved.append(grab(f"library-pdf-{theme}-{width}x{height}"))
-                    library.tabs.setCurrentIndex(1)
+                    library.tabs.setCurrentWidget(library.annotations)
+                    library.select_document(by_name["cm_mecanique_solide.pdf"])
+                    saved.append(grab(f"library-annotations-{theme}-{width}x{height}"))
+                    library.tabs.setCurrentWidget(library.metadata)
                     library.select_document(by_name["td_statique_corrige.pdf"])
                     saved.append(grab(f"library-info-{theme}-{width}x{height}"))
                     library.tabs.setCurrentIndex(0)
@@ -152,7 +166,16 @@ def main() -> int:
                     library.set_view("list")
                     library.search.setText("introuvable")
                     saved.append(grab(f"library-no-match-{theme}-{width}x{height}"))
+                    library.search.setText("bras de levier")
+                    saved.append(grab(f"library-passages-{theme}-{width}x{height}"))
+                    library.open_passage(library.passages.hits[0])
+                    saved.append(grab(f"library-passage-open-{theme}-{width}x{height}"))
                     library.search.clear()
+                    if (width, height) == SIZES[0]:
+                        palette = window.open_palette()
+                        palette.input.setText("portance")
+                        saved.append(grab(f"palette-passages-{theme}", palette))
+                        palette.close()
                     window.show_screen("overview")
                     saved.append(grab(f"overview-recent-{theme}-{width}x{height}"))
             library.close_report_button.click()

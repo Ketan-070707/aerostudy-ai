@@ -27,6 +27,50 @@
 
 ## Historique
 
+### 15/12/2026 — Claude Code — branche `phase-2/search` — phase 2, lot D
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | aucune erreur |
+| Formatage | `uv run ruff format --check .` | 178 fichiers déjà formatés |
+| Types | `uv run pyright` | 0 erreur, 0 avertissement |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **585 passés**, 0 échoué, 0 ignoré (aucun n'appelle un vrai Ollama : faux serveur HTTP et faux modèle d'embeddings) |
+| CI GitHub | — | non poussée |
+
+**Vérification visuelle** : `uv run python scripts/screenshots.py` (98 captures), clair et sombre, 1280×800 et 1920×1080 ; nouvelles captures `library-passages-*`, `library-passage-open-*`, `palette-passages-*`, note IA des Paramètres. Défauts trouvés et corrigés : liste des passages sans style (fond blanc en thème sombre, résultats collés), barre de défilement horizontale dans la palette.
+
+**Mesures** (`uv run python scripts/eval_rag.py`, **Noor arrêté**, Ollama 0.40.22 local, 4 threads, corpus fictif de 10 documents, 29 passages, 37 questions dont la réponse est dans le corpus ; découpage ≈ 50 ms) :
+
+| Méthode | Rappel à 5 | Médiane par requête |
+|---|---|---|
+| Mots-clés seuls (FTS5) | 36/37 (97 %) — q14 manquée | 3 ms |
+| `qwen3-embedding:0.6b`, sens seul | 37/37 | 200 ms |
+| `qwen3-embedding:0.6b`, fusion | 37/37 | 224 ms |
+| `bge-m3`, sens seul | 37/37 | 117 ms |
+| `bge-m3`, fusion | 37/37 | 117 ms |
+
+Indexation complète (chargement du modèle compris) : 19,5 s (qwen) et 19,8 s (bge). RAM d'après `/api/ps` : 1,24 Go pour chacun (contexte 4096). Sans instruction de requête, qwen fait aussi 37/37 (médiane 155 à 163 ms). Rien n'a été téléchargé : les deux modèles étaient déjà installés. Le corpus est trop petit pour départager les modèles : à remesurer sur de vrais cours.
+
+**Remarques** : tests ajoutés pour le découpage (9), l'index et la recherche (dont la recherche dans les titres de section), le client d'embeddings (14), l'interface (passages, ouverture à la bonne page ou section, filtres, palette, recherche sans modèle).
+
+### 15/12/2026 — Claude Code — branche `phase-2/pdf-annotations` — phase 2, lot C2
+
+| Vérification | Commande | Résultat réel |
+|---|---|---|
+| Lint | `uv run ruff check .` | aucune erreur |
+| Formatage | `uv run ruff format --check .` | 166 fichiers déjà formatés |
+| Types | `uv run pyright` | 0 erreur, 0 avertissement |
+| Tests | `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q` | **537 passés**, 0 échoué, 0 ignoré (dont 1 qui vérifie que le texte d'un document n'est jamais lu comme du HTML) |
+| CI GitHub | — | non poussée |
+
+**Vérification visuelle** : `uv run python scripts/screenshots.py` (88 captures), clair et sombre, 1280×800 et 1920×1080 ; nouvelles captures `library-pdf-*` (passages surlignés) et `library-annotations-*`. Défauts trouvés et corrigés : surlignage brun foncé qui assombrissait le texte en thème clair (remplacé par un jaune multiplié), cadre coupant une ligne qui ne prenait que la moitié des mots (« Bras de lev ») (lignes prises en entier), barre de défilement horizontale blanche sous la liste des annotations (retirée, texte abrégé).
+
+**Mesures** : texte sous un cadre d'une demi-page du CM de mécanique : 38 ms en moyenne sur 20 essais (Noor arrêté, Ollama lancé mais inactif).
+
+**Remarques** : 7 tests ajoutés dans `tests/documents/test_annotations.py` (citation et rectangles, plusieurs lignes, zone sans texte, stockage hors du PDF vérifié par empreinte, erreurs, suppression en cascade, longueurs limitées) et 4 dans `tests/ui/test_library_screen.py` (glisser à la souris avec et sans le mode Surligner, petit glisser ignoré, clic sur un surlignage, note, « Voir dans la page », suppression confirmée, PDF seulement, échec expliqué). La migration 0005 est couverte par les tests de migration existants (pas à pas et modèles identiques aux migrations).
+
+---
+
 ### 15/12/2026 — Claude Code — branche `phase-2/library-screen` — phase 2, lot C
 
 | Vérification | Commande | Résultat réel |

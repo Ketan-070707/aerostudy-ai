@@ -22,7 +22,13 @@ from PySide6.QtWidgets import (
 
 from aerostudy.ai.status import AiState, AiStatus
 from aerostudy.core.config import Settings
-from aerostudy.ui.components import Card, ai_badge_text, secondary_button, set_tone
+from aerostudy.ui.components import (
+    Card,
+    ai_badge_text,
+    plain_tip,
+    secondary_button,
+    set_tone,
+)
 
 if TYPE_CHECKING:
     from aerostudy.ui.context import UiContext
@@ -195,7 +201,7 @@ class OverviewScreen(QWidget):
             button = QPushButton(label)
             button.setObjectName("RecentDocument")
             button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.setToolTip(document.original_name)
+            button.setToolTip(plain_tip(document.original_name))
             button.clicked.connect(partial(self.open_document.emit, document.id))
             self.recent_list.addWidget(button)
             self.recent_buttons.append(button)

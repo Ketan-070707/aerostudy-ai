@@ -17,6 +17,7 @@ The developer gallery (``ui/gallery.py``) shows each of them in both themes.
 
 from __future__ import annotations
 
+import html
 from collections.abc import Callable, Sequence
 from typing import Final
 
@@ -256,3 +257,19 @@ def form_row(form: QFormLayout, text: str, field: QWidget) -> None:
     label.setMinimumHeight(field.sizeHint().height())
     label.setBuddy(field)
     form.addRow(label, field)
+
+
+def plain_label(text: str = "") -> QLabel:
+    """A label that never reads its text as HTML. Qt guesses rich text by default, and this
+    screen shows text taken from documents (titles, file names, quotes): a ``<img src=...>``
+    in a PDF would otherwise be interpreted, and could make Qt load a file or a network path.
+    """
+    label = QLabel(text)
+    label.setTextFormat(Qt.TextFormat.PlainText)
+    return label
+
+
+def plain_tip(text: str) -> str:
+    """A tooltip that shows ``text`` as is: tooltips also guess HTML, so the text is
+    escaped inside an explicit rich-text paragraph."""
+    return "<p style='white-space:pre'>" + html.escape(text) + "</p>"

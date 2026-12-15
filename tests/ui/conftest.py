@@ -8,12 +8,15 @@ from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
+from aerostudy.ai.embeddings import Embedder, EmbeddingError
 from aerostudy.ai.status import AiState, AiStatus
 from aerostudy.app import bootstrap
 from aerostudy.app.bootstrap import Services
 from aerostudy.app.gui import build_ui
+from aerostudy.core.config import AiSettings
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.main_window import MainWindow
+from aerostudy.ui.search_controller import EmbedderFactory
 
 
 @dataclass
@@ -41,9 +44,19 @@ def fake_ollama() -> FakeOllama:
     return FakeOllama()
 
 
+def no_embedder(_settings: AiSettings) -> Embedder:
+    """Default for interface tests: meaning search off, and never a real Ollama call."""
+    raise EmbeddingError("no embedder in tests", message_key="search.semantic.no_model")
+
+
+@pytest.fixture
+def embedder_factory() -> EmbedderFactory:
+    return no_embedder
+
+
 @pytest.fixture
 def make_ui(
-    qapp: QApplication, qtbot: QtBot, fake_ollama: FakeOllama
+    qapp: QApplication, qtbot: QtBot, fake_ollama: FakeOllama, embedder_factory: EmbedderFactory
 ) -> Iterator[Callable[[], Ui]]:
     created: list[Ui] = []
 
@@ -51,7 +64,7 @@ def make_ui(
         services = bootstrap.start()
         assert services.startup_backup is not None
         services.startup_backup.wait(5)
-        ctx, window = build_ui(qapp, services, fake_ollama)
+        ctx, window = build_ui(qapp, services, fake_ollama, embedder_factory)
         qtbot.addWidget(window)
         ui = Ui(services, ctx, window, fake_ollama)
         created.append(ui)
