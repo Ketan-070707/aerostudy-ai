@@ -26,6 +26,7 @@ from aerostudy.ui.notifications import (
 )
 from aerostudy.ui.palette import Command, CommandPalette, ShortcutHelp
 from aerostudy.ui.screens import NAVIGATION, SCREENS, Screen
+from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.overview import OverviewScreen
 from aerostudy.ui.screens.settings import SECTIONS, SettingsScreen
 from aerostudy.ui.sidebar import Sidebar
@@ -82,6 +83,12 @@ class MainWindow(QMainWindow):
         assert isinstance(overview, OverviewScreen)
         overview.open_settings.connect(self.open_settings)
         overview.open_palette.connect(self.open_palette)
+        library = self.screens["library"]
+        assert isinstance(library, LibraryScreen)
+        overview.open_document.connect(self.open_document)
+        overview.open_library.connect(partial(self.show_screen, "library"))
+        library.documents_changed.connect(overview.refresh_recent)
+        library.documents_changed.connect(self._refresh_current_header)
         # The greeting uses the first name: refresh the header when the settings change.
         ctx.settings.changed.connect(self._refresh_header)
         ctx.ai.status_changed.connect(self.show_ai_status)
@@ -120,6 +127,16 @@ class MainWindow(QMainWindow):
         self.sidebar.select(screen_id)
         screen: Screen = widget  # type: ignore[assignment] - every registered screen has it
         self.header.set_texts(*screen.header_texts())
+
+    def open_document(self, document_id: int) -> None:
+        """Show a document in the library (from the overview, later from citations)."""
+        self.show_screen("library")
+        library = self.screens["library"]
+        assert isinstance(library, LibraryScreen)
+        library.select_document(document_id)
+
+    def _refresh_current_header(self) -> None:
+        self._refresh_header(None, None)
 
     def _refresh_header(self, _old: object, _new: object) -> None:
         screen: Screen = self.stack.currentWidget()  # type: ignore[assignment]

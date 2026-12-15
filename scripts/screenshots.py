@@ -22,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "screenshots"
+CORPUS = ROOT / "tests" / "fixtures" / "corpus"
 SIZES = ((1280, 800), (1920, 1080))
 THEMES = ("light", "dark")
 
@@ -46,6 +47,7 @@ def main() -> int:
     from aerostudy.ui.first_run import PAGES, FirstRunWizard
     from aerostudy.ui.gallery import ComponentGallery
     from aerostudy.ui.screens import SCREENS
+    from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.settings import SECTIONS
 
     app = QApplication(sys.argv[:1])
@@ -117,6 +119,44 @@ def main() -> int:
             gallery.menu.close()
             gallery.close()
 
+        def library_captures() -> None:
+            """The library filled with the fictitious corpus (tests/fixtures/corpus)."""
+            library = window.screens["library"]
+            assert isinstance(library, LibraryScreen)
+            library.start_import([CORPUS])
+            deadline = time.monotonic() + 300
+            while library.importing and time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.02)
+            app.processEvents()
+            by_name = {d.original_name: d.id for d in services.library.documents()}
+            for theme in THEMES:
+                ctx.theme.apply(theme)
+                for width, height in SIZES:
+                    window.resize(width, height)
+                    window.show_screen("library")
+                    library.set_view("list")
+                    library.tabs.setCurrentIndex(0)
+                    library.select_document(by_name["cm_mecanique_solide.pdf"])
+                    saved.append(grab(f"library-pdf-{theme}-{width}x{height}"))
+                    library.tabs.setCurrentIndex(1)
+                    library.select_document(by_name["td_statique_corrige.pdf"])
+                    saved.append(grab(f"library-info-{theme}-{width}x{height}"))
+                    library.tabs.setCurrentIndex(0)
+                    library.select_document(by_name["cours_aero_atmosphere_portance.docx"])
+                    saved.append(grab(f"library-office-{theme}-{width}x{height}"))
+                    library.select_document(by_name["scan_electronique.png"])
+                    saved.append(grab(f"library-scan-{theme}-{width}x{height}"))
+                    library.set_view("grid")
+                    saved.append(grab(f"library-grid-{theme}-{width}x{height}"))
+                    library.set_view("list")
+                    library.search.setText("introuvable")
+                    saved.append(grab(f"library-no-match-{theme}-{width}x{height}"))
+                    library.search.clear()
+                    window.show_screen("overview")
+                    saved.append(grab(f"overview-recent-{theme}-{width}x{height}"))
+            library.close_report_button.click()
+
         args.output.mkdir(parents=True, exist_ok=True)
         refresh(real)
         saved: list[Path] = []
@@ -132,6 +172,7 @@ def main() -> int:
                         saved.append(grab(f"{spec.screen_id}-{theme}-{width}x{height}{suffix}"))
                 window.sidebar.set_collapsed(False, animate=False)
             overlays(theme)
+        library_captures()
         if args.ai_states:
             window.resize(1280, 800)
             window.show_screen(SCREENS[0].screen_id)

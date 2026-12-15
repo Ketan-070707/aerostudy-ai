@@ -221,3 +221,19 @@
 - **Limites connues** : le repérage des formules est une heuristique (testé sur le corpus, des faux positifs ou négatifs restent possibles sur de vrais cours) ; l'OCR lit mal certains symboles (« · », « / ») ; l'écriture manuscrite n'est pas encore signalée à part.
 - **Statut** : acceptée (15/12/2026).
 
+## ADR-022 — Lot 2-C : écran Bibliothèque
+
+- **Contexte** : phase 2, lot C (T-048 interface, T-053, T-054), docs/SPEC.md §8.3. Les annotations PDF (T-055) sont reportées au lot C2 pour livrer d'abord un écran qui marche entièrement.
+- **Décision** :
+  - **aperçu PDF par pypdfium2** (déjà utilisé pour l'extraction et l'OCR), pas QtPdf : aucune dépendance nouvelle, un seul moteur PDF. Une page est rendue à la demande, à 900 px de large, dans le fil de l'interface : 42 ms par page de cours et 154 ms pour la page scannée du corpus (mesuré le 15/12/2026, Noor arrêté) ; plafond de 12 millions de pixels par page ;
+  - images : lues par `QImageReader`, réduites au décodage au-delà de 4000 px de côté ;
+  - Markdown : liens **jamais suivis**, **HTML jamais interprété** (affiché comme du texte : il pourrait désigner des images de fond ou des styles) et **rien de ce que le document désigne n'est chargé** : les images sont retirées du document avant sa mise en page et remplacées par « [image non affichée] » (sinon Qt lit lui-même les fichiers locaux et les chemins réseau `\\serveur\partage\...`, ce qui ferait envoyer par Windows les identifiants du compte à une autre machine) ; le document refuse en plus toute ressource demandée. Point relevé par la revue de sécurité automatique et vérifié par un test ;
+  - « Ouvrir dans l'application par défaut » ouvre une **copie en lecture seule** (`documents/.opened/<id>/`), jamais l'original conservé, pour qu'une autre application ne puisse pas le modifier ; la copie est effacée avec le document ;
+  - classement : `documents/classify.py`, règles sans IA (mots-clés de matière et de type dans le nom et les dossiers, puis la première page ; sinon le dossier le plus proche qui n'est pas générique). Les dossiers au-dessus du dossier personnel (« Users », nom du compte) ne comptent jamais. Le résultat est montré comme **proposition** (bandeau) jusqu'à validation ; une nouvelle version d'un document reprend le classement validé de la précédente ;
+  - métadonnées en base (migration 0004) : matière, type (`lecture`, `tutorial`, `lab`, `exam`, `solution`, `other`), chapitre, date, favori, validé ;
+  - recherche de l'écran : sur le titre, le nom du fichier, la matière, le type et le chapitre seulement ; la recherche dans le texte arrive au lot D (écrit dans l'état « aucun résultat ») ;
+  - taille maximale d'un fichier importé réglable dans Paramètres > Données (1 à 2048 Mo, 200 par défaut), appliquée tout de suite ;
+  - documents récents (5) sur la Vue d'ensemble, un clic ouvre le document dans la Bibliothèque ;
+  - 12 icônes dessinées pour le projet (même style de trait que Lucide, pas de téléchargement).
+- **Limites connues** : pas encore d'annotations (C2) ni de recherche dans le texte (D) ; l'aperçu Office n'est pas fidèle (texte extrait) ; le classement par règles peut se tromper, d'où la validation.
+- **Statut** : acceptée (15/12/2026).

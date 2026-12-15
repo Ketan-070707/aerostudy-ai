@@ -259,6 +259,47 @@ QCheckBox::indicator:focus {{ border: 1px solid {t.accent}; }}
 #BackupList::item {{ padding: 6px 8px; border-radius: 5px; color: {t.text_primary}; }}
 #BackupList::item:selected {{ background: {t.bg_hover}; color: {t.text_primary}; }}
 #SettingsScroll, #SettingsScroll > QWidget > QWidget {{ background: transparent; }}
+
+/* Library */
+#RecentDocument {{
+    background: transparent; border: none; border-radius: 6px; padding: 6px 8px;
+    text-align: left; color: {t.accent};
+}}
+#RecentDocument:hover {{ background: {t.bg_hover}; }}
+#RecentDocument:focus {{ border: 1px solid {t.accent}; }}
+#SecondaryButton:checked {{
+    background: {t.bg_elevated}; border: 1px solid {t.accent}; color: {t.text_primary};
+}}
+#DocumentList {{
+    background: {t.bg_card}; border: 1px solid {t.border}; border-radius: 10px;
+    padding: 6px; outline: none;
+}}
+#DocumentList::item {{
+    padding: 8px 10px; border-radius: 7px; color: {t.text_primary}; margin-bottom: 2px;
+}}
+#DocumentList::item:hover {{ background: {t.bg_hover}; }}
+#DocumentList::item:selected {{ background: {t.bg_elevated}; color: {t.text_primary}; }}
+#PreviewText {{
+    background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 7px;
+    padding: 6px; color: {t.text_primary}; selection-background-color: {t.primary};
+    selection-color: {t.on_primary};
+}}
+#ProposalBanner {{
+    background: {t.bg_elevated}; border-left: 3px solid {t.warning}; border-radius: 5px;
+    padding: 8px 10px; color: {t.text_primary};
+}}
+QDateEdit {{
+    background: {t.bg_elevated}; border: 1px solid {t.border}; border-radius: 7px;
+    padding: 6px 10px; min-height: 20px; color: {t.text_primary};
+}}
+QDateEdit:disabled {{
+    color: {t.text_secondary}; background: transparent; border: 1px dashed {t.border};
+}}
+QDateEdit::drop-down {{
+    subcontrol-origin: padding; subcontrol-position: center right; width: 24px; border: none;
+}}
+QDateEdit::down-arrow {{ image: url("{chevron("down", t)}"); width: 14px; height: 14px; }}
+QSplitter::handle {{ background: transparent; width: 12px; }}
 QProgressBar {{
     background: {t.border}; border: none; border-radius: 3px; max-height: 6px;
     min-height: 6px;

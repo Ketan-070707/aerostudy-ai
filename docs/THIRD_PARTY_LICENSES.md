@@ -61,7 +61,7 @@
 | Ressource | Version vérifiée | Licence | Phase | État |
 |---|---|---|---|---|
 | KaTeX | 0.19.1 | MIT | 2 | Prévue |
-| Lucide (icônes SVG, `lucide-static`) | 1.91.0 | ISC | 1 | **Embarquées** : 12 icônes (layout-dashboard, panel-left-close/open, settings, bell, x, search, keyboard, inbox, sun, moon, monitor) + `src/aerostudy/assets/icons/LICENSE-Lucide-ISC.txt` |
+| Lucide (icônes SVG, `lucide-static`) | 1.91.0 | ISC | 1 | **Embarquées** : 12 icônes (layout-dashboard, panel-left-close/open, settings, bell, x, search, keyboard, inbox, sun, moon, monitor) + `src/aerostudy/assets/icons/LICENSE-Lucide-ISC.txt`. Les 12 icônes ajoutées au lot 2-C (library, file-text, file-image, upload, folder, star, grid, list, trash, external-link, chevron-left/right) sont dessinées pour le projet (licence du projet) |
 | Inter (police) | v4.1 | SIL OFL 1.1 | 1 | **Embarquée** : `InterVariable.ttf` + `src/aerostudy/assets/fonts/LICENSE-Inter-OFL.txt` |
 
 ## Logiciels externes (installés à part par l'utilisateur, jamais distribués)

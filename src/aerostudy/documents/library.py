@@ -24,15 +24,19 @@ cancellation never undoes the files already imported.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import logging
 import os
+import re
+import shutil
+import stat
 import time
 import uuid
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Final
@@ -44,6 +48,7 @@ from aerostudy.core.tasks import TaskContext, TaskHandle, TaskManager
 from aerostudy.database.engine import Database
 from aerostudy.database.models import Document, DocumentUnit, ImportQueueItem
 from aerostudy.documents.checks import KNOWN_EXTENSIONS, MIB, Limits, check_file
+from aerostudy.documents.classify import Proposal, propose
 from aerostudy.documents.extract import Table, Unit, UnitKind, extract, heading_of
 from aerostudy.documents.math_zones import find_math_zones
 from aerostudy.documents.ocr import OcrError, OcrReader, downscale_for_ocr, render_pdf_page
@@ -52,6 +57,7 @@ _log = logging.getLogger(__name__)
 
 CHUNK: Final = MIB
 INCOMING: Final = ".incoming"
+OPENED: Final = ".opened"  # read-only copies opened in other applications
 MAX_OCR_ATTEMPTS: Final = 2  # deferred OCR tries before a document is left alone
 SKIPPED_NAMES: Final = frozenset({"desktop.ini", "thumbs.db", ".ds_store"})
 
@@ -105,6 +111,24 @@ class DocumentInfo:
     imported_at: datetime
     sha256: str
     unit_count: int
+    subject: str | None = None
+    doc_type: str | None = None  # DocType value
+    chapter: str | None = None
+    doc_date: date | None = None
+    favorite: bool = False
+    metadata_confirmed: bool = False
+
+
+@dataclass(frozen=True)
+class Metadata:
+    """What the user can edit about a document (library screen)."""
+
+    title: str
+    subject: str | None
+    doc_type: str | None
+    chapter: str | None
+    doc_date: date | None
+    favorite: bool
 
 
 @dataclass(frozen=True)
@@ -129,6 +153,18 @@ class _Content:
 
 
 OcrFinder = Callable[[], OcrReader | None]
+
+
+def _clean(value: str | None, limit: int) -> str | None:
+    value = (value or "").strip()
+    return value[:limit] or None
+
+
+def _safe_name(title: str) -> str:
+    """A file name from a title: letters, digits, spaces and a few safe signs only (no path
+    separator, no character Windows forbids, no trailing dot)."""
+    name = re.sub(r"[^\w\s\-.()\[\]']+", "_", title).strip(" .")
+    return name[:80] or "document"
 
 
 def _no_ocr() -> OcrReader | None:
@@ -213,9 +249,74 @@ class Library:
                     imported_at=d.imported_at,
                     sha256=d.sha256,
                     unit_count=n,
+                    subject=d.subject,
+                    doc_type=d.doc_type,
+                    chapter=d.chapter,
+                    doc_date=d.doc_date,
+                    favorite=d.favorite,
+                    metadata_confirmed=d.metadata_confirmed,
                 )
                 for d, n in rows
             ]
+
+    def document(self, document_id: int) -> DocumentInfo | None:
+        return next((d for d in self.documents() if d.id == document_id), None)
+
+    def recent(self, limit: int = 5) -> list[DocumentInfo]:
+        """Last imported documents first."""
+        documents = sorted(self.documents(), key=lambda d: (d.imported_at, d.id), reverse=True)
+        return documents[:limit]
+
+    def versions(self, document_id: int) -> list[DocumentInfo]:
+        """Every version of a document (same file name), newest first."""
+        current = self.document(document_id)
+        if current is None:
+            return []
+        name = current.original_name.lower()
+        same = [d for d in self.documents() if d.original_name.lower() == name]
+        return sorted(same, key=lambda d: d.version, reverse=True)
+
+    def update_metadata(self, document_id: int, metadata: Metadata) -> None:
+        """Save what the user entered; the proposal is then considered validated."""
+        title = metadata.title.strip()[:300]
+        if not title:
+            raise ValueError("a document needs a title")
+        with self.db.session() as session:
+            document = session.get(Document, document_id)
+            if document is None:
+                raise KeyError(document_id)
+            document.title = title
+            document.subject = _clean(metadata.subject, 120)
+            document.doc_type = metadata.doc_type or None
+            document.chapter = _clean(metadata.chapter, 300)
+            document.doc_date = metadata.doc_date
+            document.favorite = metadata.favorite
+            document.metadata_confirmed = True
+
+    def set_favorite(self, document_id: int, favorite: bool) -> None:
+        with self.db.session() as session:
+            document = session.get(Document, document_id)
+            if document is not None:
+                document.favorite = favorite
+
+    def copy_for_opening(self, document_id: int) -> Path:
+        """A read-only copy of the original, for « open in the default application »: the
+        other application can never change the stored original."""
+        with self.db.session() as session:
+            document = session.get(Document, document_id)
+            if document is None:
+                raise KeyError(document_id)
+            stored = self.documents_dir / document.stored_name
+            name = _safe_name(document.title) + Path(document.stored_name).suffix
+        folder = self.documents_dir / OPENED / f"{document_id}"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / name
+        if target.exists():
+            target.chmod(stat.S_IWRITE | stat.S_IREAD)
+            target.unlink()
+        shutil.copyfile(stored, target)
+        target.chmod(stat.S_IREAD)
+        return target
 
     def units(self, document_id: int) -> list[UnitInfo]:
         """The units of a document, in order."""
@@ -270,7 +371,22 @@ class Library:
             stored = self.documents_dir / document.stored_name
             session.execute(delete(Document).where(Document.id == document_id))
         stored.unlink(missing_ok=True)
+        self._remove_opened(document_id)
         _log.info("Document %d deleted", document_id)
+
+    def _remove_opened(self, document_id: int) -> None:
+        """Remove the read-only copies made for opening this document (if not in use)."""
+        folder = self.documents_dir / OPENED / str(document_id)
+        if not folder.is_dir():
+            return
+        for copy in folder.iterdir():
+            try:
+                copy.chmod(stat.S_IWRITE | stat.S_IREAD)
+                copy.unlink()
+            except OSError as exc:  # still open in another application: left for later
+                _log.info("Opened copy of document %d kept: %s", document_id, exc)
+        with contextlib.suppress(OSError):
+            folder.rmdir()
 
     def close(self) -> None:
         """Called when the application closes, before its tasks are cancelled: the files
@@ -449,8 +565,13 @@ class Library:
                     status = DocumentStatus.OCR_PARTIAL
                 else:
                     status = DocumentStatus.READY
+                proposal = propose(
+                    path,
+                    [c.unit.chapter for c in contents],
+                    contents[0].unit.text if contents else "",
+                )
                 document_id, version = self._save(
-                    path, kind.value, stored_name, digest, size, contents, status
+                    path, kind.value, stored_name, digest, size, contents, status, proposal
                 )
             except BaseException:
                 final.unlink(missing_ok=True)
@@ -629,6 +750,7 @@ class Library:
         size: int,
         contents: list[_Content],
         status: DocumentStatus,
+        proposal: Proposal,
     ) -> tuple[int, int]:
         with self.db.session() as session:
             previous = session.execute(
@@ -637,8 +759,21 @@ class Library:
                 .order_by(Document.version.desc())
                 .limit(1)
             ).scalar_one_or_none()
+            if previous is not None and previous.metadata_confirmed:
+                # A new version keeps what the user chose for the previous one.
+                title, subject, doc_type = previous.title, previous.subject, previous.doc_type
+                chapter, favorite, confirmed = previous.chapter, previous.favorite, True
+            else:
+                title, subject = path.stem[:300], proposal.subject
+                doc_type = proposal.doc_type.value if proposal.doc_type else None
+                chapter, favorite, confirmed = proposal.chapter, False, False
             document = Document(
-                title=path.stem[:300],
+                title=title,
+                subject=subject,
+                doc_type=doc_type,
+                chapter=chapter,
+                favorite=favorite,
+                metadata_confirmed=confirmed,
                 original_name=path.name[:300],
                 file_kind=kind,
                 stored_name=stored_name,
