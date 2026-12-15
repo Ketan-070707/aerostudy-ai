@@ -174,3 +174,17 @@ def test_deleting_a_conversation_deletes_its_messages(assistant: Assistant) -> N
     assistant.ask(conversation, "Moment d'une force ?")
     assistant.delete(conversation)
     assert assistant.conversations() == [] and assistant.messages(conversation) == []
+
+
+def test_relevance_threshold_per_model() -> None:
+    from dataclasses import replace
+
+    from aerostudy.rag.assistant import min_similarity, relevant
+    from aerostudy.rag.index import SearchHit
+
+    hit = SearchHit(1, "T", "t.pdf", "pdf", "page", "1", None, 1, "x", "x", 1.0, None, 1, 0.40)
+    assert min_similarity("bge-m3:latest") == 0.45 and min_similarity("autre") is None
+    assert not relevant(hit, 0.45)  # far in meaning, no keyword
+    assert relevant(replace(hit, similarity=0.5), 0.45)
+    assert relevant(replace(hit, lexical_rank=3), 0.45)  # keywords always count
+    assert relevant(hit, None)  # model not measured: the model decides

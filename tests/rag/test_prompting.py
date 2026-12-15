@@ -114,3 +114,8 @@ def test_modes() -> None:
     assert {m.key for m in MODES} >= {"quick", "detailed", "socratic", "exam", "oral"}
     assert mode("inconnu").key == "detailed"
     assert tokens("") == 1
+
+
+def test_french_spaces_are_kept() -> None:
+    checked = check_answer("Le bras de levier : la distance [1] ; voir [7] !", PASSAGES)
+    assert checked.text == "Le bras de levier : la distance [1] ; voir !"

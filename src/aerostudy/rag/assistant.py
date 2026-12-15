@@ -45,6 +45,22 @@ CANDIDATES: Final = 30  # asked to the search before the scope filter
 MAX_QUESTION: Final = 4000  # characters
 MAX_TITLE: Final = 80
 SCOPES: Final = ("all", "subject", "document")
+# Below this cosine, a passage found only by meaning is not relevant. Measured per model on
+# tests/fixtures/rag_eval.json (lot 2-F, ADR-026): with bge-m3, questions of the courses
+# score 0.48 to 0.74, other questions 0.30 to 0.50. A model not measured gets no threshold:
+# its closest passages are sent and the model itself says when they do not answer.
+MIN_SIMILARITY: Final[dict[str, float]] = {"bge-m3": 0.45}
+
+
+def min_similarity(model: str) -> float | None:
+    return MIN_SIMILARITY.get(model.removesuffix(":latest"))
+
+
+def relevant(hit: SearchHit, threshold: float | None) -> bool:
+    """Found by keywords, or close enough in meaning."""
+    if hit.lexical_rank is not None or threshold is None or hit.similarity is None:
+        return True
+    return hit.similarity >= threshold
 
 
 @dataclass(frozen=True)
@@ -266,10 +282,13 @@ class Assistant:
 
     def passages(self, question: str, scope: Scope) -> list[Passage]:
         """Candidate passages for a question, best first (not yet cut to the budget)."""
-        results = self._index.search(question, CANDIDATES, embedder=self._embedder())
+        embedder = self._embedder()
+        threshold = min_similarity(embedder.model) if embedder is not None else None
+        results = self._index.search(question, CANDIDATES, embedder=embedder)
         return [
             Passage(0, h.document_id, h.title, h.unit_kind, h.unit_ref, h.text, h.chunk_id)
             for h in self._in_scope(results.hits, scope)
+            if relevant(h, threshold)
         ]
 
     # ------------------------------------------------------------------ answer

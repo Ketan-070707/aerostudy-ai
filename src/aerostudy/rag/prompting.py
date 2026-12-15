@@ -25,7 +25,7 @@ MAX_PASSAGES: Final = 6
 SAFETY_TOKENS: Final = 120  # chat template, rounding of the estimates
 HISTORY_SHARE: Final = 0.3  # of what is left once the answer and the question are counted
 
-_CITATION: Final = re.compile(r"\[\s*(\d{1,2}(?:\s*[,;]\s*\d{1,2})*)\s*\]")
+_CITATION: Final = re.compile(r"([ \t]*)\[\s*(\d{1,2}(?:\s*[,;]\s*\d{1,2})*)\s*\]")
 _TAG: Final = re.compile(r"</?\s*passage", re.IGNORECASE)
 
 
@@ -233,13 +233,15 @@ def check_answer(text: str, passages: Sequence[Passage]) -> CheckedAnswer:
     removed: list[int] = []
 
     def keep(match: re.Match[str]) -> str:
-        numbers = [int(n) for n in re.split(r"\s*[,;]\s*", match.group(1).strip())]
+        numbers = [int(n) for n in re.split(r"\s*[,;]\s*", match.group(2).strip())]
         valid = [n for n in numbers if n in by_number]
         removed.extend(n for n in numbers if n not in by_number)
         for n in valid:
             if n not in cited:
                 cited.append(n)
-        return "".join(f"[{n}]" for n in valid)
+        if not valid:
+            return ""  # with the space before it: « voir [9]. » becomes « voir. »
+        return match.group(1) + "".join(f"[{n}]" for n in valid)
 
     cleaned = _CITATION.sub(keep, text)
     stripped = cleaned.lstrip()
@@ -247,7 +249,6 @@ def check_answer(text: str, passages: Sequence[Passage]) -> CheckedAnswer:
     if out:
         cleaned = stripped[len(OUT_MARKER) :].lstrip(" :\n")
     cleaned = cleaned.replace(OUT_MARKER, "")
-    cleaned = re.sub(r"[ \t]+([.,;:])", r"\1", cleaned)  # space left by a removed citation
     return CheckedAnswer(
         cleaned.strip(),
         [by_number[n] for n in cited],
