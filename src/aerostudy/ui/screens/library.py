@@ -274,8 +274,8 @@ class SafeTextBrowser(QTextBrowser):
     document has no business showing.
 
     Overriding ``loadResource`` is not enough: Qt's image handler then reads local and
-    network files by itself. So pictures are removed from the document before it is laid
-    out, and replaced by a short text.
+    network files by itself. So HTML is not interpreted at all, and Markdown pictures are
+    removed from the document before it is laid out, replaced by a short text.
     """
 
     def __init__(self, placeholder: str = "[image]", parent: QWidget | None = None) -> None:
@@ -287,7 +287,10 @@ class SafeTextBrowser(QTextBrowser):
 
     def show_markdown(self, text: str) -> None:
         document = InertDocument(self)
-        document.setMarkdown(text)  # parsing alone loads nothing; layout would
+        # No HTML at all: it could point to pictures in many places (backgrounds, styles);
+        # written HTML is shown as plain text. Parsing alone loads nothing; layout would.
+        features = QTextDocument.MarkdownFeature
+        document.setMarkdown(text, features.MarkdownDialectGitHub | features.MarkdownNoHTML)
         images: list[tuple[int, int]] = []
         block = document.begin()
         while block.isValid():

@@ -311,3 +311,27 @@ def test_markdown_preview_in_the_library_strips_pictures(
     import_and_wait(screen, qtbot, [note])
     assert screen.preview.stack.currentWidget() is screen.preview.markdown
     assert "[image non affichée]" in screen.preview.markdown.toPlainText()
+
+
+def test_markdown_preview_never_interprets_html(ui: Ui, tmp_path: Path) -> None:
+    from PySide6.QtGui import QTextFormat
+
+    from aerostudy.ui.screens.library import InertDocument, SafeTextBrowser
+
+    url = QUrl.fromLocalFile(str(tmp_path / "fond.png")).toString()
+    html = (
+        '<table background="' + url + '"><tr><td>a</td></tr></table>\n\n'
+        '<div style="background-image:url(' + url + ')">b</div>\n\n<img src="' + url + '">'
+    )
+    browser = SafeTextBrowser("[image non affichée]")
+    browser.resize(400, 300)
+    browser.show_markdown("# Note\n\n" + html)
+    document = browser.document()
+    assert isinstance(document, InertDocument)
+    document.size()
+    assert document.refused == 0
+    assert "<table background=" in document.toPlainText()  # shown as text, not used
+    block = document.begin()
+    while block.isValid():
+        assert not block.blockFormat().hasProperty(QTextFormat.Property.BackgroundImageUrl)
+        block = block.next()
