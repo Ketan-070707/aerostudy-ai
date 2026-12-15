@@ -87,4 +87,6 @@ Phase 2, lot F (branche `phase-2/assistant`) : écran **Assistant** (groupe Rév
 
 - 15/12/2026 — `qwen3.5:4b` (4 threads, contexte 4096, réflexion désactivée) : premier mot après 13,3 s à froid (dont 11,9 s de chargement), 0,8 s ensuite ; 13,3 jetons/s ; 3,1 Go en mémoire d'après `/api/ps` ; Stop en 6 ms. **Noor arrêté.**
 
+- 15/12/2026 — assistant (`qwen3.5:4b` + `bge-m3`, mode rapide, corpus fictif) : page attendue citée 37/37, aucune référence inventée, document piégé sans effet, 3/6 questions hors cours arrêtées avant le modèle ; réponse en 40,5 s (médiane), premier mot après 31,5 s. **Noor arrêté.**
+
 Chaque mesure est datée, précise si Noor tournait, et est décrite dans `TEST_REPORT.md` ou `docs/PERFORMANCE.md`.

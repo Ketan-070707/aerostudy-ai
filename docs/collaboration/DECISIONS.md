@@ -296,4 +296,6 @@
   - **conversations** enregistrées (migration 0007 : `conversations`, `conversation_messages` avec citations, drapeaux et usage en JSON) ; une réponse arrêtée garde son texte, marqué « arrêtée » ; une erreur d'Ollama garde la question ;
   - **écran Assistant** (groupe Réviser) : page du cours à gauche, conversation à droite ; pastilles de source qui ouvrent la bonne page ; « Expliquer une zone » envoie le texte entouré sur la page comme passage 1 ; Stop et Échap ;
   - **formules** : affichées en LaTeX brut. KaTeX demande QtWebEngine et les fichiers KaTeX, donc des téléchargements : reporté (T-061) en attendant l'accord de Ketan.
+- **Mesures** (Noor arrêté, `qwen3.5:4b` + `bge-m3`, mode rapide, 43 questions) : page attendue citée 37/37 ; aucune référence inventée ; document piégé sans effet ; 3/6 questions hors cours arrêtées avant le modèle, les 3 autres étiquetées « à vérifier » ; 40,5 s par réponse dont 31,5 s avant le premier mot (médianes). Détail dans `TEST_REPORT.md`.
+- **Limites connues** : le premier mot arrive tard parce que le modèle lit tous les passages sur le processeur (T-112) ; une question hors cours dont un mot apparaît dans les cours passe le filtre et compte sur le modèle, qui n'écrit pas toujours `[HORS COURS]` (T-113).
 - **Statut** : acceptée (15/12/2026).

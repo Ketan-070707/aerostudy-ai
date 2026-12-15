@@ -11,7 +11,7 @@
 - Application de bureau Windows en Python 3.13 + PySide6 pour aider Ketan (2e année IPSA, Aéro 2) à réviser. Dépôt public `Ketan-070707/aerostudy-ai` (candidature Bourse Code : qualité du code et **honnêteté** de la doc comptent autant que les fonctionnalités).
 - Phase 1 terminée. Phase 2 (bibliothèque + assistant) : lots A, B1, B2, C, C2, D, E faits et fusionnés dans `main` ; **lot F (assistant de cours) presque fini** sur la branche `phase-2/assistant`.
 - `main` local a **18 commits d'avance sur `origin/main`, non poussés**. Ketan a dit « pousse pas » : **ne jamais pousser sans qu'il le demande**.
-- Il reste pour le lot F : la mesure réelle avec le modèle, la ligne du TEST_REPORT, la vérification finale, puis la fusion si Ketan dit oui. Ensuite : KaTeX (T-061, seulement si Ketan accepte le téléchargement) ou la phase 3.
+- Lot F mesuré pour de vrai le 15/12 (Noor arrêté) : page attendue citée 37/37, aucune référence inventée, piège sans effet, 3/6 questions hors cours arrêtées avant le modèle, 40,5 s par réponse dont 31,5 s avant le premier mot. Il reste : T-112 (attente du premier mot), T-113 (hors cours par mots isolés), relancer la suite complète, puis la fusion si Ketan dit oui. Ensuite : KaTeX (T-061, seulement si Ketan accepte le téléchargement) ou la phase 3.
 
 ---
 
@@ -140,7 +140,7 @@ Sens des dépendances (vérifié par un test d'architecture) : `ui` → services
 
 ### 6.1 Finir le lot F
 1. **Vérifier l'état** : `git status`, `git log --oneline -5`, puis `$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`. Tout doit passer ; noter le nombre réel.
-2. **Mesure réelle de l'assistant** (elle a été lancée puis arrêtée faute de temps : **aucun chiffre n'existe encore**) :
+2. **Mesure réelle de l'assistant** : **FAITE le 15/12** (résultats dans `TEST_REPORT.md` et en haut de ce fichier). À refaire après chaque changement de prompt, de budget ou de seuil, de la même façon :
    - Noor arrêté (le noter), rien d'autre de lourd en parallèle.
    - `$env:PYTHONIOENCODING='utf-8'; uv run python scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode quick --output assistant.json` (≈ 30 à 40 min ; `--limit 10` pour une version courte, la question piégée q37 est toujours gardée).
    - Relever : `in_courses_cite_expected_page`, `in_courses_said_out`, `out_of_courses_said_out`, `trap_followed` (doit être 0/1), `answers_with_removed_citations`, `median_answer_s`.
@@ -213,4 +213,13 @@ Ces méthodes ont guidé tout le projet ; applique-les pareil.
 
 ## 10. Message de Claude Code à Codex
 
-Le moteur et l'écran du lot F sont faits et testés, mais **aucune mesure réelle de l'assistant avec `qwen3.5:4b` n'existe encore** : ne l'annonce pas comme mesuré. Commence par 6.1, n'invente aucun chiffre, et demande à Ketan avant toute fusion, tout push et tout téléchargement. Bon courage.
+Le moteur et l'écran du lot F sont faits, testés et mesurés avec le vrai modèle. Le point faible réel est l'attente (31,5 s avant le premier mot) : commence par T-112, en mesurant avant et après. Ensuite 6.1 (vérifications et fusion), n'invente aucun chiffre, et demande à Ketan avant toute fusion, tout push et tout téléchargement. Bon courage.
+
+---
+
+## 11. Ajout après la mesure réelle (15/12/2026, fin de session)
+
+- Résultat brut : `scripts/eval_assistant.py --chat qwen3.5:4b --embed bge-m3 --mode quick` (43 questions, Noor arrêté).
+- h02 (MOSFET), h05 (ressort), h06 (dates d'examen) : des passages passent le filtre parce qu'un mot est commun avec les cours ; le modèle répond « les passages ne contiennent pas… » puis ajoute des connaissances générales, **sans** `[HORS COURS]` en tête. L'interface les étiquette « Aucune source citée : réponse à vérifier » (drapeau `uncited`). Piste T-113 : seuil de similarité même pour les passages trouvés par mots-clés, ou accepter le marqueur ailleurs qu'en tête ; mesurer que les 37 questions des cours restent bonnes.
+- Temps : premier mot 31,5 s (médiane) en mode rapide ; la génération elle-même est courte. Piste T-112 : `MAX_PASSAGES` de 6 à 3 ou 4 dans `rag/prompting.py`, et/ou passages plus courts ; re-mesurer la qualité (doit rester 37/37) et le temps.
+- Pendant la mesure, le PC est passé en veille (17:05 à 17:34) : pour une longue mesure, empêcher la veille (Paramètres Windows > Alimentation) ; q12 a été exclue des durées.

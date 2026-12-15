@@ -19,7 +19,7 @@
 - `scripts/eval_rag.py` donne la meilleure similarité des questions dans et hors des cours ; `scripts/eval_assistant.py` essaie l'assistant avec les vrais modèles sur le corpus fictif. ADR-026.
 
 ### État des tests
-- Suite complète (`$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q`) : **649 réussis, 2 échoués** (tests de la palette qui ne connaissaient pas encore l'écran Assistant ni Échap) ; attentes mises à jour, `tests/ui/test_palette.py` relancé : 7 réussis. ruff OK, format OK, pyright 0 erreur. Captures assistant vérifiées en clair et en sombre (réponse scriptée). **Mesure réelle de l'assistant avec `qwen3.5:4b` non faite** (lancée puis arrêtée faute de temps).
+- Suite complète (`$env:QT_QPA_PLATFORM='offscreen'; uv run pytest -q`) : **649 réussis, 2 échoués** (tests de la palette qui ne connaissaient pas encore l'écran Assistant ni Échap) ; attentes mises à jour, `tests/ui/test_palette.py` relancé : 7 réussis. ruff OK, format OK, pyright 0 erreur. Captures assistant vérifiées en clair et en sombre (réponse scriptée). Mesure réelle de l'assistant faite (Noor arrêté) : page attendue citée 37/37, aucune référence inventée, piège sans effet, 3/6 hors cours arrêtées avant le modèle, 40,5 s par réponse dont 31,5 s avant le premier mot.
 
 ### En cours / interrompu
 - KaTeX (T-061) : demande QtWebEngine (pyside6-addons) et les fichiers KaTeX, donc des téléchargements ; attendre l'accord de Ketan.
@@ -35,7 +35,7 @@
 - Les icônes d'un écran doivent être redessinées au changement de thème (`IconSet.apply`), sinon elles disparaissent en thème clair.
 
 ### Message pour ChatGPT
-- **Codex reprend le projet** : lire d'abord `docs/collaboration/CODEX_BRIEF.md` (passation complète : règles de Ketan, état Git, ce qui est fait, ce qui reste dans l'ordre, méthode, pièges). La mesure réelle de l'assistant n'a pas été faite (arrêtée faute de temps) : c'est la première chose à faire.
+- **Codex reprend le projet** : lire d'abord `docs/collaboration/CODEX_BRIEF.md` (passation complète : règles de Ketan, état Git, ce qui est fait, ce qui reste dans l'ordre, méthode, pièges). La mesure réelle de l'assistant est faite (voir `TEST_REPORT.md`) ; prochaines tâches utiles : T-112 (attente du premier mot) et T-113 (hors cours par mots isolés), puis fusion si Ketan dit oui.
 
 ### À vérifier par Ketan
 - Écran Assistant avec `qwen3.5:4b` : poser une question sur un vrai cours, cliquer sur une source, essayer « Arrêter » et Échap, « Expliquer une zone », et une question sans rapport avec les cours.

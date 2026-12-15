@@ -86,6 +86,8 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-062 | 2 | IA | Modes de prompt (rapide, détaillé, professeur, socratique…) et vue côte à côte document + conversation | P2 | Claude Code | **fait** (lot 2-F) : neuf modes, vue côte à côte page + conversation, « Expliquer une zone » ; captures comparées à la maquette 2 | Captures comparées à la maquette 2 |
 | T-063 | 2 | RAG | Corpus de cours fictifs + jeu de questions → rappel à 5 mesuré | P1 | Claude Code | **fait** (lot 2-D) : rappel à 5 mesuré (`scripts/eval_rag.py`) : mots-clés 36/37, `bge-m3` et `qwen3-embedding:0.6b` 37/37 ; à remesurer sur de vrais cours | Chiffre réel dans `TEST_REPORT.md` |
 | T-111 | 2 | PROV | Cache facultatif des réponses (clé = modèle + prompt + passages), avec l'assistant | P3 | Claude Code | à faire | Tests |
+| T-112 | 2 | IA | Réduire l'attente du premier mot de l'assistant (31,5 s mesurées) : mesurer 3 ou 4 passages au lieu de 6, passages plus courts, et garder la qualité (37/37) | P1 | — | à faire | `scripts/eval_assistant.py` avant/après, Noor noté |
+| T-113 | 2 | IA | Questions hors cours trouvées par un mot isolé (h02, h05, h06) : exiger plus qu'un mot en commun ou une similarité minimale même pour les mots-clés, sans perdre de questions des cours | P2 | — | à faire | `scripts/eval_rag.py` + `eval_assistant.py` |
 | T-110 | 2 | RAG | Recherche dans les notes et citations des annotations PDF ; surlignage du passage trouvé dans la page | P3 | Claude Code | à faire | Tests ; capture |
 
 ## Phase 3 — Moteurs scientifiques et laboratoires
