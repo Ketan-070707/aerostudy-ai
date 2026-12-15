@@ -25,16 +25,23 @@ def upgrade() -> None:
     op.add_column("document_units", sa.Column("chapter", sa.String(300), nullable=True))
     op.add_column("document_units", sa.Column("math_zones", sa.Text, nullable=True))
     op.add_column("document_units", sa.Column("tables", sa.Text, nullable=True))
+    op.add_column(
+        "documents",
+        sa.Column("ocr_attempts", sa.Integer, nullable=False, server_default="0"),
+    )
     op.create_table(
         "import_queue",
         sa.Column("id", sa.Integer, primary_key=True),
         sa.Column("path", sa.Text, nullable=False),
         sa.Column("added_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("started", sa.Integer, nullable=False, server_default="0"),
     )
 
 
 def downgrade() -> None:
     op.drop_table("import_queue")
+    with op.batch_alter_table("documents") as batch:
+        batch.drop_column("ocr_attempts")
     with op.batch_alter_table("document_units") as batch:
         for column in ("tables", "math_zones", "chapter", "ocr_confidence", "source"):
             batch.drop_column(column)

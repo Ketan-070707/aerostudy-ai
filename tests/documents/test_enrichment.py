@@ -10,7 +10,7 @@ import pytest
 
 from aerostudy.core.tasks import TaskManager, TaskState
 from aerostudy.database.service import DatabaseService
-from aerostudy.documents.checks import FileKind
+from aerostudy.documents.checks import FileKind, Limits
 from aerostudy.documents.extract import extract, heading_level, heading_of
 from aerostudy.documents.library import DocumentStatus, Library, Outcome
 from aerostudy.documents.math_zones import ZoneKind, find_math_zones
@@ -275,3 +275,113 @@ def test_reimporting_a_known_file_does_not_copy_it(
 
     monkeypatch.setattr(library, "_copy", no_copy)
     assert library.import_one(CORPUS / "cm_mecanique_solide.pdf").outcome is Outcome.DUPLICATE
+
+
+# ---------------------------------------------------------------------- limits (security review)
+
+
+def test_huge_picture_is_reduced_before_ocr(tmp_path: Path) -> None:
+    from PIL import Image
+
+    from aerostudy.documents.ocr import MAX_RENDER_PIXELS, downscale_for_ocr
+
+    big = tmp_path / "grand.png"
+    Image.new("RGB", (9000, 6000), "white").save(big)
+    copy = downscale_for_ocr(big, tmp_path / "copie.png")
+    with Image.open(copy) as image:
+        assert image.mode == "L" and image.size[0] * image.size[1] <= MAX_RENDER_PIXELS
+    small = tmp_path / "petit.png"
+    Image.new("RGB", (300, 200), "white").save(small)
+    with Image.open(downscale_for_ocr(small, tmp_path / "copie2.png")) as image:
+        assert image.size == (300, 200)
+
+
+def test_ocr_never_reads_the_imported_picture_itself(
+    database: DatabaseService, tmp_path: Path
+) -> None:
+    seen: list[Path] = []
+
+    class Spy(FakeOcr):
+        def read(self, image: Path, cancelled: Callable[[], bool] = lambda: False) -> OcrResult:
+            seen.append(image)
+            return super().read(image, cancelled)
+
+    library = Library(database.db, tmp_path / "documents", ocr=lambda: Spy())
+    library.import_one(CORPUS / "scan_electronique.png")
+    assert seen and all(path.parent.name == ".incoming" for path in seen)
+
+
+@pytest.mark.parametrize("limits", [Limits(max_ocr_pages=0), Limits(ocr_budget_s=-1)])
+def test_ocr_limits_give_a_partly_read_document(
+    database: DatabaseService, tmp_path: Path, limits: Limits
+) -> None:
+    engine = FakeOcr()
+    library = Library(database.db, tmp_path / "documents", limits=limits, ocr=lambda: engine)
+    document_id = library.import_one(CORPUS / "scan_electronique.pdf").document_id
+    assert engine.calls == 0
+    assert library.documents()[0].status == DocumentStatus.OCR_PARTIAL
+    assert library.units(document_id or 0)[0].text == ""
+    assert library.pending_ocr() == []  # never retried automatically
+
+
+def test_deferred_ocr_gives_up_after_two_failed_tries(
+    database: DatabaseService, tmp_path: Path
+) -> None:
+    engine: FakeOcr | None = None
+    library = Library(database.db, tmp_path / "documents", ocr=lambda: engine)
+    document_id = library.import_one(CORPUS / "scan_electronique.png").document_id
+    engine = FakeOcr()
+    engine.fail = True
+    library.run_pending_ocr()
+    assert library.pending_ocr() == [document_id]
+    library.run_pending_ocr()
+    assert library.pending_ocr() == []  # may crash the OCR every time: left alone
+    assert library.documents()[0].status == DocumentStatus.NEEDS_OCR
+
+
+def test_cancelled_deferred_ocr_is_not_a_failed_try(
+    database: DatabaseService, tmp_path: Path
+) -> None:
+    from aerostudy.core.errors import TaskCancelledError
+
+    class Stopped(FakeOcr):
+        def read(self, image: Path, cancelled: Callable[[], bool] = lambda: False) -> OcrResult:
+            raise TaskCancelledError("closing")
+
+    engine: FakeOcr | None = None
+    library = Library(database.db, tmp_path / "documents", ocr=lambda: engine)
+    document_id = library.import_one(CORPUS / "scan_electronique.png").document_id
+    engine = Stopped()
+    for _ in range(3):
+        with pytest.raises(TaskCancelledError):
+            library.run_pending_ocr()
+    assert library.pending_ocr() == [document_id]
+
+
+def test_file_that_stopped_the_app_is_not_retried(
+    database: DatabaseService, tmp_path: Path
+) -> None:
+    folder = tmp_path / "cours"
+    folder.mkdir()
+    good = folder / "bon.md"
+    good.write_text("# Bon\n", encoding="utf-8")
+    poison = folder / "poison.md"
+    poison.write_text("# Poison\n", encoding="utf-8")
+    library = Library(database.db, tmp_path / "documents")
+    library._enqueue([poison, good])  # pyright: ignore[reportPrivateUsage]
+    library._mark_started(poison)  # the app "crashed" while importing it  # pyright: ignore[reportPrivateUsage]
+
+    restarted = Library(database.db, tmp_path / "documents")
+    tasks = TaskManager()
+    resumed = restarted.resume(tasks, "resume")
+    assert resumed is not None
+    handle, report = resumed
+    assert handle.wait(30)
+    tasks.shutdown()
+    outcomes = {r.path.name: (r.outcome, r.message_key) for r in report.results}
+    assert outcomes == {
+        "bon.md": (Outcome.IMPORTED, None),
+        "poison.md": (Outcome.FAILED, "import.interrupted"),
+    }
+    assert [d.original_name for d in restarted.documents()] == ["bon.md"]
+    assert restarted.pending_imports() == []

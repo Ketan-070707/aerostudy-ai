@@ -212,7 +212,12 @@
   - chapitres : signets PDF de premier niveau, sinon première ligne d'une page qui ressemble à un titre (« 2. … », « Chapitre », « Exercice », « Corrigé »…) ; titres Word de niveau 1 ; titre de chaque diapositive ; premier titre `#` d'un Markdown ;
   - zones mathématiques **repérées seulement** (pas de calcul, pas de conversion) : LaTeX déjà écrit (`$…$` sans espace juste à l'intérieur, `$$…$$`, `\(…\)`, `\[…\]`) et formules imprimées (suite de « mots mathématiques » contenant une relation, avec quelque chose de chaque côté) ; positions stockées en JSON ;
   - reprise : les fichiers à importer sont écrits dans la table `import_queue` (migration 0003) et retirés un à un ; à la fermeture de l'application la file est gardée et reprise au démarrage suivant ; une annulation par l'utilisateur la vide ; un fichier supprimé entre-temps est ignoré ;
-  - un fichier dont l'empreinte est déjà connue est signalé comme doublon **sans être recopié** (réimport rapide d'un dossier).
+  - un fichier dont l'empreinte est déjà connue est signalé comme doublon **sans être recopié** (réimport rapide d'un dossier) ;
+  - **garde-fous** (ajoutés après la revue de sécurité automatique du lot) :
+    - Tesseract ne lit jamais le fichier importé lui-même : chaque image passe par une copie PNG en niveaux de gris, réduite sous 40 millions de pixels ;
+    - OCR plafonné à 200 pages et 30 minutes par document ; au-delà, le document est « en partie lu » (`ocr_partial`) et n'est jamais relancé automatiquement ;
+    - un fichier en cours d'import est marqué dans la file ; s'il l'est encore au démarrage suivant (l'application s'est arrêtée anormalement dessus), il n'est **pas** réimporté et le rapport l'indique (`import.interrupted`), pour qu'un fichier ne puisse pas faire planter l'application en boucle ;
+    - l'OCR différé d'un document est tenté au plus 2 fois (tentative comptée avant l'OCR, décomptée seulement si l'utilisateur ou la fermeture l'arrête).
 - **Limites connues** : le repérage des formules est une heuristique (testé sur le corpus, des faux positifs ou négatifs restent possibles sur de vrais cours) ; l'OCR lit mal certains symboles (« · », « / ») ; l'écriture manuscrite n'est pas encore signalée à part.
 - **Statut** : acceptée (15/12/2026).
 

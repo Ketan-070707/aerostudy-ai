@@ -70,6 +70,10 @@ class Limits:
     max_file_bytes: int = 200 * MIB
     max_unzipped_bytes: int = 512 * MIB
     max_zip_entries: int = 10_000
+    # OCR is slow (about 2 s a page): a huge scan is read up to these limits, then marked
+    # « partly read » and never retried automatically.
+    max_ocr_pages: int = 200
+    ocr_budget_s: float = 30 * 60
 
 
 def _reject(key: str, path: Path, **params: str | int | float) -> DocumentRejectedError:

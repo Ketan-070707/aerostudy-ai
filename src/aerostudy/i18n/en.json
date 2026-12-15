@@ -299,5 +299,6 @@
   "import.duplicate": "\"{name}\" is already in your library (\"{title}\").",
   "import.failed": "Importing \"{name}\" failed. Details are in the log.",
   "task.import_resume": "Resuming the interrupted import",
-  "task.ocr_pending": "Reading scans (OCR)"
+  "task.ocr_pending": "Reading scans (OCR)",
+  "import.interrupted": "\"{name}\" was not imported again: the application stopped while importing it. Import it yourself if you wish."
 }

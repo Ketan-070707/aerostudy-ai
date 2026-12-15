@@ -39,6 +39,7 @@ class Document(Base):
     imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(String(16))  # DocumentStatus value
     version: Mapped[int] = mapped_column(Integer, default=1)
+    ocr_attempts: Mapped[int] = mapped_column(Integer, default=0)  # deferred OCR tries
     previous_version_id: Mapped[int | None] = mapped_column(
         ForeignKey("documents.id", ondelete="SET NULL"), nullable=True
     )
@@ -82,3 +83,6 @@ class ImportQueueItem(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     path: Mapped[str] = mapped_column(Text)
     added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # 1 while the file is being imported: still 1 at the next start means the application
+    # stopped abnormally on it, so it is not retried (a file must never crash it in a loop).
+    started: Mapped[int] = mapped_column(Integer, default=0)

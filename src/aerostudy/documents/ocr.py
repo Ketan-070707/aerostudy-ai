@@ -144,6 +144,24 @@ def find_engine() -> OcrEngine | None:
     return OcrEngine(executable, "+".join(languages))
 
 
+def downscale_for_ocr(picture: Path, target: Path) -> Path:
+    """Copy a picture as a grayscale PNG for Tesseract, reduced to MAX_RENDER_PIXELS.
+
+    Tesseract never reads the imported file itself: a huge picture cannot make it use
+    unbounded memory or time. Pillow already refuses decompression bombs when opening.
+    """
+    from PIL import Image
+
+    with Image.open(picture) as image:
+        width, height = image.size
+        gray = image.convert("L")
+    if width * height > MAX_RENDER_PIXELS:
+        ratio = (MAX_RENDER_PIXELS / (width * height)) ** 0.5
+        gray = gray.resize((max(1, int(width * ratio)), max(1, int(height * ratio))))
+    gray.save(target, "PNG")
+    return target
+
+
 def render_pdf_page(pdf_path: Path, page_index: int, target: Path) -> Path:
     """Draw one PDF page as a PNG at 300 dpi (the resolution Tesseract expects)."""
     import pypdfium2 as pdfium
