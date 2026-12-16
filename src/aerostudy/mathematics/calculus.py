@@ -30,6 +30,7 @@ class Result:
     approximate: float | None = None
     rk4: float | None = None
     trajectory: tuple[tuple[float, float], ...] = ()
+    decimals: str = ""
 
 
 def _unsupported() -> ExpressionError:
@@ -40,7 +41,7 @@ def _limit() -> ExpressionError:
     return ExpressionError(message_key="calc.limit")
 
 
-def _number(value: Any) -> float:
+def real_number(value: Any) -> float:
     if value.free_symbols or value.is_real is False:
         raise _unsupported()
     try:
@@ -78,7 +79,7 @@ def _budget(node: Expression) -> tuple[int, int]:
     return degree, count
 
 
-def _value(sp: Any, source: str, names: str = "", functions: bool = False) -> Any:
+def symbolic(sp: Any, source: str, names: str = "", functions: bool = False) -> Any:
     if len(source) > 128:
         raise _limit()
     tree = parse(source)
@@ -87,6 +88,8 @@ def _value(sp: Any, source: str, names: str = "", functions: bool = False) -> An
     def visit(node: Expression, allow: bool) -> Any:
         op = node.op
         if not node.args:
+            if op == names == "i":
+                return sp.I
             if op == "pi":
                 return sp.pi
             if len(op) == 1 and op in names:
@@ -118,7 +121,9 @@ def _value(sp: Any, source: str, names: str = "", functions: bool = False) -> An
             case "*":
                 return left * right
             case "/":
-                if not right.is_Rational:
+                if not right.is_Rational and not (
+                    names == "i" and all(c.is_Rational for c in right.as_real_imag())
+                ):
                     raise _unsupported()
                 if not right:
                     raise ExpressionError(message_key="math.zero")
@@ -208,7 +213,7 @@ def _ode(sp: Any, x: Any, first: bool, inputs: list[Any]) -> Result:
         a, b, c, y, v, end = inputs
     if any(not q.is_Rational or abs(q) > 100 for q in (a, b, c, y, v)):
         raise _unsupported()
-    target = _number(end)
+    target = real_number(end)
     if abs(target) * max(1, abs(float(a)), math.sqrt(abs(float(b)))) > 20:
         raise _limit()
     if first:
@@ -233,7 +238,7 @@ def _ode(sp: Any, x: Any, first: bool, inputs: list[Any]) -> Result:
             freq = sp.sqrt(delta)
             basis = u * sp.cosh(freq * x) + w * sp.sinh(freq * x) / freq
         formula = shift + sp.exp(r * x) * basis
-    reference = _number(formula.subs(x, end))
+    reference = real_number(formula.subs(x, end))
     points = _rk4(float(a), float(b), float(c), float(y), float(v), target, first)
     numerical = points[-1][1]
     if not math.isclose(numerical, reference, rel_tol=1e-7, abs_tol=1e-9):
@@ -250,30 +255,30 @@ def calculate(kind: str, *args: str) -> Result:
     sp: Any = import_module("sympy")
     x, y, t = sp.symbols("x y t", real=True)
     if kind in {"ode1", "ode2"}:
-        return _ode(sp, x, kind == "ode1", [_value(sp, a) for a in args])
+        return _ode(sp, x, kind == "ode1", [symbolic(sp, a) for a in args])
     if kind == "curve":
-        p, q = (_value(sp, a, "xy") for a in args[:2])
-        u, v = (_value(sp, a, "t", True) for a in args[2:4])
+        p, q = (symbolic(sp, a, "xy") for a in args[:2])
+        u, v = (symbolic(sp, a, "t", True) for a in args[2:4])
         if max(sp.Poly(f, x, y).total_degree() for f in (p, q)) > 3:
             raise _limit()
         if max(len(sp.Add.make_args(sp.expand(f))) for f in (u, v)) > 4:
             raise _limit()
         path = {x: u, y: v}
         integrand = p.subs(path) * u.diff(t) + q.subs(path) * v.diff(t)
-        low, high = _value(sp, args[4]), _value(sp, args[5])
+        low, high = symbolic(sp, args[4]), symbolic(sp, args[5])
         value = _definite(sp, integrand, t, low, high)
         display = sp.Integral(integrand, (t, low, high))
     elif kind == "double":
-        integrand = _value(sp, args[0], "xy")
-        low, high = (_value(sp, a, "y") for a in args[1:3])
+        integrand = symbolic(sp, args[0], "xy")
+        low, high = (symbolic(sp, a, "y") for a in args[1:3])
         if max(sp.Poly(f, y).degree() for f in (low, high)) > 2:
             raise _limit()
         inner = _definite(sp, integrand, x, low, high)
-        start, end = _value(sp, args[3]), _value(sp, args[4])
+        start, end = symbolic(sp, args[3]), symbolic(sp, args[4])
         value = _definite(sp, inner, y, start, end)
         display = sp.Integral(integrand, (x, low, high), (y, start, end))
     else:
-        f = _value(sp, args[0], "x", True)
+        f = symbolic(sp, args[0], "x", True)
         if kind == "derivative":
             value = f.diff(x)
             return Result(
@@ -284,7 +289,7 @@ def calculate(kind: str, *args: str) -> Result:
             return Result(
                 str(value) + " + C", sp.latex(sp.Integral(f, x)) + " = " + sp.latex(value) + " + C"
             )
-        low, high = _value(sp, args[1]), _value(sp, args[2])
+        low, high = symbolic(sp, args[1]), symbolic(sp, args[2])
         value = _definite(sp, f, x, low, high)
         display = sp.Integral(f, (x, low, high))
-    return Result(str(value), sp.latex(display) + " = " + sp.latex(value), _number(value))
+    return Result(str(value), sp.latex(display) + " = " + sp.latex(value), real_number(value))

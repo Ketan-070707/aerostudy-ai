@@ -55,6 +55,26 @@ Le moteur accepte des polynômes et des combinaisons limitées de sin, cos et ex
 
 Les équations y′ + a y = c et y″ + a y′ + b y = c ont des coefficients et seconds membres constants. Les conditions initiales sont données en 0. Le tracé représente la solution numérique de Runge-Kutta à 1 024 pas. Le moteur compare sa valeur finale à la formule exacte. Les limites de taille et de précision sont détaillées dans [ADR-033](docs/collaboration/DECISIONS.md).
 
+### Complexes, séries et trigonométrie
+
+Dans **Maths → Complexes et séries**, choisis une opération dans la liste. Entre `(1+i)^2` pour voir les trois formes de 2i. Les racines n-ièmes sont proposées pour n de 1 à 12. Le bouton **Charger un exemple** remplit les champs de chaque outil.
+
+- Taylor calcule un polynôme de degré 0 à 8 au centre choisi et évalue ce polynôme au point demandé.
+- Les sommes connues couvrent les inverses de puissances entières de 2 à 8 et les séries géométriques de raison rationnelle de module inférieur à 1. Avec p = 2, la somme de 1/nᵖ vaut π²/6.
+- La simplification accepte des expressions en sinus et cosinus à arguments affines. La résolution traite sin(x), cos(x) ou tan(x) égaux à un rationnel sur [0, 2π[. Par exemple, `sin(x)=1/2` donne π/6 et 5π/6.
+
+### Vecteurs et repères
+
+Sépare les composantes par des points-virgules. Pour le produit vectoriel, `1;0;0` et `0;1;0` donnent (0, 0, 1). Le gradient, la divergence et le rotationnel donnent une expression symbolique ainsi qu’une évaluation au point choisi. Essaie le rotationnel du champ `-y;x;0`.
+
+Les rotations sont actives dans une base orthonormée directe. Inverse le signe de l’angle pour tourner le repère. En 3D, indique un axe non nul passant par l’origine. Les conversions fonctionnent dans les deux sens. Les coordonnées cylindriques sont (ρ, φ, z) et les sphériques (r, φ, θ), en radians. L’azimut φ est mesuré depuis +x vers +y et l’angle polaire θ depuis +z. Sur l’axe z, l’azimut est indéfini.
+
+### Calcul numérique
+
+Dans **Numérique**, cherche un minimum ou maximum sur un intervalle fermé pour un polynôme de degré au plus 3. Le moteur compare la recherche SciPy aux valeurs exactes aux bornes et aux points stationnaires. Il renvoie un point optimal en cas d’égalité.
+
+Pour Lagrange et les splines cubiques naturelles, saisis 2 à 10 abscisses strictement croissantes et autant d’ordonnées. Sépare les valeurs par des points-virgules. Aucune extrapolation. Les données numériques sont rationnelles, de valeur absolue et dénominateur au plus 100 000. Le graphique montre 201 échantillons. Le contrôle exact de l’interpolation porte sur le point demandé.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

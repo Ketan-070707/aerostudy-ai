@@ -1,4 +1,4 @@
-"""Calculus forms for the mathematics lab. Results never survive an input edit."""
+"""Analysis and advanced forms for the mathematics lab. Results never survive an input edit."""
 
 from typing import cast
 
@@ -15,13 +15,15 @@ from PySide6.QtWidgets import (
 
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
 from aerostudy.mathematics.calculus import Result, calculate
+from aerostudy.mathematics.tools import compute
 from aerostudy.ui.components import Card, plain_label, primary_button, secondary_button, text_field
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.math_view import MathViewLike, make_math_view, math_available
 from aerostudy.ui.science import SciencePlot
 
 # Each example is opt-in and doubles as an input hint.
-FORMS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+type Forms = dict[str, tuple[tuple[str, ...], tuple[str, ...]]]
+FORMS: Forms = {
     "derivative": (("fx",), ("x² sin(x)",)),
     "primitive": (("fx",), ("x*exp(x)",)),
     "integral": (("fx", "fromX", "toX"), ("sin(x)", "0", "pi")),
@@ -32,10 +34,44 @@ FORMS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 }
 
 
+ADVANCED: dict[str, Forms] = {
+    "functions": {
+        "complex": (("complex",), ("(1+i)²",)),
+        "roots": (("complex", "order"), ("1", "4")),
+        "taylor": (("fx", "center", "degree", "at"), ("exp(x)", "0", "4", "1")),
+        "sum": (("power",), ("2",)),
+        "geometric": (("first", "ratio"), ("1", "1/2")),
+        "simplify": (("fx",), ("sin(x)^2+cos(x)^2",)),
+        "trig": (("equation",), ("sin(x)=1/2",)),
+    },
+    "vectors": {
+        "gradient": (("scalar", "point"), ("x²+y²+z²", "1;2;3")),
+        "divergence": (("field", "point"), ("x;y;z", "1;2;3")),
+        "curl": (("field", "point"), ("-y;x;0", "1;2;3")),
+        "dot": (("u", "v"), ("1;2;3", "4;5;6")),
+        "cross": (("u", "v"), ("1;0;0", "0;1;0")),
+        "rotate2": (("xy", "angle"), ("1;0", "pi/2")),
+        "rotate3": (("xyz", "axis", "angle"), ("1;0;0", "0;0;1", "pi/2")),
+        "cylindrical": (("xyz",), ("0;2;3",)),
+        "spherical": (("xyz",), ("1;1;1",)),
+        "fromCyl": (("cyl",), ("2;pi/2;3",)),
+        "fromSphere": (("sph",), ("2;0;pi/2",)),
+    },
+    "numeric": {
+        "minimum": (("fx", "fromX", "toX"), ("(x-2)^2+3", "-1", "4")),
+        "maximum": (("fx", "fromX", "toX"), ("x^3-3x", "-2", "1")),
+        "lagrange": (("nodes", "ordinates", "at"), ("0;1;2", "0;1;4", "3/2")),
+        "spline": (("nodes", "ordinates", "at"), ("0;1;2;3", "0;1;0;1", "1/2")),
+    },
+}
+
+
 class CalculusPage(QScrollArea):
-    def __init__(self, ctx: UiContext) -> None:
+    def __init__(self, ctx: UiContext, group: str = "calculus") -> None:
         super().__init__()
         self.ctx = ctx
+        self.forms = FORMS if group == "calculus" else ADVANCED[group]
+        self.advanced = group != "calculus"
         t = ctx.t
         self.task: TaskHandle[Result] | None = None
         self.answer: Result | None = None
@@ -50,7 +86,7 @@ class CalculusPage(QScrollArea):
         top = QHBoxLayout()
         self.mode = QComboBox()
         self.mode.setAccessibleName(t("calc.operation"))
-        for key in FORMS:
+        for key in self.forms:
             self.mode.addItem(t("calc." + key), key)
         top.addWidget(self.mode, 1)
         self.example = secondary_button(t("calc.example"), self.load_example)
@@ -113,11 +149,13 @@ class CalculusPage(QScrollArea):
         return str(self.mode.currentData())
 
     def configure(self) -> None:
-        names, hints = FORMS[self.kind]
+        names, hints = self.forms[self.kind]
         self.hint.setText(self.ctx.t("calc.hint." + self.kind))
         scope = {"ode1": "ode", "ode2": "ode", "double": "double", "curve": "curve"}.get(
             self.kind, "single"
         )
+        if self.advanced:
+            scope = self.kind
         self.scope.setText(self.ctx.t("calc.scope." + scope))
         for i, field in enumerate(self.fields):
             field.clear()
@@ -130,12 +168,12 @@ class CalculusPage(QScrollArea):
         self.invalidate()
 
     def load_example(self) -> None:
-        for i, value in enumerate(FORMS[self.kind][1]):
+        for i, value in enumerate(self.forms[self.kind][1]):
             self.fields[i].setText(value)
         self.fields[0].setFocus()
 
     def values(self) -> tuple[str, ...]:
-        return tuple(self.fields[i].text().strip() for i in range(len(FORMS[self.kind][0])))
+        return tuple(self.fields[i].text().strip() for i in range(len(self.forms[self.kind][0])))
 
     def invalidate(self) -> None:
         if self.task:
@@ -156,9 +194,11 @@ class CalculusPage(QScrollArea):
             return
         kind, values = self.kind, self.values()
 
+        engine = compute if self.advanced else calculate
+
         def work(task: TaskContext) -> Result:
             task.check_cancelled()
-            return calculate(kind, *values)
+            return engine(kind, *values)
 
         self.invalidate()
         self.run.setEnabled(False)
@@ -175,7 +215,7 @@ class CalculusPage(QScrollArea):
             self.status.setText(self.ctx.t(event.message_key or "error.generic"))
             return
         self.answer = handle.result()
-        self.status.setText(self.ctx.t("calc.exact"))
+        self.status.setText(self.ctx.t("tools.exact" if self.advanced else "calc.exact"))
         self.show_result()
 
     def show_result(self) -> None:
@@ -192,7 +232,9 @@ class CalculusPage(QScrollArea):
                 self.renderer.show_answer("$$" + result.latex + "$$", self.ctx.theme.tokens)
         else:
             self.text.setText(result.exact)
-        if result.approximate is not None:
+        if result.decimals:
+            self.numbers.setText(self.ctx.t("tools.decimals", value=result.decimals))
+        elif result.approximate is not None:
             value = f"{result.approximate:.10g}"
             if result.rk4 is not None:
                 self.numbers.setText(

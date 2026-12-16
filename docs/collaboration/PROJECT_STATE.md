@@ -1,5 +1,8 @@
 # État du projet
 
+**16/12/2026 — T-067** · Maths (Ctrl+4) : 22 opérations dans les onglets Complexes et séries, Vecteurs et repères, Numérique. Fichiers mathematics/{calculus,tools,numerical}.py, ui/screens/{calculus,maths}.py, i18n, tests/{mathematics,ui}/test_tools.py, scripts/screenshots.py, README FR/EN, licences, ADR-034 et dépendances SciPy. Limites et extensions consignées dans T-118. Suite T-068.
+
+
 **16/12/2026 — T-066** · Maths → Analyse (Ctrl+4) : dérivées, primitives, intégrales définies, doubles et curvilignes, EDO linéaires à coefficients et forçage constants, RK4 et graphique. Voir ADR-033 pour les bornes. Fichiers mathematics/calculus.py, ui/screens/calculus.py et maths.py, tests/mathematics/test_calculus.py, tests/ui/test_calculus.py, i18n, scripts/screenshots.py, README FR/EN. Suite T-067.
 
 
@@ -20,7 +23,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** — 16/12/2026, Codex sur codex/calculus, sans fusion dans main.
+- **Dernière mise à jour** — 16/12/2026, Codex sur codex/math-tools, sans fusion dans main.
 - **Phase en cours** — 3, lot A. La bibliothèque, Moodle, la recherche et l’assistant avec KaTeX sont sur main. Restent les essais sur les cours et le Moodle de Ketan.
 - **Version** : 0.1.0.dev0
 - **Branche principale** : `main`

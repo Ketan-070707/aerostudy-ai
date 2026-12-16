@@ -24,7 +24,7 @@ from aerostudy.mathematics.expressions import ExpressionError
 from aerostudy.ui.components import Card, primary_button, secondary_button
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.science import ExpressionInput
-from aerostudy.ui.screens.calculus import CalculusPage
+from aerostudy.ui.screens.calculus import ADVANCED, CalculusPage
 from aerostudy.ui.theme import Tokens
 
 _log = logging.getLogger(__name__)
@@ -58,6 +58,9 @@ class MathsScreen(QWidget):
         self.tabs.addTab(scroll, t("calc.algebra"))
         self.calculus = CalculusPage(ctx)
         self.tabs.addTab(self.calculus, t("calc.tab"))
+        self.tools = {group: CalculusPage(ctx, group) for group in ADVANCED}
+        for group, page in self.tools.items():
+            self.tabs.addTab(page, t("tools." + group))
         body = QWidget()
         scroll.setWidget(body)
         column = QVBoxLayout(body)

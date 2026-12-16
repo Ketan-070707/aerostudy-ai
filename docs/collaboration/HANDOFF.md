@@ -7,13 +7,16 @@
 
 ## Dernière session
 
-16/12/2026 — Codex, branche locale `codex/calculus`, sans fusion ni publication. Elle contient aussi T-065, T-064 et le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
+16/12/2026 — Codex, branche locale `codex/math-tools`, sans fusion ni publication. Elle contient aussi T-066, T-065, T-064 et le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
 
 ### Prochaine étape
 
-Lot A de phase 3, T-067 (complexes, séries, trigonométrie et autres outils). Réutiliser le moteur de saisie et consulter ADR-031 à ADR-033. Vérifier les dépendances avant téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Lot A de phase 3, T-068 (palette de symboles et tracé général de fonctions). L’écran Maths existe déjà, avec les tracés RK4 et numériques. Voir ADR-031 à ADR-034. Vérifier les dépendances avant téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 
 ### Message pour Claude Code
+
+**16/12/2026 — T-067** · Maths (Ctrl+4) : 22 opérations dans les onglets Complexes et séries, Vecteurs et repères, Numérique. Fichiers mathematics/{calculus,tools,numerical}.py, ui/screens/{calculus,maths}.py, i18n, tests/{mathematics,ui}/test_tools.py, scripts/screenshots.py, README FR/EN, licences, ADR-034 et dépendances SciPy. Limites et extensions consignées dans T-118. Suite T-068.
+
 
 **16/12/2026 — T-066** · Maths → Analyse (Ctrl+4) : dérivées, primitives, intégrales définies, doubles et curvilignes, EDO linéaires à coefficients et forçage constants, RK4 et graphique. Voir ADR-033 pour les bornes. Fichiers mathematics/calculus.py, ui/screens/calculus.py et maths.py, tests/mathematics/test_calculus.py, tests/ui/test_calculus.py, i18n, scripts/screenshots.py, README FR/EN. Suite T-067.
 

@@ -1,5 +1,17 @@
 # Rapport de tests
 
+**16/12/2026 — T-067** · `$env:QT_QPA_PLATFORM="offscreen"; uv run --offline pytest -q --tb=short` → 876 réussis en 337,64 s, 0 échec, 0 ignoré. Les serveurs HTTP de test locaux ont signalé des connexions interrompues sans échec pytest. `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (228 fichiers) et `.venv/Scripts/pyright.exe` propres.
+
+
+### 16/12/2026 — T-067, contrôles indépendants
+
+- Première exécution de `.venv/Scripts/python.exe -m pytest -q tests/mathematics/test_tools.py --tb=line` avant création du module : échec de collecte attendu. Après implémentation, 28 tests du moteur réussis avant ajout des derniers tests de propriétés.
+- `.venv/Scripts/python.exe -` avec Random(67). Trente produits vectoriels comparés à numpy.cross et trente rotations de π/3 autour d’axes non normalisés comparées à scipy.spatial.transform.Rotation. Plus grand écart absolu sur les composantes de rotation affichées à neuf chiffres significatifs : 4,64 × 10⁻⁸ au plus.
+- Cinquante extrema sur 25 polynômes à coefficients tirés dans [−5, 5] avec Random(67), intervalle [−3, 4], comparaison à numpy.poly1d aux racines réelles de la dérivée et aux bornes. Écart absolu maximal sur la valeur affichée inférieur à 4,48 × 10⁻⁹.
+- Vérification native Python de (1+i)² = 2i. Pour la somme des inverses des carrés, sommation par math.fsum de 100 000 termes puis encadrement du reste par les intégrales : 1,6449340667982273 < 1,6449340668482264 < 1,6449340668982264.
+- `uv run --offline python scripts/screenshots.py --native` terminé. Captures vérifiées en clair et sombre à 1280×800 et 1920×1080, notamment les formes complexes, le rotationnel, la rotation 3D, le minimum et la spline.
+
+
 **16/12/2026 — T-066** · Tests moteur avant implémentation : erreur de collecte attendue. `$env:QT_QPA_PLATFORM="offscreen"; uv run --offline pytest -q --tb=short` → 844 réussis en 315,18 s, 0 échec, 0 ignoré. `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (224 fichiers) et `.venv/Scripts/pyright.exe` propres. `uv run --offline python scripts/screenshots.py --native` → Analyse vérifié en clair et sombre, 1280×800 et 1920×1080. Contrôles indépendants via `.venv/Scripts/python.exe -` : 5 intégrales comparées à mpmath.quad, écart absolu maximal 1,47e-15. 40 EDO du second ordre (Random(66)) comparées à mpmath.expm sur système augmenté, erreur maximale RK4 divisée par max(1, |référence|) de 9,51e-11.
 
 

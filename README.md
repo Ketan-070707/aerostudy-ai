@@ -56,6 +56,26 @@ The engine accepts polynomials and limited combinations of sin, cos and exp of a
 
 The equations y′ + a y = c and y″ + a y′ + b y = c use constant coefficients and forcing. Initial conditions are specified at zero. The chart shows a 1,024-step Runge–Kutta solution. The engine compares the numerical endpoint with the exact formula. See [ADR-033](docs/collaboration/DECISIONS.md) for size and precision limits.
 
+### Complex numbers, series and trigonometry
+
+Open **Math → Complex numbers & series** and choose an operation. Enter `(1+i)^2` to see three forms of 2i. Nth roots support orders 1 through 12. **Load example** fills the fields for each tool.
+
+- Taylor builds a polynomial of degree 0 through 8 around a chosen center and evaluates the polynomial at the requested point.
+- Known sums include reciprocal integer powers from 2 through 8 and geometric series with a rational ratio of absolute value below 1. For p = 2 the sum of 1/nᵖ is π²/6.
+- Simplification accepts sine and cosine of affine expressions. Solve sin(x), cos(x) or tan(x) equal to a rational constant on [0, 2π). For example, `sin(x)=1/2` yields π/6 and 5π/6.
+
+### Vectors and coordinates
+
+Separate components with semicolons. The cross product of `1;0;0` and `0;1;0` is (0, 0, 1). Gradient, divergence and curl return symbolic results and a numerical evaluation at the requested point. Try the curl of `-y;x;0`.
+
+Rotations are active in a right-handed orthonormal basis. Negate the angle to rotate the frame. In 3D, supply a nonzero axis through the origin. Coordinate conversions work in both directions. Cylindrical coordinates are (ρ, φ, z) and spherical coordinates are (r, φ, θ), with angles in radians. Azimuth φ is measured from +x towards +y and polar angle θ from +z. Azimuth is undefined on the z axis.
+
+### Numerical methods
+
+Find a minimum or maximum of a polynomial of degree up to 3 on a closed interval. The engine compares SciPy searches to exact endpoint and stationary values, returning one optimum in a tie.
+
+Lagrange and natural cubic spline interpolation take 2 to 10 strictly increasing x values and matching y values separated by semicolons. No extrapolation. Numerical data are rational with absolute value and denominator up to 100,000. Charts show 201 samples. The exact interpolation check applies to the requested point.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

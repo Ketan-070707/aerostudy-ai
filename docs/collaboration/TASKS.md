@@ -101,7 +101,8 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-064 | 3 | MATH | Analyse des expressions (multiplication implicite) et aperçu LaTeX | P1 | ChatGPT | terminé | Tests, références §8.6 |
 | T-065 | 3 | MATH | Équations, systèmes, pivot de Gauss avec étapes (rationnels exacts), matrices | P1 | ChatGPT | terminé | Références §8.6 |
 | T-066 | 3 | MATH | Dérivées, primitives, intégrales (simples, doubles, curvilignes), EDO ordre 1 et 2 | P1 | ChatGPT | terminé | Références §8.6 |
-| T-067 | 3 | MATH | Complexes, séries, trigonométrie, analyse vectorielle, changements de repère, optimisation, interpolation | P2 | Claude Code | à faire | Tests + hypothesis |
+| T-067 | 3 | MATH | Complexes, séries, trigonométrie, analyse vectorielle, changements de repère, optimisation, interpolation | P2 | ChatGPT | terminé | Tests + hypothesis |
+| T-118 | 3 | MATH | Suite de T-067 : étendre la résolution trigonométrique aux arguments affines et l’optimisation aux fonctions non polynomiales en distinguant optimum local et global | P3 | — | à faire | Domaines affichés, cas à extrema multiples et contrôle indépendant |
 | T-068 | 3 | MATH | Écran Maths : saisie, palette de symboles, graphiques 2D | P1 | Claude Code | à faire | Tests pytest-qt ; captures |
 | T-069 | 3 | AERO | ISA 0-20 km, Sutherland, pression dynamique, portance, traînée, Mach, Reynolds | P1 | Claude Code | à faire | Références §8.7 |
 | T-070 | 3 | AERO | Polaire, vol en palier, montée, virage, équilibre longitudinal | P1 | Claude Code | à faire | Références §8.7 |
