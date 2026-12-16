@@ -105,7 +105,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-118 | 3 | MATH | Suite de T-067 : étendre la résolution trigonométrique aux arguments affines et l’optimisation aux fonctions non polynomiales en distinguant optimum local et global | P3 | — | à faire | Domaines affichés, cas à extrema multiples et contrôle indépendant |
 | T-068 | 3 | MATH | Écran Maths : saisie, palette de symboles, graphiques 2D | P1 | ChatGPT | terminé | Tests pytest-qt ; captures |
 | T-069 | 3 | AERO | ISA 0-20 km, Sutherland, pression dynamique, portance, traînée, Mach, Reynolds | P1 | ChatGPT | terminé | Références §8.7 |
-| T-070 | 3 | AERO | Polaire, vol en palier, montée, virage, équilibre longitudinal | P1 | Claude Code | à faire | Références §8.7 |
+| T-070 | 3 | AERO | Polaire, vol en palier, montée, virage, équilibre longitudinal | P1 | ChatGPT | terminé | Références §8.7 |
 | T-071 | 3 | AERO | Laboratoire aéro : graphiques interactifs, export PNG / CSV, avions fictifs et réels sourcés, bandeau « non certifié » | P1 | Claude Code | à faire | Captures comparées à la maquette 3 |
 | T-072 | 3 | MECA | Torseurs (somme, transport, comoment, automoment) et PFS | P1 | Claude Code | à faire | Tests |
 | T-073 | 3 | MECA | Poutres isostatiques 2D : réactions, N, T, M, maxima ; hyperstatisme et mécanismes refusés | P1 | Claude Code | à faire | Références §8.8 |

@@ -50,27 +50,27 @@ class FlightPoint:
     mach: float
 
     def reynolds(self, chord_m: float) -> float:
-        chord = _finite(chord_m)
+        chord = finite_scalar(chord_m)
         if chord <= 0:
             raise AeronauticsError("Non-positive chord", message_key="aero.badChord")
         inverse_nu = self.air.density_kg_m3 / self.air.dynamic_viscosity_pa_s
-        return _result(inverse_nu * self.speed_m_s * chord, nonzero=self.speed_m_s > 0)
+        return checked_result(inverse_nu * self.speed_m_s * chord, nonzero=self.speed_m_s > 0)
 
     def forces(self, *, area_m2: float, cl: float, cd: float) -> Forces:
         """Return signed lift and non-negative drag. L/D is undefined when drag is zero."""
-        area, cl, cd = map(_finite, (area_m2, cl, cd))
+        area, cl, cd = map(finite_scalar, (area_m2, cl, cd))
         if area <= 0:
             raise AeronauticsError("Non-positive wing area", message_key="aero.badArea")
         if cd < 0:
             raise AeronauticsError("Negative drag coefficient", message_key="aero.badDrag")
-        scale = _result(self.dynamic_pressure_pa * area, nonzero=self.speed_m_s > 0)
-        lift = _result(scale * cl, nonzero=scale > 0 and cl != 0)
-        drag = _result(scale * cd, nonzero=scale > 0 and cd > 0)
-        ratio = _result(cl / cd, nonzero=cl != 0) if drag else None
+        scale = checked_result(self.dynamic_pressure_pa * area, nonzero=self.speed_m_s > 0)
+        lift = checked_result(scale * cl, nonzero=scale > 0 and cl != 0)
+        drag = checked_result(scale * cd, nonzero=scale > 0 and cd > 0)
+        ratio = checked_result(cl / cd, nonzero=cl != 0) if drag else None
         return Forces(lift, drag, ratio)
 
 
-def _finite(value: object) -> float:
+def finite_scalar(value: object) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise AeronauticsError("Expected a real SI scalar")
     try:
@@ -82,7 +82,7 @@ def _finite(value: object) -> float:
     return number
 
 
-def _result(value: float, *, nonzero: bool = False) -> float:
+def checked_result(value: float, *, nonzero: bool = False) -> float:
     """Reject results that lost precision at the limits of the floating-point range."""
     if nonzero and value == 0:
         raise AeronauticsError("Result underflow")
@@ -93,16 +93,16 @@ def _result(value: float, *, nonzero: bool = False) -> float:
 
 def sutherland(temperature_k: float) -> float:
     """Dynamic viscosity of air in Pa·s (U.S. Standard Atmosphere 1976, §1.3.11)."""
-    temperature_k = _finite(temperature_k)
+    temperature_k = finite_scalar(temperature_k)
     if temperature_k <= 0:
         raise AeronauticsError("Non-positive absolute temperature", message_key="aero.badTemp")
     viscosity = 1.458e-6 * math.sqrt(temperature_k) / (1 + 110.4 / temperature_k)
-    return _result(viscosity, nonzero=True)
+    return checked_result(viscosity, nonzero=True)
 
 
 def isa(altitude_m: float) -> Atmosphere:
     """Integrate hydrostatic equilibrium in the two ISA layers, 0 to 20 km inclusive."""
-    h = _finite(altitude_m)
+    h = finite_scalar(altitude_m)
     if not 0 <= h <= MAX_ALTITUDE_M:
         raise AeronauticsError("Altitude outside ISA domain", message_key="aero.badAltitude")
     # Above the tropopause start from the unrounded boundary pressure.
@@ -120,9 +120,9 @@ def isa(altitude_m: float) -> Atmosphere:
 def flight_point(*, altitude_m: float, speed_m_s: float) -> FlightPoint:
     """Calculate the free stream before applying any aircraft-specific inputs."""
     air = isa(altitude_m)
-    speed = _finite(speed_m_s)
+    speed = finite_scalar(speed_m_s)
     if speed < 0:
         raise AeronauticsError("Negative airspeed", message_key="aero.badSpeed")
-    q = _result(0.5 * air.density_kg_m3 * speed * speed, nonzero=speed > 0)
-    mach = _result(speed / air.speed_of_sound_m_s, nonzero=speed > 0)
+    q = checked_result(0.5 * air.density_kg_m3 * speed * speed, nonzero=speed > 0)
+    mach = checked_result(speed / air.speed_of_sound_m_s, nonzero=speed > 0)
     return FlightPoint(air, speed, q, mach)

@@ -14,7 +14,7 @@ Principes : local et privé par défaut (IA locale via Ollama, aucune télémét
 
 - Bibliothèque de cours avec extraction de texte, OCR, recherche et assistant local avec citations.
 - Laboratoire **Maths** (Ctrl+4 par défaut) avec aperçu LaTeX, fractions exactes, équations, systèmes et matrices.
-- Laboratoire **Aéronautique** (Ctrl+5 par défaut) avec atmosphère ISA et calcul des forces au point de vol.
+- Laboratoire **Aéronautique** (Ctrl+5 par défaut) avec atmosphère ISA, forces, polaire, palier, montée, descente, virage et équilibre longitudinal.
 
 - Une fenêtre principale avec thèmes clair et sombre, barre latérale repliable (Ctrl+B) et badge IA qui indique si un serveur Ollama local répond vraiment.
 - Une vue d'ensemble avec l'état réel des services (IA, base, dossier de données) et des actions qui n'apparaissent que si elles servent.
@@ -95,7 +95,21 @@ Ouvre **Aéronautique** avec **Ctrl+5**. Les résultats se mettent à jour à ch
 
 Clique sur **Charger l’exemple** pour reproduire le point de vol du [§8.7](docs/SPEC.md) à 65 m/s au niveau de la mer. Avec 16,2 m², CL = 0,28 et CD = 0,035, tu obtiens 11,74 kN de portance, 1,47 kN de traînée et une finesse de 8,0. Essaie ensuite `5 km` en gardant les coefficients fixes. La portance passe à 7,05 kN.
 
-**Outil pédagogique, non certifié pour la préparation de vols réels.** Le modèle suppose de l’air sec standard et des coefficients adaptés aux conditions saisies. Il ne prédit pas ces coefficients et n’impose pas le vol en palier. CL peut être négatif. La finesse est indéfinie si la vitesse ou CD vaut zéro.
+**Outil pédagogique, non certifié pour la préparation de vols réels.** L’onglet **Point de vol** utilise l’air sec standard et les coefficients que tu saisis sans imposer le vol en palier. CL peut être négatif. La finesse est indéfinie si la vitesse ou CD vaut zéro.
+
+#### Comparer les performances
+
+Dans chaque onglet, **Charger l’exemple** remplit les champs visibles. Les paramètres communs sont repris quand tu changes d’onglet. Les vitesses sont des vitesses vraies. L’exemple de palier utilise 1 200 kg, 16,2 m² et un CL maximal de 1,5 au niveau de la mer.
+
+| Onglet | Essai |
+|---|---|
+| Polaire | Saisis CD₀ = 0,025 et k = 0,045 ou sélectionne **Avec e et A** pour calculer k à partir de l’efficacité et de l’allongement. |
+| Palier | À 65 m/s, le CL requis est de 0,28071 et la puissance nécessaire de 77,79 kW. La finesse maximale atteint 14,91 à 39,89 m/s. Le seuil de décrochage est à 28,12 m/s. |
+| Montée et descente | À 65 m/s, essaie 100 kW utiles pour obtenir +1,89 m/s, puis 0 kW pour obtenir −6,61 m/s. La pente est mesurée par rapport à l’horizontale. |
+| Virage | Pour un virage coordonné en palier à 60°, le facteur de charge vaut 2 et le seuil de décrochage passe à 39,77 m/s. |
+| Équilibre longitudinal | Avec un centrage à 25 % de corde et un foyer à 35 %, la marge statique vaut +10 %. Compare le moment au centre de gravité au moment à ajouter pour obtenir l’équilibre. |
+
+La polaire est supposée valable à configuration fixe. Les calculs de palier, de pente, de virage et d’équilibre refusent les vitesses inférieures au seuil de décrochage correspondant. L’approximation par excès de puissance utilise la traînée du palier et se limite ici à ±10°. Les positions sont mesurées depuis le bord d’attaque sur 0 à 100 % de la corde moyenne. Les moments cabreurs sont positifs. Le modèle ne vérifie ni les limites de structure ni la capacité réelle de propulsion. Voir [ADR-036](docs/collaboration/DECISIONS.md).
 
 ## Captures
 

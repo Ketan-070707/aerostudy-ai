@@ -301,15 +301,21 @@ def main() -> int:
                         window.sidebar.set_collapsed(False, animate=False)
                         aero.clear_inputs()
                         saved.append(grab(f"aeronautics-empty-{theme}-{width}x{height}"))
-                        aero.example.click()
-                        deadline = time.monotonic() + 10
-                        while aero.task:
-                            if time.monotonic() > deadline:
-                                raise TimeoutError("Flight point capture timed out")
+                        for index in (*range(1, aero.tabs.count()), 0):
+                            aero.tabs.setCurrentIndex(index)
+                            aero.example.click()
+                            deadline = time.monotonic() + 10
+                            while aero.task:
+                                if time.monotonic() > deadline:
+                                    raise TimeoutError(f"Flight capture timed out: {aero.mode}")
+                                app.processEvents()
+                                time.sleep(0.01)
+                            if any(label.text() == "—" for label in aero.values.values()):
+                                raise RuntimeError(aero.status.text())
                             app.processEvents()
-                            time.sleep(0.01)
-                        if aero.values["lift"].text() == "—":
-                            raise RuntimeError(aero.status.text())
+                            if index:
+                                name = f"aeronautics-{aero.mode}-{theme}-{width}x{height}"
+                                saved.append(grab(name))
                     if spec.screen_id == "maths":
                         maths = window.screens["maths"]
                         assert isinstance(maths, MathsScreen)

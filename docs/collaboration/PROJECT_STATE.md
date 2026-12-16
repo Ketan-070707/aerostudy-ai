@@ -1,5 +1,7 @@
 # État du projet
 
+**16/12/2026 — T-070** · Aéronautique (Ctrl+5). Cinq onglets ajoutés au point de vol existant. Polaire à k saisi ou calculé, palier avec limite de décrochage, montée et descente par excès de puissance, virage coordonné et équilibre longitudinal. Les champs communs sont repris entre les onglets, les résultats sont recalculés en tâche de fond. Exemple modifiable par onglet. Voir ADR-036 et TEST_REPORT.md.
+
 **16/12/2026 — T-069** · Aéronautique (Ctrl+5, barre latérale et Ctrl+K). Atmosphère ISA en air sec de 0 à 20 km géopotentiels, viscosité de Sutherland, pression dynamique, Mach, Reynolds sur la corde, portance, traînée et finesse. Calcul en SI dans une tâche de fond. Exemple du §8.7 chargé sur demande. Voir ADR-035 pour les hypothèses et TEST_REPORT.md pour les vérifications.
 
 **16/12/2026 — T-068** · Maths → Algèbre (Ctrl+4). Palette de 14 touches, aperçu LaTeX conservé, tracé interactif d’une fonction réelle de x en tâche de fond et exports PNG/CSV. 1 001 points uniformes, coupures détectées sur les échantillons invalides, les changements de signe des dénominateurs et certains pôles. Les oscillations rapides et les ruptures entre points peuvent échapper au tracé.
@@ -89,7 +91,7 @@ Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (grou
 | IA | Assistant avec citations | 2 | en cours | Lot 2-F : écran Assistant, citations vérifiées, hors cours, protection contre l'injection, modes, conversations ; reste KaTeX (T-061) et l'essai par Ketan |
 | PROV | Fournisseurs IA | 2 et 6 | en cours | Lot 2-E : interface `Provider`, `OllamaProvider` local (streaming, Stop, cohabitation avec Noor), téléchargement confirmé, test et libération de la mémoire dans les Paramètres ; reste la mesure Noor lancé, puis les API en ligne (phase 6) |
 | MATH | Solveur mathématique | 3 | en cours | T-064 à T-068 disponibles sur codex/math-plot. Extensions T-118. |
-| AERO | Laboratoire aéronautique | 3 | en cours | T-069 sur codex/aeronautics. Performances T-070 puis graphiques, exports et bibliothèque T-071. |
+| AERO | Laboratoire aéronautique | 3 | en cours | T-069 et T-070 sur codex/aeronautics. Graphiques, exports et bibliothèque à réaliser dans T-071. |
 | MECA | Mécanique et RDM | 3 | non commencé | |
 | ELEC | Électronique | 3 | non commencé | |
 | FLASH | Flashcards | 4 | non commencé | |

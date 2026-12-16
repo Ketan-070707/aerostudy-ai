@@ -14,7 +14,7 @@ Principles: local-first and private by default (local AI through Ollama, no tele
 
 - Course library with text extraction, OCR, search and a local assistant with citations.
 - **Math** lab (Ctrl+4 by default) with live LaTeX preview, exact fractions, equations, systems and matrices.
-- **Aeronautics** lab (Ctrl+5 by default) with ISA conditions and aerodynamic forces at a flight point.
+- **Aeronautics** lab (Ctrl+5 by default) with ISA conditions, forces, drag polar, level flight, climb, descent, turns and pitch balance.
 
 - A main window with light and dark themes, a collapsible sidebar (Ctrl+B) and an AI badge that reports whether a local Ollama server really answers.
 - An overview screen with real service status (AI, database, data folder) and actions that only appear when they are useful.
@@ -96,7 +96,21 @@ Open **Aeronautics** with **Ctrl+5**. Results update as you edit. Bare numbers u
 
 Select **Load example** to reproduce the [§8.7](docs/SPEC.md) flight point at 65 m/s at sea level. With a wing area of 16.2 m², CL = 0.28 and CD = 0.035, lift is 11.74 kN, drag is 1.47 kN and the lift-to-drag ratio is 8.0. Change the altitude to `5 km` while keeping the coefficients fixed. Lift falls to 7.05 kN.
 
-**Educational tool, not certified for real flight planning.** The model assumes standard dry air and user-supplied coefficients appropriate to the flow conditions. It does not predict those coefficients or enforce level flight. CL may be negative. The lift-to-drag ratio is undefined at zero speed or zero CD.
+**Educational tool, not certified for real flight planning.** The **Flight point** tab uses standard dry air and the supplied coefficients without enforcing level flight. CL may be negative. The lift-to-drag ratio is undefined at zero speed or zero CD.
+
+#### Compare flight performance
+
+**Load example** fills the visible fields. Shared inputs carry over as you switch tabs. All speeds are true airspeeds. The level flight example uses 1,200 kg, 16.2 m² and a maximum CL of 1.5 at sea level.
+
+| Tab | Try it |
+|---|---|
+| Drag polar | Enter CD₀ = 0.025 and k = 0.045 or choose **From e and A** to derive k from efficiency and aspect ratio. |
+| Level flight | At 65 m/s, the required CL is 0.28071 and the power requirement is 77.79 kW. Maximum L/D is 14.91 at 39.89 m/s. Stall speed is 28.12 m/s. |
+| Climb and descent | At 65 m/s, try 100 kW of useful power for +1.89 m/s, then 0 kW for −6.61 m/s. Gradient is measured relative to horizontal distance. |
+| Turn | A 60° coordinated level turn gives a load factor of 2 and a stall speed of 39.77 m/s. |
+| Pitch balance | A CG at 25% chord and neutral point at 35% give a +10% static margin. Compare the moment about the CG to the additional moment needed for trim. |
+
+The polar assumes a fixed configuration. Level flight, climb, turn and pitch calculations reject speeds below the corresponding stall threshold. The excess power model uses level-flight drag and is limited here to ±10°. Positions run from 0 to 100% of mean chord aft of its leading edge. Positive moments are nose-up. The model does not check structural or propulsion limits. See [ADR-036](docs/collaboration/DECISIONS.md).
 
 ## Screenshots
 
