@@ -1,5 +1,8 @@
 # État du projet
 
+**16/12/2026 — T-116** · B-004 corrigé dans database/backups.py via Path.resolve().as_uri(). Test de restauration ajouté dans tests/database/test_backups.py.
+
+
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
 - **Dernière mise à jour** : 15/12/2026 — phase 2, lot F (Claude Code) ; les lots C, C2, D, E et F sont fusionnés dans `main`, non poussé

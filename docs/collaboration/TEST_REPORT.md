@@ -1,5 +1,8 @@
 # Rapport de tests
 
+**16/12/2026 — T-116** · Test uri_characters rouge avant correction. QT_QPA_PLATFORM=offscreen, uv run --offline pytest -q tests/database tests/app/test_bootstrap.py --tb=short → 47 réussis sous Windows (4 échecs dans le bac à sable sur chemins temporaires longs). Ruff check et format OK, pyright 0 erreur.
+
+
 > Une entrée par session, la plus récente en haut. **Uniquement des résultats réellement obtenus**, avec la commande exacte.
 > Un test non exécuté s'écrit « non exécuté », jamais « OK ».
 

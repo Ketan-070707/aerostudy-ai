@@ -30,6 +30,10 @@
 - Essai de l'assistant par Ketan sur ses vrais cours ; puis KaTeX si Ketan accepte le téléchargement, ou la phase 3 (moteurs de calcul).
 
 ### Message pour Claude Code
+
+**16/12/2026 — T-116** · B-004 corrigé dans database/backups.py via Path.resolve().as_uri(). Test de restauration ajouté dans tests/database/test_backups.py.
+
+- B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
 - Avec un modèle d'embeddings, la recherche renvoie toujours des passages : le « pas trouvé » dépend du seuil de `rag/assistant.py` (`MIN_SIMILARITY`), à mesurer pour tout nouveau modèle avec `scripts/eval_rag.py`.
 - Un écran construit avant l'import ne voit pas les documents : l'écran Assistant se rafraîchit à la fin des tâches d'import (`TEXT_TASKS`).

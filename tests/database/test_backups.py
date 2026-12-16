@@ -158,3 +158,14 @@ def test_backup_is_a_single_file(tmp_path: Path) -> None:
         assert sorted(p.name for p in (tmp_path / "backups").iterdir()) == [info.path.name]
     finally:
         service.close()
+
+
+def test_backup_with_uri_characters(tmp_path: Path) -> None:
+    db = tmp_path / "source.db"
+    make_db(db)
+    manager = BackupManager(db, tmp_path / "été #1 %23")
+    backup = manager.create("manual")
+    make_db(db, "changed")
+    manager.restore(backup.path)
+    assert marker_of(db) == "original"
+    assert not (tmp_path / "été ").exists()
