@@ -98,7 +98,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
 | T-117 | 3 | Lot 0 | Conversions SI, graphique interactif, saisie LaTeX avec aperçu | P1 | ChatGPT | terminé | Tests et captures |
-| T-064 | 3 | MATH | Analyse des expressions (multiplication implicite) et aperçu LaTeX | P1 | Claude Code | à faire | Tests, références §8.6 |
+| T-064 | 3 | MATH | Analyse des expressions (multiplication implicite) et aperçu LaTeX | P1 | ChatGPT | terminé | Tests, références §8.6 |
 | T-065 | 3 | MATH | Équations, systèmes, pivot de Gauss avec étapes (rationnels exacts), matrices | P1 | Claude Code | à faire | Références §8.6 |
 | T-066 | 3 | MATH | Dérivées, primitives, intégrales (simples, doubles, curvilignes), EDO ordre 1 et 2 | P1 | Claude Code | à faire | Références §8.6 |
 | T-067 | 3 | MATH | Complexes, séries, trigonométrie, analyse vectorielle, changements de repère, optimisation, interpolation | P2 | Claude Code | à faire | Tests + hypothesis |

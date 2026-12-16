@@ -1,5 +1,8 @@
 # État du projet
 
+**16/12/2026 — T-064** · Maths (Ctrl+4) : saisie, multiplication implicite, copie LaTeX et fractions exactes en tâche de fond. Variables et égalités en aperçu. Modifications dans mathematics/expressions.py, ui/science.py, ui/screens/{__init__,maths}.py, i18n, tests/mathematics/test_expressions.py, tests/ui/test_{maths,palette,main_window}.py, scripts/screenshots.py, README, dépendances et licences. Prochain lot T-065.
+
+
 **16/12/2026 — T-117** · Lot 0 disponible via `uv run python scripts/science_gallery.py` (--theme light ou dark, --language en). Fichiers mathematics/units.py, ui/science.py et science_gallery.py, i18n, scripts/science_gallery.py et screenshots.py, tests/mathematics/test_units.py et tests/ui/test_science.py, dépendances et licences. Exemple autonome, vitesse constante de 0 à 10 000 m/s, aperçu LaTeX indépendant du tracé. Intégration dans les futurs écrans à faire.
 
 
@@ -11,8 +14,8 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** — 16/12/2026, Codex sur codex/science-components, sans fusion dans main.
-- **Phase en cours** — 3, lot 0. La bibliothèque, Moodle, la recherche et l’assistant avec KaTeX sont sur main. Restent les essais sur les cours et le Moodle de Ketan.
+- **Dernière mise à jour** — 16/12/2026, Codex sur codex/math-input, sans fusion dans main.
+- **Phase en cours** — 3, lot A. La bibliothèque, Moodle, la recherche et l’assistant avec KaTeX sont sur main. Restent les essais sur les cours et le Moodle de Ketan.
 - **Version** : 0.1.0.dev0
 - **Branche principale** : `main`
 

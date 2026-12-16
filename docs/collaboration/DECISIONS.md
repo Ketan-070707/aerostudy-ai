@@ -338,3 +338,9 @@ Avec bge-m3, au moins un passage du périmètre doit atteindre 0,50 ou atteindre
 Accord reçu pour les téléchargements. Pint 0.26.2 (352 ko) reçoit uniquement des symboles connus. Les moteurs précisent la grandeur SI attendue. Le domaine physique relève de chaque moteur. PyQtGraph 0.14.0 (1,92 Mo) réutilise NumPy et PySide6. Hypothesis 6.173.3 (environ 1 Mo, tests uniquement) contrôle les allers-retours. Les distributions Windows acceptent Python 3.12 et 3.13, essais locaux sur 3.13. Licences dans THIRD_PARTY_LICENSES.md.
 
 Atelier autonome sans accès aux données étudiantes. Le widget de saisie affiche du LaTeX via la vue verrouillée ADR-027, sans exécuter le texte. Le lot A ajoutera la grammaire mathématique et les calculs. Le graphique accepte une série de couples finis avec unités explicites et exporte les points en CSV ou la vue en PNG.
+
+## ADR-031 — Saisie du laboratoire Maths (T-064, 16/12/2026)
+
+La saisie passe par une grammaire bornée qui produit un arbre et du LaTeX local. Aucun appel à eval, sympify ou parse_expr sur la saisie. Produits implicites et quotients ont la même priorité, de gauche à droite. Les puissances sont associées à droite et prioritaires sur le signe unaire. Une égalité au maximum. Variables latines simples, suites de deux ou trois lettres parmi xyzabctuv, pi et fonctions sin, cos, tan, exp, ln, sqrt. Limites de 512 caractères, 128 jetons, 32 niveaux de descente et 64 caractères par nombre.
+
+SymPy 1.14.0 (6,3 Mo) et mpmath 1.3.0 (536 ko) installés après accord de Ketan. Roues Python 3 universelles, essais Windows sur 3.13. SymPy chargé au premier calcul dans une tâche de fond. Seuls les nombres validés sont transmis à Rational. Résultats intermédiaires bornés à 2 048 bits, puissance entière contrôlée avant calcul. Les expressions symboliques restent en aperçu et peuvent être copiées en LaTeX.

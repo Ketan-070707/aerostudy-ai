@@ -20,6 +20,7 @@ class ExpressionInput(QWidget):
     def __init__(self, theme: ThemeManager, t: Callable[[str], str]) -> None:
         super().__init__()
         self.theme = theme
+        self.translate = t
         self.field = text_field(t("science.placeholder"))
         self.field.setMaxLength(1000)
         self.field.setAccessibleName(t("science.expression"))
@@ -46,7 +47,9 @@ class ExpressionInput(QWidget):
         return self.fallback.text()
 
     def refresh(self) -> None:
-        text = self.field.text().strip()
+        self.show_latex(self.field.text().strip())
+
+    def show_latex(self, text: str) -> None:
         render = bool(text) and math_available()
         if render and self.browser is None:
             self.browser = make_math_view(self)

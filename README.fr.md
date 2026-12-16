@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **🚧 En cours de développement — phase 1 sur 7.** Le socle de l'application est en construction. Il n'y a encore aucune fonctionnalité de révision. Ce qui suit décrit ce qui tourne aujourd'hui, puis ce qui est prévu.
+> **Phase 3 sur 7 en cours.** Le premier outil du laboratoire Maths est disponible.
 
 [English version](README.md)
 
@@ -12,7 +12,8 @@ Principes : local et privé par défaut (IA locale via Ollama, aucune télémét
 
 ## Ce qui marche aujourd'hui
 
-Seulement le socle (phase 1, en cours) :
+- Bibliothèque de cours avec extraction de texte, OCR, recherche et assistant local avec citations.
+- Laboratoire **Maths** (Ctrl+4 par défaut) avec aperçu LaTeX et calcul exact de fractions.
 
 - Une fenêtre principale avec thèmes clair et sombre, barre latérale repliable (Ctrl+B) et badge IA qui indique si un serveur Ollama local répond vraiment.
 - Une vue d'ensemble avec l'état réel des services (IA, base, dossier de données) et des actions qui n'apparaissent que si elles servent.
@@ -20,9 +21,11 @@ Seulement le socle (phase 1, en cours) :
 - Un assistant de premier démarrage : langue, thème, profil, détection d'Ollama et de Tesseract, choix du modèle.
 - Une palette de commandes (Ctrl+K), l'aide des raccourcis (F1), des notifications.
 - En coulisses : base SQLite locale (WAL) avec migrations Alembic, sauvegarde avant chaque migration, sauvegarde automatique quotidienne avec rotation ; réglages, journaux avec masquage des secrets, traductions français/anglais, tâches de fond annulables.
-- 282 tests automatiques (pytest, pytest-qt), ruff et pyright en mode strict, exécutés en local sous Python 3.13.
+- Tests locaux sous Python 3.13 avec pytest, pytest-qt et Hypothesis. Vérification du code avec Ruff et Pyright.
 
-La phase 1 est terminée : écran Confidentialité (export ZIP, suppression complète), Diagnostic et installateur Windows sans uv sont faits (327 tests). Prochaine étape : la phase 2 (bibliothèque de cours et assistant).
+### Essayer le laboratoire Maths
+
+Saisis `1/2 + 1/3` et appuie sur Entrée pour obtenir `5/6`. Les puissances entières et les décimales sont prises en charge. Pour prévisualiser une formule, essaie `2(x + 1) / sqrt(1 + x^2)`, puis clique sur **Copier le LaTeX**. Les variables, fonctions et équations restent en aperçu. Pour placer un produit entier au dénominateur, utilise des parenthèses comme dans `1/(2x)`.
 
 ## Captures
 
@@ -38,8 +41,7 @@ Produites par `scripts/screenshots.py` sur un dossier de données neuf et vide.
 
 | Phase | Contenu prévu |
 |---|---|
-| 2 | Bibliothèque de cours, extraction de texte, OCR, recherche, assistant IA local avec citations |
-| 3 | Moteurs scientifiques et laboratoires : maths, aéronautique, RDM, électronique |
+| 3 | Suite des laboratoires de maths, aéronautique, RDM et électronique |
 | 4 | Flashcards FSRS, fiches et exports, exercices, mode partiel |
 | 5 | Notes et moyennes, planning, Pomodoro, import de calendrier (ICS), tableau de bord complet |
 | 6 | Extensions facultatives : API OpenAI / Anthropic, voix, khôlle orale |

@@ -20,7 +20,8 @@
 | keyring | 25.7.0 | MIT | 6 | Secrets | Prévue |
 | numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (métadonnées du paquet) | 2 | Vecteurs de la recherche par le sens, calcul (phase 3) | Installée (lot 2-D, accord de Ketan pour le téléchargement) |
 | scipy | 1.18.1 | BSD-3-Clause | 3 | Calcul numérique | Prévue |
-| sympy | 1.14.0 | BSD-3-Clause | 3 | Calcul symbolique | Prévue |
+| sympy | 1.14.0 | BSD-3-Clause | 3 | Calcul rationnel exact | Installée, T-064 |
+| mpmath | 1.3.0 | BSD-3-Clause | 3 | Dépendance de SymPy | Installée, T-064 |
 | flexcache / flexparser | 0.3 / 0.4 | BSD-3-Clause | 3 | Dépendances Pint | Installées |
 | platformdirs | 4.15.1 | MIT | 3 | Dépendance Pint | Installée |
 | colorama | 0.4.6 | BSD-3-Clause | 3 | Dépendance PyQtGraph sous Windows | Installée |

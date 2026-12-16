@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **🚧 Work in progress — phase 1 of 7.** The application foundation is being built. There are no study features yet. Everything below describes what runs today, then what is planned.
+> **Phase 3 of 7 in progress.** The first tool in the Math lab is available.
 
 [Version française](README.fr.md)
 
@@ -12,7 +12,8 @@ Principles: local-first and private by default (local AI through Ollama, no tele
 
 ## What works today
 
-Only the foundation (phase 1, in progress):
+- Course library with text extraction, OCR, search and a local assistant with citations.
+- **Math** lab (Ctrl+4 by default) with live LaTeX preview and exact fraction arithmetic.
 
 - A main window with light and dark themes, a collapsible sidebar (Ctrl+B) and an AI badge that reports whether a local Ollama server really answers.
 - An overview screen with real service status (AI, database, data folder) and actions that only appear when they are useful.
@@ -21,9 +22,11 @@ Only the foundation (phase 1, in progress):
 - A command palette (Ctrl+K), F1 shortcut help, toasts and a notification centre.
 - Under the hood: local SQLite database (WAL) with Alembic migrations, a backup before every migration, a daily automatic backup with rotation; settings, logs with secret masking, French/English translations, cancellable background tasks.
 - A Windows installer without uv (`Installer_AeroStudy.bat`): isolated environment, pinned dependencies with hashes, Desktop and Start menu shortcuts, data kept on update and on uninstall unless you choose otherwise.
-- 327 automated tests (pytest, pytest-qt), ruff and pyright in strict mode, run locally with Python 3.13.
+- Local tests on Python 3.13 with pytest, pytest-qt and Hypothesis. Code checks with Ruff and Pyright.
 
-Phase 1 is complete; phase 2 (course library and assistant) comes next.
+### Try the Math lab
+
+Enter `1/2 + 1/3` and press Enter to get `5/6`. Integer powers and decimals are supported. To preview a formula, try `2(x + 1) / sqrt(1 + x^2)`, then click **Copy LaTeX**. Variables, functions and equations are preview only. Use parentheses around a product in the denominator, as in `1/(2x)`.
 
 ## Screenshots
 
@@ -39,8 +42,7 @@ Captured with `scripts/screenshots.py` on a fresh, empty data folder.
 
 | Phase | Planned content |
 |---|---|
-| 2 | Course library, text extraction, OCR, search, local AI assistant with citations |
-| 3 | Science engines and labs: maths, aeronautics, strength of materials, electronics |
+| 3 | Further math tools and labs for aeronautics, strength of materials and electronics |
 | 4 | FSRS flashcards, summary sheets and exports, exercises, mock exam mode |
 | 5 | Grades and averages, planning, Pomodoro, calendar (ICS) import, full dashboard |
 | 6 | Optional extensions: OpenAI / Anthropic APIs, voice, oral exam practice |

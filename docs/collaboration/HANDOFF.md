@@ -7,13 +7,16 @@
 
 ## Dernière session
 
-16/12/2026 — Codex, branche locale `codex/science-components`, sans fusion ni publication. Elle contient aussi les commits de `codex/backup-uri` et `codex/out-of-courses`.
+16/12/2026 — Codex, branche locale `codex/math-input`, sans fusion ni publication. Elle contient aussi le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
 
 ### Prochaine étape
 
-Lot A de phase 3, à commencer par T-064 (analyse sûre des expressions, multiplication implicite). Vérifier les dépendances avant téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Lot A de phase 3, T-065 (équations, systèmes, pivot de Gauss, matrices). Réutiliser l’arbre Expression et les rationnels de SymPy, voir ADR-031. Vérifier les dépendances avant téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 
 ### Message pour Claude Code
+
+**16/12/2026 — T-064** · Maths (Ctrl+4) : saisie, multiplication implicite, copie LaTeX et fractions exactes en tâche de fond. Variables et égalités en aperçu. Modifications dans mathematics/expressions.py, ui/science.py, ui/screens/{__init__,maths}.py, i18n, tests/mathematics/test_expressions.py, tests/ui/test_{maths,palette,main_window}.py, scripts/screenshots.py, README, dépendances et licences. Prochain lot T-065.
+
 
 **16/12/2026 — T-117** · Lot 0 disponible via `uv run python scripts/science_gallery.py` (--theme light ou dark, --language en). Fichiers mathematics/units.py, ui/science.py et science_gallery.py, i18n, scripts/science_gallery.py et screenshots.py, tests/mathematics/test_units.py et tests/ui/test_science.py, dépendances et licences. Exemple autonome, vitesse constante de 0 à 10 000 m/s, aperçu LaTeX indépendant du tracé. Intégration dans les futurs écrans à faire.
 

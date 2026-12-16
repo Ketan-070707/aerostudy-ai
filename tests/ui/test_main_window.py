@@ -14,7 +14,7 @@ from tests.ui.conftest import Ui
 
 def test_only_existing_screens_are_listed(ui: Ui) -> None:
     assert set(ui.window.sidebar.buttons) == {s.screen_id for s in SCREENS}
-    assert [g for g, _ in screens_by_group()] == ["review"]  # empty groups are hidden
+    assert [g for g, _ in screens_by_group()] == ["review", "labs"]
     assert all(b.isEnabled() for b in ui.window.sidebar.buttons.values())
 
 

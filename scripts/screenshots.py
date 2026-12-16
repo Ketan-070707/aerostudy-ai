@@ -58,6 +58,7 @@ def main() -> int:
     from aerostudy.ui.science_gallery import ScienceGallery
     from aerostudy.ui.screens import SCREENS
     from aerostudy.ui.screens.library import LibraryScreen
+    from aerostudy.ui.screens.maths import MathsScreen
     from aerostudy.ui.screens.settings import SECTIONS
 
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
@@ -286,6 +287,23 @@ def main() -> int:
                 window.resize(width, height)
                 for spec in SCREENS:
                     window.show_screen(spec.screen_id)
+                    if spec.screen_id == "maths":
+                        maths = window.screens["maths"]
+                        assert isinstance(maths, MathsScreen)
+                        maths.editor.field.setText("2(x + 1) / sqrt(1 + x^2)")
+                        maths.editor.timer.stop()
+                        maths.editor.refresh()
+                        deadline = time.monotonic() + 8
+                        while maths.editor.view and not maths.editor.view.rendered:
+                            if time.monotonic() > deadline:
+                                break
+                            app.processEvents()
+                            time.sleep(0.01)
+                        # Wait for the KaTeX fonts and the WebEngine compositor.
+                        settle = time.monotonic() + 2
+                        while time.monotonic() < settle:
+                            app.processEvents()
+                            time.sleep(0.02)
                     for collapsed in (False, True):
                         window.sidebar.set_collapsed(collapsed, animate=False)
                         suffix = "-collapsed" if collapsed else ""
