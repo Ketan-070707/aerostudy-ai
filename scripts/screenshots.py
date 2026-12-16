@@ -37,7 +37,9 @@ def main() -> int:
         help="real Windows windows instead of offscreen: needed to see KaTeX formulas, "
         "which the offscreen platform cannot draw (windows appear on screen)",
     )
-    parser.add_argument("--graph-only", action="store_true", help="Capture only the function graph")
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument("--graph-only", action="store_true", help="Capture only the function graph")
+    subset.add_argument("--aero-only", action="store_true", help="Capture only the aeronautics lab")
     args = parser.parse_args()
 
     data_dir = Path(tempfile.mkdtemp(prefix="aerostudy-screens-"))
@@ -58,6 +60,7 @@ def main() -> int:
     from aerostudy.ui.moodle_dialog import MoodleDialog
     from aerostudy.ui.science_gallery import ScienceGallery
     from aerostudy.ui.screens import SCREENS
+    from aerostudy.ui.screens.aeronautics import AeronauticsScreen
     from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.maths import MathsScreen
     from aerostudy.ui.screens.settings import SECTIONS
@@ -289,7 +292,24 @@ def main() -> int:
                 for spec in SCREENS:
                     if args.graph_only and spec.screen_id != "maths":
                         continue
+                    if args.aero_only and spec.screen_id != "aeronautics":
+                        continue
                     window.show_screen(spec.screen_id)
+                    if spec.screen_id == "aeronautics":
+                        aero = window.screens["aeronautics"]
+                        assert isinstance(aero, AeronauticsScreen)
+                        window.sidebar.set_collapsed(False, animate=False)
+                        aero.clear_inputs()
+                        saved.append(grab(f"aeronautics-empty-{theme}-{width}x{height}"))
+                        aero.example.click()
+                        deadline = time.monotonic() + 10
+                        while aero.task:
+                            if time.monotonic() > deadline:
+                                raise TimeoutError("Flight point capture timed out")
+                            app.processEvents()
+                            time.sleep(0.01)
+                        if aero.values["lift"].text() == "—":
+                            raise RuntimeError(aero.status.text())
                     if spec.screen_id == "maths":
                         maths = window.screens["maths"]
                         assert isinstance(maths, MathsScreen)
@@ -363,9 +383,9 @@ def main() -> int:
                         suffix = "-collapsed" if collapsed else ""
                         saved.append(grab(f"{spec.screen_id}-{theme}-{width}x{height}{suffix}"))
                 window.sidebar.set_collapsed(False, animate=False)
-            if not args.graph_only:
+            if not (args.graph_only or args.aero_only):
                 overlays(theme)
-        if not args.graph_only:
+        if not (args.graph_only or args.aero_only):
             library_captures()
             assistant_captures()
         if args.ai_states:

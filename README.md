@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **Phase 3 of 7 in progress.** The Math lab solves linear systems and shows each row operation.
+> **Phase 3 of 7 in progress.** The Math and Aeronautics labs are available.
 
 [Version française](README.fr.md)
 
@@ -14,6 +14,7 @@ Principles: local-first and private by default (local AI through Ollama, no tele
 
 - Course library with text extraction, OCR, search and a local assistant with citations.
 - **Math** lab (Ctrl+4 by default) with live LaTeX preview, exact fractions, equations, systems and matrices.
+- **Aeronautics** lab (Ctrl+5 by default) with ISA conditions and aerodynamic forces at a flight point.
 
 - A main window with light and dark themes, a collapsible sidebar (Ctrl+B) and an AI badge that reports whether a local Ollama server really answers.
 - An overview screen with real service status (AI, database, data folder) and actions that only appear when they are useful.
@@ -81,6 +82,21 @@ Rotations are active in a right-handed orthonormal basis. Negate the angle to ro
 Find a minimum or maximum of a polynomial of degree up to 3 on a closed interval. The engine compares SciPy searches to exact endpoint and stationary values, returning one optimum in a tie.
 
 Lagrange and natural cubic spline interpolation take 2 to 10 strictly increasing x values and matching y values separated by semicolons. No extrapolation. Numerical data are rational with absolute value and denominator up to 100,000. Charts show 201 samples. The exact interpolation check applies to the requested point.
+
+### Try the Aeronautics lab
+
+Open **Aeronautics** with **Ctrl+5**. Results update as you edit. Bare numbers use the units next to each field. You can also enter `5 km`, `234 km/h` or `150 cm`.
+
+| Input | Results |
+|---|---|
+| Geopotential altitude from 0 to 20 km | Temperature, pressure, density, speed of sound and dynamic viscosity using Sutherland’s law |
+| Add true airspeed | Dynamic pressure and Mach number |
+| Enter the reference chord | Reynolds number |
+| Enter wing area, CL and CD | Lift, drag and lift-to-drag ratio, independent of chord |
+
+Select **Load example** to reproduce the [§8.7](docs/SPEC.md) flight point at 65 m/s at sea level. With a wing area of 16.2 m², CL = 0.28 and CD = 0.035, lift is 11.74 kN, drag is 1.47 kN and the lift-to-drag ratio is 8.0. Change the altitude to `5 km` while keeping the coefficients fixed. Lift falls to 7.05 kN.
+
+**Educational tool, not certified for real flight planning.** The model assumes standard dry air and user-supplied coefficients appropriate to the flow conditions. It does not predict those coefficients or enforce level flight. CL may be negative. The lift-to-drag ratio is undefined at zero speed or zero CD.
 
 ## Screenshots
 

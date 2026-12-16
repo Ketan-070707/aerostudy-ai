@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **Phase 3 sur 7 en cours.** Le laboratoire Maths résout les systèmes linéaires et détaille les opérations sur les lignes.
+> **Phase 3 sur 7 en cours.** Les laboratoires Maths et Aéronautique sont disponibles.
 
 [English version](README.md)
 
@@ -14,6 +14,7 @@ Principes : local et privé par défaut (IA locale via Ollama, aucune télémét
 
 - Bibliothèque de cours avec extraction de texte, OCR, recherche et assistant local avec citations.
 - Laboratoire **Maths** (Ctrl+4 par défaut) avec aperçu LaTeX, fractions exactes, équations, systèmes et matrices.
+- Laboratoire **Aéronautique** (Ctrl+5 par défaut) avec atmosphère ISA et calcul des forces au point de vol.
 
 - Une fenêtre principale avec thèmes clair et sombre, barre latérale repliable (Ctrl+B) et badge IA qui indique si un serveur Ollama local répond vraiment.
 - Une vue d'ensemble avec l'état réel des services (IA, base, dossier de données) et des actions qui n'apparaissent que si elles servent.
@@ -80,6 +81,21 @@ Les rotations sont actives dans une base orthonormée directe. Inverse le signe 
 Dans **Numérique**, cherche un minimum ou maximum sur un intervalle fermé pour un polynôme de degré au plus 3. Le moteur compare la recherche SciPy aux valeurs exactes aux bornes et aux points stationnaires. Il renvoie un point optimal en cas d’égalité.
 
 Pour Lagrange et les splines cubiques naturelles, saisis 2 à 10 abscisses strictement croissantes et autant d’ordonnées. Sépare les valeurs par des points-virgules. Aucune extrapolation. Les données numériques sont rationnelles, de valeur absolue et dénominateur au plus 100 000. Le graphique montre 201 échantillons. Le contrôle exact de l’interpolation porte sur le point demandé.
+
+### Essayer le laboratoire Aéronautique
+
+Ouvre **Aéronautique** avec **Ctrl+5**. Les résultats se mettent à jour à chaque modification. Les nombres seuls utilisent les unités indiquées. Tu peux aussi saisir `5 km`, `234 km/h` ou `150 cm`.
+
+| Saisie | Résultats |
+|---|---|
+| Altitude géopotentielle de 0 à 20 km | Température, pression, masse volumique, vitesse du son et viscosité dynamique selon Sutherland |
+| Ajoute la vitesse vraie | Pression dynamique et Mach |
+| Renseigne la corde de référence | Nombre de Reynolds |
+| Renseigne la surface alaire, CL et CD | Portance, traînée et finesse, indépendamment de la corde |
+
+Clique sur **Charger l’exemple** pour reproduire le point de vol du [§8.7](docs/SPEC.md) à 65 m/s au niveau de la mer. Avec 16,2 m², CL = 0,28 et CD = 0,035, tu obtiens 11,74 kN de portance, 1,47 kN de traînée et une finesse de 8,0. Essaie ensuite `5 km` en gardant les coefficients fixes. La portance passe à 7,05 kN.
+
+**Outil pédagogique, non certifié pour la préparation de vols réels.** Le modèle suppose de l’air sec standard et des coefficients adaptés aux conditions saisies. Il ne prédit pas ces coefficients et n’impose pas le vol en palier. CL peut être négatif. La finesse est indéfinie si la vitesse ou CD vaut zéro.
 
 ## Captures
 
