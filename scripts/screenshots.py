@@ -291,6 +291,26 @@ def main() -> int:
                         maths = window.screens["maths"]
                         assert isinstance(maths, MathsScreen)
                         window.sidebar.set_collapsed(False, animate=False)
+                        maths.tabs.setCurrentIndex(1)
+                        page = maths.calculus
+                        for kind in ("derivative", "double", "curve", "ode2"):
+                            page.mode.setCurrentIndex(page.mode.findData(kind))
+                            page.example.click()
+                            page.run.click()
+                            deadline = time.monotonic() + 25
+                            while page.task or (page.renderer and not page.renderer.rendered):
+                                if time.monotonic() > deadline:
+                                    raise TimeoutError("Calculus capture timed out")
+                                app.processEvents()
+                                time.sleep(0.02)
+                            if page.answer is None:
+                                raise RuntimeError(page.status.text())
+                            settle = time.monotonic() + 2
+                            while time.monotonic() < settle:
+                                app.processEvents()
+                                time.sleep(0.02)
+                            saved.append(grab(f"maths-{kind}-{theme}-{width}x{height}"))
+                        maths.tabs.setCurrentIndex(0)
                         for case, source in (("matrix", "[2 1; 1 2]"), ("system", "x+y=3; x-y=1")):
                             maths.editor.field.setText(source)
                             maths.editor.timer.stop()

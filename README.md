@@ -35,9 +35,26 @@ Enter an expression and press Enter. Use **Previous** and **Next** to inspect th
 | `x+y=3; x-y=1` | x = 2 and y = 1 |
 | `[2 1; 1 2]` | Rank 2, determinant 3, inverse, eigenvalues 1 and 3 and their eigenvectors |
 
-Use a linear or quadratic equation in one variable, or up to six linear equations in six variables. Use rational coefficients and parentheses around products in denominators, as in `x/(2*3)`. Variable denominators are rejected. Functions such as `sin(x)` are preview only and can be copied as LaTeX.
+Use a linear or quadratic equation in one variable, or up to six linear equations in six variables. Use rational coefficients and parentheses around products in denominators, as in `x/(2*3)`. Variable denominators are rejected. In the Algebra tab, functions such as `sin(x)` are preview only and can be copied as LaTeX.
 
 For matrices up to 6 × 6, separate coefficients with spaces and rows with semicolons. Write fractions without spaces. Square matrices use [A | I] for row reduction. Eigenvalues and eigenvectors are exact up to order 2 and approximate for orders 3 through 6. Numerical results near repeated eigenvalues can be sensitive to rounding.
+
+### Calculus
+
+Open **Math → Calculus**, choose an operation, then select **Load example** and **Calculate**. You can edit each example.
+
+| Operation | Example | Result |
+|---|---|---|
+| Derivative | `x² sin(x)` | 2x sin(x) + x² cos(x) |
+| Antiderivative | `x exp(x)` | (x − 1) exp(x) + C |
+| Definite integral | `sin(x)` from 0 to `pi` | 2 |
+| Double integral | `xy` over [0,1]² | 1/4 |
+| Line integral | P = −y and Q = x on (cos t, sin t), from 0 to 2π | 2π |
+| Differential equation | y′ + y = 0 with y(0) = 1 | exp(−x) |
+
+The engine accepts polynomials and limited combinations of sin, cos and exp of affine arguments. Double integrals run in x first with bounds of degree at most two in y. Line integrals evaluate ∫ P dx + Q dy for polynomial fields of degree at most three along simple paths parameterized by t. Denominators must be nonzero rational constants.
+
+The equations y′ + a y = c and y″ + a y′ + b y = c use constant coefficients and forcing. Initial conditions are specified at zero. The chart shows a 1,024-step Runge–Kutta solution. The engine compares the numerical endpoint with the exact formula. See [ADR-033](docs/collaboration/DECISIONS.md) for size and precision limits.
 
 ## Screenshots
 

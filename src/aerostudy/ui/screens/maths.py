@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -23,6 +24,7 @@ from aerostudy.mathematics.expressions import ExpressionError
 from aerostudy.ui.components import Card, primary_button, secondary_button
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.science import ExpressionInput
+from aerostudy.ui.screens.calculus import CalculusPage
 from aerostudy.ui.theme import Tokens
 
 _log = logging.getLogger(__name__)
@@ -51,7 +53,11 @@ class MathsScreen(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        layout.addWidget(scroll)
+        self.tabs = QTabWidget()
+        layout.addWidget(self.tabs)
+        self.tabs.addTab(scroll, t("calc.algebra"))
+        self.calculus = CalculusPage(ctx)
+        self.tabs.addTab(self.calculus, t("calc.tab"))
         body = QWidget()
         scroll.setWidget(body)
         column = QVBoxLayout(body)

@@ -7,13 +7,16 @@
 
 ## Dernière session
 
-16/12/2026 — Codex, branche locale `codex/linear-algebra`, sans fusion ni publication. Elle contient aussi T-064 et le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
+16/12/2026 — Codex, branche locale `codex/calculus`, sans fusion ni publication. Elle contient aussi T-065, T-064 et le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
 
 ### Prochaine étape
 
-Lot A de phase 3, T-066 (dérivées, intégrales, équations différentielles). Réutiliser l’arbre Expression, voir ADR-031 et ADR-032. Vérifier les dépendances avant téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Lot A de phase 3, T-067 (complexes, séries, trigonométrie et autres outils). Réutiliser le moteur de saisie et consulter ADR-031 à ADR-033. Vérifier les dépendances avant téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 
 ### Message pour Claude Code
+
+**16/12/2026 — T-066** · Maths → Analyse (Ctrl+4) : dérivées, primitives, intégrales définies, doubles et curvilignes, EDO linéaires à coefficients et forçage constants, RK4 et graphique. Voir ADR-033 pour les bornes. Fichiers mathematics/calculus.py, ui/screens/calculus.py et maths.py, tests/mathematics/test_calculus.py, tests/ui/test_calculus.py, i18n, scripts/screenshots.py, README FR/EN. Suite T-067.
+
 
 **16/12/2026 — T-065** · Maths (Ctrl+4) : équations de degré 1 ou 2, systèmes linéaires et matrices de taille maximale 6 × 6, étapes exactes de Gauss-Jordan. Spectre approché dès la taille 3. Fichiers mathematics/algebra.py, ui/screens/maths.py, ui/math_view.py, i18n, tests/mathematics/test_algebra.py, tests/ui/test_maths.py, scripts/screenshots.py, README FR/EN et ADR-032. Exemples réactivés. Suite T-066.
 

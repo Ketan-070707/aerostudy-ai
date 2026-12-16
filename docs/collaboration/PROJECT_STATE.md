@@ -1,5 +1,8 @@
 # État du projet
 
+**16/12/2026 — T-066** · Maths → Analyse (Ctrl+4) : dérivées, primitives, intégrales définies, doubles et curvilignes, EDO linéaires à coefficients et forçage constants, RK4 et graphique. Voir ADR-033 pour les bornes. Fichiers mathematics/calculus.py, ui/screens/calculus.py et maths.py, tests/mathematics/test_calculus.py, tests/ui/test_calculus.py, i18n, scripts/screenshots.py, README FR/EN. Suite T-067.
+
+
 **16/12/2026 — T-065** · Maths (Ctrl+4) : équations de degré 1 ou 2, systèmes linéaires et matrices de taille maximale 6 × 6, étapes exactes de Gauss-Jordan. Spectre approché dès la taille 3. Fichiers mathematics/algebra.py, ui/screens/maths.py, ui/math_view.py, i18n, tests/mathematics/test_algebra.py, tests/ui/test_maths.py, scripts/screenshots.py, README FR/EN et ADR-032. Exemples réactivés. Suite T-066.
 
 
@@ -17,7 +20,7 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** — 16/12/2026, Codex sur codex/linear-algebra, sans fusion dans main.
+- **Dernière mise à jour** — 16/12/2026, Codex sur codex/calculus, sans fusion dans main.
 - **Phase en cours** — 3, lot A. La bibliothèque, Moodle, la recherche et l’assistant avec KaTeX sont sur main. Restent les essais sur les cours et le Moodle de Ketan.
 - **Version** : 0.1.0.dev0
 - **Branche principale** : `main`

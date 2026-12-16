@@ -34,9 +34,26 @@ Saisis une expression puis appuie sur Entrée. Les boutons **Précédent** et **
 | `x+y=3; x-y=1` | x = 2 et y = 1 |
 | `[2 1; 1 2]` | Rang 2, déterminant 3, inverse, valeurs propres 1 et 3 et vecteurs associés |
 
-Une équation de degré 1 ou 2 à une inconnue, ou jusqu’à six équations linéaires à six inconnues. Utilise des coefficients rationnels et des parenthèses autour des produits au dénominateur, comme dans `x/(2*3)`. Les dénominateurs contenant une variable sont refusés. Les fonctions comme `sin(x)` restent en aperçu et peuvent être copiées en LaTeX.
+Une équation de degré 1 ou 2 à une inconnue, ou jusqu’à six équations linéaires à six inconnues. Utilise des coefficients rationnels et des parenthèses autour des produits au dénominateur, comme dans `x/(2*3)`. Les dénominateurs contenant une variable sont refusés. Dans l’onglet Algèbre, les fonctions comme `sin(x)` restent en aperçu et peuvent être copiées en LaTeX.
 
 Pour une matrice de taille maximale 6 × 6, sépare les coefficients par des espaces et les lignes par des points-virgules. Écris les fractions sans espace. La réduction porte sur [A | I] pour les matrices carrées. Les valeurs et vecteurs propres sont exacts jusqu’à l’ordre 2 et approchés aux ordres 3 à 6. Les résultats numériques peuvent être sensibles aux arrondis près de valeurs propres multiples.
+
+### Analyse
+
+Dans **Maths → Analyse**, choisis une opération puis **Charger un exemple** et **Calculer**. Les exemples sont modifiables.
+
+| Opération | Exemple | Résultat |
+|---|---|---|
+| Dérivée | `x² sin(x)` | 2x sin(x) + x² cos(x) |
+| Primitive | `x exp(x)` | (x − 1) exp(x) + C |
+| Intégrale définie | `sin(x)` de 0 à `pi` | 2 |
+| Intégrale double | `xy` sur [0,1]² | 1/4 |
+| Intégrale curviligne | P = −y et Q = x sur (cos t, sin t), de 0 à 2π | 2π |
+| Équation différentielle | y′ + y = 0 avec y(0) = 1 | exp(−x) |
+
+Le moteur accepte des polynômes et des combinaisons limitées de sin, cos et exp à argument affine. Pour les intégrales doubles, il intègre d’abord en x entre deux bornes polynomiales en y de degré au plus 2. Pour les intégrales curvilignes, il calcule ∫ P dx + Q dy pour des champs polynomiaux de degré au plus 3 et des chemins simples paramétrés par t. Les dénominateurs doivent être des constantes rationnelles non nulles.
+
+Les équations y′ + a y = c et y″ + a y′ + b y = c ont des coefficients et seconds membres constants. Les conditions initiales sont données en 0. Le tracé représente la solution numérique de Runge-Kutta à 1 024 pas. Le moteur compare sa valeur finale à la formule exacte. Les limites de taille et de précision sont détaillées dans [ADR-033](docs/collaboration/DECISIONS.md).
 
 ## Captures
 
