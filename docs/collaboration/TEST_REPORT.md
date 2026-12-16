@@ -1,5 +1,8 @@
 # Rapport de tests
 
+**16/12/2026 — T-065** · Test initial rouge (module absent). `$env:QT_QPA_PLATFORM="offscreen"; uv run --offline pytest -q --tb=short` → 809 réussis, aucun échec ni test ignoré en 315,15 s. `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (220 fichiers) et `.venv/Scripts/pyright.exe` propres. `uv run --offline python scripts/screenshots.py --native` → systèmes et matrices vérifiés en clair et sombre, 1280×800 et 1920×1080. Vérification croisée avec SymPy via `.venv/Scripts/python.exe -` : 120 matrices (Random(65), tailles 1 à 6, déterminant, rang, inverse), 144 systèmes (Random(66), 23 uniques, 61 impossibles, 60 indéterminés). Aucun écart.
+
+
 **16/12/2026 — T-064** · Tests du moteur avant implémentation : erreur de collecte attendue, puis 47 réussis. `$env:QT_QPA_PLATFORM="offscreen"; uv run --offline pytest -q --tb=short` → 785 réussis en 314,95 s, 0 échec, 0 ignoré. `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (218 fichiers), `.venv/Scripts/pyright.exe` propres. `uv run --offline python scripts/screenshots.py --native` → Maths vérifié en clair et sombre, 1280×800 et 1920×1080, barre ouverte et repliée. Capture après stabilisation des polices. Contrôle croisé Python (fractions.Fraction et entiers) : 1/2+1/3 = 5/6, 2^-3 = 1/8, 0,1+0.2 = 3/10, 2^3^2 = 512, 2(3+4) = 14.
 
 

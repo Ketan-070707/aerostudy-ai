@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **Phase 3 of 7 in progress.** The first tool in the Math lab is available.
+> **Phase 3 of 7 in progress.** The Math lab solves linear systems and shows each row operation.
 
 [Version française](README.fr.md)
 
@@ -13,7 +13,7 @@ Principles: local-first and private by default (local AI through Ollama, no tele
 ## What works today
 
 - Course library with text extraction, OCR, search and a local assistant with citations.
-- **Math** lab (Ctrl+4 by default) with live LaTeX preview and exact fraction arithmetic.
+- **Math** lab (Ctrl+4 by default) with live LaTeX preview, exact fractions, equations, systems and matrices.
 
 - A main window with light and dark themes, a collapsible sidebar (Ctrl+B) and an AI badge that reports whether a local Ollama server really answers.
 - An overview screen with real service status (AI, database, data folder) and actions that only appear when they are useful.
@@ -26,7 +26,18 @@ Principles: local-first and private by default (local AI through Ollama, no tele
 
 ### Try the Math lab
 
-Enter `1/2 + 1/3` and press Enter to get `5/6`. Integer powers and decimals are supported. To preview a formula, try `2(x + 1) / sqrt(1 + x^2)`, then click **Copy LaTeX**. Variables, functions and equations are preview only. Use parentheses around a product in the denominator, as in `1/(2x)`.
+Enter an expression and press Enter. Use **Previous** and **Next** to inspect the row operations.
+
+| Input | Result |
+|---|---|
+| `1/2 + 1/3` | 5/6 |
+| `x² = 2` | Two exact roots, −√2 and √2 |
+| `x+y=3; x-y=1` | x = 2 and y = 1 |
+| `[2 1; 1 2]` | Rank 2, determinant 3, inverse, eigenvalues 1 and 3 and their eigenvectors |
+
+Use a linear or quadratic equation in one variable, or up to six linear equations in six variables. Use rational coefficients and parentheses around products in denominators, as in `x/(2*3)`. Variable denominators are rejected. Functions such as `sin(x)` are preview only and can be copied as LaTeX.
+
+For matrices up to 6 × 6, separate coefficients with spaces and rows with semicolons. Write fractions without spaces. Square matrices use [A | I] for row reduction. Eigenvalues and eigenvectors are exact up to order 2 and approximate for orders 3 through 6. Numerical results near repeated eigenvalues can be sensitive to rounding.
 
 ## Screenshots
 

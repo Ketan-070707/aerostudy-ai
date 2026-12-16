@@ -290,20 +290,29 @@ def main() -> int:
                     if spec.screen_id == "maths":
                         maths = window.screens["maths"]
                         assert isinstance(maths, MathsScreen)
-                        maths.editor.field.setText("2(x + 1) / sqrt(1 + x^2)")
-                        maths.editor.timer.stop()
-                        maths.editor.refresh()
-                        deadline = time.monotonic() + 8
-                        while maths.editor.view and not maths.editor.view.rendered:
-                            if time.monotonic() > deadline:
-                                break
-                            app.processEvents()
-                            time.sleep(0.01)
-                        # Wait for the KaTeX fonts and the WebEngine compositor.
-                        settle = time.monotonic() + 2
-                        while time.monotonic() < settle:
-                            app.processEvents()
-                            time.sleep(0.02)
+                        window.sidebar.set_collapsed(False, animate=False)
+                        for case, source in (("matrix", "[2 1; 1 2]"), ("system", "x+y=3; x-y=1")):
+                            maths.editor.field.setText(source)
+                            maths.editor.timer.stop()
+                            maths.editor.refresh()
+                            maths.compute()
+                            deadline = time.monotonic() + 25
+                            while maths.task or (
+                                maths.editor.view and not maths.editor.view.rendered
+                            ):
+                                if time.monotonic() > deadline:
+                                    raise TimeoutError("Mathematics capture timed out")
+                                app.processEvents()
+                                time.sleep(0.01)
+                            if maths.steps.isHidden():
+                                raise RuntimeError("Missing Gaussian elimination steps")
+                            maths.steps.next.click()
+                            # Wait for the KaTeX fonts and the WebEngine compositor.
+                            settle = time.monotonic() + 2
+                            while time.monotonic() < settle:
+                                app.processEvents()
+                                time.sleep(0.02)
+                            saved.append(grab(f"maths-{case}-{theme}-{width}x{height}"))
                     for collapsed in (False, True):
                         window.sidebar.set_collapsed(collapsed, animate=False)
                         suffix = "-collapsed" if collapsed else ""

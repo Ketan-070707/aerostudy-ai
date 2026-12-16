@@ -7,13 +7,16 @@
 
 ## Dernière session
 
-16/12/2026 — Codex, branche locale `codex/math-input`, sans fusion ni publication. Elle contient aussi le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
+16/12/2026 — Codex, branche locale `codex/linear-algebra`, sans fusion ni publication. Elle contient aussi T-064 et le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
 
 ### Prochaine étape
 
-Lot A de phase 3, T-065 (équations, systèmes, pivot de Gauss, matrices). Réutiliser l’arbre Expression et les rationnels de SymPy, voir ADR-031. Vérifier les dépendances avant téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Lot A de phase 3, T-066 (dérivées, intégrales, équations différentielles). Réutiliser l’arbre Expression, voir ADR-031 et ADR-032. Vérifier les dépendances avant téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 
 ### Message pour Claude Code
+
+**16/12/2026 — T-065** · Maths (Ctrl+4) : équations de degré 1 ou 2, systèmes linéaires et matrices de taille maximale 6 × 6, étapes exactes de Gauss-Jordan. Spectre approché dès la taille 3. Fichiers mathematics/algebra.py, ui/screens/maths.py, ui/math_view.py, i18n, tests/mathematics/test_algebra.py, tests/ui/test_maths.py, scripts/screenshots.py, README FR/EN et ADR-032. Exemples réactivés. Suite T-066.
+
 
 **16/12/2026 — T-064** · Maths (Ctrl+4) : saisie, multiplication implicite, copie LaTeX et fractions exactes en tâche de fond. Variables et égalités en aperçu. Modifications dans mathematics/expressions.py, ui/science.py, ui/screens/{__init__,maths}.py, i18n, tests/mathematics/test_expressions.py, tests/ui/test_{maths,palette,main_window}.py, scripts/screenshots.py, README, dépendances et licences. Prochain lot T-065.
 

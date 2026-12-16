@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **Phase 3 sur 7 en cours.** Le premier outil du laboratoire Maths est disponible.
+> **Phase 3 sur 7 en cours.** Le laboratoire Maths résout les systèmes linéaires et détaille les opérations sur les lignes.
 
 [English version](README.md)
 
@@ -13,7 +13,7 @@ Principes : local et privé par défaut (IA locale via Ollama, aucune télémét
 ## Ce qui marche aujourd'hui
 
 - Bibliothèque de cours avec extraction de texte, OCR, recherche et assistant local avec citations.
-- Laboratoire **Maths** (Ctrl+4 par défaut) avec aperçu LaTeX et calcul exact de fractions.
+- Laboratoire **Maths** (Ctrl+4 par défaut) avec aperçu LaTeX, fractions exactes, équations, systèmes et matrices.
 
 - Une fenêtre principale avec thèmes clair et sombre, barre latérale repliable (Ctrl+B) et badge IA qui indique si un serveur Ollama local répond vraiment.
 - Une vue d'ensemble avec l'état réel des services (IA, base, dossier de données) et des actions qui n'apparaissent que si elles servent.
@@ -25,7 +25,18 @@ Principes : local et privé par défaut (IA locale via Ollama, aucune télémét
 
 ### Essayer le laboratoire Maths
 
-Saisis `1/2 + 1/3` et appuie sur Entrée pour obtenir `5/6`. Les puissances entières et les décimales sont prises en charge. Pour prévisualiser une formule, essaie `2(x + 1) / sqrt(1 + x^2)`, puis clique sur **Copier le LaTeX**. Les variables, fonctions et équations restent en aperçu. Pour placer un produit entier au dénominateur, utilise des parenthèses comme dans `1/(2x)`.
+Saisis une expression puis appuie sur Entrée. Les boutons **Précédent** et **Suivant** permettent de parcourir les opérations du pivot de Gauss.
+
+| Saisie | Résultat |
+|---|---|
+| `1/2 + 1/3` | 5/6 |
+| `x² = 2` | Deux racines exactes, −√2 et √2 |
+| `x+y=3; x-y=1` | x = 2 et y = 1 |
+| `[2 1; 1 2]` | Rang 2, déterminant 3, inverse, valeurs propres 1 et 3 et vecteurs associés |
+
+Une équation de degré 1 ou 2 à une inconnue, ou jusqu’à six équations linéaires à six inconnues. Utilise des coefficients rationnels et des parenthèses autour des produits au dénominateur, comme dans `x/(2*3)`. Les dénominateurs contenant une variable sont refusés. Les fonctions comme `sin(x)` restent en aperçu et peuvent être copiées en LaTeX.
+
+Pour une matrice de taille maximale 6 × 6, sépare les coefficients par des espaces et les lignes par des points-virgules. Écris les fractions sans espace. La réduction porte sur [A | I] pour les matrices carrées. Les valeurs et vecteurs propres sont exacts jusqu’à l’ordre 2 et approchés aux ordres 3 à 6. Les résultats numériques peuvent être sensibles aux arrondis près de valeurs propres multiples.
 
 ## Captures
 

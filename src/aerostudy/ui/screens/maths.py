@@ -1,14 +1,29 @@
-"""Text input and exact rational calculations for the first mathematics lab."""
+"""Arithmetic, equation and matrix tools for the mathematics lab."""
 
 import logging
+from functools import partial
 
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QScrollArea,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
-from aerostudy.mathematics.expressions import ExpressionError, exact, parse
+from aerostudy.mathematics.algebra import MatrixReport, Solution, Step, problem, solve
+from aerostudy.mathematics.expressions import ExpressionError
 from aerostudy.ui.components import Card, primary_button, secondary_button
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.science import ExpressionInput
+from aerostudy.ui.theme import Tokens
 
 _log = logging.getLogger(__name__)
 
@@ -17,7 +32,7 @@ class MathInput(ExpressionInput):
     def refresh(self) -> None:
         text = self.field.text()
         try:
-            latex = parse(text).latex() if text.strip() else ""
+            latex = problem(text).latex() if text.strip() else ""
         except ExpressionError as error:
             _log.debug("Expression preview: %s", error.detail)
             self.show_latex("")
@@ -30,7 +45,7 @@ class MathsScreen(QWidget):
     def __init__(self, ctx: UiContext) -> None:
         super().__init__()
         self.ctx = ctx
-        self.task: TaskHandle[str] | None = None
+        self.task: TaskHandle[Solution | MatrixReport | str] | None = None
         t = ctx.t
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -60,16 +75,18 @@ class MathsScreen(QWidget):
         self.result.setWordWrap(True)
         self.result.setObjectName("EmptyTitle")
         card.body.addWidget(self.result)
+        self.result.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.steps = Reduction(ctx)
+        column.addWidget(self.steps)
         examples = Card(t("math.examples"))
         column.addWidget(examples)
         row = QHBoxLayout()
-        for example in ("1/2 + 1/3", "2(x + 1)", "x² sin(x)", "sqrt(1 + x^2)", "2x + 3 = 7"):
-            button = secondary_button(example)
-            button.clicked.connect(lambda _checked=False, value=example: field.setText(value))
+        for example in ("1/2 + 1/3", "2(x + 1)", "x² = 2", "x+y=3; x-y=1", "[2 1; 1 2]"):
+            button = secondary_button(example, partial(field.setText, example))
             row.addWidget(button)
         row.addStretch()
         examples.body.addLayout(row)
-        for key in ("math.syntaxHelp", "math.scope", "math.bounds"):
+        for key in ("math.scope", "math.matrixHelp", "math.syntaxHelp", "math.bounds"):
             hint = QLabel(t(key))
             hint.setObjectName("Secondary")
             hint.setWordWrap(True)
@@ -87,29 +104,31 @@ class MathsScreen(QWidget):
         if self.task:
             self.task.cancel()
             self.task = None
+        self.steps.hide()
         self.result.clear()
         self.result.hide()
         self.editor.show_latex("")
         try:
-            expression = parse(self.editor.field.text())
+            expression = problem(self.editor.field.text())
         except ExpressionError:
             self.calculate.setEnabled(False)
             self.copy.setEnabled(False)
         else:
-            self.calculate.setEnabled(expression.numeric)
+            self.calculate.setEnabled(expression.calculable)
             self.copy.setEnabled(True)
 
     def copy_latex(self) -> None:
-        QApplication.clipboard().setText(parse(self.editor.field.text()).latex())
+        QApplication.clipboard().setText(problem(self.editor.field.text()).latex())
 
     def compute(self) -> None:
         if not self.calculate.isEnabled():
             return
-        expr = parse(self.editor.field.text())
+        self.steps.hide()
+        expr = problem(self.editor.field.text())
 
-        def run(task: TaskContext) -> str:
+        def run(task: TaskContext) -> Solution | MatrixReport | str:
             task.check_cancelled()
-            return exact(expr)
+            return solve(expr)
 
         self.calculate.setEnabled(False)
         self.result.setText(self.ctx.t("math.busy"))
@@ -123,6 +142,123 @@ class MathsScreen(QWidget):
         self.task = None
         self.calculate.setEnabled(True)
         if event.state is TaskState.SUCCEEDED:
-            self.result.setText(self.ctx.t("math.result", value=handle.result()))
+            self.show_answer(handle.result())
         else:
             self.result.setText(self.ctx.t(event.message_key or "error.generic"))
+
+    def show_answer(self, answer: Solution | MatrixReport | str) -> None:
+        t = self.ctx.t
+        if isinstance(answer, str):
+            self.result.setText(t("math.result", value=answer))
+            return
+        lines: list[str] = []
+        if isinstance(answer, Solution):
+            title = {
+                "none": "math.none",
+                "unique": "math.unique",
+                "infinite": "math.infinite",
+                "roots": "math.roots",
+            }[answer.kind]
+            lines.append(t(title))
+            if answer.values:
+                lines.append("    ·    ".join(answer.values))
+            if answer.free:
+                lines.append(t("math.free", names=", ".join(answer.free)))
+            headers = [*answer.variables, "b"]
+        else:
+            lines.append(t("math.rank", rank=answer.rank))
+            width = len(answer.steps[0].rows[0])
+            headers = [f"C{i + 1}" for i in range(width)]
+            if answer.determinant is None:
+                lines.append(t("math.rectangular"))
+            else:
+                n = width // 2
+                headers = [f"A{i + 1}" for i in range(n)] + [f"I{i + 1}" for i in range(n)]
+                lines[0] += f"    ·    det(A) = {answer.determinant}"
+                if answer.inverse:
+                    rows = ["   ".join(map(str, row)) for row in answer.inverse]
+                    lines.append("A⁻¹ = [ " + " ; ".join(rows) + " ]")
+                else:
+                    lines.append(t("math.singular"))
+                lines.append(t("math.approx" if answer.approximate else "math.eigen"))
+                for pair in answer.spectrum:
+                    lines.append(f"λ = {pair.value}     v = ({', '.join(pair.vector)})")
+        self.result.setText("\n".join(lines))
+        if answer.steps:
+            self.steps.load(answer.steps, headers)
+
+
+class Reduction(Card):
+    """Browse immutable snapshots without rerunning the solver."""
+
+    def __init__(self, ctx: UiContext) -> None:
+        super().__init__(ctx.t("math.steps"))
+        self.ctx = ctx
+        self.snapshots: tuple[Step, ...] = ()
+        self.index = 0
+        tools = QHBoxLayout()
+        self.operation = QLabel()
+        self.operation.setWordWrap(True)
+        tools.addWidget(self.operation, 1)
+        self.previous = secondary_button(ctx.t("math.previous"), lambda: self.change_step(-1))
+        self.next = secondary_button(ctx.t("math.next"), lambda: self.change_step(1))
+        tools.addWidget(self.previous)
+        tools.addWidget(self.next)
+        self.body.addLayout(tools)
+        self.table = QTableWidget()
+        self.table.setAccessibleName(ctx.t("math.steps"))
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.body.addWidget(self.table)
+        self.style_table(ctx.theme.tokens)
+        ctx.theme.changed.connect(self.style_table)
+
+    def style_table(self, tokens: Tokens) -> None:
+        self.table.setStyleSheet(
+            f"QTableWidget {{color:{tokens.text_primary}; background:{tokens.bg_card};"
+            f"alternate-background-color:{tokens.bg_elevated}; gridline-color:{tokens.border};"
+            f"border: 1px solid {tokens.border};}}"
+            f"QHeaderView::section {{background:{tokens.bg_elevated};color:{tokens.text_secondary};"
+            "border:none; padding:5px;}"
+            f"QTableCornerButton::section {{background:{tokens.bg_elevated}; border:none;}}"
+            f"QHeaderView {{background:{tokens.bg_elevated};}}"
+        )
+
+    def load(self, snapshots: tuple[Step, ...], headers: list[str]) -> None:
+        self.snapshots = snapshots
+        self.index = 0
+        self.table.setColumnCount(len(headers))
+        self.table.setHorizontalHeaderLabels(headers)
+        n = len(snapshots[0].rows)
+        self.table.setRowCount(n)
+        self.table.setVerticalHeaderLabels([f"L{i + 1}" for i in range(n)])
+        self.table.setFixedHeight(56 + n * self.table.verticalHeader().defaultSectionSize())
+        self.change_step(0)
+        self.show()
+
+    def change_step(self, offset: int) -> None:
+        self.index += offset
+        step = self.snapshots[self.index]
+        self.operation.setText(
+            self.ctx.t(
+                "math.step",
+                current=self.index + 1,
+                total=len(self.snapshots),
+                operation=step.operation or self.ctx.t("math.initial"),
+            )
+        )
+        self.previous.setEnabled(self.index > 0)
+        self.next.setEnabled(self.index + 1 < len(self.snapshots))
+        widest = 72
+        for i, row in enumerate(step.rows):
+            for j, number in enumerate(row):
+                text = str(number)
+                item = QTableWidgetItem(text)
+                item.setToolTip(text)
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                self.table.setItem(i, j, item)
+                widest = max(widest, self.table.fontMetrics().horizontalAdvance(text) + 20)
+        self.table.horizontalHeader().setMinimumSectionSize(widest)

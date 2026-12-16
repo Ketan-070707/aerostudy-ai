@@ -344,3 +344,11 @@ Atelier autonome sans accès aux données étudiantes. Le widget de saisie affic
 La saisie passe par une grammaire bornée qui produit un arbre et du LaTeX local. Aucun appel à eval, sympify ou parse_expr sur la saisie. Produits implicites et quotients ont la même priorité, de gauche à droite. Les puissances sont associées à droite et prioritaires sur le signe unaire. Une égalité au maximum. Variables latines simples, suites de deux ou trois lettres parmi xyzabctuv, pi et fonctions sin, cos, tan, exp, ln, sqrt. Limites de 512 caractères, 128 jetons, 32 niveaux de descente et 64 caractères par nombre.
 
 SymPy 1.14.0 (6,3 Mo) et mpmath 1.3.0 (536 ko) installés après accord de Ketan. Roues Python 3 universelles, essais Windows sur 3.13. SymPy chargé au premier calcul dans une tâche de fond. Seuls les nombres validés sont transmis à Rational. Résultats intermédiaires bornés à 2 048 bits, puissance entière contrôlée avant calcul. Les expressions symboliques restent en aperçu et peuvent être copiées en LaTeX.
+
+## ADR-032 — Équations et matrices du laboratoire Maths (T-065, 16/12/2026)
+
+Réemploi de la grammaire ADR-031 pour chaque membre et coefficient. Les points-virgules séparent les lignes, les espaces séparent les coefficients entre crochets. Limites de 512 caractères au total et 128 jetons par expression. Les numérateurs et dénominateurs de coefficients sont limités à 64 bits avant réduction.
+
+Pivot de Gauss-Jordan maison avec fractions exactes, conservation de chaque opération et instantané immuable. Systèmes linéaires jusqu’à 6 × 6, variables libres explicites, détection des contradictions. Les matrices carrées sont augmentées par l’identité pour obtenir l’inverse. Pour les matrices rectangulaires, seul le rang est calculé avec les étapes de réduction.
+
+Racines quadratiques et spectre des matrices d’ordre 1 ou 2 via SymPy. Aux ordres 3 à 6, NumPy calcule le spectre approché (8 chiffres significatifs), signalé dans l’interface. Les opérations sur les lignes justifient la réduction, pas le spectre. Aucune nouvelle dépendance.

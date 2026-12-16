@@ -94,6 +94,7 @@ def answer_html(markdown: str, tokens: Tokens) -> str:
 html, body {{ margin: 0; padding: 0; background: transparent; color: {t.text_primary};
   font-family: "Inter", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.45;
   overflow: hidden; }}
+#answer {{ display: flow-root; }}
 p {{ margin: 0 0 8px 0; }}
 a {{ color: {t.text_primary}; text-decoration: none; pointer-events: none; }}
 .katex-display {{ margin: 6px 0; overflow-x: auto; overflow-y: hidden; }}
