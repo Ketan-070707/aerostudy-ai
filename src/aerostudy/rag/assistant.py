@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
@@ -26,7 +27,7 @@ from aerostudy.ai.providers.base import Cancellation, ChatMessage, ChatOptions, 
 from aerostudy.core.errors import TaskCancelledError
 from aerostudy.database.engine import Database
 from aerostudy.database.models import Conversation, ConversationMessage, Document
-from aerostudy.rag.index import SearchHit, SearchIndex
+from aerostudy.rag.index import PREFIX_MIN_CHARS, SearchHit, SearchIndex, fold, query_terms
 from aerostudy.rag.prompting import (
     MAX_PASSAGES,
     Budget,
@@ -55,6 +56,34 @@ MIN_SIMILARITY: Final[dict[str, float]] = {"bge-m3": 0.45}
 
 def min_similarity(model: str) -> float | None:
     return MIN_SIMILARITY.get(model.removesuffix(":latest"))
+
+
+def supported(question: str, hits: Sequence[SearchHit], model: str) -> bool:
+    """Gate the scoped result set, preserving context around a reliable match.
+
+    On the evaluation corpus bge-m3 reaches 0.495 outside the courses, but
+    short exact questions start at 0.484. Require lexical evidence in between.
+    Never infer a negative from a missing model or a failed embedding request.
+    """
+    threshold = min_similarity(model)
+    if threshold is None:
+        return True
+    scores = [h.similarity for h in hits if h.similarity is not None]
+    if not scores or max(scores) >= 0.50:
+        return True
+    terms = {fold(term) for term in query_terms(question)}
+    for hit in hits:
+        if hit.similarity is None or hit.similarity < threshold or hit.lexical_rank is None:
+            continue
+        words = set(re.findall(r"\w+", fold(hit.text)))
+        matches = sum(
+            term in words
+            or (len(term) >= PREFIX_MIN_CHARS and any(w.startswith(term) for w in words))
+            for term in terms
+        )
+        if terms and matches >= min(2, len(terms)):
+            return True
+    return False
 
 
 def relevant(hit: SearchHit, threshold: float | None) -> bool:
@@ -287,9 +316,12 @@ class Assistant:
         embedder = self._embedder()
         threshold = min_similarity(embedder.model) if embedder is not None else None
         results = self._index.search(question, CANDIDATES, embedder=embedder)
+        scoped = self._in_scope(results.hits, scope)
+        if embedder is not None and not supported(question, scoped, embedder.model):
+            return []
         return [
             Passage(0, h.document_id, h.title, h.unit_kind, h.unit_ref, h.text, h.chunk_id)
-            for h in self._in_scope(results.hits, scope)
+            for h in scoped
             if relevant(h, threshold)
         ]
 

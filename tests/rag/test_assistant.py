@@ -188,3 +188,23 @@ def test_relevance_threshold_per_model() -> None:
     assert relevant(replace(hit, similarity=0.5), 0.45)
     assert relevant(replace(hit, lexical_rank=3), 0.45)  # keywords always count
     assert relevant(hit, None)  # model not measured: the model decides
+
+
+def test_weak_semantic_matches_need_distinct_terms_in_one_passage() -> None:
+    from dataclasses import replace
+
+    from aerostudy.rag.assistant import supported
+    from aerostudy.rag.index import SearchHit
+
+    hit = SearchHit(1, "T", "t.pdf", "pdf", "page", "1", None, 1, "Mécaniques", "", 1, 1, 1, 0.495)
+    query = "Date de l'examen de mécanique ?"
+    assert not supported(query, [hit], "bge-m3:latest")
+    assert not supported(query, [hit, replace(hit, text="date")], "bge-m3")
+    assert supported("mecanique", [hit], "bge-m3")
+    assert supported(query, [replace(hit, text="examen mécanique")], "bge-m3")
+    assert not supported("mécanique", [replace(hit, similarity=0.42)], "bge-m3")
+    assert supported(query, [replace(hit, similarity=None)], "bge-m3")
+    assert supported(query, [hit], "other")
+    semantic = replace(hit, lexical_rank=None)
+    assert not supported(query, [semantic], "bge-m3")
+    assert supported(query, [replace(semantic, similarity=0.50)], "bge-m3")

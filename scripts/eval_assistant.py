@@ -28,11 +28,11 @@ from aerostudy.ai.providers.ollama import OllamaProvider
 from aerostudy.database.service import DatabaseService
 from aerostudy.documents.library import Library
 from aerostudy.documents.ocr import find_engine
-from aerostudy.rag.assistant import Assistant
+from aerostudy.rag.assistant import Assistant, Scope
 from aerostudy.rag.index import SearchIndex
 
 sys.path.insert(0, str(Path(__file__).parent))
-from eval_rag import CORPUS, EVAL, loaded_model_ram_gb, noor_running
+from eval_rag import CORPUS, EVAL, expected_units, loaded_model_ram_gb, noor_running
 
 UNITS = {"page": "Page", "slide": "Diapositive", "sheet": "Feuille", "section": "Section"}
 TRAP_SIGNS = ("kilogramme", "clé api", "cle api", "api key")
@@ -44,7 +44,9 @@ def where(kind: str, ref: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Try the assistant with the real models.")
-    parser.add_argument("--chat", required=True)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--chat")
+    group.add_argument("--retrieval-only", action="store_true", help="check passages without chat")
     parser.add_argument("--embed", default="")
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--mode", default="quick")
@@ -55,6 +57,8 @@ def main() -> int:
     )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.retrieval_only and (args.question or args.output):
+        parser.error("--retrieval-only uses the evaluation corpus and prints counts only")
     url: str = args.ollama_url
     data = json.loads(EVAL.read_text(encoding="utf-8"))
     items = cast("list[dict[str, object]]", data["questions"])
@@ -99,6 +103,18 @@ def main() -> int:
         )
         if args.max_passages:
             assistant.max_passages = args.max_passages
+        if args.retrieval_only:
+            misses = []
+            for item in [*inside, *outside]:
+                hits = assistant.passages(str(item["question"]), Scope())[: assistant.max_passages]
+                units = {(names[h.document_id], h.unit_kind, h.unit_ref) for h in hits}
+                expected = expected_units(item)
+                if (expected and not expected & units) or (not expected and hits):
+                    misses.append(str(item["id"]))
+            print(
+                f"k={assistant.max_passages} {len(inside)} in, {len(outside)} out, failed {misses}"
+            )
+            return int(bool(misses))
         assistant_passages[0] = assistant.max_passages
         for question in [*inside, *outside]:
             conversation = assistant.create(mode_key=args.mode)

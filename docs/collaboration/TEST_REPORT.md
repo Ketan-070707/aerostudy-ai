@@ -1,5 +1,8 @@
 # Rapport de tests
 
+**16/12/2026 — T-113** · python scripts/eval_rag.py --model bge-m3 → 37/37 en fusion, 36/37 par mots-clés. python scripts/eval_assistant.py --retrieval-only --embed bge-m3 → 37/37 pages attendues dans les trois premiers passages, 6/6 hors cours sans passage. Aucun texte généré. python -m pytest -q tests/rag --basetemp=tmp-c6196a5f --tb=short → 97 réussis. Ruff et pyright propres.
+
+
 **16/12/2026 — T-116** · Test uri_characters rouge avant correction. QT_QPA_PLATFORM=offscreen, uv run --offline pytest -q tests/database tests/app/test_bootstrap.py --tb=short → 47 réussis sous Windows (4 échecs dans le bac à sable sur chemins temporaires longs). Ruff check et format OK, pyright 0 erreur.
 
 

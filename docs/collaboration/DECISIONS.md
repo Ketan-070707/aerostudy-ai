@@ -328,3 +328,7 @@
 - **Correctifs du 16/12 (revue de sécurité automatique)** : la clé enregistrée n'est utilisée que pour l'adresse de Moodle qui l'a acceptée (`moodle.json`) ; toute erreur inattendue d'une requête devient une `MoodleError` sans le message d'origine (qui pouvait citer l'adresse avec la clé) ; une adresse de fichier hors RFC 3986 (espaces, retours à la ligne) est ignorée.
 - **Limites** : pas de connexion Office 365 dans l'application (T-115) ; seuls les fichiers des activités Moodle (ressources, dossiers) sont importés, pas les pages web, forums ni devoirs ; la synchronisation se lance à la main (bouton « Moodle » de la Bibliothèque) ; testé contre un faux Moodle local seulement, pas encore contre le Moodle de l'école.
 - **Statut** : acceptée (16/12/2026).
+
+## ADR-029 — Filtre des passages de l’assistant (16/12/2026, T-113)
+
+Avec bge-m3, au moins un passage du périmètre doit atteindre 0,50 ou atteindre 0,45 avec deux termes distincts de la question (un seul pour une question à terme unique). Conserver alors le classement et le contexte précédents. Les scores du corpus se recouvrent (0,484 contre 0,495), un seul seuil ne suffit pas. Repli inchangé sans score ou pour un modèle non étalonné. Risque de faux négatifs sur les paraphrases, à mesurer sur des cours réels.
