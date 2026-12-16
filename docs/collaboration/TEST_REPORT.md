@@ -1,5 +1,12 @@
 # Rapport de tests
 
+**16/12/2026 — T-068** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` hors bac à sable, 893 réussis en 165,87 s, 0 échec, 0 ignoré. Une connexion du serveur local de test interrompue sans échec pytest. L’essai distinct via `.venv/Scripts/python -m pytest -q --tb=short` dans le bac à sable a été arrêté après plusieurs échecs non reproduits hors bac. Un refus d’écriture dans le cache uv a aussi été constaté dans cet environnement, sans cause établie pour chaque échec.
+
+- Avant modification, 159 tests Maths réussis. Nouveaux tests `tests/ui/test_plotting.py` et `tests/mathematics/test_plotting.py` seuls, 17 réussis en 3,35 s. Ctrl+4, sélection, insertion, aperçu, bornes, annulation, PNG, CSV, ruptures et domaines invalides. Comparaison NumPy avec math.sin et math.cos pour 50 combinaisons de sinus, cosinus et carré (graine 68, 50 100 points), écart absolu maximal 2,28 × 10⁻¹³ arrondi par excès.
+- `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (231 fichiers), `.venv/Scripts/pyright.exe` sans erreur ni avertissement.
+- `.venv/Scripts/python scripts/screenshots.py --native` puis `--native --graph-only` après correction de la disparition de l’aperçu. Vérification visuelle de 2sin(x) en clair et sombre, 1280×800 et 1920×1080.
+- Démarrage Windows via runpy du module aerostudy dans .venv, profil temporaire, assistant initial contourné pour le test, Ctrl+4 puis tracé de 2sin(x), 1 001 points visibles dans les données du graphique. Demarrer_AeroStudy.bat non testé directement, pythonw.exe absent du venv utilisateur attendu.
+
 **16/12/2026 — T-067** · `$env:QT_QPA_PLATFORM="offscreen"; uv run --offline pytest -q --tb=short` → 876 réussis en 337,64 s, 0 échec, 0 ignoré. Les serveurs HTTP de test locaux ont signalé des connexions interrompues sans échec pytest. `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (228 fichiers) et `.venv/Scripts/pyright.exe` propres.
 
 

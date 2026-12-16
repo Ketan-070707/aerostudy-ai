@@ -7,33 +7,23 @@
 
 ## Dernière session
 
-16/12/2026 — Codex, branche locale `codex/math-tools`, sans fusion ni publication. Elle contient aussi T-066, T-065, T-064 et le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
+16/12/2026 — Codex, branche locale `codex/math-plot`, sans fusion dans main ni publication. Elle contient aussi T-067 (`a72e361`), T-066, T-065, T-064 et le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
 
 ### Prochaine étape
 
-Lot A de phase 3, T-068 (palette de symboles et tracé général de fonctions). L’écran Maths existe déjà, avec les tracés RK4 et numériques. Voir ADR-031 à ADR-034. Vérifier les dépendances avant téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Phase 3, lot B, T-069 (laboratoire aéronautique, §8.7). Voir la revue T-080 ci-dessous. Vérifier les dépendances avant téléchargement et obtenir un accord explicite pour chaque téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 
 ### Message pour Claude Code
+
+**16/12/2026 — T-068** · Maths → Algèbre (Ctrl+4). Palette de 14 touches, aperçu LaTeX conservé, tracé interactif d’une fonction réelle de x en tâche de fond et exports PNG/CSV. 1 001 points uniformes, coupures détectées sur les échantillons invalides, les changements de signe des dénominateurs et certains pôles. Les oscillations rapides et les ruptures entre points peuvent échapper au tracé.
+
+Fichiers modifiés dans mathematics/plotting.py, ui/screens/maths.py, ui/science.py, tests/{mathematics,ui}/test_plotting.py, i18n FR/EN, scripts/screenshots.py, README FR/EN et docs/collaboration. Aucune nouvelle dépendance. Pour réexaminer le rendu, lancer `python scripts/screenshots.py --native --graph-only`. Le parcours Ctrl+4 fonctionne via le module de démarrage dans .venv. Il reste à vérifier le raccourci de l’installation utilisateur quand celle-ci sera disponible.
 
 **16/12/2026 — T-067** · Maths (Ctrl+4) : 22 opérations dans les onglets Complexes et séries, Vecteurs et repères, Numérique. Fichiers mathematics/{calculus,tools,numerical}.py, ui/screens/{calculus,maths}.py, i18n, tests/{mathematics,ui}/test_tools.py, scripts/screenshots.py, README FR/EN, licences, ADR-034 et dépendances SciPy. Limites et extensions consignées dans T-118. Suite T-068.
 
 
 **16/12/2026 — T-066** · Maths → Analyse (Ctrl+4) : dérivées, primitives, intégrales définies, doubles et curvilignes, EDO linéaires à coefficients et forçage constants, RK4 et graphique. Voir ADR-033 pour les bornes. Fichiers mathematics/calculus.py, ui/screens/calculus.py et maths.py, tests/mathematics/test_calculus.py, tests/ui/test_calculus.py, i18n, scripts/screenshots.py, README FR/EN. Suite T-067.
 
-
-**16/12/2026 — T-065** · Maths (Ctrl+4) : équations de degré 1 ou 2, systèmes linéaires et matrices de taille maximale 6 × 6, étapes exactes de Gauss-Jordan. Spectre approché dès la taille 3. Fichiers mathematics/algebra.py, ui/screens/maths.py, ui/math_view.py, i18n, tests/mathematics/test_algebra.py, tests/ui/test_maths.py, scripts/screenshots.py, README FR/EN et ADR-032. Exemples réactivés. Suite T-066.
-
-
-**16/12/2026 — T-064** · Maths (Ctrl+4) : saisie, multiplication implicite, copie LaTeX et fractions exactes en tâche de fond. Variables et égalités en aperçu. Modifications dans mathematics/expressions.py, ui/science.py, ui/screens/{__init__,maths}.py, i18n, tests/mathematics/test_expressions.py, tests/ui/test_{maths,palette,main_window}.py, scripts/screenshots.py, README, dépendances et licences. Prochain lot T-065.
-
-
-**16/12/2026 — T-117** · Lot 0 disponible via `uv run python scripts/science_gallery.py` (--theme light ou dark, --language en). Fichiers mathematics/units.py, ui/science.py et science_gallery.py, i18n, scripts/science_gallery.py et screenshots.py, tests/mathematics/test_units.py et tests/ui/test_science.py, dépendances et licences. Exemple autonome, vitesse constante de 0 à 10 000 m/s, aperçu LaTeX indépendant du tracé. Intégration dans les futurs écrans à faire.
-
-
-**16/12/2026 — T-113** · rag/assistant.py, tests/rag/test_assistant.py et scripts/eval_assistant.py. Filtre bge-m3 après restriction au périmètre. À valider sur de vrais cours, surtout les paraphrases.
-
-
-**16/12/2026 — T-116** · B-004 corrigé dans database/backups.py via Path.resolve().as_uri(). Test de restauration ajouté dans tests/database/test_backups.py.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -57,6 +47,20 @@ Lot A de phase 3, T-068 (palette de symboles et tracé général de fonctions). 
 ---
 
 ## Sessions précédentes (archive)
+
+**16/12/2026 — T-065** · Maths (Ctrl+4) : équations de degré 1 ou 2, systèmes linéaires et matrices de taille maximale 6 × 6, étapes exactes de Gauss-Jordan. Spectre approché dès la taille 3. Fichiers mathematics/algebra.py, ui/screens/maths.py, ui/math_view.py, i18n, tests/mathematics/test_algebra.py, tests/ui/test_maths.py, scripts/screenshots.py, README FR/EN et ADR-032. Exemples réactivés. Suite T-066.
+
+
+**16/12/2026 — T-064** · Maths (Ctrl+4) : saisie, multiplication implicite, copie LaTeX et fractions exactes en tâche de fond. Variables et égalités en aperçu. Modifications dans mathematics/expressions.py, ui/science.py, ui/screens/{__init__,maths}.py, i18n, tests/mathematics/test_expressions.py, tests/ui/test_{maths,palette,main_window}.py, scripts/screenshots.py, README, dépendances et licences. Prochain lot T-065.
+
+
+**16/12/2026 — T-117** · Lot 0 disponible via `uv run python scripts/science_gallery.py` (--theme light ou dark, --language en). Fichiers mathematics/units.py, ui/science.py et science_gallery.py, i18n, scripts/science_gallery.py et screenshots.py, tests/mathematics/test_units.py et tests/ui/test_science.py, dépendances et licences. Exemple autonome, vitesse constante de 0 à 10 000 m/s, aperçu LaTeX indépendant du tracé. Intégration dans les futurs écrans à faire.
+
+
+**16/12/2026 — T-113** · rag/assistant.py, tests/rag/test_assistant.py et scripts/eval_assistant.py. Filtre bge-m3 après restriction au périmètre. À valider sur de vrais cours, surtout les paraphrases.
+
+
+**16/12/2026 — T-116** · B-004 corrigé dans database/backups.py via Path.resolve().as_uri(). Test de restauration ajouté dans tests/database/test_backups.py.
 
 - 15–16/12/2026 — Claude Code — lot F, T-112, KaTeX et Moodle fusionnés sur main. Mesures dans TEST_REPORT.md.
 

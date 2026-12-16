@@ -2,11 +2,13 @@
 
 import logging
 from functools import partial
+from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
+    QFileDialog,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -21,9 +23,10 @@ from PySide6.QtWidgets import (
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
 from aerostudy.mathematics.algebra import MatrixReport, Solution, Step, problem, solve
 from aerostudy.mathematics.expressions import ExpressionError
-from aerostudy.ui.components import Card, primary_button, secondary_button
+from aerostudy.mathematics.plotting import Samples, sample
+from aerostudy.ui.components import Card, primary_button, secondary_button, text_field
 from aerostudy.ui.context import UiContext
-from aerostudy.ui.science import ExpressionInput
+from aerostudy.ui.science import ExpressionInput, SciencePlot
 from aerostudy.ui.screens.calculus import ADVANCED, CalculusPage
 from aerostudy.ui.theme import Tokens
 
@@ -73,7 +76,32 @@ class MathsScreen(QWidget):
         field.setPlaceholderText(t("math.placeholder"))
         field.setAccessibleName(t("math.input"))
         card.body.addWidget(self.editor)
+        symbols = QHBoxLayout()
+        for symbol in (
+            "x",
+            "π",
+            "²",
+            "^",
+            "\u00d7",
+            "÷",
+            "=",
+            "()",
+            "√",
+            "sin",
+            "cos",
+            "tan",
+            "ln",
+            "exp",
+        ):
+            button = secondary_button(symbol, partial(self.insert_symbol, symbol))
+            button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+            symbols.addWidget(button)
+        self.editor.body.insertLayout(1, symbols)
         actions = QHBoxLayout()
+        self.graph = FunctionGraph(ctx, self.editor)
+        column.addWidget(self.graph)
+        self.trace = secondary_button(t("plot.trace"), self.open_graph)
+        actions.addWidget(self.trace)
         self.calculate = primary_button(t("math.calculate"), self.compute)
         self.copy = secondary_button(t("math.copy"), self.copy_latex)
         actions.addStretch()
@@ -90,7 +118,7 @@ class MathsScreen(QWidget):
         examples = Card(t("math.examples"))
         column.addWidget(examples)
         row = QHBoxLayout()
-        for example in ("1/2 + 1/3", "2(x + 1)", "x² = 2", "x+y=3; x-y=1", "[2 1; 1 2]"):
+        for example in ("sin(x)", "1/2 + 1/3", "2(x + 1)", "x² = 2", "x+y=3; x-y=1", "[2 1; 1 2]"):
             button = secondary_button(example, partial(field.setText, example))
             row.addWidget(button)
         row.addStretch()
@@ -101,22 +129,44 @@ class MathsScreen(QWidget):
             hint.setWordWrap(True)
             examples.body.addWidget(hint)
         column.addStretch()
+        field.textChanged.connect(lambda: self.editor.show_latex(""))
         field.textChanged.connect(self.invalidate)
         field.returnPressed.connect(self.compute)
         ctx.events.task_finished.connect(self.finished)
         self.invalidate()
 
+    def insert_symbol(self, symbol: str) -> None:
+        field = self.editor.field
+        field.setFocus()
+        selected = field.selectedText()
+        if symbol in ("√", "()", "sin", "cos", "tan", "ln", "exp"):
+            name = {"√": "sqrt", "()": ""}.get(symbol, symbol)
+            field.insert(f"{name}({selected})")
+            if not selected:
+                field.cursorBackward(False)
+        elif symbol == "²" and selected:
+            field.insert(f"({selected})²")
+        else:
+            field.insert(symbol)
+
+    def open_graph(self) -> None:
+        self.invalidate()
+        self.graph.show()
+        self.graph.draw()
+
     def header_texts(self) -> tuple[str, str]:
         return self.ctx.t("screen.maths"), self.ctx.t("math.subtitle")
 
     def invalidate(self) -> None:
+        self.trace.setEnabled(bool(self.editor.field.text().strip()))
+        self.graph.reset()
+        self.graph.hide()
         if self.task:
             self.task.cancel()
             self.task = None
         self.steps.hide()
         self.result.clear()
         self.result.hide()
-        self.editor.show_latex("")
         try:
             expression = problem(self.editor.field.text())
         except ExpressionError:
@@ -132,7 +182,7 @@ class MathsScreen(QWidget):
     def compute(self) -> None:
         if not self.calculate.isEnabled():
             return
-        self.steps.hide()
+        self.invalidate()
         expr = problem(self.editor.field.text())
 
         def run(task: TaskContext) -> Solution | MatrixReport | str:
@@ -271,3 +321,85 @@ class Reduction(Card):
                 self.table.setItem(i, j, item)
                 widest = max(widest, self.table.fontMetrics().horizontalAdvance(text) + 20)
         self.table.horizontalHeader().setMinimumSectionSize(widest)
+
+
+class FunctionGraph(Card):
+    def __init__(self, ctx: UiContext, editor: MathInput) -> None:
+        super().__init__(ctx.t("plot.title"))
+        self.ctx = ctx
+        self.editor = editor
+        self.job: TaskHandle[Samples] | None = None
+        self.chart: SciencePlot | None = None
+        controls = QHBoxLayout()
+        self.x_min = text_field("", "-10")
+        self.x_max = text_field("", "10")
+        for field, key in ((self.x_min, "plot.min"), (self.x_max, "plot.max")):
+            field.setAccessibleName(ctx.t(key))
+            field.setMaximumWidth(110)
+            controls.addWidget(QLabel(ctx.t(key)))
+            controls.addWidget(field)
+            field.textChanged.connect(self.reset)
+            field.returnPressed.connect(self.draw)
+        controls.addWidget(secondary_button(ctx.t("plot.update"), self.draw))
+        controls.addStretch()
+        self.exports = [secondary_button(ext, partial(self.export, ext)) for ext in ("PNG", "CSV")]
+        for button in self.exports:
+            controls.addWidget(button)
+        self.body.addLayout(controls)
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        self.body.addWidget(self.status)
+        ctx.events.task_finished.connect(self.finished)
+
+    def reset(self) -> None:
+        if self.job:
+            self.job.cancel()
+            self.job = None
+        if self.chart:
+            self.chart.hide()
+        self.status.clear()
+        for button in self.exports:
+            button.setEnabled(False)
+
+    def draw(self) -> None:
+        self.reset()
+        source, a, b = self.editor.field.text(), self.x_min.text(), self.x_max.text()
+
+        def run(task: TaskContext) -> Samples:
+            task.check_cancelled()
+            return sample(source, a, b)
+
+        self.status.setText(self.ctx.t("math.busy"))
+        self.job = self.ctx.services.tasks.submit(self.ctx.t("plot.trace"), run)
+
+    def finished(self, event: TaskFinished) -> None:
+        if not self.job or self.job.task_id != event.task_id:
+            return
+        job, self.job = self.job, None
+        if event.state is not TaskState.SUCCEEDED:
+            self.status.setText(self.ctx.t(event.message_key or "error.generic"))
+            return
+        data = job.result()
+        if self.chart is None:
+            self.chart = SciencePlot(self.ctx.theme, "x", "f(x)")
+            self.chart.setMinimumHeight(240)
+            self.body.addWidget(self.chart)
+        self.chart.show()
+        self.chart.set_series(data.x, data.y, data.breaks)
+        self.status.setText(self.ctx.t("plot.help"))
+        for button in self.exports:
+            button.setEnabled(True)
+
+    def export(self, ext: str) -> None:
+        name, _ = QFileDialog.getSaveFileName(
+            self, self.ctx.t("plot.title"), "f." + ext.lower(), f"{ext} (*.{ext.lower()})"
+        )
+        if name and self.chart:
+            try:
+                if ext == "PNG":
+                    self.chart.export_png(Path(name))
+                else:
+                    self.chart.export_csv(Path(name))
+            except OSError:
+                _log.exception("Graph export failed")
+                self.status.setText(self.ctx.t("science.export"))

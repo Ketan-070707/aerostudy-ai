@@ -35,9 +35,15 @@ Enter an expression and press Enter. Use **Previous** and **Next** to inspect th
 | `x+y=3; x-y=1` | x = 2 and y = 1 |
 | `[2 1; 1 2]` | Rank 2, determinant 3, inverse, eigenvalues 1 and 3 and their eigenvectors |
 
-Use a linear or quadratic equation in one variable, or up to six linear equations in six variables. Use rational coefficients and parentheses around products in denominators, as in `x/(2*3)`. Variable denominators are rejected. In the Algebra tab, functions such as `sin(x)` are preview only and can be copied as LaTeX.
+Use a linear or quadratic equation in one variable, or up to six linear equations in six variables. Use rational coefficients and parentheses around products in denominators, as in `x/(2*3)`. The algebra solver rejects variable denominators.
 
 For matrices up to 6 × 6, separate coefficients with spaces and rows with semicolons. Write fractions without spaces. Square matrices use [A | I] for row reduction. Eigenvalues and eigenvectors are exact up to order 2 and approximate for orders 3 through 6. Numerical results near repeated eigenvalues can be sensitive to rounding.
+
+### Plot a function
+
+In **Math → Algebra**, select an expression and click **sin** to wrap it, or click with no selection to type inside the parentheses. Try `2sin(x)`, `y = x²` or `1/x`, then **Plot f(x)**. Edit the bounds and press Enter or **Refresh**. Scroll to zoom and drag to pan. PNG saves the view. CSV saves the sampled interval with blank lines separating detected branches.
+
+One real function of x at a time, angles in radians, 1,001 uniform samples within ±10⁶ and a minimum interval width of 10⁻⁶. Undefined values and values outside ±10¹² are omitted. Narrow the interval to inspect rapid changes or discontinuities that sampling may miss.
 
 ### Calculus
 

@@ -37,6 +37,7 @@ def main() -> int:
         help="real Windows windows instead of offscreen: needed to see KaTeX formulas, "
         "which the offscreen platform cannot draw (windows appear on screen)",
     )
+    parser.add_argument("--graph-only", action="store_true", help="Capture only the function graph")
     args = parser.parse_args()
 
     data_dir = Path(tempfile.mkdtemp(prefix="aerostudy-screens-"))
@@ -286,6 +287,8 @@ def main() -> int:
             for width, height in SIZES:
                 window.resize(width, height)
                 for spec in SCREENS:
+                    if args.graph_only and spec.screen_id != "maths":
+                        continue
                     window.show_screen(spec.screen_id)
                     if spec.screen_id == "maths":
                         maths = window.screens["maths"]
@@ -298,6 +301,8 @@ def main() -> int:
                             (maths.tools["numeric"], ("minimum", "spline")),
                         )
                         for page, kinds in cases:
+                            if args.graph_only:
+                                break
                             maths.tabs.setCurrentWidget(page)
                             for kind in kinds:
                                 page.mode.setCurrentIndex(page.mode.findData(kind))
@@ -317,36 +322,52 @@ def main() -> int:
                                     time.sleep(0.02)
                                 saved.append(grab(f"maths-{kind}-{theme}-{width}x{height}"))
                         maths.tabs.setCurrentIndex(0)
-                        for case, source in (("matrix", "[2 1; 1 2]"), ("system", "x+y=3; x-y=1")):
+                        for case, source in (
+                            ("graph", "2sin(x)"),
+                            ("matrix", "[2 1; 1 2]"),
+                            ("system", "x+y=3; x-y=1"),
+                        ):
+                            if args.graph_only and case != "graph":
+                                continue
                             maths.editor.field.setText(source)
                             maths.editor.timer.stop()
                             maths.editor.refresh()
-                            maths.compute()
+                            if case == "graph":
+                                maths.trace.click()
+                            else:
+                                maths.compute()
                             deadline = time.monotonic() + 25
-                            while maths.task or (
-                                maths.editor.view and not maths.editor.view.rendered
+                            while (
+                                maths.task
+                                or maths.graph.job
+                                or (maths.editor.view and not maths.editor.view.rendered)
                             ):
                                 if time.monotonic() > deadline:
                                     raise TimeoutError("Mathematics capture timed out")
                                 app.processEvents()
                                 time.sleep(0.01)
-                            if maths.steps.isHidden():
+                            if case != "graph" and maths.steps.isHidden():
                                 raise RuntimeError("Missing Gaussian elimination steps")
-                            maths.steps.next.click()
+                            if case != "graph":
+                                maths.steps.next.click()
                             # Wait for the KaTeX fonts and the WebEngine compositor.
                             settle = time.monotonic() + 2
                             while time.monotonic() < settle:
                                 app.processEvents()
                                 time.sleep(0.02)
                             saved.append(grab(f"maths-{case}-{theme}-{width}x{height}"))
+                    if args.graph_only:
+                        continue
                     for collapsed in (False, True):
                         window.sidebar.set_collapsed(collapsed, animate=False)
                         suffix = "-collapsed" if collapsed else ""
                         saved.append(grab(f"{spec.screen_id}-{theme}-{width}x{height}{suffix}"))
                 window.sidebar.set_collapsed(False, animate=False)
-            overlays(theme)
-        library_captures()
-        assistant_captures()
+            if not args.graph_only:
+                overlays(theme)
+        if not args.graph_only:
+            library_captures()
+            assistant_captures()
         if args.ai_states:
             window.resize(1280, 800)
             window.show_screen(SCREENS[0].screen_id)

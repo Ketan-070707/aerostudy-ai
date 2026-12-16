@@ -34,9 +34,15 @@ Saisis une expression puis appuie sur Entrée. Les boutons **Précédent** et **
 | `x+y=3; x-y=1` | x = 2 et y = 1 |
 | `[2 1; 1 2]` | Rang 2, déterminant 3, inverse, valeurs propres 1 et 3 et vecteurs associés |
 
-Une équation de degré 1 ou 2 à une inconnue, ou jusqu’à six équations linéaires à six inconnues. Utilise des coefficients rationnels et des parenthèses autour des produits au dénominateur, comme dans `x/(2*3)`. Les dénominateurs contenant une variable sont refusés. Dans l’onglet Algèbre, les fonctions comme `sin(x)` restent en aperçu et peuvent être copiées en LaTeX.
+Une équation de degré 1 ou 2 à une inconnue, ou jusqu’à six équations linéaires à six inconnues. Utilise des coefficients rationnels et des parenthèses autour des produits au dénominateur, comme dans `x/(2*3)`. La résolution algébrique refuse les dénominateurs contenant une variable.
 
 Pour une matrice de taille maximale 6 × 6, sépare les coefficients par des espaces et les lignes par des points-virgules. Écris les fractions sans espace. La réduction porte sur [A | I] pour les matrices carrées. Les valeurs et vecteurs propres sont exacts jusqu’à l’ordre 2 et approchés aux ordres 3 à 6. Les résultats numériques peuvent être sensibles aux arrondis près de valeurs propres multiples.
+
+### Tracer une fonction
+
+Dans **Maths → Algèbre**, sélectionne une expression puis clique sur **sin** pour l’entourer, ou clique sans sélection pour écrire entre les parenthèses. Essaie `2sin(x)`, `y = x²` ou `1/x`, puis **Tracer f(x)**. Modifie les bornes et valide avec Entrée ou **Actualiser**. La molette zoome et le glisser déplace la vue. PNG enregistre la vue, CSV les points de tout l’intervalle avec une ligne vide entre les branches détectées.
+
+Une fonction réelle de x à la fois, angles en radians, 1 001 points uniformes entre deux bornes de −10⁶ à 10⁶ espacées d’au moins 10⁻⁶. Les valeurs non définies ou hors ±10¹² sont omises. Les variations rapides et certaines discontinuités peuvent être manquées. Réduis l’intervalle pour affiner le tracé.
 
 ### Analyse
 

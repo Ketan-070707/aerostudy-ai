@@ -1,5 +1,7 @@
 # État du projet
 
+**16/12/2026 — T-068** · Maths → Algèbre (Ctrl+4). Palette de 14 touches, aperçu LaTeX conservé, tracé interactif d’une fonction réelle de x en tâche de fond et exports PNG/CSV. 1 001 points uniformes, coupures détectées sur les échantillons invalides, les changements de signe des dénominateurs et certains pôles. Les oscillations rapides et les ruptures entre points peuvent échapper au tracé.
+
 **16/12/2026 — T-067** · Maths (Ctrl+4) : 22 opérations dans les onglets Complexes et séries, Vecteurs et repères, Numérique. Fichiers mathematics/{calculus,tools,numerical}.py, ui/screens/{calculus,maths}.py, i18n, tests/{mathematics,ui}/test_tools.py, scripts/screenshots.py, README FR/EN, licences, ADR-034 et dépendances SciPy. Limites et extensions consignées dans T-118. Suite T-068.
 
 
@@ -84,7 +86,7 @@ Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (grou
 | Intégrations | Import Moodle | 2 | fait, à essayer | T-114, ADR-028 : clé de l'étudiant chiffrée par Windows, cours cochés, seuls les fichiers nouveaux ou modifiés ; testé contre un faux Moodle |
 | IA | Assistant avec citations | 2 | en cours | Lot 2-F : écran Assistant, citations vérifiées, hors cours, protection contre l'injection, modes, conversations ; reste KaTeX (T-061) et l'essai par Ketan |
 | PROV | Fournisseurs IA | 2 et 6 | en cours | Lot 2-E : interface `Provider`, `OllamaProvider` local (streaming, Stop, cohabitation avec Noor), téléchargement confirmé, test et libération de la mémoire dans les Paramètres ; reste la mesure Noor lancé, puis les API en ligne (phase 6) |
-| MATH | Solveur mathématique | 3 | non commencé | |
+| MATH | Solveur mathématique | 3 | en cours | T-064 à T-068 disponibles sur codex/math-plot. Extensions T-118. |
 | AERO | Laboratoire aéronautique | 3 | non commencé | |
 | MECA | Mécanique et RDM | 3 | non commencé | |
 | ELEC | Électronique | 3 | non commencé | |

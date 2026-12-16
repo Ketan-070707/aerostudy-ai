@@ -71,6 +71,7 @@ class SciencePlot(QWidget):
         import pyqtgraph as pg  # pyright: ignore[reportMissingTypeStubs]
 
         self.labels = (x_label, y_label)
+        self.breaks: set[int] = set()
         self.rows: list[tuple[float, float]] = []
         self.plot: Any = pg.PlotWidget(parent=self, enableMenu=False)
         self.plot.hideButtons()
@@ -92,18 +93,28 @@ class SciencePlot(QWidget):
             axis.setLabel(text=label, color=tokens.text_primary)
         self.curve.setPen(color=tokens.accent, width=3)
 
-    def set_series(self, x: Sequence[float], y: Sequence[float]) -> None:
+    def set_series(
+        self, x: Sequence[float], y: Sequence[float], breaks: Sequence[int] = ()
+    ) -> None:
         if len(x) != len(y) or len(x) < 2 or not all(math.isfinite(v) for a in (x, y) for v in a):
             raise ValueError("Expected at least two finite pairs")
         self.rows = list(zip(x, y, strict=True))
-        self.curve.setData(list(x), list(y))
+        self.breaks = set(breaks)
+        xs, ys = list(x), list(y)
+        for index in sorted(self.breaks, reverse=True):
+            xs.insert(index, x[index])
+            ys.insert(index, math.nan)
+        self.curve.setData(xs, ys, connect="finite")
         self.plot.autoRange()
 
     def export_csv(self, path: Path) -> None:
         with path.open("w", encoding="utf-8", newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(self.labels)
-            writer.writerows(self.rows)
+            for index, row in enumerate(self.rows):
+                if index in self.breaks:
+                    writer.writerow([])
+                writer.writerow(row)
 
     def export_png(self, path: Path) -> None:
         if not self.grab().save(str(path), "PNG"):
