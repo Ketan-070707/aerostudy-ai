@@ -1,5 +1,8 @@
 # État du projet
 
+**16/12/2026 — T-117** · Lot 0 disponible via `uv run python scripts/science_gallery.py` (--theme light ou dark, --language en). Fichiers mathematics/units.py, ui/science.py et science_gallery.py, i18n, scripts/science_gallery.py et screenshots.py, tests/mathematics/test_units.py et tests/ui/test_science.py, dépendances et licences. Exemple autonome, vitesse constante de 0 à 10 000 m/s, aperçu LaTeX indépendant du tracé. Intégration dans les futurs écrans à faire.
+
+
 **16/12/2026 — T-113** · rag/assistant.py, tests/rag/test_assistant.py et scripts/eval_assistant.py. Filtre bge-m3 après restriction au périmètre. À valider sur de vrais cours, surtout les paraphrases.
 
 
@@ -8,14 +11,14 @@
 
 > Mis à jour à la fin de chaque session par l'agent qui a travaillé. Ne décrire que ce qui est **vérifié**.
 
-- **Dernière mise à jour** : 15/12/2026 — phase 2, lot F (Claude Code) ; les lots C, C2, D, E et F sont fusionnés dans `main`, non poussé
-- **Phase en cours** : 2 (bibliothèque et assistant) ; lot A (corpus d'exemple et jeu d'évaluation) fait ; lots B1 et B2 (import sûr, extraction, OCR, tableaux, chapitres, formules, reprise) faits, sans interface. Phase 1 terminée, reste T-039 (icône à regarder sur le raccourci) et T-042 (avis de Ketan sur le thème clair)
-- **Version** : 0.1.0.dev0 (squelette, aucune fonctionnalité)
+- **Dernière mise à jour** — 16/12/2026, Codex sur codex/science-components, sans fusion dans main.
+- **Phase en cours** — 3, lot 0. La bibliothèque, Moodle, la recherche et l’assistant avec KaTeX sont sur main. Restent les essais sur les cours et le Moodle de Ketan.
+- **Version** : 0.1.0.dev0
 - **Branche principale** : `main`
 
 ## Ce qui marche aujourd'hui (du point de vue de Ketan)
 
-Une première fenêtre s'ouvre (`uv run aerostudy`) : thème clair ou sombre, barre latérale repliable (Ctrl+B), badge qui dit vraiment si l'IA locale (Ollama) répond, vue d'ensemble minimale (salutation, date, état des services). Aucune fonctionnalité de révision encore.
+Une première fenêtre s'ouvre (`uv run aerostudy`) : thème clair ou sombre, barre latérale repliable (Ctrl+B), badge qui dit vraiment si l'IA locale (Ollama) répond, vue d'ensemble minimale (salutation, date, état des services). Les modules de révision de la phase 4 restent à faire.
 
 Ce qui existe et est vérifié (14/12/2026) :
 - dépôt Git initialisé sur `main` ; première version « en cours de développement » publiée le 14/12/2026 sur https://github.com/Ketan-070707/aerostudy-ai (README.md en anglais, README.fr.md, captures dans `docs/screenshots/`) ;

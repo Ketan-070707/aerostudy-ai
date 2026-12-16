@@ -332,3 +332,9 @@
 ## ADR-029 — Filtre des passages de l’assistant (16/12/2026, T-113)
 
 Avec bge-m3, au moins un passage du périmètre doit atteindre 0,50 ou atteindre 0,45 avec deux termes distincts de la question (un seul pour une question à terme unique). Conserver alors le classement et le contexte précédents. Les scores du corpus se recouvrent (0,484 contre 0,495), un seul seuil ne suffit pas. Repli inchangé sans score ou pour un modèle non étalonné. Risque de faux négatifs sur les paraphrases, à mesurer sur des cours réels.
+
+## ADR-030 — Phase 3, lot 0 (16/12/2026)
+
+Accord reçu pour les téléchargements. Pint 0.26.2 (352 ko) reçoit uniquement des symboles connus. Les moteurs précisent la grandeur SI attendue. Le domaine physique relève de chaque moteur. PyQtGraph 0.14.0 (1,92 Mo) réutilise NumPy et PySide6. Hypothesis 6.173.3 (environ 1 Mo, tests uniquement) contrôle les allers-retours. Les distributions Windows acceptent Python 3.12 et 3.13, essais locaux sur 3.13. Licences dans THIRD_PARTY_LICENSES.md.
+
+Atelier autonome sans accès aux données étudiantes. Le widget de saisie affiche du LaTeX via la vue verrouillée ADR-027, sans exécuter le texte. Le lot A ajoutera la grammaire mathématique et les calculs. Le graphique accepte une série de couples finis avec unités explicites et exporte les points en CSV ou la vue en PNG.

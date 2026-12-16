@@ -1,5 +1,8 @@
 # Rapport de tests
 
+**16/12/2026 — T-117** · Tests écrits avant les modules (deux erreurs de collecte attendues). `$env:QT_QPA_PLATFORM="offscreen"; uv run --offline pytest -q --tb=short` → 737 réussis, 0 échec, 0 ignoré en 292,45 s. `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (214 fichiers), `.venv/Scripts/pyright.exe` propres. `uv run --offline python scripts/screenshots.py --native` → atelier vérifié en clair et sombre, 1280×800 et 1920×1080. Contrôle PowerShell indépendant de Pint : 65×1000/3600 = 18,05556 m/s, 65×1000/60 = 1083,333 m en une minute, 1852/3600 = 0,514444 m/s pour 1 kt, 273,15−40 = 233,15 K.
+
+
 **16/12/2026 — T-113** · python scripts/eval_rag.py --model bge-m3 → 37/37 en fusion, 36/37 par mots-clés. python scripts/eval_assistant.py --retrieval-only --embed bge-m3 → 37/37 pages attendues dans les trois premiers passages, 6/6 hors cours sans passage. Aucun texte généré. python -m pytest -q tests/rag --basetemp=tmp-c6196a5f --tb=short → 97 réussis. Ruff et pyright propres.
 
 

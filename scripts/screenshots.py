@@ -55,6 +55,7 @@ def main() -> int:
     from aerostudy.ui.first_run import PAGES, FirstRunWizard
     from aerostudy.ui.gallery import ComponentGallery
     from aerostudy.ui.moodle_dialog import MoodleDialog
+    from aerostudy.ui.science_gallery import ScienceGallery
     from aerostudy.ui.screens import SCREENS
     from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.settings import SECTIONS
@@ -133,6 +134,21 @@ def main() -> int:
             saved.append(grab(f"dev-context-menu-{theme}", gallery.menu))
             gallery.menu.close()
             gallery.close()
+            science = ScienceGallery(ctx.theme, services.translator)
+            science.show()
+            science.editor.timer.stop()
+            science.editor.refresh()
+            deadline = time.monotonic() + 8
+            while science.editor.view and not science.editor.view.rendered:
+                if time.monotonic() > deadline:
+                    break
+                app.processEvents()
+                time.sleep(0.01)
+            for width, height in SIZES:
+                science.resize(width, height)
+                saved.append(grab(f"science-{theme}-{width}x{height}", science))
+            science.close()
+            science.deleteLater()
 
         def library_captures() -> None:
             """The library filled with the fictitious corpus (tests/fixtures/corpus)."""

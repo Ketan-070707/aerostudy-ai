@@ -21,8 +21,11 @@
 | numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (métadonnées du paquet) | 2 | Vecteurs de la recherche par le sens, calcul (phase 3) | Installée (lot 2-D, accord de Ketan pour le téléchargement) |
 | scipy | 1.18.1 | BSD-3-Clause | 3 | Calcul numérique | Prévue |
 | sympy | 1.14.0 | BSD-3-Clause | 3 | Calcul symbolique | Prévue |
-| pint | 0.26.2 | BSD-3-Clause | 3 | Unités | Prévue |
-| pyqtgraph | 0.14.0 | MIT | 3 | Graphiques à l'écran | Prévue ; compatibilité Qt 6.12 à vérifier |
+| flexcache / flexparser | 0.3 / 0.4 | BSD-3-Clause | 3 | Dépendances Pint | Installées |
+| platformdirs | 4.15.1 | MIT | 3 | Dépendance Pint | Installée |
+| colorama | 0.4.6 | BSD-3-Clause | 3 | Dépendance PyQtGraph sous Windows | Installée |
+| pint | 0.26.2 | BSD-3-Clause | 3 | Unités | Installée, lot 0 |
+| pyqtgraph | 0.14.0 | MIT | 3 | Graphiques à l'écran | Installée, testée avec Qt 6.12 |
 | matplotlib | 3.11.2 | PSF-based (Matplotlib License) | 3 | Exports de graphiques | Prévue |
 | pypdfium2 | 5.15.2 | BSD-3-Clause / Apache-2.0 (+ licences de PDFium) | 2 | Texte et rendu PDF | Installée (lot 2-B1) |
 | pdfplumber | 0.11.11 | MIT | 2 | Tableaux PDF | Installée (lot 2-B2) |
@@ -51,7 +54,8 @@
 |---|---|---|---|
 | pytest | 9.2.0 | MIT | Utilisé (phase 0) |
 | pytest-qt | 4.5.0 | MIT | **Utilisé** (lot B1) |
-| hypothesis | 6.173.3 | MPL-2.0 | Prévu (phase 3) ; outil de test, non distribué |
+| sortedcontainers | 2.4.0 | Apache-2.0 | Tests de propriétés, dépendance Hypothesis |
+| hypothesis | 6.173.3 | MPL-2.0 | Installé (phase 3), outil de test, non distribué |
 | ruff | 0.17.7 | MIT | Utilisé (phase 0) |
 | pyright | 1.1.414 | MIT | Utilisé (phase 0) |
 | pyinstaller | 6.22.3 | GPL-2.0-or-later avec exception pour le bootloader | Prévu (phase 7) ; l'exception permet de distribuer l'application sous MIT |

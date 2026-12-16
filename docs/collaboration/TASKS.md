@@ -97,6 +97,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
+| T-117 | 3 | Lot 0 | Conversions SI, graphique interactif, saisie LaTeX avec aperçu | P1 | ChatGPT | terminé | Tests et captures |
 | T-064 | 3 | MATH | Analyse des expressions (multiplication implicite) et aperçu LaTeX | P1 | Claude Code | à faire | Tests, références §8.6 |
 | T-065 | 3 | MATH | Équations, systèmes, pivot de Gauss avec étapes (rationnels exacts), matrices | P1 | Claude Code | à faire | Références §8.6 |
 | T-066 | 3 | MATH | Dérivées, primitives, intégrales (simples, doubles, curvilignes), EDO ordre 1 et 2 | P1 | Claude Code | à faire | Références §8.6 |
@@ -113,7 +114,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-077 | 3 | ELEC | Phaseurs, Bode, transitoires RC / RL / RLC, diodes et Zener | P2 | Claude Code | à faire | Références §8.9 |
 | T-078 | 3 | ELEC | Éditeur de circuit sur grille | P1 | Claude Code | à faire | Tests pytest-qt ; captures |
 | T-079 | 3 | IA | Bouton « Vérifier avec le solveur » ; badge « Vérifié » seulement si recalculé | P2 | Claude Code | à faire | Tests |
-| T-080 | 3 | — | Second avis indépendant sur les formules et valeurs de référence | P2 | ChatGPT | à faire | Remarques notées dans `HANDOFF.md` |
+| T-080 | 3 | — | Second avis indépendant sur les formules et valeurs de référence | P2 | ChatGPT | terminé | Remarques notées dans `HANDOFF.md` |
 
 ## Phase 4 — Apprentissage
 
