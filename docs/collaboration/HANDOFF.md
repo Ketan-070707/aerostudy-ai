@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-17/12/2026 — Codex sur `codex/electronics` depuis `12984c4`. Aucun envoi ni fusion.
+17/12/2026 — Codex sur `codex/electronics` depuis `5d20866`. Aucun envoi ni fusion.
 
 ### Prochaine étape
 
-T-078 sur codex/electronics. Éditeur de circuit sur grille (§8.9). T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Lot E, T-079. Vérifier les calculs des réponses de l’assistant avec le moteur déterministe. Voir revue T-080. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-078** · Éditeur électronique sur grille (Ctrl+7), jonctions, masse, propriétés, lois d’Ohm et de Kirchhoff, transfert vers continu et phaseurs. Voir ADR-042 et TEST_REPORT.md.
+
+Écrans electronics, schematic, circuit_canvas, circuit_editor et circuit_input, catalogues FR/EN, tests ui/test_schematic, scripts/screenshots.py, README et docs/collaboration. Aucune nouvelle dépendance. Utiliser --electronics-only pour les captures.
 
 **17/12/2026 — T-077 terminée** · RC, RL et RLC série analytiques et numériques, diodes et Zener en continu. Voir ADR-041 et TEST_REPORT.md.
 
@@ -22,10 +26,6 @@ Moteurs electronics/{transient,diodes,dc}.py et écrans electronics et transient
 **17/12/2026 — T-077 partielle** · Électronique (Ctrl+7). Phaseurs efficaces, courbes de Bode et fréquence propre LC. Transitoires et semi-conducteurs à faire. Voir ADR-040 et TEST_REPORT.md.
 
 Moteurs electronics/ac.py et dc.py, écran electronics, catalogues FR/EN, tests electronics/test_ac et ui/test_electronics, scripts/screenshots.py, README et docs/collaboration. NumPy déjà installé. Tests ciblés validés après T-071. Rejouer la suite complète à la prochaine reprise. Arrêt volontaire en approche du seuil de quota fixé par Ketan. Aucune relance automatique.
-
-**17/12/2026 — T-076** · Électronique (Ctrl+7). Analyse nodale modifiée en courant continu, Thévenin, Norton et refus des circuits invalides. Saisie textuelle de 32 branches au plus. Voir ADR-039 et TEST_REPORT.md.
-
-Moteur electronics/dc.py, écran electronics, registre et icône, catalogues, tests electronics/test_dc, ui/test_electronics et test_palette, scripts/screenshots.py --electronics-only, README et docs/collaboration. Aucune nouvelle dépendance. Pour T-077, réutiliser les branches et adapter la topologie au régime sinusoïdal.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ Moteur electronics/dc.py, écran electronics, registre et icône, catalogues, te
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- T-078 sur codex/electronics. Éditeur de circuit sur grille (§8.9). T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+- Lot E, T-079. Vérifier les calculs des réponses de l’assistant avec le moteur déterministe. Voir revue T-080. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ Moteur electronics/dc.py, écran electronics, registre et icône, catalogues, te
 
 ## Sessions précédentes (archive)
 
+**17/12/2026 — T-076** · Analyse nodale modifiée en courant continu, 826673e, ADR-039.
 **17/12/2026 — T-075** · Éditeur graphique de poutre, 413f621.
 **17/12/2026 — T-074** · Sections et contraintes, 576dc80.
 **17/12/2026 — T-073** · Poutres et diagrammes, f532de0, ADR-038.

@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**17/12/2026 — T-078** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/electronics tests/ui/test_electronics.py tests/test_architecture.py tests/ui/test_schematic.py tests/ui/test_palette.py` sous Windows. 92 réussis en 37,37 s, 0 échec, 0 ignoré. Après typage du double de dialogue, `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/ui/test_schematic.py` donne 10 réussis en 7,96 s.
+
+- Échec initial sans schéma. Contrôle de la connectivité, des croisements, des conflits de noms et superpositions, du clic et du clavier, des polarités, du refus de remplacement et des transferts DC et AC. Ruff check, format --check (270 fichiers), Pyright et git diff --check propres.
+- Calcul séparé du pont 12 V. 1 kΩ et 2 kΩ donnent 8 V, 4 mA et une maille 4 + 8 − 12 = 0 V. Deux résistances de 1 kΩ donnent 6 V et 6 mA. Construction par clic d’une source de 5 V et d’une résistance de 1 kΩ avec masse obligatoire.
+- `.venv/Scripts/python scripts/screenshots.py --native --electronics-only` sur profil temporaire. Grille du pont diviseur contrôlée à 1280×800 et 1920×1080 en clair et sombre.
+
 **17/12/2026 — T-077 terminée** · Avant modification, `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` sous Windows, 1 061 réussis en 483,55 s, traces du serveur de test sans échec. Après modification, `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/electronics tests/ui/test_electronics.py tests/test_architecture.py` donne 75 réussis en 19,88 s, 0 échec, 0 ignoré.
 
 - Tests en échec avant moteurs et interface. Comparaison numérique sur les trois régimes d’amortissement, invariants RC et diode, changements d’onglet, unités, entrées invalides et solutions ambiguës. Ruff check et format --check (265 fichiers), Pyright et git diff --check propres.

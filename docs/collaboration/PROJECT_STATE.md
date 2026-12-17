@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-078** · Éditeur électronique sur grille (Ctrl+7), jonctions, masse, propriétés, lois d’Ohm et de Kirchhoff, transfert vers continu et phaseurs. Voir ADR-042 et TEST_REPORT.md.
+
 **17/12/2026 — T-077 terminée** · RC, RL et RLC série analytiques et numériques, diodes et Zener en continu. Voir ADR-041 et TEST_REPORT.md.
 
 **17/12/2026 — T-077 partielle** · Électronique (Ctrl+7). Phaseurs efficaces, courbes de Bode et fréquence propre LC. Transitoires et semi-conducteurs à faire. Voir ADR-040 et TEST_REPORT.md.
@@ -109,7 +111,7 @@ Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (grou
 | MATH | Solveur mathématique | 3 | en cours | T-064 à T-068 disponibles sur codex/math-plot. Extensions T-118. |
 | AERO | Laboratoire aéronautique | 3 | terminé | T-069 à T-071 sur codex/aeronautics. Courbes, exports et profils (b807720). |
 | MECA | Mécanique et RDM | 3 | terminé | T-072 à T-075 sur codex/mechanics. Voir ADR-037 et ADR-038. |
-| ELEC | Électronique | 3 | en cours | T-076 et T-077 sur codex/electronics. Suite T-078. |
+| ELEC | Électronique | 3 | terminé | T-076 à T-078 sur codex/electronics. Voir ADR-039 à ADR-042. |
 | FLASH | Flashcards | 4 | non commencé | |
 | FICHE | Fiches | 4 | non commencé | |
 | EXO | Exercices | 4 | non commencé | |

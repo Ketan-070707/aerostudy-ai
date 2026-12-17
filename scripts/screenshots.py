@@ -307,6 +307,20 @@ def main() -> int:
                         circuit = window.screens["electronics"]
                         assert isinstance(circuit, ElectronicsScreen)
                         window.sidebar.set_collapsed(False, animate=False)
+                        circuit.tabs.setCurrentIndex(3)
+                        editor = circuit.editor
+                        editor.example.click()
+                        deadline = time.monotonic() + 15
+                        while editor.timer.isActive() or editor.task:
+                            if time.monotonic() > deadline:
+                                raise TimeoutError("schematic")
+                            app.processEvents()
+                            time.sleep(0.01)
+                        if not editor.results.text():
+                            raise RuntimeError(editor.status.text())
+                        for _ in range(5):
+                            app.processEvents()
+                        saved.append(grab(f"electronics-grid-{theme}-{width}x{height}"))
                         circuit.tabs.setCurrentIndex(2)
                         transient = circuit.transient
                         for kind in range(3):

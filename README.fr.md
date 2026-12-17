@@ -141,6 +141,10 @@ Dans **Transitoires**, choisis RC, RL ou RLC série et charge un exemple. Le cir
 
 En **Courant continu**, essaie le montage Zener. La première borne est l’anode. Écris `D1 out 0 0,7 V` pour une diode de seuil 0,7 V et `Z1 0 out 5,1 V` pour un claquage à 5,1 V (seuil direct de 0,7 V). Quatre diodes maximum. Garde le port vide pour ces circuits non linéaires. Les résultats supposent un modèle à seuil sans fuite ni résistance dynamique.
 
+Dans **Éditeur sur grille**, choisis un composant puis indique ses bornes A et B sur une ligne ou colonne, à trois cases au moins l’une de l’autre. Saisis la valeur puis clique sur **Appliquer**. Place les fils entre les bornes, ajoute la masse et nomme les nœuds. Les fils sont idéaux. Une extrémité ou un nœud marqué crée une jonction, un simple croisement ne relie pas les fils. Limite de 32 composants et 64 éléments au total.
+
+La grille affiche le point de fonctionnement continu. Sélectionne une résistance pour examiner la loi d’Ohm et les bilans de nœud et de maille. Les flèches et Entrée remplacent la souris. Suppr retire la sélection, Ctrl+Z et Ctrl+Y annulent et rétablissent sur la grille. Les boutons d’ouverture copient le circuit vers une saisie textuelle indépendante. Les phaseurs sont réservés aux circuits linéaires.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

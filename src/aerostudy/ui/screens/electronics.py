@@ -1,14 +1,13 @@
 """Circuit lab. The editable netlist and all computations stay local."""
 
-import re
 from cmath import phase
-from collections.abc import Callable
 from math import degrees
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
+    QMessageBox,
     QPlainTextEdit,
     QScrollArea,
     QTabBar,
@@ -17,10 +16,9 @@ from PySide6.QtWidgets import (
 )
 
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
-from aerostudy.electronics.ac import AC, analyze, resonance
-from aerostudy.electronics.dc import Branch, CircuitError, OperatingPoint, solve
-from aerostudy.electronics.diodes import Bias, bias
-from aerostudy.mathematics.units import UnitError, parse_si
+from aerostudy.electronics.ac import AC, resonance
+from aerostudy.electronics.dc import Branch
+from aerostudy.electronics.diodes import Bias
 from aerostudy.ui.components import (
     Card,
     plain_label,
@@ -30,72 +28,11 @@ from aerostudy.ui.components import (
     text_field,
 )
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.screens.circuit_editor import CircuitEditor
+from aerostudy.ui.screens.circuit_input import AC_EXAMPLE, EXAMPLE, Analysis, calculate
 from aerostudy.ui.screens.plot_card import PlotCard
 from aerostudy.ui.screens.transient import TransientPanel
 from aerostudy.ui.theme import Tokens
-
-UNITS = {"R": "Ω", "I": "A", "V": "V", "C": "F", "L": "H"}
-NUMBER = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?")
-EXAMPLE = "V1 in 0 12 V\nR1 in out 1 kΩ\nR2 out 0 2 kΩ"
-
-
-AC_EXAMPLE = "V1 in 0 1 V\nR1 in out 1 kΩ\nC1 out 0 1 µF"
-type Analysis = tuple[list[Branch], OperatingPoint | AC]
-
-
-def parse_netlist(text: str, angles: dict[str, float] | None = None) -> list[Branch]:
-    if len(text) > 8192:
-        raise CircuitError("Netlist too long")
-    parts: list[Branch] = []
-    for i, line in enumerate(text.splitlines(), 1):
-        tokens = line.split(maxsplit=3)
-        if not tokens:
-            continue
-        try:
-            name, a, b, *rest = tokens
-            kind = name[0].upper()
-            if kind == "W" and not rest:
-                value = 0.0
-            else:
-                unit = "V" if kind in ("D", "Z") and angles is None else UNITS[kind]
-                (raw,) = rest
-                if angles is not None and "@" in raw:
-                    raw, angle = raw.split("@")
-                    angles[name] = float(angle.strip().replace(",", "."))
-                raw = raw.strip()
-                value = (
-                    float(raw.replace(",", ".")) if NUMBER.fullmatch(raw) else parse_si(raw, unit)
-                )
-        except (UnitError, KeyError, ValueError) as exc:
-            raise CircuitError("Invalid netlist line", message_key="dc.line", line=i) from exc
-        parts.append(Branch(name, a, b, value))
-    return parts
-
-
-def calculate(
-    text: str, output: str, frequency: str | None = None, check: Callable[[], None] | None = None
-) -> Analysis:
-    angles: dict[str, float] = {}
-    parts = parse_netlist(text, angles if frequency is not None else None)
-    nodes = output.split()
-    if nodes and len(nodes) != 2:
-        raise CircuitError("Expected two output nodes", message_key="dc.port")
-    port = (nodes[0], nodes[1]) if nodes else None
-    if frequency is None:
-        if any(p.kind in ("D", "Z") for p in parts):
-            if port:
-                raise CircuitError("Nonlinear output", message_key="diode.port")
-            return parts, bias(parts, check)
-        return parts, solve(parts, port)
-    try:
-        hz = (
-            float(frequency.replace(",", "."))
-            if NUMBER.fullmatch(frequency)
-            else parse_si(frequency, "Hz")
-        )
-    except (UnitError, ValueError) as exc:
-        raise CircuitError("Invalid frequency", message_key="ac.frequencyError") from exc
-    return parts, analyze(parts, hz, port, angles)
 
 
 class ElectronicsScreen(QScrollArea):
@@ -123,7 +60,12 @@ class ElectronicsScreen(QScrollArea):
         self.saved: dict[bool, tuple[str, str]] = {}
         self.charts: dict[str, PlotCard] = {}
         self.tabs.addTab(ctx.t("step.title"))
+        self.tabs.addTab(ctx.t("grid.title"))
         layout.addWidget(self.tabs)
+        self.editor = CircuitEditor(ctx)
+        self.editor.hide()
+        self.editor.transfer.connect(self.import_drawing)
+        layout.addWidget(self.editor)
         self.transient = TransientPanel(ctx)
         self.transient.hide()
         layout.addWidget(self.transient)
@@ -223,12 +165,36 @@ class ElectronicsScreen(QScrollArea):
     def header_texts(self) -> tuple[str, str]:
         return self.ctx.t("dc.title"), self.ctx.t("dc.subtitle")
 
+    def import_drawing(self, index: int, text: str) -> None:
+        target = index == 1
+        existing = (
+            (self.netlist.toPlainText(), self.port.text())
+            if target == self.ac
+            else self.saved.get(target, ("", ""))
+        )
+        if (
+            any(existing)
+            and existing != (text, "")
+            and (
+                QMessageBox.question(self, self.ctx.t("grid.title"), self.ctx.t("grid.replace"))
+                != QMessageBox.StandardButton.Yes
+            )
+        ):
+            return
+        self.tabs.setCurrentIndex(index)
+        self.netlist.setPlainText(text)
+        self.port.clear()
+        if target:
+            self.frequency.setFocus()
+
     def switch_mode(self) -> None:
+        grid = self.tabs.currentIndex() == 3
+        self.editor.setVisible(grid)
         transient = self.tabs.currentIndex() == 2
         self.transient.setVisible(transient)
-        self.linear.setVisible(not transient)
+        self.linear.setVisible(not transient and not grid)
         self.verticalScrollBar().setValue(0)
-        if transient:
+        if transient or grid:
             return
         self.saved[self.ac] = (self.netlist.toPlainText(), self.port.text())
         self.ac = self.tabs.currentIndex() == 1

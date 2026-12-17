@@ -420,3 +420,7 @@ Pour un port de sortie, utiliser une seule tension d’excitation active et le r
 Échelon idéal sur un circuit série au repos. Deux calculs en temps réduit, formule fermée et intégration SciPy DOP853 ou Radau pour ζ > 3. Refus si l’écart normalisé dépasse 10⁻⁷. Tracé limité à huit constantes de temps ou, en oscillatoire, huit périodes propres au plus. Domaine de simulation ζ ≤ 1 000.
 
 En continu, explorer les états de quatre diodes au plus (81 combinaisons au pire). Une branche bloquée impose un courant nul, une branche passante impose sa tension de seuil. En inverse, seule la Zener peut conduire. Convention anode vers cathode, seuil direct Zener fixé à 0,7 V. À courant nul, retenir le blocage. Refuser les solutions ambiguës ou non déterminées, les équivalents linéaires et les phaseurs pour ce modèle.
+
+## ADR-042 — T-078, grille et nœuds électriques (17/12/2026)
+
+La grille relie les bornes A et B de chaque composant sur un axe. Les extrémités et les étiquettes créent des jonctions sur les fils. Un croisement sans point reste isolé. Les fils idéaux réunissent les points d’un même nœud avant calcul. Leur courant individuel n’est donc pas affiché. Une étiquette identique sur deux réseaux distincts est refusée sauf pour la masse 0. Un transfert explicite génère une copie indépendante au format de saisie de T-076 et T-077. La grille affiche le continu et un chemin fermé passant par la branche sélectionnée lorsqu’il existe.

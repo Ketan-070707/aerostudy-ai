@@ -142,6 +142,10 @@ In **Transients**, select series RC, RL or RLC and load an example. The circuit 
 
 In **Direct current**, try the Zener example. The first terminal is the anode. Enter `D1 out 0 0.7 V` for a 0.7 V forward drop or `Z1 0 out 5.1 V` for 5.1 V breakdown (0.7 V forward). Use up to four diodes and leave the port blank. This threshold model omits leakage and dynamic resistance.
 
+In **Grid editor**, choose a component and place terminals A and B at least three cells apart along a row or column. Enter the value and choose **Apply**. Add wires, ground and node names. Wires are ideal. Endpoints or marked nodes create junctions, while unmarked wire crossings are isolated. The grid supports 32 components and 64 items in total.
+
+The grid displays the DC operating point. Select a resistor for Ohm’s law, node and loop balances. Use arrows and Enter for keyboard placement, Delete to remove and Ctrl+Z or Ctrl+Y to undo or redo on the grid. Opening in DC or phasors creates an independent text copy. Phasors require a linear circuit.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |
