@@ -164,6 +164,8 @@ Use **Export** to create a new PDF (rendered formulas, A4 page numbers), Word fi
 
 **Exercises** offers 11 seeded problems. Use the same topic and seed to replay one. Request hints or submit a value with units (0.1% tolerance), a number for dimensionless answers or an exact polynomial in x for differentiation. Each question earns one point. Scores are not saved.
 
+Enable the stopwatch before generating a calculation. **Course questions** uses local Ollama on the first 3,000 characters of a selected page. Compare the suggested multiple-choice or open answer with the excerpt. AI suggestions are ungraded.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

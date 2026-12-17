@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-086** · Chronomètre, QCM et questions ouvertes depuis un passage local, comparaison sans note IA. Correction numérique et symbolique livrée avec T-085.
+
 **17/12/2026 — T-085** · Onze modèles par graine, indices, barème et correction par les moteurs. Voir ADR-048.
 
 **17/12/2026 — T-084** · Exports PDF A4, Word et Markdown depuis les fiches. Voir ADR-047.

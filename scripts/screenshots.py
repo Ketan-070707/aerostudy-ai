@@ -52,6 +52,7 @@ def main() -> int:
     parser.add_argument(
         "--sheet-exports", type=Path, help="New output folder for the 10-formula fixture"
     )
+    parser.add_argument("--quiz-model", help="Local model for one real quiz on the PDF fixture")
     args = parser.parse_args()
 
     data_dir = Path(tempfile.mkdtemp(prefix="aerostudy-screens-"))
@@ -74,6 +75,7 @@ def main() -> int:
     from aerostudy.ui.screens import SCREENS
     from aerostudy.ui.screens.aeronautics import AeronauticsScreen
     from aerostudy.ui.screens.card_transfer import TransferDialog
+    from aerostudy.ui.screens.course_quiz import CourseQuiz
     from aerostudy.ui.screens.electronics import ElectronicsScreen
     from aerostudy.ui.screens.exercises import ExercisesScreen
     from aerostudy.ui.screens.flashcards import FlashcardsScreen
@@ -179,7 +181,7 @@ def main() -> int:
             assert isinstance(library, LibraryScreen)
             library.start_import(
                 [CORPUS / "cm_mecanique_solide.pdf"]
-                if args.flash_only or args.sheets_only
+                if args.flash_only or args.sheets_only or args.exercises_only
                 else [CORPUS]
             )
             deadline = time.monotonic() + 300
@@ -193,7 +195,7 @@ def main() -> int:
             ):
                 app.processEvents()
                 time.sleep(0.01)
-            if args.solver_only or args.flash_only or args.sheets_only:
+            if args.solver_only or args.flash_only or args.sheets_only or args.exercises_only:
                 return
             by_name = {d.original_name: d.id for d in services.library.documents()}
             library.select_document(by_name["cm_mecanique_solide.pdf"])
@@ -321,8 +323,26 @@ def main() -> int:
         args.output.mkdir(parents=True, exist_ok=True)
         refresh(real)
         saved: list[Path] = []
-        if args.sheets_only:
+        quiz = None
+        if args.sheets_only or args.exercises_only:
             library_captures()
+        if args.exercises_only and args.quiz_model:
+            assert args.quiz_model in {model.name for model in services.ollama.models()}
+            assert ctx.settings.update_section("ai", chat_model=args.quiz_model)
+            quiz = CourseQuiz(ctx, window)
+            quiz.show()
+            quiz.pages.setCurrentIndex(1)
+            quiz.start.click()
+            deadline = time.monotonic() + 180
+            while quiz.job is not None and time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.02)
+            if not quiz.quiz:
+                quiz.abort()
+                raise RuntimeError(quiz.note.text())
+            quiz.choices.setCurrentIndex(0)
+            quiz.reveal.click()
+            quiz.hide()
         if args.flash_only:
             from datetime import UTC, datetime
 
@@ -365,6 +385,11 @@ def main() -> int:
                         assert isinstance(practice, ExercisesScreen)
                         practice.topic.setCurrentIndex(2)
                         practice.seed.setValue(42)
+                        practice.timed.setChecked(True)
+                        if quiz is not None:
+                            quiz.show()
+                            saved.append(grab(f"quiz-{theme}-{width}x{height}", quiz))
+                            quiz.hide()
                         practice.start.click()
                         for attempt in range(2):
                             deadline = time.monotonic() + 15

@@ -1,6 +1,7 @@
 """Seeded exercise practice. No solver runs on the GUI thread."""
 
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSpinBox, QVBoxLayout, QWidget
+from PySide6.QtCore import QElapsedTimer, QTimer
+from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QSpinBox, QVBoxLayout, QWidget
 
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
 from aerostudy.exams.exercises import TOPICS, Exercise, generate, grade
@@ -13,6 +14,7 @@ from aerostudy.ui.components import (
     text_field,
 )
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.screens.course_quiz import CourseQuiz
 
 
 class ExercisesScreen(QWidget):
@@ -41,6 +43,18 @@ class ExercisesScreen(QWidget):
         top.addWidget(self.start)
         top.addWidget(self.next_draw)
         layout.addWidget(self.controls)
+        extra = QHBoxLayout()
+        self.timed = QCheckBox(t("exo.timer"))
+        self.clock = QElapsedTimer()
+        self.tick = QTimer(self)
+        self.tick.timeout.connect(self.update_time)
+        self.elapsed = plain_label()
+        extra.addWidget(self.timed)
+        extra.addWidget(self.elapsed)
+        extra.addStretch()
+        extra.addWidget(secondary_button(t("exo.course"), self.open_quiz))
+        layout.addLayout(extra)
+        self.timed.toggled.connect(self.toggle_timer)
         practice = Card()
         self.question = plain_label()
         self.question.setObjectName("ScreenTitle")
@@ -76,6 +90,22 @@ class ExercisesScreen(QWidget):
         ctx.events.task_finished.connect(self.finished)
         self.clear()
 
+    def open_quiz(self) -> None:
+        dialog = CourseQuiz(self.ctx, self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def update_time(self) -> None:
+        self.elapsed.setText(self.ctx.t("exo.elapsed", time=self.clock.elapsed() // 1000))
+
+    def toggle_timer(self) -> None:
+        self.tick.stop()
+        self.elapsed.clear()
+        if self.timed.isChecked() and self.active:
+            self.clock.start()
+            self.update_time()
+            self.tick.start(250)
+
     def header_texts(self) -> tuple[str, str]:
         return self.ctx.t("exo.title"), self.ctx.t("exo.sub")
 
@@ -85,6 +115,7 @@ class ExercisesScreen(QWidget):
 
     def clear(self) -> None:
         self.active = None
+        self.toggle_timer()
         self.hints = 0
         self.help_text.clear()
         self.question.setText(self.ctx.t("exo.guide"))
@@ -151,6 +182,7 @@ class ExercisesScreen(QWidget):
         outcome = job.result()
         if isinstance(outcome, Exercise):
             self.active = outcome
+            self.toggle_timer()
             self.question.setText(t("exo." + outcome.topic + "_q", **outcome.params))
             self.rule.setText(t("exo.symbol" if isinstance(outcome.value, str) else "exo.rule"))
         elif self.active:
@@ -164,5 +196,6 @@ class ExercisesScreen(QWidget):
                     + t("exo.answer", answer=e.answer)
                 )
                 self.solution.show()
+                self.tick.stop()
         self.enabled()
         self.response.setFocus()

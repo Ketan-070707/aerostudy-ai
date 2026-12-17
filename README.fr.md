@@ -163,6 +163,8 @@ Le bouton **Exporter** crée un nouveau PDF A4 paginé avec formules rendues, un
 
 **Exercices** propose 11 modèles. Reprends le même chapitre et la même graine pour rejouer un exercice. Demande des indices ou saisis une valeur avec unité (tolérance 0,1 %), un nombre sans unité pour un scalaire adimensionnel ou un polynôme exact en x pour la dérivée. Barème sur un point, sans historique des notes.
 
+Active le chronomètre avant de générer un calcul. **Questions de cours** utilise Ollama local sur les 3 000 premiers caractères de la page choisie. Compare la proposition du QCM ou de la question ouverte au passage source. Les suggestions IA restent sans note.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

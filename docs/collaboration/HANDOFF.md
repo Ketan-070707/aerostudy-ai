@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-17/12/2026 — Codex sur codex/exercises depuis f238304, sans publication ni fusion.
+17/12/2026 — Codex sur codex/exercises depuis 5549123. Aucun envoi ni fusion.
 
 ### Prochaine étape
 
-T-086 validée. Compléter le correcteur avec les questions de cours et QCM sourcés et signalés comme générés par IA. Prévoir le mode chronométré.
+Arrêt préventif lié au quota. Prochaine reprise sur demande, relancer la suite complète après les exercices puis valider le lot D (T-087 et T-088), notamment la persistance des examens. Les autorisations database précédentes concernaient les flashcards et fiches.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-086** · Chronomètre, QCM et questions ouvertes depuis un passage local, comparaison sans note IA. Correction numérique et symbolique livrée avec T-085.
+
+exams/quiz, ui/screens/course_quiz et exercises, traductions, scripts/screenshots.py, tests ui, README et docs/collaboration. Les questions IA sont à vérifier. Les filtres liés au profil et aux annales attendent les modules correspondants.
 
 **17/12/2026 — T-085** · Onze modèles par graine, indices, barème et correction par les moteurs. Voir ADR-048.
 
@@ -22,10 +26,6 @@ exams/exercises, ui/screens/exercises et registre, traductions, scripts/screensh
 **17/12/2026 — T-084** · Exports PDF A4, Word et Markdown depuis les fiches. Voir ADR-047.
 
 revision/exports, écrans sheets et sheet_export, traductions, scripts/screenshots.py, tests revision et ui, tests/fixtures/sheet_formulas.md, README et docs/collaboration. Rendu des dix formules et pagination vérifiés sur les deux pages. Word conserve le LaTeX éditable.
-
-**17/12/2026 — T-083** · Fiches locales Ctrl+9, neuf formats, sources, Markdown et KaTeX, carte mentale. Voir ADR-046.
-
-database/models et migration 0010, revision/sheets, ui/screens/sheets, registre, main_window, traductions, tests revision et ui, scripts/screenshots.py, README et docs/collaboration. Extraction locale par règles, pas de validation des phrases du cours.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ database/models et migration 0010, revision/sheets, ui/screens/sheets, registre,
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- T-086 validée. Compléter le correcteur avec les questions de cours et QCM sourcés et signalés comme générés par IA. Prévoir le mode chronométré.
+- Arrêt préventif lié au quota. Prochaine reprise sur demande, relancer la suite complète après les exercices puis valider le lot D (T-087 et T-088), notamment la persistance des examens. Les autorisations database précédentes concernaient les flashcards et fiches.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ database/models et migration 0010, revision/sheets, ui/screens/sheets, registre,
 
 ## Sessions précédentes (archive)
 
+- 17/12/2026 · T-083 fiches et carte mentale (ece48a5).
 - 17/12/2026 · T-082 cartes sourcées et Anki (c521e7f).
 - 17/12/2026 · T-081 flashcards FSRS (add1e48).
 - 17/12/2026 · T-079 vérification locale des calculs (591e4d3).
