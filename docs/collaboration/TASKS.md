@@ -109,7 +109,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-071 | 3 | AERO | Laboratoire aéro : graphiques interactifs, export PNG / CSV, avions fictifs et réels sourcés, bandeau « non certifié » | P1 | ChatGPT | terminé | Captures comparées à la maquette 3 |
 | T-072 | 3 | MECA | Torseurs (somme, transport, comoment, automoment) et PFS | P1 | ChatGPT | terminé | Tests |
 | T-073 | 3 | MECA | Poutres isostatiques 2D : réactions, N, T, M, maxima ; hyperstatisme et mécanismes refusés | P1 | ChatGPT | terminé | Références §8.8 |
-| T-074 | 3 | MECA | Sections et contraintes (traction, cisaillement, flexion, torsion) | P1 | Claude Code | à faire | Références §8.8 |
+| T-074 | 3 | MECA | Sections et contraintes (traction, cisaillement, flexion, torsion) | P1 | ChatGPT | terminé | Références §8.8 |
 | T-075 | 3 | MECA | Éditeur graphique de poutre (annuler / rétablir, saisie au clavier) | P1 | Claude Code | à faire | Captures comparées à la maquette 4 |
 | T-076 | 3 | ELEC | Solveur MNA continu, Thévenin / Norton, vérifications de circuits invalides | P1 | Claude Code | à faire | Références §8.9 |
 | T-077 | 3 | ELEC | Phaseurs, Bode, transitoires RC / RL / RLC, diodes et Zener | P2 | Claude Code | à faire | Références §8.9 |

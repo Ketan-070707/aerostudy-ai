@@ -20,15 +20,16 @@ EXAMPLES: dict[str, tuple[str, list[Row]]] = {
 _NUMBER = re.compile(r"([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d{1,2})?)\s*([^\d\s.,].*)?")
 
 
-def scalar_si(text: str, unit: str) -> Fraction:
+def scalar_si(text: str, unit: str, default: str = "") -> Fraction:
     match = _NUMBER.fullmatch(text.strip())
     if not match or len(text) > 64:
         raise StaticsError("Invalid scalar")
     value = Fraction(match[1].replace(",", "."))
-    if match[2] and match[2] != unit:
+    symbol = match[2] or default
+    if symbol and symbol != unit:
         try:
             # Recover exact ratios for the supported lengths, speeds and loads.
-            value *= Fraction(parse_si("1 " + match[2], unit)).limit_denominator(1_000_000)
+            value *= Fraction(parse_si("1 " + symbol, unit)).limit_denominator(1_000_000)
         except UnitError as exc:
             raise StaticsError("Incompatible units") from exc
     if value and not Fraction(1, 10**12) <= abs(value) <= 10**12:

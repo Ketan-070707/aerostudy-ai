@@ -305,6 +305,28 @@ def main() -> int:
                         window.sidebar.set_collapsed(False, animate=False)
                         for index in range(lab.tabs.count()):
                             lab.tabs.setCurrentIndex(index)
+                            if index == 5:
+                                panel = lab.strength
+                                for shape, case in ((0, 3), (2, 4), (1, 1)):
+                                    panel.shape.setCurrentIndex(shape)
+                                    panel.case.setCurrentIndex(case)
+                                    panel.example.click()
+                                    deadline = time.monotonic() + 15
+                                    while panel.task:
+                                        if time.monotonic() > deadline:
+                                            raise TimeoutError("strength")
+                                        app.processEvents()
+                                        time.sleep(0.01)
+                                    if not panel.result.text():
+                                        raise RuntimeError(panel.status.text())
+                                    for _ in range(5):
+                                        app.processEvents()
+                                    for label in (panel.result, panel.properties):
+                                        if label.height() < label.sizeHint().height():
+                                            raise RuntimeError(f"Clipped {panel.mode} results")
+                                    name = f"mechanics-{panel.mode}-{theme}-{width}x{height}"
+                                    saved.append(grab(name))
+                                continue
                             if index == 4:
                                 lab.beam.example.click()
                                 deadline = time.monotonic() + 15

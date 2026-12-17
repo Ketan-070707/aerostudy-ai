@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**17/12/2026 — T-074** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mechanics tests/ui/test_mechanics.py tests/ui/test_palette.py tests/test_architecture.py tests/ui/test_science.py` sous Windows. 77 réussis en 35,08 s, 0 échec, 0 ignoré.
+
+- Échec initial sans moteur et sans panneau. Vérification des dimensions et modules invalides, torsion hors matière, changement de signe, conversion des unités et loi d’échelle en puissance quatre. Ruff check et format --check (253 fichiers), Pyright et git diff --check propres.
+- Contrôles indépendants en N et mm. 10 000/(π × 5²) = 127,32395 MPa, allongement de 1,27324 mm pour 2 m à 200 GPa. Ix = 50 × 100³/12 = 4 166 666,67 mm⁴ et 10⁷ × 50/Ix = 120 MPa. Tube de rayons 20 et 10 mm, J = π(20⁴−10⁴)/2. Sous 100 N·m, τ extérieure = 8,48826 MPa et θ = 0,0106103 rad pour 2 m à 80 GPa.
+- `.venv/Scripts/python scripts/screenshots.py --native --mechanics-only` avec données temporaires. Première capture de flexion tronquée. Correction de la hauteur et contrôle automatique des libellés, puis inspection des exemples en clair et sombre, 1280×800 et 1920×1080.
+
 **17/12/2026 — T-073** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mechanics tests/ui/test_mechanics.py tests/ui/test_palette.py tests/test_architecture.py tests/ui/test_aeronautics.py tests/ui/test_science.py` sous Windows. 82 réussis en 70,19 s, 0 échec, 0 ignoré.
 
 - Échec initial sans module et sans panneau. Vérifications des 2 côtés des sauts, maximum hors grille, charges uniformes superposées, console à droite, porte-à-faux, supports confondus, mobilité et degré d’hyperstatisme. Hypothesis sur la position et l’intensité d’une charge. Contrôle de non-régression des exports aéro partagés. Ruff check et format --check (250 fichiers), Pyright et git diff --check propres.

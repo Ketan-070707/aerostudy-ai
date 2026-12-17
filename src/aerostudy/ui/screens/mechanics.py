@@ -23,6 +23,7 @@ from aerostudy.ui.components import (
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.screens.beam import BeamPanel
 from aerostudy.ui.screens.statics_forms import EXAMPLES, MODES, Row, calculate
+from aerostudy.ui.screens.strength import StrengthPanel
 
 
 class MechanicsScreen(QScrollArea):
@@ -50,7 +51,10 @@ class MechanicsScreen(QScrollArea):
         for key in MODES:
             self.tabs.addTab(ctx.t("mech." + key))
         self.tabs.addTab(ctx.t("beam.title"))
+        self.tabs.addTab(ctx.t("strength.title"))
         layout.addWidget(self.tabs)
+        self.strength = StrengthPanel(ctx)
+        layout.addWidget(self.strength)
         self.beam = BeamPanel(ctx)
         layout.addWidget(self.beam)
         self.torsors = QWidget()
@@ -124,10 +128,12 @@ class MechanicsScreen(QScrollArea):
 
     def change_mode(self) -> None:
         is_beam = self.tabs.currentIndex() == len(MODES)
-        self.torsors.setVisible(not is_beam)
+        is_strength = self.tabs.currentIndex() == len(MODES) + 1
+        self.strength.setVisible(is_strength)
+        self.torsors.setVisible(not is_beam and not is_strength)
         self.beam.setVisible(is_beam)
         self.verticalScrollBar().setValue(0)
-        if is_beam:
+        if is_beam or is_strength:
             return
         if self.mode:
             self.history[self.mode] = (self.target.text(), self.snapshot())

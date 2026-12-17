@@ -84,3 +84,28 @@ def test_beam(lab: MechanicsScreen, qtbot: QtBot) -> None:
     qtbot.waitUntil(lambda: panel.status.text() == lab.ctx.t("beam.invalid"))
     lab.tabs.setCurrentIndex(0)
     assert lab.example.isVisible() and not panel.isVisible()
+
+
+def test_strength(lab: MechanicsScreen, qtbot: QtBot) -> None:
+    lab.tabs.setCurrentIndex(5)
+    panel = lab.strength
+    panel.example.click()
+    qtbot.waitUntil(lambda: "127,324 MPa" in panel.result.text())
+    panel.fields["d"].setText("1 cm")
+    qtbot.waitUntil(lambda: "127,324 MPa" in panel.result.text())
+    panel.fields["force"].setText("-10 kN")
+    qtbot.waitUntil(lambda: "-127,324 MPa" in panel.result.text())
+    panel.case.setCurrentIndex(3)
+    panel.shape.setCurrentIndex(0)
+    panel.example.click()
+    qtbot.waitUntil(lambda: "120 MPa" in panel.result.text())
+    panel.case.setCurrentIndex(4)
+    qtbot.waitUntil(lambda: panel.status.text() == lab.ctx.t("strength.circular"))
+    assert not panel.result.text()
+    panel.shape.setCurrentIndex(2)
+    panel.example.click()
+    qtbot.waitUntil(lambda: "8,48826 MPa" in panel.result.text())
+    panel.fields["r"].setText("5")
+    qtbot.waitUntil(lambda: panel.status.text() == lab.ctx.t("strength.radius"))
+    panel.clear.click()
+    assert not panel.result.text() and not panel.properties.text()

@@ -123,6 +123,8 @@ Dans **Équilibre (PFS)**, charge l’exemple puis remplace chaque `?` par la r�
 
 Dans **Poutre 2D**, charge l’exemple de 4 m puis modifie la force ou ajoute un élément. Utilise une articulation et un appui simple vertical à des positions distinctes, ou un encastrement. Le modèle accepte jusqu’à 24 éléments, dont les couples et les charges verticales uniformes sur une partie ou la totalité de la poutre. Les charges vers le bas sont négatives. Chaque diagramme donne le pic en valeur absolue avec son signe et sa première position. Pour une discontinuité, le CSV contient les deux limites à la même abscisse.
 
+Dans **Sections et contraintes**, choisis une section puis un calcul. Les cotes sans unité sont en mm, la longueur de la barre en m, les modules en GPa. Les axes x et y sont centrés et respectivement horizontal et vertical. Le profilé en I a deux semelles identiques, le T une semelle supérieure. La torsion est limitée aux sections circulaires. Les chargements sont séparés, en élasticité linéaire et petites déformations. Les résultats ne vérifient ni le flambement ni la résistance à la rupture.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

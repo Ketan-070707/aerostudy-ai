@@ -124,6 +124,8 @@ In **Static equilibrium**, load the example, then replace each `?` with its calc
 
 In **2D beam**, load the 4 m example and change the force or add an element. Use one pin and one vertical roller at different positions, or one clamp. Up to 24 elements are supported, including couples and uniform transverse loads over part or all of the beam. Downward loads are negative. Each diagram reports the signed peak magnitude and its first position. At a discontinuity the CSV lists both limits at the same coordinate.
 
+In **Sections and stresses**, choose a shape and a calculation. Bare cross-section dimensions use mm, member length uses m and elastic moduli use GPa. The centroidal x and y axes are horizontal and vertical respectively. The I-section has identical flanges and the T-section has a top flange. Torsion requires a circular section. Load cases are separate and assume small strains and linear elasticity. No buckling or failure check is performed.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |
