@@ -121,6 +121,8 @@ Ouvre **Mécanique** avec **Ctrl+6**. Chaque vecteur contient trois composantes 
 
 Dans **Équilibre (PFS)**, charge l’exemple puis remplace chaque `?` par la réaction affichée pour vérifier l’équilibre. Les coordonnées sont mesurées depuis une origine commune. De 1 à 24 actions sur un seul solide, une inconnue indépendante par composante cartésienne marquée. L’équilibre est exact pour les décimales saisies. Les résultats affichés sont arrondis à neuf chiffres significatifs. Une solution unique ne garantit pas la stabilité des appuis.
 
+Dans **Poutre 2D**, charge l’exemple de 4 m puis modifie la force ou ajoute un élément. Utilise une articulation et un appui simple vertical à des positions distinctes, ou un encastrement. Le modèle accepte jusqu’à 24 éléments, dont les couples et les charges verticales uniformes sur une partie ou la totalité de la poutre. Les charges vers le bas sont négatives. Chaque diagramme donne le pic en valeur absolue avec son signe et sa première position. Pour une discontinuité, le CSV contient les deux limites à la même abscisse.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

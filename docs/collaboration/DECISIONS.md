@@ -393,3 +393,10 @@ Le §8.7 impose la polaire, les performances et les cas de référence. Les conv
 Le §8.8 demande de distinguer la vérification d’équilibre de la détermination des réactions. Les torseurs sont exprimés dans un repère orthonormé direct commun. L’automoment vaut R·M, soit la moitié du comoment avec soi-même. Pour une action et une vitesse, le comoment donne la puissance. Unités SI en interne.
 
 Le PFS ramène les actions à l’origine et résout les six équations en fractions rationnelles sur les données décimales. Chaque composante cartésienne marquée est une inconnue indépendante. Une ligne contradictoire entraîne un refus, tout comme un rang inférieur au nombre d’inconnues. Un système plan peut avoir une solution unique avec moins de six inconnues. Le contrôle de stabilité géométrique des appuis relève de T-073. Les valeurs affichées sont arrondies, les réactions sont réinjectées avant arrondi.
+
+
+## ADR-038 — T-073, poutre plane et conventions (17/12/2026)
+
+Poutre horizontale unique, x croissant vers la droite. Réactions verticales des appuis simples, réactions horizontale et verticale des articulations, plus un couple aux encastrements. Les appuis sont bilatéraux. Le rang des réactions en statique plane doit valoir 3. Le degré de redondance est le nombre de composantes moins le rang. Refuser les mobilités même si les charges saisies sont équilibrées, puis refuser toute redondance. Réutiliser le PFS de T-072.
+
+À gauche de la coupe, N = −ΣFx, T = ΣFy et M = −ΣM à la coupe, y vers le haut et couple positif antihoraire. Entre deux événements, T est affine et M quadratique, avec M′ = T. Inclure les deux limites des sauts et les zéros intérieurs de T dans les points candidats. Afficher le premier pic absolu signé de chaque effort. Limite de 24 éléments dans le formulaire, charges réparties uniformes verticales seulement.

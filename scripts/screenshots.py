@@ -305,6 +305,18 @@ def main() -> int:
                         window.sidebar.set_collapsed(False, animate=False)
                         for index in range(lab.tabs.count()):
                             lab.tabs.setCurrentIndex(index)
+                            if index == 4:
+                                lab.beam.example.click()
+                                deadline = time.monotonic() + 15
+                                while lab.beam.task:
+                                    if time.monotonic() > deadline:
+                                        raise TimeoutError("beam")
+                                    app.processEvents()
+                                    time.sleep(0.01)
+                                if not lab.beam.reactions.text():
+                                    raise RuntimeError(lab.beam.status.text())
+                                saved.append(grab(f"mechanics-beam-{theme}-{width}x{height}"))
+                                continue
                             lab.example.click()
                             deadline = time.monotonic() + 15
                             while lab.task:

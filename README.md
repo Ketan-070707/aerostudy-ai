@@ -122,6 +122,8 @@ Open **Mechanics** with **Ctrl+6**. Enter three components per vector, for examp
 
 In **Static equilibrium**, load the example, then replace each `?` with its calculated reaction to check the balance. Use one common origin and 1 to 24 actions on one body. Each marked Cartesian component is independent. Decimal inputs are balanced exactly. Results are displayed with up to nine significant digits. Unique reactions alone do not ensure support stability.
 
+In **2D beam**, load the 4 m example and change the force or add an element. Use one pin and one vertical roller at different positions, or one clamp. Up to 24 elements are supported, including couples and uniform transverse loads over part or all of the beam. Downward loads are negative. Each diagram reports the signed peak magnitude and its first position. At a discontinuity the CSV lists both limits at the same coordinate.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

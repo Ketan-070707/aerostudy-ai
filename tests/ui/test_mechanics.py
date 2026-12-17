@@ -54,3 +54,33 @@ def test_pfs(lab: MechanicsScreen, qtbot: QtBot) -> None:
     assert len(lab.rows) == 3 and not lab.result.text()
     lab.clear.click()
     assert not lab.rows[0][0].text()
+
+
+def test_beam(lab: MechanicsScreen, qtbot: QtBot) -> None:
+    lab.tabs.setCurrentIndex(4)
+    panel = lab.beam
+    panel.example.click()
+    qtbot.waitUntil(lambda: "m" in panel.plots and panel.plots["m"].isVisible())
+    assert max(y for _, y in panel.plots["m"].graph.rows) == 10
+    assert "5 kN" in panel.reactions.text()
+    panel.add.click()
+    assert not panel.plots["m"].isVisible()
+    panel.rows[-1].kind.setCurrentIndex(1)
+    panel.rows[-1].position.setText("1 m")
+    qtbot.waitUntil(lambda: panel.status.text() == lab.ctx.t("beam.redundant", degree=1))
+    panel.remove.click()
+    qtbot.waitUntil(lambda: panel.plots["m"].isVisible())
+    panel.rows[0].kind.setCurrentIndex(1)
+    qtbot.waitUntil(lambda: panel.status.text() == lab.ctx.t("beam.unstable", degree=0))
+    assert not panel.reactions.text()
+    panel.example.click()
+    panel.rows[-1].kind.setCurrentIndex(5)
+    panel.rows[-1].position.setText("0")
+    panel.rows[-1].a.setText("400 cm")
+    panel.rows[-1].b.setText("-5 kN/m")
+    qtbot.waitUntil(lambda: "10 kN" in panel.reactions.text())
+    assert max(y for _, y in panel.plots["m"].graph.rows) == 10
+    panel.length.setText("3")
+    qtbot.waitUntil(lambda: panel.status.text() == lab.ctx.t("beam.invalid"))
+    lab.tabs.setCurrentIndex(0)
+    assert lab.example.isVisible() and not panel.isVisible()

@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-17/12/2026 — Codex sur `codex/mechanics`, à partir de T-071 (`b807720`). Aucun envoi ni fusion.
+17/12/2026 — Codex sur `codex/mechanics`, à partir de T-072 (`01adf01`). Aucun envoi ni fusion.
 
 ### Prochaine étape
 
-Phase 3, lot C, T-073 (§8.8). Poutres isostatiques 2D et diagrammes. Voir la revue T-080. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Phase 3, lot C, T-074 (§8.8). Sections et contraintes avant l’éditeur T-075. Voir revue T-080. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-073** · Poutre plane (Ctrl+6). Réactions, stabilité, degré de redondance, diagrammes N/T/M et pics signés. Voir ADR-038 et TEST_REPORT.md.
+
+Moteur mechanics/beam.py, écrans beam, mechanics, statics_forms, plot_card partagé avec flight_charts, catalogues FR/EN, tests mechanics/test_beam et ui/test_mechanics, scripts/screenshots.py, README et docs/collaboration. Entrée numérique par lignes, interaction graphique prévue en T-075. Aucune nouvelle dépendance.
 
 **17/12/2026 — T-072** · Mécanique (Ctrl+6). Transport, somme, automoments, comoment, puissance et PFS rationnel sur un solide. Jusqu’à 24 actions et composantes inconnues indépendantes. Voir ADR-037 et TEST_REPORT.md.
 
@@ -22,10 +26,6 @@ Moteur mechanics/statics.py, écrans mechanics et statics_forms, registre, icôn
 **17/12/2026 — T-071** · Aéronautique (Ctrl+5). Polaire, puissance et poussée interactives, PNG de la vue et CSV complet. Deux Campus fictifs et deux Cessna avec masse maximale et surface seules, sources datées dans le sélecteur et les README. Bandeau conservé.
 
 Moteur aeronautics/curves.py, écrans aeronautics, flight_forms et flight_charts, ui/science.py (échelle après changement de thème), catalogues, tests moteur et interface, README FR/EN et docs/collaboration. Les courbes de palier partent de Vs et réutilisent les hypothèses ADR-036. Le point vert suit la saisie. Vérifications dans TEST_REPORT.md. Aucune dépendance ajoutée.
-
-**16/12/2026 — T-070** · Aéronautique (Ctrl+5). Cinq onglets ajoutés au point de vol existant. Polaire à k saisi ou calculé, palier avec limite de décrochage, montée et descente par excès de puissance, virage coordonné et équilibre longitudinal. Les champs communs sont repris entre les onglets, les résultats sont recalculés en tâche de fond. Exemple modifiable par onglet. Voir ADR-036 et TEST_REPORT.md.
-
-Moteur et contrôles numériques dans `aeronautics/{flight,performance}.py`, affichage et saisie dans `ui/screens/{aeronautics,flight_forms}.py`, catalogues FR/EN, tests dans `tests/aeronautics/test_performance.py` et `tests/ui/test_aeronautics.py`, captures par `scripts/screenshots.py --native --aero-only`, README FR/EN et docs/collaboration. Aucune nouvelle dépendance. Pour T-071, utiliser `Polar.drag_coefficient` et `level_flight`, avec la même masse volumique pour toute la courbe à altitude fixée. Ne pas tracer en palier les points sous Vs. Vérifier la réactivité des courbes et leurs exports en plus des valeurs ponctuelles. Démarrage depuis le raccourci installé à vérifier sur un poste doté du venv utilisateur.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ Moteur et contrôles numériques dans `aeronautics/{flight,performance}.py`, aff
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- T-072 vérifiée. Poursuivre T-073 sur codex/mechanics.
+- T-073 vérifiée. Poursuivre T-074 sur codex/mechanics.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ Moteur et contrôles numériques dans `aeronautics/{flight,performance}.py`, aff
 
 ## Sessions précédentes (archive)
 
+**16/12/2026 — T-070** · Performances et équilibre longitudinal, 9a2ff7a. Voir ADR-036.
 **16/12/2026 — T-069** · ISA, forces et point de vol, ae81267. Voir ADR-035.
 **16/12/2026 — T-068** · Palette et tracé Maths avec exports, 0c884c5. Voir T-118 pour les limites.
 **16/12/2026 — T-067** · Maths (Ctrl+4) : 22 opérations dans les onglets Complexes et séries, Vecteurs et repères, Numérique. Fichiers mathematics/{calculus,tools,numerical}.py, ui/screens/{calculus,maths}.py, i18n, tests/{mathematics,ui}/test_tools.py, scripts/screenshots.py, README FR/EN, licences, ADR-034 et dépendances SciPy. Limites et extensions consignées dans T-118. Suite T-068.

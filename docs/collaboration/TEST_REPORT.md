@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**17/12/2026 — T-073** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mechanics tests/ui/test_mechanics.py tests/ui/test_palette.py tests/test_architecture.py tests/ui/test_aeronautics.py tests/ui/test_science.py` sous Windows. 82 réussis en 70,19 s, 0 échec, 0 ignoré.
+
+- Échec initial sans module et sans panneau. Vérifications des 2 côtés des sauts, maximum hors grille, charges uniformes superposées, console à droite, porte-à-faux, supports confondus, mobilité et degré d’hyperstatisme. Hypothesis sur la position et l’intensité d’une charge. Contrôle de non-régression des exports aéro partagés. Ruff check et format --check (250 fichiers), Pyright et git diff --check propres.
+- Calculs indépendants du §8.8. Sur 4 m, P = 10 kN centré donne P/2 = 5 kN et PL/4 = 10 kN·m. Sous 5 kN/m, qL/2 = 10 kN et qL²/8 = 10 kN·m à 2 m. Console de 2 m chargée à 1 kN en bout, réaction +1 kN, couple +2 kN·m, moment interne −2 kN·m. Un couple de 400 N·m à 1 m sur 4 m crée deux réactions opposées de 100 N et un saut de −400 N·m.
+- `.venv/Scripts/python scripts/screenshots.py --native --mechanics-only` sur profil temporaire. Maquette 4, courbes T et M côte à côte, effort normal dessous. Contrôle des captures en clair et sombre, 1280×800 et 1920×1080. Schéma interactif prévu en T-075.
+
 **17/12/2026 — T-072** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mechanics tests/ui/test_mechanics.py tests/ui/test_palette.py tests/test_architecture.py tests/ui/test_aeronautics.py` sous Windows. 62 réussis en 58,28 s, 0 échec, 0 ignoré. Suite ciblée après les 996 tests de T-071.
 
 - Tests moteur et interface en échec avant création des modules. Invariants de transport par Hypothesis, six inconnues, singularités, unités invalides, charges décimales, raccourci Ctrl+6, édition et ajouts/retraits. Ruff check et format --check (246 fichiers), Pyright et git diff --check propres.

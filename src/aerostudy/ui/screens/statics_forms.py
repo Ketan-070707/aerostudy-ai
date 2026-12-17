@@ -20,7 +20,7 @@ EXAMPLES: dict[str, tuple[str, list[Row]]] = {
 _NUMBER = re.compile(r"([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d{1,2})?)\s*([^\d\s.,].*)?")
 
 
-def _scalar(text: str, unit: str) -> Fraction:
+def scalar_si(text: str, unit: str) -> Fraction:
     match = _NUMBER.fullmatch(text.strip())
     if not match or len(text) > 64:
         raise StaticsError("Invalid scalar")
@@ -46,7 +46,7 @@ def _vector(text: str, unit: str, unknown: list[int] | None = None) -> Vector:
             unknown.append(i)
             values.append(Fraction())
         else:
-            values.append(_scalar(part, unit))
+            values.append(scalar_si(part, unit))
     return values[0], values[1], values[2]
 
 

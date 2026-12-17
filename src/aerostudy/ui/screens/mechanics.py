@@ -21,6 +21,7 @@ from aerostudy.ui.components import (
     text_field,
 )
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.screens.beam import BeamPanel
 from aerostudy.ui.screens.statics_forms import EXAMPLES, MODES, Row, calculate
 
 
@@ -48,7 +49,16 @@ class MechanicsScreen(QScrollArea):
         self.tabs.setExpanding(False)
         for key in MODES:
             self.tabs.addTab(ctx.t("mech." + key))
+        self.tabs.addTab(ctx.t("beam.title"))
         layout.addWidget(self.tabs)
+        self.beam = BeamPanel(ctx)
+        layout.addWidget(self.beam)
+        self.torsors = QWidget()
+        layout.addWidget(self.torsors)
+        layout.addStretch()
+        layout = QVBoxLayout(self.torsors)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(14)
         split = QHBoxLayout()
         split.setSpacing(16)
         layout.addLayout(split)
@@ -113,6 +123,12 @@ class MechanicsScreen(QScrollArea):
         return [(p.text(), r.text(), m.text()) for p, r, m in self.rows]
 
     def change_mode(self) -> None:
+        is_beam = self.tabs.currentIndex() == len(MODES)
+        self.torsors.setVisible(not is_beam)
+        self.beam.setVisible(is_beam)
+        self.verticalScrollBar().setValue(0)
+        if is_beam:
+            return
         if self.mode:
             self.history[self.mode] = (self.target.text(), self.snapshot())
         self.mode = MODES[self.tabs.currentIndex()]
