@@ -40,6 +40,7 @@ def main() -> int:
     subset = parser.add_mutually_exclusive_group()
     subset.add_argument("--graph-only", action="store_true", help="Capture only the function graph")
     subset.add_argument("--mechanics-only", action="store_true", help="Capture only mechanics")
+    subset.add_argument("--flash-only", action="store_true", help="Capture only flashcards")
     subset.add_argument("--electronics-only", action="store_true", help="Capture only electronics")
     subset.add_argument(
         "--solver-only", action="store_true", help="Capture the scripted answer and solver"
@@ -67,6 +68,7 @@ def main() -> int:
     from aerostudy.ui.screens import SCREENS
     from aerostudy.ui.screens.aeronautics import AeronauticsScreen
     from aerostudy.ui.screens.electronics import ElectronicsScreen
+    from aerostudy.ui.screens.flashcards import FlashcardsScreen
     from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.maths import MathsScreen
     from aerostudy.ui.screens.mechanics import MechanicsScreen
@@ -306,6 +308,20 @@ def main() -> int:
         args.output.mkdir(parents=True, exist_ok=True)
         refresh(real)
         saved: list[Path] = []
+        if args.flash_only:
+            from datetime import UTC, datetime
+
+            cards = window.screens["flashcards"]
+            assert isinstance(cards, FlashcardsScreen)
+            deck = cards.store.deck("Mécanique", "Résistance des matériaux")
+            cards.store.add(
+                deck,
+                "basic",
+                "Comment exprimer la contrainte normale en traction ?",
+                "σ = N / S",  # noqa: RUF001
+                datetime.now(UTC),
+            )
+            cards.store.add(deck, "basic", "Unité SI de la contrainte ?", "Pa", datetime.now(UTC))
         for theme in THEMES:
             ctx.theme.apply(theme)
             for width, height in SIZES:
@@ -321,7 +337,15 @@ def main() -> int:
                         continue
                     if args.electronics_only and spec.screen_id != "electronics":
                         continue
+                    if args.flash_only and spec.screen_id != "flashcards":
+                        continue
                     window.show_screen(spec.screen_id)
+                    if args.flash_only:
+                        active = window.screens["flashcards"]
+                        assert isinstance(active, FlashcardsScreen)
+                        active.reload()
+                        active.flip()
+                        assert active.answer.isVisible()
                     if spec.screen_id == "electronics":
                         circuit = window.screens["electronics"]
                         assert isinstance(circuit, ElectronicsScreen)
@@ -543,10 +567,17 @@ def main() -> int:
                 or args.aero_only
                 or args.mechanics_only
                 or args.electronics_only
+                or args.flash_only
                 or args.solver_only
             ):
                 overlays(theme)
-        if not (args.graph_only or args.aero_only or args.mechanics_only or args.electronics_only):
+        if not (
+            args.graph_only
+            or args.aero_only
+            or args.mechanics_only
+            or args.electronics_only
+            or args.flash_only
+        ):
             library_captures()
             assistant_captures()
         if args.ai_states:

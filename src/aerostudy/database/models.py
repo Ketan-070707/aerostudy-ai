@@ -212,3 +212,36 @@ class ConversationMessage(Base):
     # JSON {"prompt_tokens", "answer_tokens", "first_token_s", "total_s"}
     usage: Mapped[str] = mapped_column(Text, default="{}")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class FlashDeck(Base):
+    __tablename__ = "flash_decks"
+    __table_args__ = (UniqueConstraint("subject", "chapter"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    subject: Mapped[str]
+    chapter: Mapped[str]
+
+
+class FlashCard(Base):
+    __tablename__ = "flash_cards"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    deck_id: Mapped[int] = mapped_column(
+        ForeignKey("flash_decks.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str]
+    front: Mapped[str] = mapped_column(Text)
+    back: Mapped[str] = mapped_column(Text)
+    image: Mapped[bytes | None]
+    due: Mapped[datetime] = mapped_column(index=True)
+    state: Mapped[str] = mapped_column(Text)
+
+
+class FlashReview(Base):
+    __tablename__ = "flash_reviews"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    card_id: Mapped[int] = mapped_column(
+        ForeignKey("flash_cards.id", ondelete="CASCADE"), index=True
+    )
+    reviewed: Mapped[datetime]
+    rating: Mapped[int]
+    first: Mapped[bool]

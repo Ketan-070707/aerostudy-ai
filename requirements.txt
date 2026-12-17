@@ -156,6 +156,10 @@ flexparser==0.4 \
     --hash=sha256:266d98905595be2ccc5da964fe0a2c3526fbbffdc45b65b3146d75db992ef6b2 \
     --hash=sha256:3738b456192dcb3e15620f324c447721023c0293f6af9955b481e91d00179846
     # via pint
+fsrs==6.3.4 \
+    --hash=sha256:2ae58beaac16143688510a91ea1ece3ee37bcf3b5daab10b063905b5139b7719 \
+    --hash=sha256:53c9f3fa971cbb7cc8e16e920b7cb83720e82e9139d0b622a3954cd2444e36b1
+    # via aerostudy-ai
 lxml==6.2.1 \
     --hash=sha256:037c8cf26067d6be2cd4c43eed07b32fe8e3dc3b110ecc94500671f1b290750e \
     --hash=sha256:0871dd64bfd2e230a8ed6d05edcd94add024f8449f973a19dfec53708917ffc8 \
@@ -456,6 +460,7 @@ typing-extensions==4.16.0 \
     #   alembic
     #   flexcache
     #   flexparser
+    #   fsrs
     #   pint
     #   python-docx
     #   python-pptx

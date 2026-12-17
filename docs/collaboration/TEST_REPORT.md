@@ -1,5 +1,11 @@
 # Rapport de tests
 
+## 17/12/2026 — T-081
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/flashcards tests/database tests/installer tests/test_architecture.py tests/ui/test_flashcards.py tests/ui/test_main_window.py tests/ui/test_palette.py tests/core/test_i18n.py tests/core/test_shortcuts.py` · 132 réussis en 54,65 s. Migration 0007 vers 0008 sur base temporaire, conservation d’une donnée, comparaison avec les modèles, FSRS reproductible avec Hypothesis, statistiques, raccourcis et vue d’ensemble.
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/ui/test_flashcards.py` · 3 réussis en 7,21 s après ajout de deux scénarios. Création par dialogues, carte à trous, image PNG, formule en repli texte, notes 1 à 4. Le test clavier est commun aux deux commandes.
+- Ruff, format, Pyright et git diff --check OK. Suite complète non relancée. `.venv/Scripts/python scripts/screenshots.py --native --flash-only` sur profil temporaire. Réponse révélée en clair et sombre, 1280×800 et 1920×1080, barre ouverte et repliée. Contraste de liste corrigé puis contrôlé. Rendu KaTeX d’une carte non vérifié visuellement.
+
 ## 17/12/2026 — T-079
 
 `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mathematics tests/ui/test_assistant_screen.py tests/ui/test_math_view.py tests/rag/test_assistant.py tests/test_architecture.py` · 264 réussis en 51,72 s. Ruff, format, Pyright et git diff --check OK. scripts/screenshots.py --native --solver-only sur corpus fictif et réponse simulée. Badge du calcul 12 × 0,5 = 6, sources et commande visibles en clair et sombre à 1280×800 et 1920×1080. Aucun test de qualité du modèle réel.

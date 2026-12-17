@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-17/12/2026 — Codex sur codex/assistant-solver depuis 5b9dc5f, sans publication ni fusion.
+17/12/2026 — Codex sur codex/flashcards depuis 591e4d3. Aucun envoi ni fusion.
 
 ### Prochaine étape
 
-Phase 4, lot A validé par Ketan (T-081 puis T-082), y compris modèles, migrations database et branchement core nécessaire. Utiliser une base temporaire pour les tests.
+T-082 dans le lot A déjà validé par Ketan, y compris database et core si nécessaire. Commencer par les tests CSV/TSV Anki puis la génération avec validation et références document/page. Arrêt préventif lié au quota. Attendre une nouvelle demande.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-081** · Flashcards Ctrl+8, quatre types, FSRS, historique, rétention, compteur sur la vue d’ensemble. Voir ADR-044.
+
+database/models et migration 0008, flashcards/service, écrans flashcards et overview, registre, main_window, catalogues FR/EN, tests flashcards et ui, scripts/screenshots.py, dépendances, licences, README et docs/collaboration. Captures via --native --flash-only. Refaire la suite complète à la prochaine reprise.
 
 **17/12/2026 — T-079** · Assistant, vérification locale d’une égalité numérique avec badge limité au calcul sélectionné. Voir ADR-043.
 
@@ -22,10 +26,6 @@ mathematics/verification, ui/math_view, écrans assistant et verifier, traductio
 **17/12/2026 — T-078** · Éditeur électronique sur grille (Ctrl+7), jonctions, masse, propriétés, lois d’Ohm et de Kirchhoff, transfert vers continu et phaseurs. Voir ADR-042 et TEST_REPORT.md.
 
 Écrans electronics, schematic, circuit_canvas, circuit_editor et circuit_input, catalogues FR/EN, tests ui/test_schematic, scripts/screenshots.py, README et docs/collaboration. Aucune nouvelle dépendance. Utiliser --electronics-only pour les captures.
-
-**17/12/2026 — T-077 terminée** · RC, RL et RLC série analytiques et numériques, diodes et Zener en continu. Voir ADR-041 et TEST_REPORT.md.
-
-Moteurs electronics/{transient,diodes,dc}.py et écrans electronics et transient, catalogues FR/EN, tests electronics et ui/test_electronics, scripts/screenshots.py, README et docs/collaboration. Aucune nouvelle dépendance. Utiliser le format de parse_netlist et respecter la polarité des branches.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ Moteurs electronics/{transient,diodes,dc}.py et écrans electronics et transient
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- Phase 4, lot A validé par Ketan (T-081 puis T-082), y compris modèles, migrations database et branchement core nécessaire. Utiliser une base temporaire pour les tests.
+- T-082 dans le lot A déjà validé par Ketan, y compris database et core si nécessaire. Commencer par les tests CSV/TSV Anki puis la génération avec validation et références document/page. Arrêt préventif lié au quota. Attendre une nouvelle demande.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ Moteurs electronics/{transient,diodes,dc}.py et écrans electronics et transient
 
 ## Sessions précédentes (archive)
 
+- 17/12/2026 · T-077 transitoires et diodes (5d20866).
 - 17/12/2026 · T-077 phaseurs et Bode (12984c4).
 **17/12/2026 — T-076** · Analyse nodale modifiée en courant continu, 826673e, ADR-039.
 **17/12/2026 — T-075** · Éditeur graphique de poutre, 413f621.

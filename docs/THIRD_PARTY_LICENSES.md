@@ -43,7 +43,7 @@
 | XlsxWriter | 3.3.6 | BSD-2-Clause | 2 | (dépendance de python-pptx) | Installée |
 | et-xmlfile | 2.0.0 | MIT | 2 | (dépendance d'openpyxl) | Installée |
 | pytesseract | 0.3.13 | Apache-2.0 | 2 | Appel de Tesseract | Non retenue (lot 2-B2) : Tesseract est appelé directement (ADR-021) |
-| fsrs | 6.3.4 | MIT | 4 | Répétition espacée | Prévue |
+| fsrs | 6.3.4 | MIT | 4 | Répétition espacée | Installée, T-081 |
 | icalendar | 7.3.3 | BSD-2-Clause | 5 | Import ICS | Prévue |
 | faster-whisper | 1.2.1 | MIT | 6 | Reconnaissance vocale | Prévue |
 | ctranslate2 | 4.9.3 | MIT | 6 | (dépendance de faster-whisper) | Prévue |

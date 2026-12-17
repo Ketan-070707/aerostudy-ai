@@ -147,6 +147,10 @@ La grille affiche le point de fonctionnement continu. Sélectionne une résistan
 
 Dans l’assistant, sélectionne une égalité numérique après la réponse et vérifie-la localement. Le badge couvre uniquement ce calcul exact. Contrôle séparément les unités, les variables et le raisonnement.
 
+### Flashcards · Ctrl+8
+
+Crée un paquet par matière et chapitre, puis une carte. Utilise […] pour un mot manquant, du LaTeX sans délimiteurs au verso pour une formule, ou une image PNG/JPEG de 5 Mo maximum au recto. Appuie sur Espace pour révéler puis sur 1 à 4 pour noter. La vue d’ensemble affiche les cartes dues. La rétention mesure les rappels réussis après la première présentation.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

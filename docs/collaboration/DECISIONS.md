@@ -428,3 +428,9 @@ La grille relie les bornes A et B de chaque composant sur un axe. Les extrémit�
 ## ADR-043 — Vérification locale par calcul (17/12/2026)
 
 Le solveur recalcule chaque membre en arithmétique exacte après la réponse. Le badge reste lié à la sélection courante et ne persiste pas. Les chaînes incomplètes, unités, variables et approximations ne sont pas certifiées. Bornes de longueur et de complexité avant évaluation.
+
+## ADR-044 — Révisions FSRS (17/12/2026)
+
+[fsrs 6.3.4](https://pypi.org/project/fsrs/6.3.4/) sous licence MIT, roue Python de 23 ko, Python ≥ 3.10, compatible avec les versions visées 3.12 et 3.13. Installation Windows testée sous 3.13. Aucun optimiseur installé. La date UTC et l’identifiant sont explicites, la variation aléatoire des intervalles est désactivée. Le tri par échéance puis identifiant stabilise les égalités.
+
+Migration additive 0008 validée par Ketan. État JSON de la carte, échéance indexée et note sont mis à jour en une transaction. Conservation locale des images en base pour inclure les cartes dans les sauvegardes. Rétention observée calculée sur les présentations après la première, succès pour les notes 2 à 4. Historique affiché limité aux 50 dernières notes.

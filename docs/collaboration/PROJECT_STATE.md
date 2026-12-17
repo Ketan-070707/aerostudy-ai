@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-081** · Flashcards Ctrl+8, quatre types, FSRS, historique, rétention, compteur sur la vue d’ensemble. Voir ADR-044.
+
 **17/12/2026 — T-079** · Assistant, vérification locale d’une égalité numérique avec badge limité au calcul sélectionné. Voir ADR-043.
 
 **17/12/2026 — T-078** · Éditeur électronique sur grille (Ctrl+7), jonctions, masse, propriétés, lois d’Ohm et de Kirchhoff, transfert vers continu et phaseurs. Voir ADR-042 et TEST_REPORT.md.

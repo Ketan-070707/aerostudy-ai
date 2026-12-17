@@ -148,6 +148,10 @@ The grid displays the DC operating point. Select a resistor for Ohm’s law, nod
 
 In Assistant, select a numerical equality after the reply finishes and verify it locally. The badge covers only that exact calculation. Check units, variables and reasoning separately.
 
+### Flashcards · Ctrl+8
+
+Create a subject and chapter deck, then a card. Use […] for a missing word, raw LaTeX on the back of a formula card, or a PNG/JPEG up to 5 MB on the front. Press Space to reveal, then 1–4 to rate. The overview shows due cards. Retention counts successful recalls after the first presentation.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

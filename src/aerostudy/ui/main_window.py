@@ -83,6 +83,7 @@ class MainWindow(QMainWindow):
         self.sidebar.screen_selected.connect(self.show_screen)
         overview = self.screens["overview"]
         assert isinstance(overview, OverviewScreen)
+        overview.open_flashcards.connect(partial(self.show_screen, "flashcards"))
         overview.open_settings.connect(self.open_settings)
         overview.open_palette.connect(self.open_palette)
         library = self.screens["library"]

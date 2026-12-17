@@ -6,10 +6,12 @@ No figure is displayed until real data exists (golden rule 1).
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from functools import partial
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QDate, QDateTime, QLocale, Qt, QTime, Signal
+from PySide6.QtCore import QDate, QDateTime, QLocale, Qt, QTime, QTimer, Signal
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
@@ -22,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from aerostudy.ai.status import AiState, AiStatus
 from aerostudy.core.config import Settings
+from aerostudy.flashcards.service import Flashcards
 from aerostudy.ui.components import (
     Card,
     ai_badge_text,
@@ -43,6 +46,7 @@ def long_date(language: str, date: QDate) -> str:
 
 
 class OverviewScreen(QWidget):
+    open_flashcards = Signal()
     open_settings = Signal(str)  # section to show
     open_palette = Signal()
     open_document = Signal(int)  # document id, shown in the library
@@ -90,6 +94,11 @@ class OverviewScreen(QWidget):
         scope_text.setWordWrap(True)
         scope_text.setObjectName("Secondary")
         scope.body.addWidget(scope_text)
+        self.flash_due = secondary_button("", self.open_flashcards.emit)
+        scope.body.addWidget(self.flash_due)
+        self.due_timer = QTimer(self)
+        self.due_timer.timeout.connect(self.refresh_due)
+        self.due_timer.start(30000)
 
         actions = Card(ctx.t("overview.actions.title"))
         self.action_row = QHBoxLayout()
@@ -144,6 +153,15 @@ class OverviewScreen(QWidget):
         ctx.settings.shortcuts_changed.connect(self._refresh_actions)
         # The start-up backup runs in the background: show it as soon as it is done.
         ctx.events.task_finished.connect(self._on_task_finished)
+
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802
+        super().showEvent(event)
+        self.refresh_due()
+
+    def refresh_due(self) -> None:
+        if self.isVisible():
+            count = Flashcards(self._ctx.services.database.db).stats(datetime.now(UTC)).due
+            self.flash_due.setText(self._ctx.t("flash.due", count=count))
 
     def header_texts(self) -> tuple[str, str]:
         general = self._ctx.services.config.settings.general
