@@ -1,11 +1,22 @@
 """Linear circuit lab. The editable netlist and all computations stay local."""
 
 import re
+from cmath import phase
+from math import degrees
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPlainTextEdit, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPlainTextEdit,
+    QScrollArea,
+    QTabBar,
+    QVBoxLayout,
+    QWidget,
+)
 
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
+from aerostudy.electronics.ac import AC, analyze, resonance
 from aerostudy.electronics.dc import Branch, CircuitError, OperatingPoint, solve
 from aerostudy.mathematics.units import UnitError, parse_si
 from aerostudy.ui.components import (
@@ -17,6 +28,7 @@ from aerostudy.ui.components import (
     text_field,
 )
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.screens.plot_card import PlotCard
 from aerostudy.ui.theme import Tokens
 
 UNITS = {"R": "Ω", "I": "A", "V": "V", "C": "F", "L": "H"}
@@ -24,7 +36,11 @@ NUMBER = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?")
 EXAMPLE = "V1 in 0 12 V\nR1 in out 1 kΩ\nR2 out 0 2 kΩ"
 
 
-def parse_netlist(text: str) -> list[Branch]:
+AC_EXAMPLE = "V1 in 0 1 V\nR1 in out 1 kΩ\nC1 out 0 1 µF"
+type Analysis = tuple[list[Branch], OperatingPoint | AC]
+
+
+def parse_netlist(text: str, angles: dict[str, float] | None = None) -> list[Branch]:
     if len(text) > 8192:
         raise CircuitError("Netlist too long")
     parts: list[Branch] = []
@@ -40,6 +56,9 @@ def parse_netlist(text: str) -> list[Branch]:
             else:
                 unit = UNITS[kind]
                 (raw,) = rest
+                if angles is not None and "@" in raw:
+                    raw, angle = raw.split("@")
+                    angles[name] = float(angle.strip().replace(",", "."))
                 raw = raw.strip()
                 value = (
                     float(raw.replace(",", ".")) if NUMBER.fullmatch(raw) else parse_si(raw, unit)
@@ -50,19 +69,31 @@ def parse_netlist(text: str) -> list[Branch]:
     return parts
 
 
-def calculate(text: str, output: str) -> tuple[list[Branch], OperatingPoint]:
-    parts = parse_netlist(text)
+def calculate(text: str, output: str, frequency: str | None = None) -> Analysis:
+    angles: dict[str, float] = {}
+    parts = parse_netlist(text, angles if frequency is not None else None)
     nodes = output.split()
     if nodes and len(nodes) != 2:
         raise CircuitError("Expected two output nodes", message_key="dc.port")
-    return parts, solve(parts, (nodes[0], nodes[1]) if nodes else None)
+    port = (nodes[0], nodes[1]) if nodes else None
+    if frequency is None:
+        return parts, solve(parts, port)
+    try:
+        hz = (
+            float(frequency.replace(",", "."))
+            if NUMBER.fullmatch(frequency)
+            else parse_si(frequency, "Hz")
+        )
+    except (UnitError, ValueError) as exc:
+        raise CircuitError("Invalid frequency", message_key="ac.frequencyError") from exc
+    return parts, analyze(parts, hz, port, angles)
 
 
 class ElectronicsScreen(QScrollArea):
     def __init__(self, ctx: UiContext) -> None:
         super().__init__()
         self.ctx = ctx
-        self.task: TaskHandle[tuple[list[Branch], OperatingPoint]] | None = None
+        self.task: TaskHandle[Analysis] | None = None
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.setInterval(260)
@@ -74,6 +105,15 @@ class ElectronicsScreen(QScrollArea):
         layout = QVBoxLayout(page)
         layout.setContentsMargins(24, 16, 24, 24)
         layout.setSpacing(14)
+        self.tabs = QTabBar()
+        self.tabs.setDrawBase(False)
+        self.tabs.setExpanding(False)
+        self.tabs.addTab(ctx.t("ac.dc"))
+        self.tabs.addTab(ctx.t("ac.tab"))
+        self.ac = False
+        self.saved: dict[bool, tuple[str, str]] = {}
+        self.charts: dict[str, PlotCard] = {}
+        layout.addWidget(self.tabs)
         row = QHBoxLayout()
         row.setSpacing(16)
         layout.addLayout(row)
@@ -93,6 +133,16 @@ class ElectronicsScreen(QScrollArea):
         self.port = text_field(ctx.t("dc.optional"))
         self.port.setAccessibleName(ctx.t("dc.output"))
         inputs.body.addWidget(self.port)
+        self.frequency = text_field(ctx.t("ac.hz"))
+        self.frequency.setAccessibleName(ctx.t("ac.hz"))
+        self.frequency.hide()
+        self.frequency.textChanged.connect(self.invalidate)
+        frow = QHBoxLayout()
+        self.frequency_label = plain_label(ctx.t("ac.hz"))
+        self.frequency_label.hide()
+        frow.addWidget(self.frequency_label)
+        frow.addWidget(self.frequency, 1)
+        inputs.body.addLayout(frow)
         buttons = QHBoxLayout()
         self.clear = secondary_button(ctx.t("dc.clear"), self.reset)
         self.example = primary_button(ctx.t("dc.example"), self.load_example)
@@ -117,12 +167,15 @@ class ElectronicsScreen(QScrollArea):
         right.addWidget(self.flow)
         self.branches = self.readout(self.flow, "")
         right.addStretch()
+        self.plots = QHBoxLayout()
+        layout.addLayout(self.plots)
         model = Card(ctx.t("dc.convention"))
         self.rules = plain_label(ctx.t("dc.model"))
         self.rules.setWordWrap(True)
         model.body.addWidget(self.rules)
         layout.addWidget(model)
         layout.addStretch()
+        self.tabs.currentChanged.connect(self.switch_mode)
         self.netlist.textChanged.connect(self.invalidate)
         self.port.textChanged.connect(self.invalidate)
         ctx.theme.changed.connect(self.apply_theme)
@@ -149,13 +202,40 @@ class ElectronicsScreen(QScrollArea):
     def header_texts(self) -> tuple[str, str]:
         return self.ctx.t("dc.title"), self.ctx.t("dc.subtitle")
 
+    def switch_mode(self) -> None:
+        self.saved[self.ac] = (self.netlist.toPlainText(), self.port.text())
+        self.ac = self.tabs.currentIndex() == 1
+        self.frequency_label.setVisible(self.ac)
+        self.frequency.setVisible(self.ac)
+        self.netlist.setFixedHeight(110 if self.ac else 150)
+        mode = "ac." if self.ac else "dc."
+        self.hint.setText(self.ctx.t(mode + "help"))
+        self.rules.setText(self.ctx.t(mode + "model"))
+        self.example.setText(self.ctx.t(mode + "example"))
+        for card, key in ((self.flow, "branches"), (self.network, "equivalent")):
+            if card.title_label:
+                card.title_label.setText(self.ctx.t(mode + key))
+        text, output = self.saved.get(self.ac, ("", ""))
+        self.netlist.setPlainText(text)
+        self.port.setText(output)
+        self.invalidate()
+        self.verticalScrollBar().setValue(0)
+
     def reset(self) -> None:
+        if self.ac:
+            self.frequency.clear()
         self.netlist.clear()
         self.port.clear()
         self.netlist.setFocus()
 
     def load_example(self) -> None:
-        self.netlist.setPlainText(EXAMPLE)
+        if self.ac:
+            self.frequency.setText(
+                "159,154943 Hz"
+                if self.ctx.services.translator.language == "fr"
+                else "159.154943 Hz"
+            )
+        self.netlist.setPlainText(AC_EXAMPLE if self.ac else EXAMPLE)
         self.port.setText("out 0")
         self.compute()
 
@@ -167,10 +247,12 @@ class ElectronicsScreen(QScrollArea):
         self.nodes.clear()
         self.equivalent.clear()
         self.branches.clear()
+        for card in self.charts.values():
+            card.hide()
         self.flow.hide()
         self.network.hide()
         set_tone(self.status, "secondary")
-        self.status.setText(self.ctx.t("dc.start"))
+        self.status.setText(self.ctx.t("ac.start" if self.ac else "dc.start"))
         if self.netlist.toPlainText().strip():
             self.timer.start()
 
@@ -178,14 +260,18 @@ class ElectronicsScreen(QScrollArea):
         self.timer.stop()
         text, output = self.netlist.toPlainText(), self.port.text()
 
-        def run(task: TaskContext) -> tuple[list[Branch], OperatingPoint]:
+        frequency = self.frequency.text().strip() if self.ac else None
+
+        def run(task: TaskContext) -> Analysis:
             task.check_cancelled()
-            return calculate(text, output)
+            return calculate(text, output, frequency)
 
         self.status.setText(self.ctx.t("dc.busy"))
         self.task = self.ctx.services.tasks.submit(self.ctx.t("dc.title"), run)
 
     def format_value(self, x: float, unit: str) -> str:
+        if unit == "°" and abs(x) < 1e-10:
+            x = 0.0
         if unit in ("W", "A") and 0 < abs(x) < 1:
             unit = "m" + unit
             x *= 1000
@@ -207,6 +293,9 @@ class ElectronicsScreen(QScrollArea):
         parts, dc = job.result()
         fmt = self.format_value
         set_tone(self.status, "success")
+        if isinstance(dc, AC):
+            self.show_ac(parts, dc)
+            return
         self.status.setText(self.ctx.t("dc.done"))
         self.nodes.setText("    ·    ".join(f"{n} = {fmt(v, 'V')}" for n, v in dc.volts.items()))
         self.branches.setText(
@@ -224,4 +313,45 @@ class ElectronicsScreen(QScrollArea):
                 f"Uth = {fmt(eq.voltage, 'V')}    ·    "
                 f"Rth = {fmt(eq.resistance, 'Ω')}\nIN = {current}"
             )
+            self.network.show()
+
+    def show_ac(self, parts: list[Branch], ac: AC) -> None:
+        def phasor(z: complex, unit: str) -> str:
+            mag = self.format_value(abs(z), unit)
+            return (
+                mag + " ∠ " + self.format_value(degrees(phase(z)), "°").replace(" °", "°")
+                if z
+                else mag
+            )
+
+        status = self.ctx.t("ac.done", frequency=self.format_value(ac.hz, "Hz"))
+        coils = [p.value for p in parts if p.kind == "L"]
+        caps = [p.value for p in parts if p.kind == "C"]
+        if len(coils) == len(caps) == 1:
+            status += "    ·    " + self.ctx.t(
+                "ac.lc", frequency=self.format_value(resonance(coils[0], caps[0]), "Hz")
+            )
+        self.status.setText(status)
+        self.nodes.setText("    ·    ".join(f"{n} = {phasor(v, 'V')}" for n, v in ac.volts.items()))
+        self.branches.setText(
+            "\n".join(f"{p.name}   {p.a} → {p.b}     {phasor(ac.amps[p.name], 'A')}" for p in parts)
+        )
+        self.flow.show()
+        if ac.bode:
+            series = ac.bode
+            for key, unit, values in (("gain", "dB", series.gain), ("phase", "°", series.phase)):
+                if key not in self.charts:
+                    card = PlotCard(
+                        self.ctx, "bode-" + key, self.ctx.t("ac." + key), "f (Hz)", unit
+                    )
+                    card.graph.plot.setLogMode(x=True, y=False)
+                    self.plots.addWidget(card, 1)
+                    self.charts[key] = card
+                card = self.charts[key]
+                card.graph.set_series(series.hz, values)
+                card.show()
+            i = len(series.hz) // 2
+            gain = self.format_value(series.gain[i], "dB")
+            angle = self.format_value(series.phase[i], "°").replace(" °", "°")
+            self.equivalent.setText(gain + "    ·    " + angle)
             self.network.show()

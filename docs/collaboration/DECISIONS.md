@@ -407,3 +407,10 @@ Poutre horizontale unique, x croissant vers la droite. Réactions verticales des
 Analyse nodale modifiée en fractions rationnelles sur les données SI converties. Nœud 0 de référence. R, V et I linéaires indépendants, C ouvert, L et fil W de tension nulle. Courant de référence du premier nœud vers le second, puissance absorbée positive. Contrôler la connectivité au potentiel de référence sans les condensateurs et les sources de courant, détecter les courts-circuits et les cycles de contraintes de tension.
 
 Une deuxième colonne du système annule les sources indépendantes et injecte 1 A de B vers A pour mesurer Rth. IN = Uth/Rth de A vers B si Rth est non nulle. Le port s’applique au réseau saisi entier. Limite de 32 branches et noms alphanumériques ASCII ou soulignés de 16 caractères au plus. La saisie graphique relève de T-078.
+
+
+## ADR-040 — T-077, phaseurs et transfert en tension (17/12/2026)
+
+Sources efficaces avec phase en degrés, convention exp(jωt). En régime sinusoïdal, seules les branches W sont assimilées à des fils. Les inductances et capacités ont les admittances 1/(jωL) et jωC. Résolution MNA complexe par NumPy. Refuser les systèmes de conditionnement excessif ou dont la plus petite valeur singulière tombe à 10⁻¹² de l’échelle des coefficients, y compris les annulations d’admittances à la résonance.
+
+Pour un port de sortie, utiliser une seule tension d’excitation active et le rapport de la tension différentielle à cette excitation. Fréquence centrale de 10⁻⁶ à 10¹² Hz. Balayage à 40 intervalles par décade de f/100 à 100 f avec phase déroulée. Gain nul refusé sur l’échelle logarithmique. La fréquence propre de la paire LC idéale ne préjuge pas du maximum de gain du circuit.

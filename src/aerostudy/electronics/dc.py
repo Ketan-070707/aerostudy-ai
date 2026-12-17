@@ -46,7 +46,7 @@ class OperatingPoint:
     port: Equivalent | None
 
 
-def validate(parts: Sequence[Branch]) -> list[str]:
+def validate(parts: Sequence[Branch], *, ac: bool = False) -> list[str]:
     if not 1 <= len(parts) <= 32 or len({p.name for p in parts}) != len(parts):
         raise CircuitError("Invalid count or duplicate branch name")
     nodes = sorted({n for p in parts for n in (p.a, p.b)})
@@ -75,7 +75,7 @@ def validate(parts: Sequence[Branch]) -> list[str]:
                 groups[node] = a
 
     for p in parts:
-        if p.kind in "LW":
+        if p.kind in ("W" if ac else "LW"):
             join(p)
     sources = [p for p in parts if p.kind == "V"]
     if any(groups[p.a] == groups[p.b] for p in sources):
@@ -83,10 +83,10 @@ def validate(parts: Sequence[Branch]) -> list[str]:
     for p in sources:
         join(p)
     for p in parts:
-        if p.kind == "R" and groups[p.a] != groups[p.b]:
+        if p.kind in ("RLC" if ac else "R") and groups[p.a] != groups[p.b]:
             join(p)
     if len(set(groups.values())) != 1:
-        raise CircuitError("Floating potential", message_key="dc.floating")
+        raise CircuitError("Floating potential", message_key="ac.floating" if ac else "dc.floating")
     return [n for n in nodes if n != "0"]
 
 

@@ -307,6 +307,20 @@ def main() -> int:
                         circuit = window.screens["electronics"]
                         assert isinstance(circuit, ElectronicsScreen)
                         window.sidebar.set_collapsed(False, animate=False)
+                        circuit.tabs.setCurrentIndex(1)
+                        circuit.example.click()
+                        deadline = time.monotonic() + 15
+                        while circuit.task:
+                            if time.monotonic() > deadline:
+                                raise TimeoutError("AC")
+                            app.processEvents()
+                            time.sleep(0.01)
+                        if not circuit.equivalent.text():
+                            raise RuntimeError(circuit.status.text())
+                        for _ in range(5):
+                            app.processEvents()
+                        saved.append(grab(f"electronics-ac-{theme}-{width}x{height}"))
+                        circuit.tabs.setCurrentIndex(0)
                         circuit.reset()
                         saved.append(grab(f"electronics-empty-{theme}-{width}x{height}"))
                         circuit.example.click()

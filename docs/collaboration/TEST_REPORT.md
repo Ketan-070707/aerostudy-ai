@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**17/12/2026 — T-077 partielle** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/electronics tests/ui/test_electronics.py tests/ui/test_palette.py tests/test_architecture.py` sous Windows. 59 réussis en 23,94 s, 0 échec, 0 ignoré. Dernière suite complète à T-071.
+
+- Tests en échec avant moteur et onglet. Contrôle du filtre RC, source déphasée, bobine, plage, circuit invalide et retour au continu. Le test LC parallèle à résonance a révélé une annulation numérique mal détectée. Refus vérifié après correction. Ruff check et format --check (260 fichiers), Pyright et git diff --check propres.
+- H = 1/(1+j) à la coupure du filtre RC sans charge, soit 0,5−0,5j, −3,0103 dB et −45°. Pour 1 kΩ et 1 µF, fc = 159,154943 Hz. LC idéal de 10 mH et 100 nF, f₀ = 1/(2π√(LC)) = 5 032,92 Hz. Pour 1 A à 90° dans 10 mH à 100 Hz, V = −2π V.
+- `.venv/Scripts/python scripts/screenshots.py --native --electronics-only` avec données temporaires. Filtre RC, phaseurs et deux courbes à abscisses logarithmiques vérifiés en clair et sombre, 1280×800 et 1920×1080. Transitoires et diodes hors de cette vérification.
+
 **17/12/2026 — T-076** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/electronics tests/ui/test_electronics.py tests/ui/test_palette.py tests/test_architecture.py` sous Windows. 49 réussis en 21,58 s, 0 échec, 0 ignoré.
 
 - Échecs initiaux avant moteur et écran. Contrôle du sens des courants, bilan des puissances, fils, C et L, court-circuit, masse, nœuds flottants, boucle de sources, port idéal, unités, Ctrl+7 et Ctrl+K. Ruff check, format --check (258 fichiers), Pyright et git diff --check propres.

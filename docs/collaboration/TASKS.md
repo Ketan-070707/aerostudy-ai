@@ -112,7 +112,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-074 | 3 | MECA | Sections et contraintes (traction, cisaillement, flexion, torsion) | P1 | ChatGPT | terminé | Références §8.8 |
 | T-075 | 3 | MECA | Éditeur graphique de poutre (annuler / rétablir, saisie au clavier) | P1 | ChatGPT | terminé | Captures comparées à la maquette 4 |
 | T-076 | 3 | ELEC | Solveur MNA continu, Thévenin / Norton, vérifications de circuits invalides | P1 | ChatGPT | terminé | Références §8.9 |
-| T-077 | 3 | ELEC | Phaseurs, Bode, transitoires RC / RL / RLC, diodes et Zener | P2 | Claude Code | à faire | Références §8.9 |
+| T-077 | 3 | ELEC | Phaseurs, Bode, transitoires RC / RL / RLC, diodes et Zener | P2 | ChatGPT | en cours (ChatGPT) | Références §8.9 |
 | T-078 | 3 | ELEC | Éditeur de circuit sur grille | P1 | Claude Code | à faire | Tests pytest-qt ; captures |
 | T-079 | 3 | IA | Bouton « Vérifier avec le solveur » ; badge « Vérifié » seulement si recalculé | P2 | Claude Code | à faire | Tests |
 | T-080 | 3 | — | Second avis indépendant sur les formules et valeurs de référence | P2 | ChatGPT | terminé | Remarques notées dans `HANDOFF.md` |

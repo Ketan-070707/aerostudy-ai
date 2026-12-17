@@ -136,6 +136,8 @@ Open **Electronics** with **Ctrl+7** and load the voltage divider. Enter up to 3
 
 At DC steady state, ideal inductors are shorts and capacitors are open. For Thévenin and Norton, remove the external load and enter two output nodes in order. All remaining branches contribute to the equivalent. A zero resistance port has no finite Norton current.
 
+In **Phasors and Bode**, load the RC filter. Enter RMS sources with optional phase in degrees, for example `V1 in 0 1 V @30`. Leave output blank for voltage and current phasors at the selected frequency. For Bode, use one active voltage source and enter the two output nodes. The 161 samples span four decades centred on the selected frequency. Narrow resonances may be missed. Singular or ill-conditioned systems are rejected. CSV frequencies are in Hz.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

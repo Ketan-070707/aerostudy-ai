@@ -135,6 +135,8 @@ Ouvre **Électronique** avec **Ctrl+7** et charge le pont diviseur. Saisis une b
 
 En continu établi, les bobines idéales sont en court-circuit et les condensateurs ouverts. Pour Thévenin et Norton, retire la charge externe et renseigne les deux bornes dans l’ordre souhaité. Les composants conservés participent tous à l’équivalent. Une sortie de résistance nulle ne donne pas de courant de Norton fini.
 
+Dans **Phaseurs et Bode**, charge le filtre RC. Les sources sont en valeurs efficaces. Ajoute une phase en degrés si nécessaire, par exemple `V1 in 0 1 V @30`. Sans bornes de sortie, l’application calcule seulement les phaseurs de tension et de courant à la fréquence choisie. Pour Bode, conserve une seule source de tension active, puis renseigne les deux nœuds de sortie. Les 161 points couvrent quatre décades autour de la fréquence saisie. Les résonances fines peuvent passer entre deux points. Le calcul refuse les systèmes singuliers ou mal conditionnés. Le CSV utilise des fréquences en Hz.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

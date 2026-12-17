@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-077 partielle** · Électronique (Ctrl+7). Phaseurs efficaces, courbes de Bode et fréquence propre LC. Transitoires et semi-conducteurs à faire. Voir ADR-040 et TEST_REPORT.md.
+
 **17/12/2026 — T-076** · Électronique (Ctrl+7). Analyse nodale modifiée en courant continu, Thévenin, Norton et refus des circuits invalides. Saisie textuelle de 32 branches au plus. Voir ADR-039 et TEST_REPORT.md.
 
 **17/12/2026 — T-075** · Mécanique (Ctrl+6), éditeur de poutre. Placement direct, déplacement au pas de 1 % ou saisie numérique précise, cotes, suppression, annulation et rétablissement. Voir TEST_REPORT.md.
@@ -105,7 +107,7 @@ Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (grou
 | MATH | Solveur mathématique | 3 | en cours | T-064 à T-068 disponibles sur codex/math-plot. Extensions T-118. |
 | AERO | Laboratoire aéronautique | 3 | terminé | T-069 à T-071 sur codex/aeronautics. Courbes, exports et profils (b807720). |
 | MECA | Mécanique et RDM | 3 | terminé | T-072 à T-075 sur codex/mechanics. Voir ADR-037 et ADR-038. |
-| ELEC | Électronique | 3 | en cours | T-076 sur codex/electronics. Suite T-077. |
+| ELEC | Électronique | 3 | en cours | T-076 et phaseurs/Bode de T-077 sur codex/electronics. Suite T-077, transitoires et diodes. |
 | FLASH | Flashcards | 4 | non commencé | |
 | FICHE | Fiches | 4 | non commencé | |
 | EXO | Exercices | 4 | non commencé | |
