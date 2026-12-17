@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**17/12/2026 — T-076** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/electronics tests/ui/test_electronics.py tests/ui/test_palette.py tests/test_architecture.py` sous Windows. 49 réussis en 21,58 s, 0 échec, 0 ignoré.
+
+- Échecs initiaux avant moteur et écran. Contrôle du sens des courants, bilan des puissances, fils, C et L, court-circuit, masse, nœuds flottants, boucle de sources, port idéal, unités, Ctrl+7 et Ctrl+K. Ruff check, format --check (258 fichiers), Pyright et git diff --check propres.
+- Contrôles indépendants. 12/(1000+2000) = 4 mA, sortie 8 V. Puissances −48, 16 et 32 mW, somme nulle. Rth = 1000 × 2000/3000 = 666,667 Ω et IN = 12 mA. Source de 2 mA dans 1,5 kΩ, tension de 3 V.
+- `.venv/Scripts/python scripts/screenshots.py --native --electronics-only` sur profil temporaire. Pont diviseur vérifié en clair et sombre, 1280×800 et 1920×1080.
+
 **17/12/2026 — T-075** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mechanics tests/ui/test_mechanics.py tests/ui/test_palette.py tests/test_architecture.py tests/ui/test_science.py tests/ui/test_aeronautics.py` sous Windows. 95 réussis en 74,59 s, 0 échec, 0 ignoré.
 
 - Test initial en échec avant création du schéma. Ajout d’appuis, force, couple et charge uniforme, glisser-déposer, édition des cotes, déplacement au clavier, Suppr, annulation et rétablissement, invalidation de la suite après nouvelle saisie. Ruff check et format --check (254 fichiers), Pyright et git diff --check propres.

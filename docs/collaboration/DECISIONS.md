@@ -400,3 +400,10 @@ Le PFS ramène les actions à l’origine et résout les six équations en fract
 Poutre horizontale unique, x croissant vers la droite. Réactions verticales des appuis simples, réactions horizontale et verticale des articulations, plus un couple aux encastrements. Les appuis sont bilatéraux. Le rang des réactions en statique plane doit valoir 3. Le degré de redondance est le nombre de composantes moins le rang. Refuser les mobilités même si les charges saisies sont équilibrées, puis refuser toute redondance. Réutiliser le PFS de T-072.
 
 À gauche de la coupe, N = −ΣFx, T = ΣFy et M = −ΣM à la coupe, y vers le haut et couple positif antihoraire. Entre deux événements, T est affine et M quadratique, avec M′ = T. Inclure les deux limites des sauts et les zéros intérieurs de T dans les points candidats. Afficher le premier pic absolu signé de chaque effort. Limite de 24 éléments dans le formulaire, charges réparties uniformes verticales seulement.
+
+
+## ADR-039 — T-076, continu établi (17/12/2026)
+
+Analyse nodale modifiée en fractions rationnelles sur les données SI converties. Nœud 0 de référence. R, V et I linéaires indépendants, C ouvert, L et fil W de tension nulle. Courant de référence du premier nœud vers le second, puissance absorbée positive. Contrôler la connectivité au potentiel de référence sans les condensateurs et les sources de courant, détecter les courts-circuits et les cycles de contraintes de tension.
+
+Une deuxième colonne du système annule les sources indépendantes et injecte 1 A de B vers A pour mesurer Rth. IN = Uth/Rth de A vers B si Rth est non nulle. Le port s’applique au réseau saisi entier. Limite de 32 branches et noms alphanumériques ASCII ou soulignés de 16 caractères au plus. La saisie graphique relève de T-078.

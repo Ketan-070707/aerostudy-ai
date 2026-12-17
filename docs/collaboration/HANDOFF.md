@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-17/12/2026 — Codex sur `codex/mechanics`, à partir de T-074 (`576dc80`). Aucun envoi ni fusion.
+17/12/2026 — Codex sur `codex/electronics` créée depuis T-075 (`413f621`). Aucun envoi ni fusion.
 
 ### Prochaine étape
 
-Phase 3, lot D, T-076 (§8.9). Analyse nodale modifiée en courant continu. Voir revue T-080. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Phase 3, lot D, T-077 (§8.9). Phaseurs et Bode, transitoires puis diodes et Zener. T-078 pour l’éditeur sur grille. Voir revue T-080. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-076** · Électronique (Ctrl+7). Analyse nodale modifiée en courant continu, Thévenin, Norton et refus des circuits invalides. Saisie textuelle de 32 branches au plus. Voir ADR-039 et TEST_REPORT.md.
+
+Moteur electronics/dc.py, écran electronics, registre et icône, catalogues, tests electronics/test_dc, ui/test_electronics et test_palette, scripts/screenshots.py --electronics-only, README et docs/collaboration. Aucune nouvelle dépendance. Pour T-077, réutiliser les branches et adapter la topologie au régime sinusoïdal.
 
 **17/12/2026 — T-075** · Mécanique (Ctrl+6), éditeur de poutre. Placement direct, déplacement au pas de 1 % ou saisie numérique précise, cotes, suppression, annulation et rétablissement. Voir TEST_REPORT.md.
 
@@ -22,10 +26,6 @@ Phase 3, lot D, T-076 (§8.9). Analyse nodale modifiée en courant continu. Voir
 **17/12/2026 — T-074** · Mécanique (Ctrl+6), sections et contraintes. Rectangle, ronds, I et T. Axes centraux, sollicitations séparées, torsion circulaire et élasticité linéaire. Voir TEST_REPORT.md.
 
 Moteur mechanics/strength.py, écrans strength, mechanics et statics_forms, catalogues FR/EN, tests mechanics/test_strength et ui/test_mechanics, scripts/screenshots.py, README et docs/collaboration. Les champs sans unité utilisent l’unité de leur libellé. Pas de nouvelle dépendance. Pour T-075, réutiliser les lignes et tracés de T-073.
-
-**17/12/2026 — T-073** · Poutre plane (Ctrl+6). Réactions, stabilité, degré de redondance, diagrammes N/T/M et pics signés. Voir ADR-038 et TEST_REPORT.md.
-
-Moteur mechanics/beam.py, écrans beam, mechanics, statics_forms, plot_card partagé avec flight_charts, catalogues FR/EN, tests mechanics/test_beam et ui/test_mechanics, scripts/screenshots.py, README et docs/collaboration. Entrée numérique par lignes, interaction graphique prévue en T-075. Aucune nouvelle dépendance.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ Moteur mechanics/beam.py, écrans beam, mechanics, statics_forms, plot_card part
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- T-075 vérifiée. Poursuivre T-076 sur codex/electronics.
+- T-076 vérifiée. Poursuivre T-077 sur codex/electronics.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ Moteur mechanics/beam.py, écrans beam, mechanics, statics_forms, plot_card part
 
 ## Sessions précédentes (archive)
 
+**17/12/2026 — T-073** · Poutres et diagrammes, f532de0, ADR-038.
 **17/12/2026 — T-072** · Torseurs et vérification ou résolution du PFS, 01adf01.
 **17/12/2026 — T-071** · Courbes, profils et exports du laboratoire aéronautique, b807720.
 **16/12/2026 — T-070** · Performances et équilibre longitudinal, 9a2ff7a. Voir ADR-036.

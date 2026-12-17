@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **Phase 3 sur 7 en cours.** Les laboratoires Maths, Aéronautique et Mécanique sont disponibles.
+> **Phase 3 sur 7 en cours.** Les laboratoires Maths, Aéronautique, Mécanique et Électronique sont disponibles.
 
 [English version](README.md)
 
@@ -128,6 +128,12 @@ Dans **Sections et contraintes**, choisis une section puis un calcul. Les cotes 
 Pour dessiner la poutre, indique sa longueur, choisis un outil **+** et clique à l’abscisse souhaitée. Complète les efforts dans **Saisie numérique**. Fais glisser les appuis, forces et couples par pas de 1 % de la longueur. La position et les cotes sont à l’échelle. Les flèches indiquent la direction, leur longueur est fixe. Pour les charges superposées, les extrémités de charges réparties ou une position précise, utilise les champs numériques.
 
 Au clavier, choisis le type puis **Ajouter** pour saisir une ligne complète. Sur le schéma, les flèches déplacent la sélection, **Suppr** la retire, **Ctrl+Z** annule et **Ctrl+Y** rétablit. Les boutons conservent jusqu’à 100 modifications pendant la session.
+
+### Essayer l’électronique
+
+Ouvre **Électronique** avec **Ctrl+7** et charge le pont diviseur. Saisis une branche par ligne, par exemple `R1 in out 1 kΩ`. Utilise des noms uniques, deux nœuds (masse obligatoire `0`) et une valeur SI ou une unité compatible. R, V, I, C, L désignent résistance, tension, courant, capacité et inductance. Un fil s’écrit `W1 a b`. Limite de 32 branches. Le courant de référence va du premier nœud vers le second. Une puissance négative indique un générateur.
+
+En continu établi, les bobines idéales sont en court-circuit et les condensateurs ouverts. Pour Thévenin et Norton, retire la charge externe et renseigne les deux bornes dans l’ordre souhaité. Les composants conservés participent tous à l’équivalent. Une sortie de résistance nulle ne donne pas de courant de Norton fini.
 
 ## Captures
 

@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **Phase 3 of 7 in progress.** The Math, Aeronautics and Mechanics labs are available.
+> **Phase 3 of 7 in progress.** The Math, Aeronautics, Mechanics and Electronics labs are available.
 
 [Version française](README.fr.md)
 
@@ -129,6 +129,12 @@ In **Sections and stresses**, choose a shape and a calculation. Bare cross-secti
 Enter the beam length, choose a **+** tool and click to place an element. Complete loads under **Numeric input**. Drag supports, forces and couples in increments of 1% of the span. Locations and dimensions are to scale. Arrow length is fixed and only indicates direction. Use numeric fields for overlapping loads, distributed load endpoints or exact positioning.
 
 For keyboard entry, select a type and choose **Add**. On the drawing, use the arrows to move the selection, **Delete** to remove it, **Ctrl+Z** to undo and **Ctrl+Y** to redo. History retains up to 100 changes in this session.
+
+### Try electronics
+
+Open **Electronics** with **Ctrl+7** and load the voltage divider. Enter up to 32 branches, one per line, for example `R1 in out 1 kΩ`. Enter a unique name, two nodes (ground `0` is required) and a value in SI or compatible units. R, V, I, C and L denote resistance, voltage, current, capacitance and inductance. Write wires as `W1 a b`. Positive current flows from the first node to the second. Negative power denotes delivery.
+
+At DC steady state, ideal inductors are shorts and capacitors are open. For Thévenin and Norton, remove the external load and enter two output nodes in order. All remaining branches contribute to the equivalent. A zero resistance port has no finite Norton current.
 
 ## Screenshots
 

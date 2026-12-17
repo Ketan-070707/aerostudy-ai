@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QWidget
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.screens.aeronautics import AeronauticsScreen
 from aerostudy.ui.screens.assistant import AssistantScreen
+from aerostudy.ui.screens.electronics import ElectronicsScreen
 from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.maths import MathsScreen
 from aerostudy.ui.screens.mechanics import MechanicsScreen
@@ -47,6 +48,7 @@ SCREENS: Final[tuple[ScreenSpec, ...]] = (
     ScreenSpec("maths", "labs", "screen.maths", "grid", MathsScreen),
     ScreenSpec("aeronautics", "labs", "screen.aeronautics", "aircraft", AeronauticsScreen),
     ScreenSpec("mechanics", "labs", "screen.mechanics", "mechanics", MechanicsScreen),
+    ScreenSpec("electronics", "labs", "screen.electronics", "electronics", ElectronicsScreen),
     ScreenSpec("settings", BOTTOM, "screen.settings", "settings", SettingsScreen),
 )
 # Ctrl+1..9 go to the navigation screens, in sidebar order; settings has its own shortcut.

@@ -40,6 +40,7 @@ def main() -> int:
     subset = parser.add_mutually_exclusive_group()
     subset.add_argument("--graph-only", action="store_true", help="Capture only the function graph")
     subset.add_argument("--mechanics-only", action="store_true", help="Capture only mechanics")
+    subset.add_argument("--electronics-only", action="store_true", help="Capture only electronics")
     subset.add_argument("--aero-only", action="store_true", help="Capture only the aeronautics lab")
     args = parser.parse_args()
 
@@ -62,6 +63,7 @@ def main() -> int:
     from aerostudy.ui.science_gallery import ScienceGallery
     from aerostudy.ui.screens import SCREENS
     from aerostudy.ui.screens.aeronautics import AeronauticsScreen
+    from aerostudy.ui.screens.electronics import ElectronicsScreen
     from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.maths import MathsScreen
     from aerostudy.ui.screens.mechanics import MechanicsScreen
@@ -298,7 +300,26 @@ def main() -> int:
                         continue
                     if args.mechanics_only and spec.screen_id != "mechanics":
                         continue
+                    if args.electronics_only and spec.screen_id != "electronics":
+                        continue
                     window.show_screen(spec.screen_id)
+                    if spec.screen_id == "electronics":
+                        circuit = window.screens["electronics"]
+                        assert isinstance(circuit, ElectronicsScreen)
+                        window.sidebar.set_collapsed(False, animate=False)
+                        circuit.reset()
+                        saved.append(grab(f"electronics-empty-{theme}-{width}x{height}"))
+                        circuit.example.click()
+                        deadline = time.monotonic() + 15
+                        while circuit.task:
+                            if time.monotonic() > deadline:
+                                raise TimeoutError("electronics")
+                            app.processEvents()
+                            time.sleep(0.01)
+                        if not circuit.equivalent.text():
+                            raise RuntimeError(circuit.status.text())
+                        for _ in range(5):
+                            app.processEvents()
                     if spec.screen_id == "mechanics":
                         lab = window.screens["mechanics"]
                         assert isinstance(lab, MechanicsScreen)
@@ -443,9 +464,11 @@ def main() -> int:
                         suffix = "-collapsed" if collapsed else ""
                         saved.append(grab(f"{spec.screen_id}-{theme}-{width}x{height}{suffix}"))
                 window.sidebar.set_collapsed(False, animate=False)
-            if not (args.graph_only or args.aero_only or args.mechanics_only):
+            if not (
+                args.graph_only or args.aero_only or args.mechanics_only or args.electronics_only
+            ):
                 overlays(theme)
-        if not (args.graph_only or args.aero_only or args.mechanics_only):
+        if not (args.graph_only or args.aero_only or args.mechanics_only or args.electronics_only):
             library_captures()
             assistant_captures()
         if args.ai_states:
