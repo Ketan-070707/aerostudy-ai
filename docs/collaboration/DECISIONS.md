@@ -440,3 +440,9 @@ Migration additive 0008 validée par Ketan. État JSON de la carte, échéance i
 La migration 0009 ajoute une citation facultative à la carte, sans modifier son calendrier. La référence reprend le titre, la version, le repère de page ou de section et le numéro du document au moment de la génération. Elle survit au retrait du document. Le modèle local reçoit seulement l’extrait visible (3 000 caractères maximum) et ne choisit pas sa référence. L’utilisateur valide les propositions avant insertion transactionnelle.
 
 [Format texte Anki](https://docs.ankiweb.net/importing/text-files.html) en UTF-8 avec deux champs, séparateur déclaré et HTML désactivé à l’export. À l’import les colonnes supplémentaires sont ignorées et tout reste en texte brut. Export vers un nouveau fichier uniquement. Aucun ajout de dépendance.
+
+## ADR-046 — Fiches par extraction locale (17/12/2026)
+
+La génération sélectionne les phrases du document avec des règles explicites, sans modèle externe. Synthèse limitée à deux phrases par unité, détail par lignes, filtres par mots-clés ou notation, tableau par unité. Chaque élément reprend son document versionné et sa page ou section en Markdown éditable. Le mode exemples traite les expressions numériques isolées avec le moteur exact de T-079, sans recopier de résultat supposé. Les conversions utilisent les symboles reconnus par le laboratoire. Une absence de correspondance conserve la fiche ouverte.
+
+Migration additive 0010 pour les titres et contenus Markdown. Sauvegarde des modifications non vides avant de changer de fiche ou de quitter. Aperçu KaTeX sécurisé à la demande et carte mentale des titres. Les extraits et résultats restent modifiables, sans badge permanent.

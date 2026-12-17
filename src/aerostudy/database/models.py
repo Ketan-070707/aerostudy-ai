@@ -246,3 +246,10 @@ class FlashReview(Base):
     reviewed: Mapped[datetime]
     rating: Mapped[int]
     first: Mapped[bool]
+
+
+class RevisionSheet(Base):
+    __tablename__ = "revision_sheets"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str]
+    markdown: Mapped[str] = mapped_column(Text)

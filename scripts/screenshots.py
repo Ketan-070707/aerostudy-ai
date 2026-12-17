@@ -40,6 +40,7 @@ def main() -> int:
     subset = parser.add_mutually_exclusive_group()
     subset.add_argument("--graph-only", action="store_true", help="Capture only the function graph")
     subset.add_argument("--mechanics-only", action="store_true", help="Capture only mechanics")
+    subset.add_argument("--sheets-only", action="store_true", help="Capture revision sheets")
     subset.add_argument("--flash-only", action="store_true", help="Capture only flashcards")
     subset.add_argument("--electronics-only", action="store_true", help="Capture only electronics")
     subset.add_argument(
@@ -75,6 +76,7 @@ def main() -> int:
     from aerostudy.ui.screens.maths import MathsScreen
     from aerostudy.ui.screens.mechanics import MechanicsScreen
     from aerostudy.ui.screens.settings import SECTIONS
+    from aerostudy.ui.screens.sheets import SheetsScreen
 
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     app = QApplication(sys.argv[:1])
@@ -171,7 +173,9 @@ def main() -> int:
             library = window.screens["library"]
             assert isinstance(library, LibraryScreen)
             library.start_import(
-                [CORPUS / "cm_mecanique_solide.pdf"] if args.flash_only else [CORPUS]
+                [CORPUS / "cm_mecanique_solide.pdf"]
+                if args.flash_only or args.sheets_only
+                else [CORPUS]
             )
             deadline = time.monotonic() + 300
             while library.importing and time.monotonic() < deadline:
@@ -184,7 +188,7 @@ def main() -> int:
             ):
                 app.processEvents()
                 time.sleep(0.01)
-            if args.solver_only or args.flash_only:
+            if args.solver_only or args.flash_only or args.sheets_only:
                 return
             by_name = {d.original_name: d.id for d in services.library.documents()}
             library.select_document(by_name["cm_mecanique_solide.pdf"])
@@ -312,6 +316,8 @@ def main() -> int:
         args.output.mkdir(parents=True, exist_ok=True)
         refresh(real)
         saved: list[Path] = []
+        if args.sheets_only:
+            library_captures()
         if args.flash_only:
             from datetime import UTC, datetime
 
@@ -344,7 +350,29 @@ def main() -> int:
                         continue
                     if args.flash_only and spec.screen_id != "flashcards":
                         continue
+                    if args.sheets_only and spec.screen_id != "sheets":
+                        continue
                     window.show_screen(spec.screen_id)
+                    if args.sheets_only:
+                        sheet = window.screens["sheets"]
+                        assert isinstance(sheet, SheetsScreen)
+                        sheet.tabs.setCurrentIndex(0)
+                        sheet.editor.setPlainText(
+                            "# Mécanique du solide\n\n## Moment d'une force\n\n"
+                            "Le bras de levier est la distance à la droite d'action.\n\n"
+                            r"$$M_O=F \cdot d$$"
+                            "\n\n*Source · cm_mecanique_solide · Page 2*\n\n"
+                            "## Application\n\nPour 12 N et 0,5 m, le moment vaut 6 N·m."
+                            "\n\n### Unités\n\nLe moment s'exprime en N·m."
+                        )
+                        sheet.refresh()
+                        for _ in range(60):
+                            app.processEvents()
+                            time.sleep(0.02)
+                        saved.append(grab(f"sheets-preview-{theme}-{width}x{height}"))
+                        sheet.tabs.setCurrentIndex(1)
+                        saved.append(grab(f"sheets-map-{theme}-{width}x{height}"))
+                        continue
                     if args.flash_only:
                         active = window.screens["flashcards"]
                         assert isinstance(active, FlashcardsScreen)
@@ -588,6 +616,7 @@ def main() -> int:
                 or args.mechanics_only
                 or args.electronics_only
                 or args.flash_only
+                or args.sheets_only
                 or args.solver_only
             ):
                 overlays(theme)
@@ -597,6 +626,7 @@ def main() -> int:
             or args.mechanics_only
             or args.electronics_only
             or args.flash_only
+            or args.sheets_only
         ):
             library_captures()
             assistant_captures()

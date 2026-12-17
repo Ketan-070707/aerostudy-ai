@@ -31,6 +31,7 @@ from aerostudy.ui.screens.assistant import AssistantScreen
 from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.overview import OverviewScreen
 from aerostudy.ui.screens.settings import SECTIONS, SettingsScreen
+from aerostudy.ui.screens.sheets import SheetsScreen
 from aerostudy.ui.sidebar import Sidebar
 
 if TYPE_CHECKING:
@@ -333,5 +334,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt override
         if not self._ctx.settings.delete_requested:  # nothing may be written any more
+            sheets = self.screens["sheets"]
+            if isinstance(sheets, SheetsScreen) and not sheets.preserve():
+                event.ignore()
+                return
             self.save_state()
         super().closeEvent(event)

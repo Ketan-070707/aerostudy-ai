@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-083** · Fiches locales Ctrl+9, neuf formats, sources, Markdown et KaTeX, carte mentale. Voir ADR-046.
+
 **17/12/2026 — T-082** · Cartes proposées depuis un extrait de cours avec validation et référence, import et export texte Anki. Voir ADR-045.
 
 **17/12/2026 — T-081** · Flashcards Ctrl+8, quatre types, FSRS, historique, rétention, compteur sur la vue d’ensemble. Voir ADR-044.

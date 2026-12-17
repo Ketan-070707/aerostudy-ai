@@ -156,6 +156,10 @@ Select a deck and **From a course or Anki**. Choose a page or section, check the
 
 Anki text exchange uses UTF-8 front/back fields. Import up to 1,000 cards per file (2 MB, 10,000 characters per field). Extra columns are ignored. Export to a new CSV or TSV file. Images, scheduling, sources and formatting are excluded. Use a text editor to inspect untrusted files before opening them in a spreadsheet.
 
+### Study sheets · Ctrl+9
+
+Choose a document, detected chapter or highlighted passage. Generate a sheet locally from source sentences, or start typing in Markdown. Headings build the mind map. Summaries select up to two sentences per page or section. Keyword filters may miss content. Check each reference before studying. Worked examples recompute standalone numeric expressions only. SI conversions use supported units. Generated sheets and previews are limited to 100,000 characters. Nonempty changes are saved when switching sheets or closing.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

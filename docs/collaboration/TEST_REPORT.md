@@ -1,5 +1,9 @@
 # Rapport de tests
 
+## 17/12/2026 — T-083
+
+`$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/revision tests/ui/test_sheets.py tests/ui/test_main_window.py tests/ui/test_palette.py tests/core/test_i18n.py tests/database tests/test_architecture.py` · 111 réussis en 31,13 s, dont récupération de brouillon, changement de chapitre, sélection vide, modes d’extraction, migration 0009 vers 0010 et raccourci Ctrl+9. Ruff, format, Pyright et git diff --check OK. `.venv/Scripts/python scripts/screenshots.py --native --sheets-only` · éditeur, aperçu de la formule du moment et carte mentale contrôlés en clair et sombre, 1280×800 et 1920×1080. Corpus fictif.
+
 ## 17/12/2026 — T-082
 
 - `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` · 1 142 réussis en 230,04 s, aucun échec ni test ignoré. Quelques déconnexions du serveur de test local journalisées.

@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-17/12/2026 — Codex sur codex/flashcards depuis add1e48, sans publication ni fusion.
+17/12/2026 — Codex sur codex/revision depuis c521e7f, sans publication ni fusion.
 
 ### Prochaine étape
 
-T-083 puis T-084 validées par Ketan, y compris stockage database et branchement core nécessaires. Prévoir une migration additive et des tests de conservation pour les fiches. Voir SPEC §8.11.
+T-084 validée par Ketan. Export PDF via QtWebEngine et KaTeX, Word et Markdown. Vérifier chaque page du PDF de dix formules.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-083** · Fiches locales Ctrl+9, neuf formats, sources, Markdown et KaTeX, carte mentale. Voir ADR-046.
+
+database/models et migration 0010, revision/sheets, ui/screens/sheets, registre, main_window, traductions, tests revision et ui, scripts/screenshots.py, README et docs/collaboration. Extraction locale par règles, pas de validation des phrases du cours.
 
 **17/12/2026 — T-082** · Cartes proposées depuis un extrait de cours avec validation et référence, import et export texte Anki. Voir ADR-045.
 
@@ -22,10 +26,6 @@ database/models et migration 0009, flashcards/service et transfer, écrans flash
 **17/12/2026 — T-081** · Flashcards Ctrl+8, quatre types, FSRS, historique, rétention, compteur sur la vue d’ensemble. Voir ADR-044.
 
 database/models et migration 0008, flashcards/service, écrans flashcards et overview, registre, main_window, catalogues FR/EN, tests flashcards et ui, scripts/screenshots.py, dépendances, licences, README et docs/collaboration. Captures via --native --flash-only. Refaire la suite complète à la prochaine reprise.
-
-**17/12/2026 — T-079** · Assistant, vérification locale d’une égalité numérique avec badge limité au calcul sélectionné. Voir ADR-043.
-
-mathematics/verification, ui/math_view, écrans assistant et verifier, traductions, tests, scripts/screenshots.py, README et docs/collaboration. Essai sur cours réel à faire.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ mathematics/verification, ui/math_view, écrans assistant et verifier, traductio
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- T-083 puis T-084 validées par Ketan, y compris stockage database et branchement core nécessaires. Prévoir une migration additive et des tests de conservation pour les fiches. Voir SPEC §8.11.
+- T-084 validée par Ketan. Export PDF via QtWebEngine et KaTeX, Word et Markdown. Vérifier chaque page du PDF de dix formules.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ mathematics/verification, ui/math_view, écrans assistant et verifier, traductio
 
 ## Sessions précédentes (archive)
 
+- 17/12/2026 · T-079 vérification locale des calculs (591e4d3).
 - 17/12/2026 · T-078 éditeur électronique (5b9dc5f).
 - 17/12/2026 · T-077 transitoires et diodes (5d20866).
 - 17/12/2026 · T-077 phaseurs et Bode (12984c4).

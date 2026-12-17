@@ -155,6 +155,10 @@ Sélectionne un paquet puis **Depuis un cours ou Anki**. Choisis une page ou une
 
 L’échange Anki utilise deux champs texte UTF-8. Importe jusqu’à 1 000 cartes par fichier (2 Mo, 10 000 caractères par champ). Les colonnes suivantes sont ignorées. Exporte vers un nouveau fichier CSV ou TSV. Images, calendrier, références et mise en forme sont exclus. Inspecte les fichiers de provenance inconnue dans un éditeur de texte avant toute ouverture dans un tableur.
 
+### Fiches · Ctrl+9
+
+Choisis un document, un chapitre détecté ou un passage surligné. Génère la fiche localement à partir des phrases du cours, ou écris en Markdown. Les titres structurent la carte mentale. La synthèse retient jusqu’à deux phrases par page ou section. Les filtres par mots-clés peuvent manquer des passages. Contrôle les références avant de réviser. Les exemples corrigés traitent uniquement les expressions numériques isolées. Les conversions utilisent les unités reconnues par le laboratoire. Génération et aperçu limités à 100 000 caractères. Les modifications non vides sont sauvegardées au changement de fiche ou à la fermeture.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |
