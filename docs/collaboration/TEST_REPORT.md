@@ -1,5 +1,9 @@
 # Rapport de tests
 
+## 17/12/2026 — T-085
+
+`$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/exams tests/ui/test_exercises.py tests/ui/test_main_window.py tests/ui/test_palette.py tests/core/test_i18n.py tests/test_architecture.py -x` · 72 réussis en 29,08 s. Hypothesis sur les 11 modèles, graine reproductible, corrigés acceptés et réponses fausses refusées, unités, équivalence, indices et interface. Ruff, format, Pyright et git diff --check OK. `.venv/Scripts/python scripts/screenshots.py --native --exercises-only` · poutre, graine 42, réaction droite 166,6667 N, vérifiée en clair et sombre aux deux résolutions.
+
 ## 17/12/2026 — T-084
 
 - `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` · 1 162 réussis en 306,01 s, aucun échec ni test ignoré.

@@ -41,6 +41,7 @@ def main() -> int:
     subset.add_argument("--graph-only", action="store_true", help="Capture only the function graph")
     subset.add_argument("--mechanics-only", action="store_true", help="Capture only mechanics")
     subset.add_argument("--sheets-only", action="store_true", help="Capture revision sheets")
+    subset.add_argument("--exercises-only", action="store_true", help="Capture exercises")
     subset.add_argument("--flash-only", action="store_true", help="Capture only flashcards")
     subset.add_argument("--electronics-only", action="store_true", help="Capture only electronics")
     subset.add_argument(
@@ -74,6 +75,7 @@ def main() -> int:
     from aerostudy.ui.screens.aeronautics import AeronauticsScreen
     from aerostudy.ui.screens.card_transfer import TransferDialog
     from aerostudy.ui.screens.electronics import ElectronicsScreen
+    from aerostudy.ui.screens.exercises import ExercisesScreen
     from aerostudy.ui.screens.flashcards import FlashcardsScreen
     from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.maths import MathsScreen
@@ -355,7 +357,26 @@ def main() -> int:
                         continue
                     if args.sheets_only and spec.screen_id != "sheets":
                         continue
+                    if args.exercises_only and spec.screen_id != "exercises":
+                        continue
                     window.show_screen(spec.screen_id)
+                    if args.exercises_only:
+                        practice = window.screens["exercises"]
+                        assert isinstance(practice, ExercisesScreen)
+                        practice.topic.setCurrentIndex(2)
+                        practice.seed.setValue(42)
+                        practice.start.click()
+                        for attempt in range(2):
+                            deadline = time.monotonic() + 15
+                            while practice.task and time.monotonic() < deadline:
+                                app.processEvents()
+                                time.sleep(0.01)
+                            assert practice.active is not None
+                            if not attempt:
+                                practice.hint.click()
+                                practice.response.setText(practice.active.answer)
+                                practice.check.click()
+                        assert practice.solution.isVisible()
                     if args.sheets_only:
                         sheet = window.screens["sheets"]
                         assert isinstance(sheet, SheetsScreen)
@@ -618,6 +639,7 @@ def main() -> int:
                 or args.aero_only
                 or args.mechanics_only
                 or args.electronics_only
+                or args.exercises_only
                 or args.flash_only
                 or args.sheets_only
                 or args.solver_only
@@ -628,6 +650,7 @@ def main() -> int:
             or args.aero_only
             or args.mechanics_only
             or args.electronics_only
+            or args.exercises_only
             or args.flash_only
             or args.sheets_only
         ):

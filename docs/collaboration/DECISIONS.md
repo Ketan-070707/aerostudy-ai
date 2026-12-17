@@ -452,3 +452,7 @@ Migration additive 0010 pour les titres et contenus Markdown. Sauvegarde des mod
 Le PDF utilise une vue QtWebEngine isolée, le profil local de T-061 et la feuille de style d’impression A4. Les marges sont aussi fournies à QPageLayout pour conserver les numéros de page. Contrôle syntaxique KaTeX avant impression et attente des polices. La vérification syntaxique ne valide pas les résultats scientifiques.
 
 Markdown UTF-8 restitue le texte source. Word transforme les titres, listes simples et tableaux à barres verticales et conserve le LaTeX éditable sans conversion en équations natives. Chaque export vise un fichier neuf, sans écrasement. Aucune nouvelle dépendance.
+
+## ADR-048 — Exercices reproductibles (17/12/2026)
+
+Générateur pseudo-aléatoire local par graine et chapitre, calculs hors du fil Qt. Évaluation sur un point avec conversion SI avant comparaison (tolérance relative 0,1 %, seuil absolu 1e-8), ou comparaison polynomiale par la grammaire bornée du laboratoire et SymPy. Une saisie non reconnue doit être corrigée. Deux indices progressifs et diagnostics pour les erreurs courantes. Pas de note persistée à ce stade.

@@ -162,6 +162,8 @@ Choose a document, detected chapter or highlighted passage. Generate a sheet loc
 
 Use **Export** to create a new PDF (rendered formulas, A4 page numbers), Word file (editable LaTeX source, basic headings, lists and tables) or Markdown file (original text). Check long formulas and tables before printing. PDF export requires QtWebEngine and KaTeX.
 
+**Exercises** offers 11 seeded problems. Use the same topic and seed to replay one. Request hints or submit a value with units (0.1% tolerance), a number for dimensionless answers or an exact polynomial in x for differentiation. Each question earns one point. Scores are not saved.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-17/12/2026 — Codex sur codex/revision depuis ece48a5, sans publication ni fusion.
+17/12/2026 — Codex sur codex/exercises depuis f238304, sans publication ni fusion.
 
 ### Prochaine étape
 
-Accord de Ketan pour le lot Exercices T-085 puis T-086. Commencer par modèles reproductibles et contrôle des corrigés via les moteurs. Voir SPEC §8.12.
+T-086 validée. Compléter le correcteur avec les questions de cours et QCM sourcés et signalés comme générés par IA. Prévoir le mode chronométré.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-085** · Onze modèles par graine, indices, barème et correction par les moteurs. Voir ADR-048.
+
+exams/exercises, ui/screens/exercises et registre, traductions, scripts/screenshots.py, tests exams et ui, README et docs/collaboration. Correction numérique et polynomiale de T-086 intégrée pour pouvoir tester les corrigés.
 
 **17/12/2026 — T-084** · Exports PDF A4, Word et Markdown depuis les fiches. Voir ADR-047.
 
@@ -22,10 +26,6 @@ revision/exports, écrans sheets et sheet_export, traductions, scripts/screensho
 **17/12/2026 — T-083** · Fiches locales Ctrl+9, neuf formats, sources, Markdown et KaTeX, carte mentale. Voir ADR-046.
 
 database/models et migration 0010, revision/sheets, ui/screens/sheets, registre, main_window, traductions, tests revision et ui, scripts/screenshots.py, README et docs/collaboration. Extraction locale par règles, pas de validation des phrases du cours.
-
-**17/12/2026 — T-082** · Cartes proposées depuis un extrait de cours avec validation et référence, import et export texte Anki. Voir ADR-045.
-
-database/models et migration 0009, flashcards/service et transfer, écrans flashcards et card_transfer, traductions, tests flashcards et ui, scripts/screenshots.py, README et docs/collaboration. Profil de test temporaire, génération réelle sur un cours fictif. Tester Anki séparément.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ database/models et migration 0009, flashcards/service et transfer, écrans flash
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- Accord de Ketan pour le lot Exercices T-085 puis T-086. Commencer par modèles reproductibles et contrôle des corrigés via les moteurs. Voir SPEC §8.12.
+- T-086 validée. Compléter le correcteur avec les questions de cours et QCM sourcés et signalés comme générés par IA. Prévoir le mode chronométré.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ database/models et migration 0009, flashcards/service et transfer, écrans flash
 
 ## Sessions précédentes (archive)
 
+- 17/12/2026 · T-082 cartes sourcées et Anki (c521e7f).
 - 17/12/2026 · T-081 flashcards FSRS (add1e48).
 - 17/12/2026 · T-079 vérification locale des calculs (591e4d3).
 - 17/12/2026 · T-078 éditeur électronique (5b9dc5f).

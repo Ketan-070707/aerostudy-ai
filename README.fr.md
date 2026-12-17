@@ -161,6 +161,8 @@ Choisis un document, un chapitre détecté ou un passage surligné. Génère la 
 
 Le bouton **Exporter** crée un nouveau PDF A4 paginé avec formules rendues, un fichier Word avec code LaTeX éditable, titres, listes et tableaux simples, ou un fichier Markdown avec le texte original. Contrôle les formules longues et les tableaux avant impression. Le PDF requiert QtWebEngine et KaTeX.
 
+**Exercices** propose 11 modèles. Reprends le même chapitre et la même graine pour rejouer un exercice. Demande des indices ou saisis une valeur avec unité (tolérance 0,1 %), un nombre sans unité pour un scalaire adimensionnel ou un polynôme exact en x pour la dérivée. Barème sur un point, sans historique des notes.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |
