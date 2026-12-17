@@ -446,3 +446,9 @@ La migration 0009 ajoute une citation facultative à la carte, sans modifier son
 La génération sélectionne les phrases du document avec des règles explicites, sans modèle externe. Synthèse limitée à deux phrases par unité, détail par lignes, filtres par mots-clés ou notation, tableau par unité. Chaque élément reprend son document versionné et sa page ou section en Markdown éditable. Le mode exemples traite les expressions numériques isolées avec le moteur exact de T-079, sans recopier de résultat supposé. Les conversions utilisent les symboles reconnus par le laboratoire. Une absence de correspondance conserve la fiche ouverte.
 
 Migration additive 0010 pour les titres et contenus Markdown. Sauvegarde des modifications non vides avant de changer de fiche ou de quitter. Aperçu KaTeX sécurisé à la demande et carte mentale des titres. Les extraits et résultats restent modifiables, sans badge permanent.
+
+## ADR-047 — Exports des fiches (17/12/2026)
+
+Le PDF utilise une vue QtWebEngine isolée, le profil local de T-061 et la feuille de style d’impression A4. Les marges sont aussi fournies à QPageLayout pour conserver les numéros de page. Contrôle syntaxique KaTeX avant impression et attente des polices. La vérification syntaxique ne valide pas les résultats scientifiques.
+
+Markdown UTF-8 restitue le texte source. Word transforme les titres, listes simples et tableaux à barres verticales et conserve le LaTeX éditable sans conversion en équations natives. Chaque export vise un fichier neuf, sans écrasement. Aucune nouvelle dépendance.

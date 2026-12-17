@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-084** · Exports PDF A4, Word et Markdown depuis les fiches. Voir ADR-047.
+
 **17/12/2026 — T-083** · Fiches locales Ctrl+9, neuf formats, sources, Markdown et KaTeX, carte mentale. Voir ADR-046.
 
 **17/12/2026 — T-082** · Cartes proposées depuis un extrait de cours avec validation et référence, import et export texte Anki. Voir ADR-045.

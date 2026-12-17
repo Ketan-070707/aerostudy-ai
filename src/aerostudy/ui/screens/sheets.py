@@ -31,6 +31,7 @@ from aerostudy.ui.math_view import (
     make_math_view,
     math_available,
 )
+from aerostudy.ui.screens.sheet_export import SheetExport
 
 
 def _combo() -> QComboBox:
@@ -61,6 +62,8 @@ class SheetsScreen(QWidget):
         self.toolbar.addWidget(self.saved, 1)
         self.toolbar.addWidget(self.new)
         self.toolbar.addWidget(self.save)
+        self.output = SheetExport(self)
+        self.toolbar.addWidget(self.output)
         self.root.addLayout(self.toolbar)
         self.filters = QWidget()
         row = QHBoxLayout(self.filters)

@@ -48,6 +48,9 @@ def main() -> int:
     )
     subset.add_argument("--aero-only", action="store_true", help="Capture only the aeronautics lab")
     parser.add_argument("--flash-model", help="With --flash-only, test a local model on a fixture")
+    parser.add_argument(
+        "--sheet-exports", type=Path, help="New output folder for the 10-formula fixture"
+    )
     args = parser.parse_args()
 
     data_dir = Path(tempfile.mkdtemp(prefix="aerostudy-screens-"))
@@ -630,6 +633,23 @@ def main() -> int:
         ):
             library_captures()
             assistant_captures()
+        if args.sheets_only and args.sheet_exports:
+            export_screen = window.screens["sheets"]
+            assert isinstance(export_screen, SheetsScreen)
+            export_screen.tabs.setCurrentIndex(0)
+            content = (CORPUS.parent / "sheet_formulas.md").read_text(encoding="utf8")
+            assert content.count("$$") == 20
+            export_screen.editor.setPlainText(content)
+            args.sheet_exports.mkdir(parents=True, exist_ok=False)
+            for ext in (".md", ".docx", ".pdf"):
+                target = args.sheet_exports / ("Mecanique" + ext)
+                export_screen.output.start(target)
+                deadline = time.monotonic() + 45
+                while export_screen.output.busy and time.monotonic() < deadline:
+                    app.processEvents()
+                    time.sleep(0.02)
+                assert target.is_file(), export_screen.status.text()
+                print(target, target.stat().st_size)
         if args.flash_only and args.flash_model:
             live_screen = window.screens["flashcards"]
             assert isinstance(live_screen, FlashcardsScreen)

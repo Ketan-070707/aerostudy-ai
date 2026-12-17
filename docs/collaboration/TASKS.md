@@ -124,7 +124,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-081 | 4 | FLASH | Paquets, types de cartes, révision FSRS (Espace, 1-4), statistiques | P1 | ChatGPT | terminé | Ordonnancement identique à entrées égales (test) ; maquette 5 |
 | T-082 | 4 | FLASH | Génération de cartes depuis un document (proposées, validées, sourcées) ; import / export CSV-TSV Anki | P2 | ChatGPT | terminé | Tests |
 | T-083 | 4 | FICHE | Génération de fiches sourcées, éditeur Markdown + LaTeX, carte mentale v1 | P1 | ChatGPT | terminé | Tests ; captures |
-| T-084 | 4 | FICHE | Export PDF (QtWebEngine), Word, Markdown | P1 | Claude Code | à faire | Fiche de 10 formules exportée, pages vérifiées à l'œil |
+| T-084 | 4 | FICHE | Export PDF (QtWebEngine), Word, Markdown | P1 | ChatGPT | terminé | Fiche de 10 formules exportée, pages vérifiées à l'œil |
 | T-085 | 4 | EXO | Modèles d'exercices paramétrés avec corrigés calculés par les moteurs, barème, erreurs classiques | P1 | Claude Code | à faire | Le corrigé repasse le correcteur ; réponses fausses refusées |
 | T-086 | 4 | EXO | Correcteur : tolérance, unités, équivalence SymPy ; QCM et questions de cours générés et étiquetés | P1 | Claude Code | à faire | Tests |
 | T-087 | 4 | EXAM | Analyse assistée des annales (« sur N annales »), examen blanc, chronomètre, reprise après plantage | P1 | Claude Code | à faire | Tests de reprise |

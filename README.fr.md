@@ -159,6 +159,8 @@ L’échange Anki utilise deux champs texte UTF-8. Importe jusqu’à 1 000 cart
 
 Choisis un document, un chapitre détecté ou un passage surligné. Génère la fiche localement à partir des phrases du cours, ou écris en Markdown. Les titres structurent la carte mentale. La synthèse retient jusqu’à deux phrases par page ou section. Les filtres par mots-clés peuvent manquer des passages. Contrôle les références avant de réviser. Les exemples corrigés traitent uniquement les expressions numériques isolées. Les conversions utilisent les unités reconnues par le laboratoire. Génération et aperçu limités à 100 000 caractères. Les modifications non vides sont sauvegardées au changement de fiche ou à la fermeture.
 
+Le bouton **Exporter** crée un nouveau PDF A4 paginé avec formules rendues, un fichier Word avec code LaTeX éditable, titres, listes et tableaux simples, ou un fichier Markdown avec le texte original. Contrôle les formules longues et les tableaux avant impression. Le PDF requiert QtWebEngine et KaTeX.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

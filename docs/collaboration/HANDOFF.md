@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-17/12/2026 — Codex sur codex/revision depuis c521e7f, sans publication ni fusion.
+17/12/2026 — Codex sur codex/revision depuis ece48a5, sans publication ni fusion.
 
 ### Prochaine étape
 
-T-084 validée par Ketan. Export PDF via QtWebEngine et KaTeX, Word et Markdown. Vérifier chaque page du PDF de dix formules.
+Accord de Ketan pour le lot Exercices T-085 puis T-086. Commencer par modèles reproductibles et contrôle des corrigés via les moteurs. Voir SPEC §8.12.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-084** · Exports PDF A4, Word et Markdown depuis les fiches. Voir ADR-047.
+
+revision/exports, écrans sheets et sheet_export, traductions, scripts/screenshots.py, tests revision et ui, tests/fixtures/sheet_formulas.md, README et docs/collaboration. Rendu des dix formules et pagination vérifiés sur les deux pages. Word conserve le LaTeX éditable.
 
 **17/12/2026 — T-083** · Fiches locales Ctrl+9, neuf formats, sources, Markdown et KaTeX, carte mentale. Voir ADR-046.
 
@@ -22,10 +26,6 @@ database/models et migration 0010, revision/sheets, ui/screens/sheets, registre,
 **17/12/2026 — T-082** · Cartes proposées depuis un extrait de cours avec validation et référence, import et export texte Anki. Voir ADR-045.
 
 database/models et migration 0009, flashcards/service et transfer, écrans flashcards et card_transfer, traductions, tests flashcards et ui, scripts/screenshots.py, README et docs/collaboration. Profil de test temporaire, génération réelle sur un cours fictif. Tester Anki séparément.
-
-**17/12/2026 — T-081** · Flashcards Ctrl+8, quatre types, FSRS, historique, rétention, compteur sur la vue d’ensemble. Voir ADR-044.
-
-database/models et migration 0008, flashcards/service, écrans flashcards et overview, registre, main_window, catalogues FR/EN, tests flashcards et ui, scripts/screenshots.py, dépendances, licences, README et docs/collaboration. Captures via --native --flash-only. Refaire la suite complète à la prochaine reprise.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ database/models et migration 0008, flashcards/service, écrans flashcards et ove
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- T-084 validée par Ketan. Export PDF via QtWebEngine et KaTeX, Word et Markdown. Vérifier chaque page du PDF de dix formules.
+- Accord de Ketan pour le lot Exercices T-085 puis T-086. Commencer par modèles reproductibles et contrôle des corrigés via les moteurs. Voir SPEC §8.12.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ database/models et migration 0008, flashcards/service, écrans flashcards et ove
 
 ## Sessions précédentes (archive)
 
+- 17/12/2026 · T-081 flashcards FSRS (add1e48).
 - 17/12/2026 · T-079 vérification locale des calculs (591e4d3).
 - 17/12/2026 · T-078 éditeur électronique (5b9dc5f).
 - 17/12/2026 · T-077 transitoires et diodes (5d20866).

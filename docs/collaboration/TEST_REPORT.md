@@ -1,5 +1,12 @@
 # Rapport de tests
 
+## 17/12/2026 — T-084
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` · 1 162 réussis en 306,01 s, aucun échec ni test ignoré.
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/revision tests/ui/test_sheets.py tests/ui/test_main_window.py tests/ui/test_palette.py tests/core/test_i18n.py tests/database tests/test_architecture.py tests/ui/test_sheet_export.py tests/ui/test_math_view.py -x` · 130 réussis en 27,47 s. Puis `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/ui/test_sheet_export.py` · 3 réussis en 9,76 s après ajout du test d’impression et correction du rejet de LaTeX invalide. Ruff, format, Pyright et git diff --check OK.
+- `.venv/Scripts/python scripts/screenshots.py --native --sheets-only --sheet-exports screenshots/exports84-final` · contrôles clair/sombre aux deux tailles. Le dossier cible doit être nouveau. Les marges initiales coupaient la pagination, correction via QPageLayout. `pdftoppm -scale-to 860 -png screenshots/exports84-final/Mecanique.pdf screenshots/exports84-final/page` · lecture des deux images, dix formules visibles, en-têtes et compteurs 1 / 2 et 2 / 2, tableau lisible. Relecture python-docx du Word (29 paragraphes, 10 expressions LaTeX et un tableau), égalité binaire Markdown avec la fiche test. Word non contrôlé dans Microsoft Word.
+
 ## 17/12/2026 — T-083
 
 `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/revision tests/ui/test_sheets.py tests/ui/test_main_window.py tests/ui/test_palette.py tests/core/test_i18n.py tests/database tests/test_architecture.py` · 111 réussis en 31,13 s, dont récupération de brouillon, changement de chapitre, sélection vide, modes d’extraction, migration 0009 vers 0010 et raccourci Ctrl+9. Ruff, format, Pyright et git diff --check OK. `.venv/Scripts/python scripts/screenshots.py --native --sheets-only` · éditeur, aperçu de la formule du moment et carte mentale contrôlés en clair et sombre, 1280×800 et 1920×1080. Corpus fictif.

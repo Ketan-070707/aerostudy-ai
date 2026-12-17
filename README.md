@@ -160,6 +160,8 @@ Anki text exchange uses UTF-8 front/back fields. Import up to 1,000 cards per fi
 
 Choose a document, detected chapter or highlighted passage. Generate a sheet locally from source sentences, or start typing in Markdown. Headings build the mind map. Summaries select up to two sentences per page or section. Keyword filters may miss content. Check each reference before studying. Worked examples recompute standalone numeric expressions only. SI conversions use supported units. Generated sheets and previews are limited to 100,000 characters. Nonempty changes are saved when switching sheets or closing.
 
+Use **Export** to create a new PDF (rendered formulas, A4 page numbers), Word file (editable LaTeX source, basic headings, lists and tables) or Markdown file (original text). Check long formulas and tables before printing. PDF export requires QtWebEngine and KaTeX.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |
