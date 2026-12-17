@@ -125,6 +125,10 @@ Dans **Poutre 2D**, charge l’exemple de 4 m puis modifie la force ou ajoute un
 
 Dans **Sections et contraintes**, choisis une section puis un calcul. Les cotes sans unité sont en mm, la longueur de la barre en m, les modules en GPa. Les axes x et y sont centrés et respectivement horizontal et vertical. Le profilé en I a deux semelles identiques, le T une semelle supérieure. La torsion est limitée aux sections circulaires. Les chargements sont séparés, en élasticité linéaire et petites déformations. Les résultats ne vérifient ni le flambement ni la résistance à la rupture.
 
+Pour dessiner la poutre, indique sa longueur, choisis un outil **+** et clique à l’abscisse souhaitée. Complète les efforts dans **Saisie numérique**. Fais glisser les appuis, forces et couples par pas de 1 % de la longueur. La position et les cotes sont à l’échelle. Les flèches indiquent la direction, leur longueur est fixe. Pour les charges superposées, les extrémités de charges réparties ou une position précise, utilise les champs numériques.
+
+Au clavier, choisis le type puis **Ajouter** pour saisir une ligne complète. Sur le schéma, les flèches déplacent la sélection, **Suppr** la retire, **Ctrl+Z** annule et **Ctrl+Y** rétablit. Les boutons conservent jusqu’à 100 modifications pendant la session.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

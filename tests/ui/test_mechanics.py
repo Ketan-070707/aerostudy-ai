@@ -109,3 +109,66 @@ def test_strength(lab: MechanicsScreen, qtbot: QtBot) -> None:
     qtbot.waitUntil(lambda: panel.status.text() == lab.ctx.t("strength.radius"))
     panel.clear.click()
     assert not panel.result.text() and not panel.properties.text()
+
+
+def test_beam_editor(lab: MechanicsScreen, qtbot: QtBot) -> None:
+    lab.tabs.setCurrentIndex(4)
+    panel = lab.beam
+    panel.example.click()
+    view = panel.canvas
+    qtbot.waitUntil(lambda: panel.reactions.text() != "")
+    initial = panel.entries()
+    start = view.handle(2)
+    end = view.handle(2)
+    end.setX(view.pixel(1))
+    QTest.mousePress(view, Qt.MouseButton.LeftButton, pos=start)
+    QTest.mouseMove(view, end)
+    QTest.mouseRelease(view, Qt.MouseButton.LeftButton, pos=end)
+    qtbot.waitUntil(lambda: "7,5 kN" in panel.reactions.text())
+    assert float(panel.rows[2].position.text().replace(",", ".")) == pytest.approx(1, abs=0.01)
+    panel.undo.click()
+    assert panel.entries() == initial
+    panel.redo.click()
+    assert panel.entries() != initial
+    QTest.keyClick(view, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    assert panel.entries() == initial
+    for kind in ("roller", "couple", "force", "uniform"):
+        panel.tool.setCurrentIndex(panel.tool.findData(kind))
+        QTest.mouseClick(view, Qt.MouseButton.LeftButton, pos=end)
+        assert panel.entries()[-1][0] == kind
+        assert panel.rows[-1].position.text()
+        panel.undo.click()
+        assert panel.entries() == initial
+    panel.rows[1].position.setText("3 m")
+    assert not panel.redo.isEnabled()
+    panel.undo.click()
+    assert panel.entries() == initial
+    panel.clear.click()
+    assert not panel.length.text()
+    panel.undo.click()
+    assert panel.entries() == initial
+
+
+def test_support_and_moment_keyboard(lab: MechanicsScreen, qtbot: QtBot) -> None:
+    lab.tabs.setCurrentIndex(4)
+    panel = lab.beam
+    panel.example.click()
+    view = panel.canvas
+    qtbot.waitUntil(lambda: bool(panel.reactions.text()))
+    QTest.mouseClick(view, Qt.MouseButton.LeftButton, pos=view.handle(1))
+    QTest.keyClick(view, Qt.Key.Key_Left)
+    assert panel.rows[1].position.text() == "3,96"
+    panel.undo.click()
+    panel.tool.setCurrentIndex(panel.tool.findData("couple"))
+    p = view.handle(2)
+    p.setX(view.pixel(1))
+    QTest.mouseClick(view, Qt.MouseButton.LeftButton, pos=p)
+    panel.rows[3].a.setText("4 kN·m")
+    qtbot.waitUntil(lambda: "6 kN" in panel.reactions.text())
+    QTest.mouseClick(view, Qt.MouseButton.LeftButton, pos=view.handle(3))
+    QTest.keyClick(view, Qt.Key.Key_Right)
+    assert panel.rows[3].position.text() == "1,04"
+    QTest.keyClick(view, Qt.Key.Key_Delete)
+    assert len(panel.rows) == 3
+    panel.undo.click()
+    assert panel.entries()[-1] == ("couple", "1,04", "4 kN·m", "")

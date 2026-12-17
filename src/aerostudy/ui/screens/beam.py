@@ -3,8 +3,8 @@
 from collections.abc import Callable
 from typing import Literal
 
-from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QLineEdit, QVBoxLayout, QWidget
 
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
 from aerostudy.mechanics.beam import Beam, BeamError, Load, Support, Uniform, solve
@@ -18,11 +18,12 @@ from aerostudy.ui.components import (
     text_field,
 )
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.screens.beam_canvas import BeamCanvas, Entry
 from aerostudy.ui.screens.plot_card import PlotCard
 from aerostudy.ui.screens.statics_forms import scalar_si
 from aerostudy.ui.theme import Tokens
 
-type Entry = tuple[str, str, str, str]
+type Snapshot = tuple[str, list[Entry]]
 KINDS = ("pin", "roller", "fixed", "force", "couple", "uniform")
 FIELDS = {"force": ("fx", "fy"), "couple": ("c",), "uniform": ("end", "q")}
 PLOTS: tuple[Literal["t", "m", "n"], ...] = ("t", "m", "n")
@@ -148,8 +149,39 @@ class BeamPanel(QWidget):
         for button in (self.add, self.remove, self.clear, self.example):
             top.addWidget(button)
         self.inputs.body.addLayout(top)
-        self.form = QVBoxLayout()
-        self.inputs.body.addLayout(self.form)
+        tools = QHBoxLayout()
+        self.tool = QComboBox()
+        self.tool.addItem(ctx.t("beam.move"), "")
+        self.tool.setAccessibleName(ctx.t("beam.mode"))
+        for k in KINDS:
+            self.tool.addItem(ctx.t("beam.place", kind=ctx.t("beam." + k)), k)
+        tools.addWidget(self.tool, 1)
+        self.undo = secondary_button(ctx.t("beam.undo"), self.undo_edit)
+        self.redo = secondary_button(ctx.t("beam.redo"), self.redo_edit)
+        self.details = secondary_button(ctx.t("beam.details"))
+        self.details.setCheckable(True)
+        for control in (self.details, self.undo, self.redo):
+            tools.addWidget(control)
+        self.inputs.body.addLayout(tools)
+        self.canvas = BeamCanvas(ctx)
+        self.tool.currentIndexChanged.connect(self.change_tool)
+        self.canvas.placed.connect(self.place)
+        self.canvas.moved.connect(self.move_entry)
+        self.canvas.removed.connect(self.delete_entry)
+        self.canvas.undo_requested.connect(self.undo_edit)
+        self.canvas.redo_requested.connect(self.redo_edit)
+        self.inputs.body.addWidget(self.canvas)
+        self.table = QWidget()
+        self.form = QVBoxLayout(self.table)
+        self.form.setContentsMargins(0, 0, 0, 0)
+        self.inputs.body.addWidget(self.table)
+        self.details.toggled.connect(self.table.setVisible)
+        self.table.hide()
+        self.past: list[Snapshot] = []
+        self.future: list[Snapshot] = []
+        self.previous: Snapshot = ("", [])
+        self.updating = False
+        self.last_edit: QWidget | None = None
         sign = plain_label(ctx.t("beam.sign"))
         sign.setObjectName("Secondary")
         sign.setWordWrap(True)
@@ -166,9 +198,13 @@ class BeamPanel(QWidget):
         self.reset()
 
     def reset(self) -> None:
-        self.populate("", [("pin", "", "", ""), ("roller", "", "", ""), ("force", "", "", "")])
+        self.tool.setCurrentIndex(0)
+        self.details.setChecked(False)
+        self.populate("", [])
 
     def load_example(self) -> None:
+        self.tool.setCurrentIndex(0)
+        self.details.setChecked(False)
         self.populate(
             "4", [("pin", "0", "", ""), ("roller", "4", "", ""), ("force", "2", "0", "-10 kN")]
         )
@@ -177,7 +213,59 @@ class BeamPanel(QWidget):
     def entries(self) -> list[Entry]:
         return [r.entry() for r in self.rows]
 
-    def populate(self, length: str, entries: list[Entry]) -> None:
+    def change_tool(self) -> None:
+        self.canvas.tool = str(self.tool.currentData())
+        self.canvas.setCursor(
+            Qt.CursorShape.CrossCursor if self.canvas.tool else Qt.CursorShape.OpenHandCursor
+        )
+
+    def place(self, kind: str, x: float) -> None:
+        if len(self.rows) >= 24:
+            return
+        pos = self.coordinate(x)
+        entry: Entry = (kind, pos, "0" if kind == "force" else "", "")
+        self.populate(self.length.text(), [*self.entries(), entry])
+        self.canvas.selected = len(self.rows) - 1
+        self.tool.setCurrentIndex(0)
+        if kind in FIELDS:
+            self.details.setChecked(True)
+            row = self.rows[-1]
+            (row.b if kind == "force" else row.a).setFocus()
+
+    def coordinate(self, value: float) -> str:
+        s = f"{value:.15g}"
+        return s.replace(".", ",") if self.ctx.services.translator.language == "fr" else s
+
+    def move_entry(self, index: int, x: float) -> None:
+        entries = self.entries()
+        if not 0 <= index < len(entries):
+            return
+        kind, _, a, b = entries[index]
+        entries[index] = (kind, self.coordinate(x), a, b)
+        self.populate(self.length.text(), entries)
+        self.canvas.selected = index
+        self.canvas.setFocus()
+
+    def delete_entry(self, index: int) -> None:
+        entries = self.entries()
+        if 0 <= index < len(entries):
+            entries.pop(index)
+            self.populate(self.length.text(), entries)
+
+    def undo_edit(self) -> None:
+        if self.past:
+            self.future.append(self.previous)
+            self.populate(*self.past.pop(), restore=True)
+
+    def redo_edit(self) -> None:
+        if self.future:
+            self.past.append(self.previous)
+            self.populate(*self.future.pop(), restore=True)
+
+    def populate(self, length: str, entries: list[Entry], *, restore: bool = False) -> None:
+        self.updating = True
+        self.last_edit = None
+        self.canvas.selected = -1
         for row in self.rows:
             self.form.removeWidget(row)
             row.hide()
@@ -190,16 +278,43 @@ class BeamPanel(QWidget):
             self.form.addWidget(row)
         self.remove.setEnabled(bool(entries))
         self.add.setEnabled(len(entries) < 24)
+        self.tool.setEnabled(len(entries) < 24)
+        if len(entries) >= 24:
+            self.tool.setCurrentIndex(0)
+        if restore:
+            self.previous = (length, entries)
+        self.updating = False
         self.invalidate()
 
     def add_row(self) -> None:
-        self.populate(self.length.text(), [*self.entries(), ("force", "", "", "")])
+        kind = self.canvas.tool or "force"
+        self.tool.setCurrentIndex(0)
+        self.details.setChecked(True)
+        self.populate(self.length.text(), [*self.entries(), (kind, "", "", "")])
         self.rows[-1].kind.setFocus()
 
     def remove_row(self) -> None:
         self.populate(self.length.text(), self.entries()[:-1])
 
     def invalidate(self) -> None:
+        if self.updating:
+            return
+        state = (self.length.text(), self.entries())
+        if state != self.previous:
+            field = self.focusWidget()
+            if (
+                not isinstance(field, QLineEdit)
+                or not field.hasFocus()
+                or field is not self.last_edit
+            ):
+                self.past.append(self.previous)
+                self.past = self.past[-100:]
+            self.last_edit = field
+            self.future.clear()
+            self.previous = state
+        self.undo.setEnabled(bool(self.past))
+        self.redo.setEnabled(bool(self.future))
+        self.canvas.sync(*state)
         self.timer.stop()
         if self.task:
             self.task.cancel()

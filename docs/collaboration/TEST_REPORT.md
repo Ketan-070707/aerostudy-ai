@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**17/12/2026 — T-075** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mechanics tests/ui/test_mechanics.py tests/ui/test_palette.py tests/test_architecture.py tests/ui/test_science.py tests/ui/test_aeronautics.py` sous Windows. 95 réussis en 74,59 s, 0 échec, 0 ignoré.
+
+- Test initial en échec avant création du schéma. Ajout d’appuis, force, couple et charge uniforme, glisser-déposer, édition des cotes, déplacement au clavier, Suppr, annulation et rétablissement, invalidation de la suite après nouvelle saisie. Ruff check et format --check (254 fichiers), Pyright et git diff --check propres.
+- Sur 4 m, déplacer −10 kN à 1 m de la gauche donne Ry droite = 10/4 = 2,5 kN et Ry gauche = 7,5 kN. À charge centrée, un couple positif de 4 kN·m fait passer les réactions de 5/5 à 6/4 kN.
+- `.venv/Scripts/python scripts/screenshots.py --native --mechanics-only` avec données temporaires. Vérification du schéma coté et des tracés T bleu et M vert par rapport à la maquette 4, en clair et sombre à 1280×800 et 1920×1080. N apparaît plus bas. Utiliser la saisie numérique pour distinguer des éléments superposés.
+
 **17/12/2026 — T-074** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mechanics tests/ui/test_mechanics.py tests/ui/test_palette.py tests/test_architecture.py tests/ui/test_science.py` sous Windows. 77 réussis en 35,08 s, 0 échec, 0 ignoré.
 
 - Échec initial sans moteur et sans panneau. Vérification des dimensions et modules invalides, torsion hors matière, changement de signe, conversion des unités et loi d’échelle en puissance quatre. Ruff check et format --check (253 fichiers), Pyright et git diff --check propres.

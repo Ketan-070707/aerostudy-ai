@@ -126,6 +126,10 @@ In **2D beam**, load the 4 m example and change the force or add an element. Use
 
 In **Sections and stresses**, choose a shape and a calculation. Bare cross-section dimensions use mm, member length uses m and elastic moduli use GPa. The centroidal x and y axes are horizontal and vertical respectively. The I-section has identical flanges and the T-section has a top flange. Torsion requires a circular section. Load cases are separate and assume small strains and linear elasticity. No buckling or failure check is performed.
 
+Enter the beam length, choose a **+** tool and click to place an element. Complete loads under **Numeric input**. Drag supports, forces and couples in increments of 1% of the span. Locations and dimensions are to scale. Arrow length is fixed and only indicates direction. Use numeric fields for overlapping loads, distributed load endpoints or exact positioning.
+
+For keyboard entry, select a type and choose **Add**. On the drawing, use the arrows to move the selection, **Delete** to remove it, **Ctrl+Z** to undo and **Ctrl+Y** to redo. History retains up to 100 changes in this session.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

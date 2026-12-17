@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-075** · Mécanique (Ctrl+6), éditeur de poutre. Placement direct, déplacement au pas de 1 % ou saisie numérique précise, cotes, suppression, annulation et rétablissement. Voir TEST_REPORT.md.
+
 **17/12/2026 — T-074** · Mécanique (Ctrl+6), sections et contraintes. Rectangle, ronds, I et T. Axes centraux, sollicitations séparées, torsion circulaire et élasticité linéaire. Voir TEST_REPORT.md.
 
 **17/12/2026 — T-073** · Poutre plane (Ctrl+6). Réactions, stabilité, degré de redondance, diagrammes N/T/M et pics signés. Voir ADR-038 et TEST_REPORT.md.
@@ -100,7 +102,7 @@ Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (grou
 | PROV | Fournisseurs IA | 2 et 6 | en cours | Lot 2-E : interface `Provider`, `OllamaProvider` local (streaming, Stop, cohabitation avec Noor), téléchargement confirmé, test et libération de la mémoire dans les Paramètres ; reste la mesure Noor lancé, puis les API en ligne (phase 6) |
 | MATH | Solveur mathématique | 3 | en cours | T-064 à T-068 disponibles sur codex/math-plot. Extensions T-118. |
 | AERO | Laboratoire aéronautique | 3 | terminé | T-069 à T-071 sur codex/aeronautics. Courbes, exports et profils (b807720). |
-| MECA | Mécanique et RDM | 3 | en cours | T-072 à T-074 sur codex/mechanics. Suite T-075. |
+| MECA | Mécanique et RDM | 3 | terminé | T-072 à T-075 sur codex/mechanics. Voir ADR-037 et ADR-038. |
 | ELEC | Électronique | 3 | non commencé | |
 | FLASH | Flashcards | 4 | non commencé | |
 | FICHE | Fiches | 4 | non commencé | |
