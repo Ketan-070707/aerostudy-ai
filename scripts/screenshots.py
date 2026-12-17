@@ -46,6 +46,7 @@ def main() -> int:
         "--solver-only", action="store_true", help="Capture the scripted answer and solver"
     )
     subset.add_argument("--aero-only", action="store_true", help="Capture only the aeronautics lab")
+    parser.add_argument("--flash-model", help="With --flash-only, test a local model on a fixture")
     args = parser.parse_args()
 
     data_dir = Path(tempfile.mkdtemp(prefix="aerostudy-screens-"))
@@ -67,6 +68,7 @@ def main() -> int:
     from aerostudy.ui.science_gallery import ScienceGallery
     from aerostudy.ui.screens import SCREENS
     from aerostudy.ui.screens.aeronautics import AeronauticsScreen
+    from aerostudy.ui.screens.card_transfer import TransferDialog
     from aerostudy.ui.screens.electronics import ElectronicsScreen
     from aerostudy.ui.screens.flashcards import FlashcardsScreen
     from aerostudy.ui.screens.library import LibraryScreen
@@ -168,7 +170,9 @@ def main() -> int:
             """The library filled with the fictitious corpus (tests/fixtures/corpus)."""
             library = window.screens["library"]
             assert isinstance(library, LibraryScreen)
-            library.start_import([CORPUS])
+            library.start_import(
+                [CORPUS / "cm_mecanique_solide.pdf"] if args.flash_only else [CORPUS]
+            )
             deadline = time.monotonic() + 300
             while library.importing and time.monotonic() < deadline:
                 app.processEvents()
@@ -180,7 +184,7 @@ def main() -> int:
             ):
                 app.processEvents()
                 time.sleep(0.01)
-            if args.solver_only:
+            if args.solver_only or args.flash_only:
                 return
             by_name = {d.original_name: d.id for d in services.library.documents()}
             library.select_document(by_name["cm_mecanique_solide.pdf"])
@@ -311,6 +315,7 @@ def main() -> int:
         if args.flash_only:
             from datetime import UTC, datetime
 
+            library_captures()
             cards = window.screens["flashcards"]
             assert isinstance(cards, FlashcardsScreen)
             deck = cards.store.deck("Mécanique", "Résistance des matériaux")
@@ -346,6 +351,21 @@ def main() -> int:
                         active.reload()
                         active.flip()
                         assert active.answer.isVisible()
+                        current_deck = active.selected()
+                        assert current_deck is not None
+                        dialog = TransferDialog(ctx, active.store, current_deck, active)
+                        dialog.show()
+                        assert dialog.units.count() > 0
+                        sample = data_dir / "sample.tsv"
+                        sample.write_text(
+                            "Moment ?\tForce fois bras de levier.\nUnité du moment ?\tN·m",
+                            encoding="utf8",
+                        )
+                        dialog.load_file(sample)
+                        dialog.select_all.click()
+                        saved.append(grab(f"cards-import-{theme}-{width}x{height}", dialog))
+                        dialog.reject()
+                        dialog.deleteLater()
                     if spec.screen_id == "electronics":
                         circuit = window.screens["electronics"]
                         assert isinstance(circuit, ElectronicsScreen)
@@ -580,6 +600,31 @@ def main() -> int:
         ):
             library_captures()
             assistant_captures()
+        if args.flash_only and args.flash_model:
+            live_screen = window.screens["flashcards"]
+            assert isinstance(live_screen, FlashcardsScreen)
+            live_deck = live_screen.selected()
+            assert live_deck is not None
+            assert args.flash_model in {model.name for model in services.ollama.models()}
+            assert ctx.settings.update_section("ai", chat_model=args.flash_model)
+            live = TransferDialog(ctx, live_screen.store, live_deck, live_screen)
+            live.show()
+            live.units.setCurrentIndex(1)
+            live.generate.click()
+            deadline = time.monotonic() + 180
+            while live.task is not None and time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.02)
+            saved.append(grab("cards-generated", live))
+            if live.task is not None or not live.drafts:
+                live.abort()
+                raise RuntimeError(live.status.text())
+            print("Local proposals:", len(live.drafts))
+            assert not live.save.isEnabled()
+            live.rows.item(0).setCheckState(Qt.CheckState.Checked)
+            live.save.click()
+            assert live.result() == 1
+            live.deleteLater()
         if args.ai_states:
             window.resize(1280, 800)
             window.show_screen(SCREENS[0].screen_id)

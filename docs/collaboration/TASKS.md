@@ -122,7 +122,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
 | T-081 | 4 | FLASH | Paquets, types de cartes, révision FSRS (Espace, 1-4), statistiques | P1 | ChatGPT | terminé | Ordonnancement identique à entrées égales (test) ; maquette 5 |
-| T-082 | 4 | FLASH | Génération de cartes depuis un document (proposées, validées, sourcées) ; import / export CSV-TSV Anki | P2 | Claude Code | à faire | Tests |
+| T-082 | 4 | FLASH | Génération de cartes depuis un document (proposées, validées, sourcées) ; import / export CSV-TSV Anki | P2 | ChatGPT | terminé | Tests |
 | T-083 | 4 | FICHE | Génération de fiches sourcées, éditeur Markdown + LaTeX, carte mentale v1 | P1 | Claude Code | à faire | Tests ; captures |
 | T-084 | 4 | FICHE | Export PDF (QtWebEngine), Word, Markdown | P1 | Claude Code | à faire | Fiche de 10 formules exportée, pages vérifiées à l'œil |
 | T-085 | 4 | EXO | Modèles d'exercices paramétrés avec corrigés calculés par les moteurs, barème, erreurs classiques | P1 | Claude Code | à faire | Le corrigé repasse le correcteur ; réponses fausses refusées |

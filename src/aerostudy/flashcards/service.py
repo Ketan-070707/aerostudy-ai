@@ -8,6 +8,7 @@ from sqlalchemy import Integer, func, select, update
 
 from aerostudy.database.engine import Database
 from aerostudy.database.models import FlashCard, FlashDeck, FlashReview
+from aerostudy.flashcards.transfer import Draft
 
 
 @dataclass(frozen=True)
@@ -137,3 +138,31 @@ class Flashcards:
         with self.db.session() as s:
             value = s.scalar(recall)
             return Stats(s.scalar(due) or 0, None if value is None else float(value) * 100)
+
+    def accept(
+        self, deck: int, rows: list[Draft], now: datetime, source: str | None = None
+    ) -> None:
+        stamp = _utc(now).replace(tzinfo=None)
+        with self.db.session() as s:
+            for row in rows:
+                row.checked()
+                s.add(
+                    FlashCard(
+                        deck_id=deck,
+                        front=row.front,
+                        back=row.back,
+                        kind="basic",
+                        due=stamp,
+                        state="",
+                        source=source,
+                    )
+                )
+
+    def text_cards(self, deck: int) -> list[Draft]:
+        query = (
+            select(FlashCard.front, FlashCard.back)
+            .where(FlashCard.deck_id == deck, FlashCard.kind != "image")
+            .order_by(FlashCard.id)
+        )
+        with self.db.session() as s:
+            return [Draft(front, back) for front, back in s.execute(query)]

@@ -224,6 +224,7 @@ class FlashDeck(Base):
 
 class FlashCard(Base):
     __tablename__ = "flash_cards"
+    source: Mapped[str | None] = mapped_column(Text)
     id: Mapped[int] = mapped_column(primary_key=True)
     deck_id: Mapped[int] = mapped_column(
         ForeignKey("flash_decks.id", ondelete="CASCADE"), index=True

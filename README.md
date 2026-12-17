@@ -152,6 +152,10 @@ In Assistant, select a numerical equality after the reply finishes and verify it
 
 Create a subject and chapter deck, then a card. Use […] for a missing word, raw LaTeX on the back of a formula card, or a PNG/JPEG up to 5 MB on the front. Press Space to reveal, then 1–4 to rate. The overview shows due cards. Retention counts successful recalls after the first presentation.
 
+Select a deck and **From a course or Anki**. Choose a page or section, check the excerpt (first 3,000 characters), and use a local Ollama chat model to propose up to five cards. Check each answer, select the cards to keep, and confirm. Reveal the answer to see the source. Generated answers can contain errors.
+
+Anki text exchange uses UTF-8 front/back fields. Import up to 1,000 cards per file (2 MB, 10,000 characters per field). Extra columns are ignored. Export to a new CSV or TSV file. Images, scheduling, sources and formatting are excluded. Use a text editor to inspect untrusted files before opening them in a spreadsheet.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

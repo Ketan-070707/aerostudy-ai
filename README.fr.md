@@ -151,6 +151,10 @@ Dans l’assistant, sélectionne une égalité numérique après la réponse et 
 
 Crée un paquet par matière et chapitre, puis une carte. Utilise […] pour un mot manquant, du LaTeX sans délimiteurs au verso pour une formule, ou une image PNG/JPEG de 5 Mo maximum au recto. Appuie sur Espace pour révéler puis sur 1 à 4 pour noter. La vue d’ensemble affiche les cartes dues. La rétention mesure les rappels réussis après la première présentation.
 
+Sélectionne un paquet puis **Depuis un cours ou Anki**. Choisis une page ou une section, lis l’extrait (3 000 premiers caractères) et lance la génération avec un modèle de conversation Ollama local. Vérifie les réponses, coche les cartes à garder parmi les cinq propositions maximum et confirme. La source apparaît avec la réponse. Le modèle peut se tromper.
+
+L’échange Anki utilise deux champs texte UTF-8. Importe jusqu’à 1 000 cartes par fichier (2 Mo, 10 000 caractères par champ). Les colonnes suivantes sont ignorées. Exporte vers un nouveau fichier CSV ou TSV. Images, calendrier, références et mise en forme sont exclus. Inspecte les fichiers de provenance inconnue dans un éditeur de texte avant toute ouverture dans un tableur.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

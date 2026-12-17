@@ -1,5 +1,13 @@
 # Rapport de tests
 
+## 17/12/2026 — T-082
+
+- `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` · 1 142 réussis en 230,04 s, aucun échec ni test ignoré. Quelques déconnexions du serveur de test local journalisées.
+
+- `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/flashcards tests/ui/test_flashcards.py` · 5 réussis avant travaux.
+- `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/flashcards tests/ui/test_flashcards.py tests/ui/test_card_transfer.py tests/database tests/core/test_i18n.py tests/test_architecture.py` · 95 réussis, trois erreurs d’ouverture de sauvegarde SQLite en bac à sable, puis 98 réussis hors bac à sable sur profils temporaires en 23,69 s. Deux tests ajoutés ensuite (réponse incorrecte et changement de page, absence de modèle).
+- `.venv/Scripts/python scripts/screenshots.py --native --flash-only --flash-model qwen3.5:4b` · écran et dialogue contrôlés aux deux résolutions et dans les deux thèmes. Contraste de l’extrait corrigé. Trois propositions réelles sur la page 2 du PDF fictif de mécanique, aucune sélection automatique, une carte acceptée. Tests CSV/TSV en boucle locale, sans installation d’Anki. Ruff, format, Pyright et git diff --check OK.
+
 ## 17/12/2026 — T-081
 
 - `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/flashcards tests/database tests/installer tests/test_architecture.py tests/ui/test_flashcards.py tests/ui/test_main_window.py tests/ui/test_palette.py tests/core/test_i18n.py tests/core/test_shortcuts.py` · 132 réussis en 54,65 s. Migration 0007 vers 0008 sur base temporaire, conservation d’une donnée, comparaison avec les modèles, FSRS reproductible avec Hypothesis, statistiques, raccourcis et vue d’ensemble.

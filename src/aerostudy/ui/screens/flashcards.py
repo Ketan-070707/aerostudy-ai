@@ -30,6 +30,7 @@ from aerostudy.flashcards.service import Flashcards
 from aerostudy.ui.components import Card, primary_button, secondary_button, text_field
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.math_view import MathViewLike, make_math_view, math_available
+from aerostudy.ui.screens.card_transfer import TransferDialog
 
 KINDS = ("basic", "cloze", "formula", "image")
 
@@ -68,6 +69,8 @@ class FlashcardsScreen(QWidget):
         left.body.addWidget(self.history)
         self.add = secondary_button(t("flash.add"), partial(self.open_editor, False))
         left.body.addWidget(self.add)
+        self.transfer = secondary_button(t("flash.transfer"), self.open_transfer)
+        left.body.addWidget(self.transfer)
         left.body.addWidget(primary_button(t("flash.create"), partial(self.open_editor, True)))
         right = Card()
         layout.addWidget(right, 3)
@@ -88,6 +91,11 @@ class FlashcardsScreen(QWidget):
         self.body.addWidget(QLabel(t("flash.question")))
         self.question = _label()
         self.body.addWidget(self.question)
+        self.citation = QLabel()
+        self.citation.setTextFormat(Qt.TextFormat.PlainText)
+        self.citation.setWordWrap(True)
+        self.citation.setObjectName("Secondary")
+        self.body.addWidget(self.citation)
         self.picture = QLabel()
         self.body.addWidget(self.picture)
         self.caption = QLabel(t("flash.answer"))
@@ -166,6 +174,7 @@ class FlashcardsScreen(QWidget):
         self.current = self.store.next_due(deck, now) if deck else None
         stats = self.store.stats(now, deck)
         self.add.setEnabled(deck is not None)
+        self.transfer.setEnabled(deck is not None)
         self.history.setEnabled(deck is not None)
         value = "—" if stats.retention is None else f"{stats.retention:.0f} %"
         self.retention.setText(t("flash.stats", value=value))
@@ -179,6 +188,7 @@ class FlashcardsScreen(QWidget):
         self.progress.setRange(0, max(total, 1))
         self.progress.setValue(self.completed + int(self.current is not None))
         self.caption.hide()
+        self.citation.hide()
         self.answer.hide()
         self.answer.clear()
         if self.math is not None:
@@ -210,6 +220,9 @@ class FlashcardsScreen(QWidget):
         if not self.current or not self.reveal.isEnabled():
             return
         self.caption.show()
+        if self.current.source:
+            self.citation.setText(self.ctx.t("flash.source", name=self.current.source))
+            self.citation.show()
         self.reveal.hide()
         self.reveal.setEnabled(False)
         self.setFocus()
@@ -237,6 +250,15 @@ class FlashcardsScreen(QWidget):
             QMessageBox.warning(self, self.ctx.t("flash.title"), self.ctx.t("flash.error"))
         self.reload(self.selected(), resume=True)
         self.setFocus()
+
+    def open_transfer(self) -> None:
+        deck = self.selected()
+        if deck is None:
+            return
+        dialog = TransferDialog(self.ctx, self.store, deck, self)
+        if dialog.exec():
+            self.reload(deck)
+        dialog.deleteLater()
 
     def show_history(self) -> None:
         deck = self.selected()
@@ -268,6 +290,8 @@ class FlashcardsScreen(QWidget):
         kind = QComboBox()
         front = QPlainTextEdit()
         back = QPlainTextEdit()
+        for field in (front, back):
+            field.setObjectName("PreviewText")
         image: bytes | None = None
 
         def choose() -> None:

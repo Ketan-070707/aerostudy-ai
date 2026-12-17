@@ -434,3 +434,9 @@ Le solveur recalcule chaque membre en arithmétique exacte après la réponse. L
 [fsrs 6.3.4](https://pypi.org/project/fsrs/6.3.4/) sous licence MIT, roue Python de 23 ko, Python ≥ 3.10, compatible avec les versions visées 3.12 et 3.13. Installation Windows testée sous 3.13. Aucun optimiseur installé. La date UTC et l’identifiant sont explicites, la variation aléatoire des intervalles est désactivée. Le tri par échéance puis identifiant stabilise les égalités.
 
 Migration additive 0008 validée par Ketan. État JSON de la carte, échéance indexée et note sont mis à jour en une transaction. Conservation locale des images en base pour inclure les cartes dans les sauvegardes. Rétention observée calculée sur les présentations après la première, succès pour les notes 2 à 4. Historique affiché limité aux 50 dernières notes.
+
+## ADR-045 — Propositions de cartes et échange Anki (17/12/2026)
+
+La migration 0009 ajoute une citation facultative à la carte, sans modifier son calendrier. La référence reprend le titre, la version, le repère de page ou de section et le numéro du document au moment de la génération. Elle survit au retrait du document. Le modèle local reçoit seulement l’extrait visible (3 000 caractères maximum) et ne choisit pas sa référence. L’utilisateur valide les propositions avant insertion transactionnelle.
+
+[Format texte Anki](https://docs.ankiweb.net/importing/text-files.html) en UTF-8 avec deux champs, séparateur déclaré et HTML désactivé à l’export. À l’import les colonnes supplémentaires sont ignorées et tout reste en texte brut. Export vers un nouveau fichier uniquement. Aucun ajout de dépendance.
