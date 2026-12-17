@@ -50,6 +50,50 @@ def _formula(match: re.Match[str]) -> tuple[str, bool]:
     return body.strip(), display
 
 
+def calculation_candidates(markdown: str) -> list[str]:
+    """Keep complete formula spans or arithmetic lines. Never verify a numeric substring."""
+    if len(markdown) > 32000:
+        return []
+    found: list[str] = []
+
+    def keep(text: str) -> None:
+        if (
+            len(found) >= 20
+            or not re.search(r"[0-9]", text)
+            or re.fullmatch(r"[+-]\s*\d+(?:[.,]\d+)?", text)
+        ):
+            return
+        if re.search(r"[=+*/^²³÷·\u00d7]|[0-9)]\s*[-\u2212]|sqrt|frac", text) and text not in found:
+            found.append(text)
+
+    def plain(block: str) -> None:
+        for line in block.splitlines():
+            if len(found) >= 20:
+                return
+            line = re.sub(r"(?:\s*\[\d+\])+\s*$", "", line.strip()).strip()
+            if re.match(r"^[^\d=+*/^:]+:", line):
+                line = line.partition(":")[2].strip()
+            line = line.removesuffix(".").strip()
+            if len(line) > 2 and line.startswith("\x60") and line.endswith("\x60"):
+                line = line[1:-1]
+            if re.match(r"^(?:[0-9(+\u2212-]|sqrt)", line):
+                keep(line)
+
+    end = 0
+    for match in _MATH.finditer(markdown):
+        # Skip any plain line containing inline math rather than splitting a claim.
+        start = markdown.rfind("\n", 0, match.start()) + 1
+        if start > end:
+            plain(markdown[end:start])
+        keep(_formula(match)[0])
+        newline = markdown.find("\n", match.end())
+        end = len(markdown) if newline < 0 else newline + 1
+        if len(found) >= 20:
+            break
+    plain(markdown[end:])
+    return found
+
+
 def answer_html(markdown: str, tokens: Tokens) -> str:
     """The page shown for ``markdown``: text as Markdown (no HTML), formulas kept for KaTeX."""
     formulas: list[tuple[str, bool]] = []

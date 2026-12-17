@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-079** · Assistant, vérification locale d’une égalité numérique avec badge limité au calcul sélectionné. Voir ADR-043.
+
 **17/12/2026 — T-078** · Éditeur électronique sur grille (Ctrl+7), jonctions, masse, propriétés, lois d’Ohm et de Kirchhoff, transfert vers continu et phaseurs. Voir ADR-042 et TEST_REPORT.md.
 
 **17/12/2026 — T-077 terminée** · RC, RL et RLC série analytiques et numériques, diodes et Zener en continu. Voir ADR-041 et TEST_REPORT.md.

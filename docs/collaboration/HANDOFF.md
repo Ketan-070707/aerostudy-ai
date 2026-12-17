@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-17/12/2026 — Codex sur `codex/electronics` depuis `5d20866`. Aucun envoi ni fusion.
+17/12/2026 — Codex sur codex/assistant-solver depuis 5b9dc5f, sans publication ni fusion.
 
 ### Prochaine étape
 
-Lot E, T-079. Vérifier les calculs des réponses de l’assistant avec le moteur déterministe. Voir revue T-080. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Phase 4, lot A validé par Ketan (T-081 puis T-082), y compris modèles, migrations database et branchement core nécessaire. Utiliser une base temporaire pour les tests.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-079** · Assistant, vérification locale d’une égalité numérique avec badge limité au calcul sélectionné. Voir ADR-043.
+
+mathematics/verification, ui/math_view, écrans assistant et verifier, traductions, tests, scripts/screenshots.py, README et docs/collaboration. Essai sur cours réel à faire.
 
 **17/12/2026 — T-078** · Éditeur électronique sur grille (Ctrl+7), jonctions, masse, propriétés, lois d’Ohm et de Kirchhoff, transfert vers continu et phaseurs. Voir ADR-042 et TEST_REPORT.md.
 
@@ -22,10 +26,6 @@ Lot E, T-079. Vérifier les calculs des réponses de l’assistant avec le moteu
 **17/12/2026 — T-077 terminée** · RC, RL et RLC série analytiques et numériques, diodes et Zener en continu. Voir ADR-041 et TEST_REPORT.md.
 
 Moteurs electronics/{transient,diodes,dc}.py et écrans electronics et transient, catalogues FR/EN, tests electronics et ui/test_electronics, scripts/screenshots.py, README et docs/collaboration. Aucune nouvelle dépendance. Utiliser le format de parse_netlist et respecter la polarité des branches.
-
-**17/12/2026 — T-077 partielle** · Électronique (Ctrl+7). Phaseurs efficaces, courbes de Bode et fréquence propre LC. Transitoires et semi-conducteurs à faire. Voir ADR-040 et TEST_REPORT.md.
-
-Moteurs electronics/ac.py et dc.py, écran electronics, catalogues FR/EN, tests electronics/test_ac et ui/test_electronics, scripts/screenshots.py, README et docs/collaboration. NumPy déjà installé. Tests ciblés validés après T-071. Rejouer la suite complète à la prochaine reprise. Arrêt volontaire en approche du seuil de quota fixé par Ketan. Aucune relance automatique.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ Moteurs electronics/ac.py et dc.py, écran electronics, catalogues FR/EN, tests 
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- Lot E, T-079. Vérifier les calculs des réponses de l’assistant avec le moteur déterministe. Voir revue T-080. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+- Phase 4, lot A validé par Ketan (T-081 puis T-082), y compris modèles, migrations database et branchement core nécessaire. Utiliser une base temporaire pour les tests.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ Moteurs electronics/ac.py et dc.py, écran electronics, catalogues FR/EN, tests 
 
 ## Sessions précédentes (archive)
 
+- 17/12/2026 · T-077 phaseurs et Bode (12984c4).
 **17/12/2026 — T-076** · Analyse nodale modifiée en courant continu, 826673e, ADR-039.
 **17/12/2026 — T-075** · Éditeur graphique de poutre, 413f621.
 **17/12/2026 — T-074** · Sections et contraintes, 576dc80.

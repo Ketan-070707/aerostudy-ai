@@ -103,3 +103,14 @@ def test_marker_like_text_is_harmless() -> None:
     page = answer_html("KTXMATH99KTX KTX0N0KTX $x$", DARK)
     assert "KTXMATH99KTX" in page and "KTX0N0KTX" in page
     assert '<span class="math">x</span>' in page
+
+
+def test_solver_claims_use_entire_formulas() -> None:
+    from aerostudy.ui.math_view import calculation_candidates
+
+    text = r"Exemple $2+2=4$ et \(\frac{3}{2}=1,5\)."
+    assert calculation_candidates(text) == ["2+2=4", r"\frac{3}{2}=1,5"]
+    assert calculation_candidates("Bilan [1].\n4 + 4 = 7 [1]") == ["4 + 4 = 7"]
+    assert calculation_candidates("1 + 1 = 2 $+ 3$") == []
+    assert calculation_candidates("Projet 2026 [2]") == []
+    assert calculation_candidates("0" * 32001 + "+1=1") == []

@@ -41,6 +41,9 @@ def main() -> int:
     subset.add_argument("--graph-only", action="store_true", help="Capture only the function graph")
     subset.add_argument("--mechanics-only", action="store_true", help="Capture only mechanics")
     subset.add_argument("--electronics-only", action="store_true", help="Capture only electronics")
+    subset.add_argument(
+        "--solver-only", action="store_true", help="Capture the scripted answer and solver"
+    )
     subset.add_argument("--aero-only", action="store_true", help="Capture only the aeronautics lab")
     args = parser.parse_args()
 
@@ -175,6 +178,8 @@ def main() -> int:
             ):
                 app.processEvents()
                 time.sleep(0.01)
+            if args.solver_only:
+                return
             by_name = {d.original_name: d.id for d in services.library.documents()}
             library.select_document(by_name["cm_mecanique_solide.pdf"])
             library.add_highlight(0, (0.05, 0.05, 0.9, 0.12))
@@ -234,7 +239,8 @@ def main() -> int:
                         "Le moment d'une force par rapport à un point O vaut "
                         "$M_O = F \\cdot d$, où $d$ est le bras de levier : la distance "
                         "entre O et la droite d'action de la force [1].\n\n"
-                        "Il s'exprime en newton-mètre (N·m) [1][2]."
+                        "Il s'exprime en newton-mètre (N·m) [1][2].\n\n"
+                        "Exemple avec 12 N et un bras de levier de 0,5 m. $12 \\times 0,5 = 6$."
                     )
                     on_text = kwargs.get("on_text")
                     if callable(on_text):
@@ -261,6 +267,17 @@ def main() -> int:
                 app.processEvents()
                 time.sleep(0.05)
             chips = screen.messages[-1].chip_buttons if screen.messages else []
+
+            verifier = screen.messages[-1].verifier
+            if verifier is None:
+                raise RuntimeError("Missing calculation")
+            verifier.button.click()
+            deadline = time.monotonic() + 15
+            while verifier.task and time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.01)
+            if verifier.badge.isHidden():
+                raise RuntimeError(verifier.outcome.text())
 
             def formulas_drawn() -> None:
                 # KaTeX draws in its own process; then the fonts settle the height.
@@ -294,6 +311,8 @@ def main() -> int:
             for width, height in SIZES:
                 window.resize(width, height)
                 for spec in SCREENS:
+                    if args.solver_only:
+                        continue
                     if args.graph_only and spec.screen_id != "maths":
                         continue
                     if args.aero_only and spec.screen_id != "aeronautics":
@@ -520,7 +539,11 @@ def main() -> int:
                         saved.append(grab(f"{spec.screen_id}-{theme}-{width}x{height}{suffix}"))
                 window.sidebar.set_collapsed(False, animate=False)
             if not (
-                args.graph_only or args.aero_only or args.mechanics_only or args.electronics_only
+                args.graph_only
+                or args.aero_only
+                or args.mechanics_only
+                or args.electronics_only
+                or args.solver_only
             ):
                 overlays(theme)
         if not (args.graph_only or args.aero_only or args.mechanics_only or args.electronics_only):

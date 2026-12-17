@@ -146,6 +146,8 @@ In **Grid editor**, choose a component and place terminals A and B at least thre
 
 The grid displays the DC operating point. Select a resistor for Ohm’s law, node and loop balances. Use arrows and Enter for keyboard placement, Delete to remove and Ctrl+Z or Ctrl+Y to undo or redo on the grid. Opening in DC or phasors creates an independent text copy. Phasors require a linear circuit.
 
+In Assistant, select a numerical equality after the reply finishes and verify it locally. The badge covers only that exact calculation. Check units, variables and reasoning separately.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

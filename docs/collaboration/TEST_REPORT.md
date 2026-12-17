@@ -1,5 +1,9 @@
 # Rapport de tests
 
+## 17/12/2026 — T-079
+
+`$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mathematics tests/ui/test_assistant_screen.py tests/ui/test_math_view.py tests/rag/test_assistant.py tests/test_architecture.py` · 264 réussis en 51,72 s. Ruff, format, Pyright et git diff --check OK. scripts/screenshots.py --native --solver-only sur corpus fictif et réponse simulée. Badge du calcul 12 × 0,5 = 6, sources et commande visibles en clair et sombre à 1280×800 et 1920×1080. Aucun test de qualité du modèle réel.
+
 **17/12/2026 — T-078** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/electronics tests/ui/test_electronics.py tests/test_architecture.py tests/ui/test_schematic.py tests/ui/test_palette.py` sous Windows. 92 réussis en 37,37 s, 0 échec, 0 ignoré. Après typage du double de dialogue, `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/ui/test_schematic.py` donne 10 réussis en 7,96 s.
 
 - Échec initial sans schéma. Contrôle de la connectivité, des croisements, des conflits de noms et superpositions, du clic et du clavier, des polarités, du refus de remplacement et des transferts DC et AC. Ruff check, format --check (270 fichiers), Pyright et git diff --check propres.

@@ -114,7 +114,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-076 | 3 | ELEC | Solveur MNA continu, Thévenin / Norton, vérifications de circuits invalides | P1 | ChatGPT | terminé | Références §8.9 |
 | T-077 | 3 | ELEC | Phaseurs, Bode, transitoires RC / RL / RLC, diodes et Zener | P2 | ChatGPT | terminé | Références §8.9 |
 | T-078 | 3 | ELEC | Éditeur de circuit sur grille | P1 | ChatGPT | terminé | Tests pytest-qt ; captures |
-| T-079 | 3 | IA | Bouton « Vérifier avec le solveur » ; badge « Vérifié » seulement si recalculé | P2 | Claude Code | à faire | Tests |
+| T-079 | 3 | IA | Bouton « Vérifier avec le solveur » ; badge « Vérifié » seulement si recalculé | P2 | ChatGPT | terminé | Tests |
 | T-080 | 3 | — | Second avis indépendant sur les formules et valeurs de référence | P2 | ChatGPT | terminé | Remarques notées dans `HANDOFF.md` |
 
 ## Phase 4 — Apprentissage

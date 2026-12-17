@@ -49,8 +49,15 @@ from aerostudy.ui.components import (
     set_tone,
     text_field,
 )
-from aerostudy.ui.math_view import MathViewLike, has_math, make_math_view, math_available
+from aerostudy.ui.math_view import (
+    MathViewLike,
+    calculation_candidates,
+    has_math,
+    make_math_view,
+    math_available,
+)
 from aerostudy.ui.screens.library import IconSet, PreviewPane, SafeTextBrowser, confirm
+from aerostudy.ui.screens.verifier import Verifier
 from aerostudy.ui.search_controller import TEXT_TASKS
 from aerostudy.ui.theme import Tokens, make_icon
 
@@ -134,22 +141,35 @@ class MessageView(QFrame):
         layout.addWidget(self.details)
         self.chip_buttons: list[tuple[Citation, QWidget]] = []
         self.math: MathViewLike | None = None  # finished answers with formulas (T-061)
+        self.verifier: Verifier | None = None
         self.math_text = ""
         ctx.theme.changed.connect(self._on_theme)
 
     def set_text(self, text: str) -> None:
         """Plain view: questions, and answers while they are being written."""
+        if self.verifier is not None:
+            self.verifier.clear()
+            self.verifier.hide()
+        if self.math is not None:
+            cast(QWidget, self.math).hide()
+        self.body.show()
         self.body.show_markdown(text)
 
-    def set_answer(self, text: str) -> None:
+    def set_answer(self, text: str, *, complete: bool = True) -> None:
         """A finished answer: its formulas are drawn by KaTeX when they can be."""
         self.set_text(text)
+        if complete and self.role == "assistant" and (claims := calculation_candidates(text)):
+            if self.verifier is None:
+                self.verifier = Verifier(self._ctx)
+                self.column.insertWidget(self.column.indexOf(self.warnings), self.verifier)
+            self.verifier.load(claims)
         if self.role == "user" or not has_math(text) or not math_available():
             return
         if self.math is None:
             view = make_math_view(self)
             self.column.insertWidget(self.column.indexOf(self.body) + 1, view)
             self.math = cast("MathViewLike", view)
+        cast(QWidget, self.math).show()
         self.math_text = text
         self.math.show_answer(text, self._ctx.theme.tokens)
         self.body.setVisible(False)
@@ -163,7 +183,7 @@ class MessageView(QFrame):
         if message.role == "user":
             self.set_text(message.content)
             return
-        self.set_answer(message.content or t("assistant.not_found"))
+        self.set_answer(message.content or t("assistant.not_found"), complete=not message.stopped)
         lines: list[str] = []
         if message.no_passages:
             lines.append(t("assistant.flag.no_passages"))

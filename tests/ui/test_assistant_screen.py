@@ -188,3 +188,52 @@ def test_formulas_fall_back_to_text(ui: Ui, qtbot: QtBot, monkeypatch: pytest.Mo
     answer = screen.messages[-1]
     assert answer.math is None and answer.body.isVisibleTo(answer)
     assert answer.body.toPlainText() == "Le moment vaut $M = F d$ [1]."
+
+
+def test_solver_claims(ui: Ui, qtbot: QtBot, provider: FakeProvider) -> None:
+    provider.chunks = ["Calcul : 2 + 3 = 5\n\n10/2 = 4\n\n5/0 = 0\n\n3^2\n\nSource [1]."]
+    screen = ready(ui, qtbot)
+    ask_and_wait(screen, qtbot, "Comment calculer le moment d'une force ?")
+    user, answer = screen.messages
+    assert user.verifier is None
+    box = answer.verifier
+    assert box is not None
+    assert box.combo.count() == 4
+    assert box.badge.isHidden()
+    box.button.click()
+    qtbot.waitUntil(lambda: not box.badge.isHidden(), timeout=10000)
+    assert box.badge.text() == "Vérifié"
+    assert "5" in box.outcome.text()
+    box.combo.setCurrentIndex(1)
+    assert box.badge.isHidden()
+    box.button.click()
+    qtbot.waitUntil(lambda: box.task is None)
+    assert box.badge.isHidden() and "5" in box.outcome.text()
+    box.combo.setCurrentIndex(2)
+    box.button.click()
+    qtbot.waitUntil(lambda: box.task is None)
+    assert box.badge.isHidden() and box.outcome.text()
+    box.combo.setCurrentIndex(3)
+    box.button.click()
+    qtbot.waitUntil(lambda: box.task is None)
+    assert box.badge.isHidden() and "9" in box.outcome.text()
+    box.combo.setCurrentIndex(0)
+    box.button.click()
+    box.combo.setCurrentIndex(1)
+    qtbot.wait(200)
+    assert box.badge.isHidden()
+    assert len(provider.calls) == 1
+
+
+def test_solver_not_streaming(ui: Ui, qtbot: QtBot) -> None:
+    from aerostudy.ui.screens.assistant import MessageView
+
+    message = MessageView(ui.ctx, "assistant")
+    qtbot.addWidget(message)
+    message.set_text("1+2=3")
+    assert message.verifier is None
+    message.set_answer("1+2=3")
+    assert message.verifier is not None
+    message.verifier.button.click()
+    message.set_text("1+2=9")
+    assert message.verifier.isHidden()

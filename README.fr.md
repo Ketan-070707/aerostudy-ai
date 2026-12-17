@@ -145,6 +145,8 @@ Dans **Éditeur sur grille**, choisis un composant puis indique ses bornes A et 
 
 La grille affiche le point de fonctionnement continu. Sélectionne une résistance pour examiner la loi d’Ohm et les bilans de nœud et de maille. Les flèches et Entrée remplacent la souris. Suppr retire la sélection, Ctrl+Z et Ctrl+Y annulent et rétablissent sur la grille. Les boutons d’ouverture copient le circuit vers une saisie textuelle indépendante. Les phaseurs sont réservés aux circuits linéaires.
 
+Dans l’assistant, sélectionne une égalité numérique après la réponse et vérifie-la localement. Le badge couvre uniquement ce calcul exact. Contrôle séparément les unités, les variables et le raisonnement.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

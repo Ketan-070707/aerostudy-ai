@@ -424,3 +424,7 @@ En continu, explorer les états de quatre diodes au plus (81 combinaisons au pir
 ## ADR-042 — T-078, grille et nœuds électriques (17/12/2026)
 
 La grille relie les bornes A et B de chaque composant sur un axe. Les extrémités et les étiquettes créent des jonctions sur les fils. Un croisement sans point reste isolé. Les fils idéaux réunissent les points d’un même nœud avant calcul. Leur courant individuel n’est donc pas affiché. Une étiquette identique sur deux réseaux distincts est refusée sauf pour la masse 0. Un transfert explicite génère une copie indépendante au format de saisie de T-076 et T-077. La grille affiche le continu et un chemin fermé passant par la branche sélectionnée lorsqu’il existe.
+
+## ADR-043 — Vérification locale par calcul (17/12/2026)
+
+Le solveur recalcule chaque membre en arithmétique exacte après la réponse. Le badge reste lié à la sélection courante et ne persiste pas. Les chaînes incomplètes, unités, variables et approximations ne sont pas certifiées. Bornes de longueur et de complexité avant évaluation.
