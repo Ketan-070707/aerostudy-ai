@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **Phase 3 sur 7 en cours.** Les laboratoires Maths et Aéronautique sont disponibles.
+> **Phase 3 sur 7 en cours.** Les laboratoires Maths, Aéronautique et Mécanique sont disponibles.
 
 [English version](README.md)
 
@@ -114,6 +114,12 @@ La polaire est supposée valable à configuration fixe. Les calculs de palier, d
 Dans **Polaire** ou **Palier**, charge un exemple. Le point vert indique la valeur saisie. Utilise la molette pour zoomer, déplace la vue à la souris et clique sur **Recadrer** pour revenir à la courbe entière. PNG enregistre la vue et CSV toutes les valeurs. En palier, les courbes commencent à la vitesse de décrochage.
 
 Les deux Campus sont fictifs. Pour les [Caravan](https://cessna.txtav.com/en/turboprop/caravan) et [Grand Caravan EX-Pod](https://cessna.txtav.com/en/turboprop/grand-caravan-ex), seules la masse maximale au décollage et la surface alaire sont préremplies (Textron Aviation, versions terrestres, consulté le 17/12/2026). Charger un avion remplace les saisies après confirmation. Complète les champs manquants pour calculer un scénario pédagogique.
+
+### Essayer la mécanique du solide
+
+Ouvre **Mécanique** avec **Ctrl+6**. Chaque vecteur contient trois composantes séparées par des points-virgules, par exemple `0; -10 kN; 0`. Dans **Forces et moments** ou **Vitesses**, saisis les deux torseurs et le point B pour obtenir leur somme, leurs automoments et leur comoment. **Puissance** associe un torseur d’action et un torseur cinématique.
+
+Dans **Équilibre (PFS)**, charge l’exemple puis remplace chaque `?` par la réaction affichée pour vérifier l’équilibre. Les coordonnées sont mesurées depuis une origine commune. De 1 à 24 actions sur un seul solide, une inconnue indépendante par composante cartésienne marquée. L’équilibre est exact pour les décimales saisies. Les résultats affichés sont arrondis à neuf chiffres significatifs. Une solution unique ne garantit pas la stabilité des appuis.
 
 ## Captures
 

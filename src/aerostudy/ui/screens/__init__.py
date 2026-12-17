@@ -17,6 +17,7 @@ from aerostudy.ui.screens.aeronautics import AeronauticsScreen
 from aerostudy.ui.screens.assistant import AssistantScreen
 from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.maths import MathsScreen
+from aerostudy.ui.screens.mechanics import MechanicsScreen
 from aerostudy.ui.screens.overview import OverviewScreen
 from aerostudy.ui.screens.settings import SettingsScreen
 
@@ -45,6 +46,7 @@ SCREENS: Final[tuple[ScreenSpec, ...]] = (
     ScreenSpec("assistant", "review", "screen.assistant", "message-square", AssistantScreen),
     ScreenSpec("maths", "labs", "screen.maths", "grid", MathsScreen),
     ScreenSpec("aeronautics", "labs", "screen.aeronautics", "aircraft", AeronauticsScreen),
+    ScreenSpec("mechanics", "labs", "screen.mechanics", "mechanics", MechanicsScreen),
     ScreenSpec("settings", BOTTOM, "screen.settings", "settings", SettingsScreen),
 )
 # Ctrl+1..9 go to the navigation screens, in sidebar order; settings has its own shortcut.

@@ -1,6 +1,6 @@
 # AeroStudy AI
 
-> **Phase 3 of 7 in progress.** The Math and Aeronautics labs are available.
+> **Phase 3 of 7 in progress.** The Math, Aeronautics and Mechanics labs are available.
 
 [Version française](README.fr.md)
 
@@ -115,6 +115,12 @@ The polar assumes a fixed configuration. Level flight, climb, turn and pitch cal
 Load an example in **Polar** or **Level flight**. The green dot marks the selected condition. Zoom with the wheel, drag to pan and fit the curve to reset the view. PNG saves the current view and CSV exports all samples. Level flight curves start at stall speed.
 
 Both Campus models are fictional. The [Caravan](https://cessna.txtav.com/en/turboprop/caravan) and [Grand Caravan EX-Pod](https://cessna.txtav.com/en/turboprop/grand-caravan-ex) provide only maximum takeoff mass and wing area (Textron Aviation, landplanes, accessed 17 December 2026). Loading an aircraft replaces inputs after confirmation. Supply the remaining parameters for an educational scenario.
+
+### Try rigid body mechanics
+
+Open **Mechanics** with **Ctrl+6**. Enter three components per vector, for example `0; -10 kN; 0`. Enter two force or velocity torsors and a reference point B to compute their sum, self-moments and comoment. **Power** combines force and motion.
+
+In **Static equilibrium**, load the example, then replace each `?` with its calculated reaction to check the balance. Use one common origin and 1 to 24 actions on one body. Each marked Cartesian component is independent. Decimal inputs are balanced exactly. Results are displayed with up to nine significant digits. Unique reactions alone do not ensure support stability.
 
 ## Screenshots
 

@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**17/12/2026 — T-072** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/mechanics tests/ui/test_mechanics.py tests/ui/test_palette.py tests/test_architecture.py tests/ui/test_aeronautics.py` sous Windows. 62 réussis en 58,28 s, 0 échec, 0 ignoré. Suite ciblée après les 996 tests de T-071.
+
+- Tests moteur et interface en échec avant création des modules. Invariants de transport par Hypothesis, six inconnues, singularités, unités invalides, charges décimales, raccourci Ctrl+6, édition et ajouts/retraits. Ruff check et format --check (246 fichiers), Pyright et git diff --check propres.
+- Contrôles indépendants du §8.8. Au milieu de 4 m, les moments donnent 4R = 2P, donc chaque réaction vaut 5 kN sous 10 kN et 10 kN pour la résultante de 20 kN. Sur la console de 2 m, 1 kN en bout demande +2 kN·m à la base. Pour Ωz = 1 rad/s, Vy(A) = 1 m/s et B à 2 m sur x, Vy(B) = 3 m/s, d’où une puissance de −30 kW sous −10 kN.
+- `.venv/Scripts/python scripts/screenshots.py --native --mechanics-only` sur profil temporaire. Contrôle des quatre modes en clair et sombre aux deux dimensions, lecture des exemples de forces et PFS à 1280×800 et de vitesse et puissance à 1920×1080. La maquette 4 concerne l’éditeur de poutre T-075.
+
 **17/12/2026 — T-071** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` sous Windows. 996 réussis en 456,83 s, 0 échec, 0 ignoré. Trace du serveur local de test sans échec pytest.
 
 - Avant modification, 96 tests aéro réussis. Échec initial du test de courbes sans moteur, puis 5 réussis. Échec reproduit sur l’échelle de CD au changement de thème, puis 135 réussis en 49,57 s avec `uv run --offline pytest -q --tb=short tests/aeronautics tests/ui/test_aeronautics.py tests/ui/test_science.py tests/ui/test_plotting.py tests/test_architecture.py` en mode offscreen. Contrôle du PNG et du nombre de points et unités du CSV, recadrage, édition et chargement des profils.

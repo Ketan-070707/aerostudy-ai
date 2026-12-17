@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-072** · Mécanique (Ctrl+6). Transport, somme, automoments, comoment, puissance et PFS rationnel sur un solide. Jusqu’à 24 actions et composantes inconnues indépendantes. Voir ADR-037 et TEST_REPORT.md.
+
 **17/12/2026 — T-071** · Aéronautique (Ctrl+5). Polaire, puissance et poussée interactives, PNG de la vue et CSV complet. Deux Campus fictifs et deux Cessna avec masse maximale et surface seules, sources datées dans le sélecteur et les README. Bandeau conservé.
 
 **16/12/2026 — T-070** · Aéronautique (Ctrl+5). Cinq onglets ajoutés au point de vol existant. Polaire à k saisi ou calculé, palier avec limite de décrochage, montée et descente par excès de puissance, virage coordonné et équilibre longitudinal. Les champs communs sont repris entre les onglets, les résultats sont recalculés en tâche de fond. Exemple modifiable par onglet. Voir ADR-036 et TEST_REPORT.md.
@@ -93,8 +95,8 @@ Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (grou
 | IA | Assistant avec citations | 2 | en cours | Lot 2-F : écran Assistant, citations vérifiées, hors cours, protection contre l'injection, modes, conversations ; reste KaTeX (T-061) et l'essai par Ketan |
 | PROV | Fournisseurs IA | 2 et 6 | en cours | Lot 2-E : interface `Provider`, `OllamaProvider` local (streaming, Stop, cohabitation avec Noor), téléchargement confirmé, test et libération de la mémoire dans les Paramètres ; reste la mesure Noor lancé, puis les API en ligne (phase 6) |
 | MATH | Solveur mathématique | 3 | en cours | T-064 à T-068 disponibles sur codex/math-plot. Extensions T-118. |
-| AERO | Laboratoire aéronautique | 3 | en cours | T-069 et T-070 sur codex/aeronautics. Graphiques, exports et bibliothèque à réaliser dans T-071. |
-| MECA | Mécanique et RDM | 3 | non commencé | |
+| AERO | Laboratoire aéronautique | 3 | terminé | T-069 à T-071 sur codex/aeronautics. Courbes, exports et profils (b807720). |
+| MECA | Mécanique et RDM | 3 | en cours | T-072 sur codex/mechanics. Suite T-073. |
 | ELEC | Électronique | 3 | non commencé | |
 | FLASH | Flashcards | 4 | non commencé | |
 | FICHE | Fiches | 4 | non commencé | |
