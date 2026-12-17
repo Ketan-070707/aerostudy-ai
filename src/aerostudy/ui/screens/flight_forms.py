@@ -4,6 +4,7 @@ import math
 import re
 from dataclasses import dataclass
 
+from aerostudy.aeronautics.curves import Curve, level_curves, polar_curve
 from aerostudy.aeronautics.flight import AeronauticsError, checked_result, flight_point
 from aerostudy.aeronautics.performance import Aircraft, Polar, balance, climb, level_flight, turn
 from aerostudy.mathematics.units import UnitError, parse_si
@@ -64,6 +65,7 @@ type Metric = tuple[float, str, int] | str
 class Performance:
     values: dict[str, Metric]
     note: str = "aero.updated"
+    curves: tuple[Curve, ...] = ()
 
 
 def quantity(text: str, unit: str, error: str) -> float:
@@ -121,7 +123,8 @@ def evaluate(mode: str, fields: dict[str, str]) -> Performance:
                 "induced": (checked_result(polar.k * cl * cl, nonzero=cl != 0), "", 5),
                 "baseDrag": (polar.cd0, "", 5),
                 "polarCl": (cl, "", 3),
-            }
+            },
+            curves=(polar_curve(polar, cl),),
         )
     point = flight_point(
         altitude_m=quantity(fields["altitude"], "m", "aero.invalidAltitude"),
@@ -148,6 +151,7 @@ def evaluate(mode: str, fields: dict[str, str]) -> Performance:
                 "ratio": (level.ratio, "", 2),
             },
             "aero.limited" if level.limited_by_stall else "aero.updated",
+            level_curves(point, aircraft, polar),
         )
     if mode == "climb":
         available = _with_default(fields["available"], "kW", "W", "aero.invalidPower")

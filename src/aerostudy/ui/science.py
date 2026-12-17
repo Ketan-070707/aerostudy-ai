@@ -87,6 +87,8 @@ class SciencePlot(QWidget):
         self.plot.setBackground(tokens.bg_card)
         for side, label in zip(("bottom", "left"), self.labels, strict=True):
             axis = self.plot.getAxis(side)
+            # PyQtGraph recomputes the multiplier even when disabling prefixes on theme changes.
+            axis.setSIPrefixEnableRanges(())
             axis.enableAutoSIPrefix(False)
             axis.setPen(tokens.border)
             axis.setTextPen(tokens.text_secondary)

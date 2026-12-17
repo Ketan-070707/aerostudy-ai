@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QScrollArea,
     QStackedWidget,
     QTabBar,
@@ -35,6 +36,7 @@ from aerostudy.ui.components import (
     text_field,
 )
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.screens.flight_charts import PRESETS, FlightChart
 from aerostudy.ui.screens.flight_forms import (
     EXAMPLE,
     INPUTS,
@@ -99,7 +101,19 @@ class AeronauticsScreen(QScrollArea):
         warning = StatusBadge()
         warning.setText(ctx.t("aero.warning"))
         set_tone(warning, "warning")
-        layout.addWidget(warning)
+        library = QHBoxLayout()
+        library.addWidget(warning)
+        library.addStretch()
+        self.aircraft = QComboBox()
+        self.aircraft.setAccessibleName(ctx.t("aero.library"))
+        for name, (_, url) in PRESETS.items():
+            self.aircraft.addItem(name if url else ctx.t("aero.fiction", name=name), name)
+        library.addWidget(self.aircraft)
+        self.load = secondary_button(ctx.t("aero.loadAircraft"), self.load_aircraft)
+        library.addWidget(self.load)
+        layout.addLayout(library)
+        self.charts: dict[str, FlightChart] = {}
+        self.chart_rows: dict[str, QHBoxLayout] = {}
         self.tabs = QTabBar()
         self.tabs.setDrawBase(False)
         self.tabs.setExpanding(False)
@@ -130,7 +144,7 @@ class AeronauticsScreen(QScrollArea):
             self.fields[key] = field
             self.form.addRow(label, field)
         inputs.body.addLayout(self.form)
-        inputs.body.addStretch()
+
         self.units = plain_label()
         self.units.setObjectName("Secondary")
         self.units.setWordWrap(True)
@@ -141,6 +155,7 @@ class AeronauticsScreen(QScrollArea):
         actions.addWidget(self.clear)
         actions.addWidget(self.example, 1)
         inputs.body.addLayout(actions)
+        inputs.body.addStretch()
 
         self.stack = QStackedWidget()
         split.addWidget(self.stack, 2)
@@ -169,6 +184,9 @@ class AeronauticsScreen(QScrollArea):
             details = Card(ctx.t("aero.details"))
             self._metrics(details, keys[3:])
             panel.addWidget(details)
+            if mode in ("polar", "level"):
+                self.chart_rows[mode] = QHBoxLayout()
+                panel.addLayout(self.chart_rows[mode])
             model = Card(ctx.t("aero.model"))
             self._hint(model, "aero.formula." + mode)
             self._hint(model, "aero.limits." + mode)
@@ -209,6 +227,7 @@ class AeronauticsScreen(QScrollArea):
             self.form.setRowVisible(field, key in self.active)
         self.units.setText(self.ctx.t("aero.units" if self.mode == "point" else "aero.inputHint"))
         self.invalidate()
+        self.verticalScrollBar().setValue(0)
 
     def header_texts(self) -> tuple[str, str]:
         return self.ctx.t("aero.title"), self.ctx.t("aero.subtitle")
@@ -237,6 +256,28 @@ class AeronauticsScreen(QScrollArea):
             self.values[key] = value
         card.body.addLayout(grid, 1)
 
+    def load_aircraft(self) -> None:
+        name = str(self.aircraft.currentData())
+        values, url = PRESETS[name]
+        text = (
+            self.ctx.t(
+                "aero.source", mass=values["mass"], area=self._localize(values["area"]), url=url
+            )
+            if url
+            else self.ctx.t("aero.training")
+        )
+        if (
+            QMessageBox.question(self, name, text + "\n\n" + self.ctx.t("aero.replace"))
+            != QMessageBox.StandardButton.Yes
+        ):
+            return
+        self.method.setCurrentIndex(0)
+        for key, field in self.fields.items():
+            field.setText(self._localize(values.get(key, "")))
+        self.tabs.setCurrentIndex(2)
+        self.invalidate()
+        self.compute()
+
     def clear_inputs(self) -> None:
         for key in self.active:
             self.fields[key].clear()
@@ -249,6 +290,8 @@ class AeronauticsScreen(QScrollArea):
 
     def invalidate(self) -> None:
         self.timer.stop()
+        for chart in self.charts.values():
+            chart.hide()
         if self.task:
             self.task.cancel()
             self.task = None
@@ -289,6 +332,12 @@ class AeronauticsScreen(QScrollArea):
         result = job.result()
         set_tone(self.status, "secondary")
         if isinstance(result, Performance):
+            for curve in result.curves:
+                if curve.name not in self.charts:
+                    chart = FlightChart(self.ctx, curve.name)
+                    self.charts[curve.name] = chart
+                    self.chart_rows[self.mode].addWidget(chart, 1)
+                self.charts[curve.name].display(curve)
             for key, metric in result.values.items():
                 if isinstance(metric, str):
                     self.values[key].setText(self.ctx.t(metric))

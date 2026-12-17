@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-16/12/2026 — Codex, branche locale `codex/aeronautics`, sans fusion dans main ni publication. Elle reprend T-069 (`ae81267`), T-068 (`0c884c5`), T-067 (`a72e361`), T-066, T-065, T-064 et le lot 0 de `codex/science-components` et les commits de `codex/backup-uri` et `codex/out-of-courses`.
+17/12/2026 — Codex sur `codex/aeronautics`, à partir de T-070 (`9a2ff7a`). Aucun envoi ni fusion.
 
 ### Prochaine étape
 
-Phase 3, lot B, T-071 (graphiques de polaire, puissance et poussée, exports PNG/CSV et bibliothèque d’avions, §8.7). Le bandeau pédagogique est déjà présent. Toute valeur d’un avion réel doit être sourcée et datée. Voir la revue T-080 ci-dessous. Vérifier les dépendances avant téléchargement et obtenir un accord explicite pour chaque téléchargement. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
+Phase 3, lot C, T-072 (§8.8). Torseurs et PFS. Conserver la revue T-080. T-046 et essais Moodle et assistant sur données réelles restent ouverts.
 
 ### Message pour Claude Code
+
+**17/12/2026 — T-071** · Aéronautique (Ctrl+5). Polaire, puissance et poussée interactives, PNG de la vue et CSV complet. Deux Campus fictifs et deux Cessna avec masse maximale et surface seules, sources datées dans le sélecteur et les README. Bandeau conservé.
+
+Moteur aeronautics/curves.py, écrans aeronautics, flight_forms et flight_charts, ui/science.py (échelle après changement de thème), catalogues, tests moteur et interface, README FR/EN et docs/collaboration. Les courbes de palier partent de Vs et réutilisent les hypothèses ADR-036. Le point vert suit la saisie. Vérifications dans TEST_REPORT.md. Aucune dépendance ajoutée.
 
 **16/12/2026 — T-070** · Aéronautique (Ctrl+5). Cinq onglets ajoutés au point de vol existant. Polaire à k saisi ou calculé, palier avec limite de décrochage, montée et descente par excès de puissance, virage coordonné et équilibre longitudinal. Les champs communs sont repris entre les onglets, les résultats sont recalculés en tâche de fond. Exemple modifiable par onglet. Voir ADR-036 et TEST_REPORT.md.
 
@@ -22,10 +26,6 @@ Moteur et contrôles numériques dans `aeronautics/{flight,performance}.py`, aff
 **16/12/2026 — T-069** · Aéronautique (Ctrl+5, barre latérale et Ctrl+K). Atmosphère ISA en air sec de 0 à 20 km géopotentiels, viscosité de Sutherland, pression dynamique, Mach, Reynolds sur la corde, portance, traînée et finesse. Calcul en SI dans une tâche de fond. Exemple du §8.7 chargé sur demande. Voir ADR-035 pour les hypothèses et TEST_REPORT.md pour les vérifications.
 
 Moteur dans `aeronautics/flight.py`, écran et navigation dans `ui/screens/{aeronautics,__init__}.py`, `assets/icons/aircraft.svg`, i18n FR/EN, tests dans `tests/aeronautics/test_flight.py` et `tests/ui/test_{aeronautics,palette}.py`, `scripts/screenshots.py --native --aero-only`, README FR/EN et docs/collaboration. Aucune nouvelle dépendance. Pour T-070, réutiliser `flight_point` et `GRAVITY_M_S2` sans assimiler le CL arrondi au palier. Graphiques, exports et bibliothèque restent dans T-071. Le lancement par le raccourci installé reste à vérifier quand l’environnement utilisateur sera disponible.
-
-**16/12/2026 — T-068** · Maths → Algèbre (Ctrl+4). Palette de 14 touches, aperçu LaTeX conservé, tracé interactif d’une fonction réelle de x en tâche de fond et exports PNG/CSV. 1 001 points uniformes, coupures détectées sur les échantillons invalides, les changements de signe des dénominateurs et certains pôles. Les oscillations rapides et les ruptures entre points peuvent échapper au tracé.
-
-Fichiers modifiés dans mathematics/plotting.py, ui/screens/maths.py, ui/science.py, tests/{mathematics,ui}/test_plotting.py, i18n FR/EN, scripts/screenshots.py, README FR/EN et docs/collaboration. Aucune nouvelle dépendance. Pour réexaminer le rendu, lancer `python scripts/screenshots.py --native --graph-only`. Le parcours Ctrl+4 fonctionne via le module de démarrage dans .venv. Il reste à vérifier le raccourci de l’installation utilisateur quand celle-ci sera disponible.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ Fichiers modifiés dans mathematics/plotting.py, ui/screens/maths.py, ui/science
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- T-070 vérifiée. Le point de départ du lot B pour T-071 est la branche locale `codex/aeronautics`.
+- T-071 vérifiée sur codex/aeronautics. Reprendre au lot C sur une branche locale dédiée.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ Fichiers modifiés dans mathematics/plotting.py, ui/screens/maths.py, ui/science
 
 ## Sessions précédentes (archive)
 
+**16/12/2026 — T-068** · Palette et tracé Maths avec exports, 0c884c5. Voir T-118 pour les limites.
 **16/12/2026 — T-067** · Maths (Ctrl+4) : 22 opérations dans les onglets Complexes et séries, Vecteurs et repères, Numérique. Fichiers mathematics/{calculus,tools,numerical}.py, ui/screens/{calculus,maths}.py, i18n, tests/{mathematics,ui}/test_tools.py, scripts/screenshots.py, README FR/EN, licences, ADR-034 et dépendances SciPy. Limites et extensions consignées dans T-118. Suite T-068.
 
 **16/12/2026 — T-066** · Maths → Analyse (Ctrl+4) : dérivées, primitives, intégrales définies, doubles et curvilignes, EDO linéaires à coefficients et forçage constants, RK4 et graphique. Voir ADR-033 pour les bornes. Fichiers mathematics/calculus.py, ui/screens/calculus.py et maths.py, tests/mathematics/test_calculus.py, tests/ui/test_calculus.py, i18n, scripts/screenshots.py, README FR/EN. Suite T-067.

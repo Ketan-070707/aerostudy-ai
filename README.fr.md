@@ -111,6 +111,10 @@ Dans chaque onglet, **Charger l’exemple** remplit les champs visibles. Les par
 
 La polaire est supposée valable à configuration fixe. Les calculs de palier, de pente, de virage et d’équilibre refusent les vitesses inférieures au seuil de décrochage correspondant. L’approximation par excès de puissance utilise la traînée du palier et se limite ici à ±10°. Les positions sont mesurées depuis le bord d’attaque sur 0 à 100 % de la corde moyenne. Les moments cabreurs sont positifs. Le modèle ne vérifie ni les limites de structure ni la capacité réelle de propulsion. Voir [ADR-036](docs/collaboration/DECISIONS.md).
 
+Dans **Polaire** ou **Palier**, charge un exemple. Le point vert indique la valeur saisie. Utilise la molette pour zoomer, déplace la vue à la souris et clique sur **Recadrer** pour revenir à la courbe entière. PNG enregistre la vue et CSV toutes les valeurs. En palier, les courbes commencent à la vitesse de décrochage.
+
+Les deux Campus sont fictifs. Pour les [Caravan](https://cessna.txtav.com/en/turboprop/caravan) et [Grand Caravan EX-Pod](https://cessna.txtav.com/en/turboprop/grand-caravan-ex), seules la masse maximale au décollage et la surface alaire sont préremplies (Textron Aviation, versions terrestres, consulté le 17/12/2026). Charger un avion remplace les saisies après confirmation. Complète les champs manquants pour calculer un scénario pédagogique.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

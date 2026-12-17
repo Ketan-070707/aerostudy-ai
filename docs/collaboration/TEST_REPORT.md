@@ -1,5 +1,12 @@
 # Rapport de tests
 
+**17/12/2026 — T-071** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` sous Windows. 996 réussis en 456,83 s, 0 échec, 0 ignoré. Trace du serveur local de test sans échec pytest.
+
+- Avant modification, 96 tests aéro réussis. Échec initial du test de courbes sans moteur, puis 5 réussis. Échec reproduit sur l’échelle de CD au changement de thème, puis 135 réussis en 49,57 s avec `uv run --offline pytest -q --tb=short tests/aeronautics tests/ui/test_aeronautics.py tests/ui/test_science.py tests/ui/test_plotting.py tests/test_architecture.py` en mode offscreen. Contrôle du PNG et du nombre de points et unités du CSV, recadrage, édition et chargement des profils.
+- Calcul séparé avec ρ = 1,225 kg/m³, S = 16,2 m² et W = 11 767,98 N. À 65 m/s, qS = 41 922,5625 N. D = 0,025 qS + 0,045 W²/(qS) donne 1 196,715 N et DV = 77,786 kW. Vs = √(2W/(ρ S × 1,5)) = 28,119 m/s. CD(0,28) = 0,028528. Chaque échantillon vérifié par la formule de D à 0, 5, 11 et 20 km avec la densité ISA du moteur.
+- `.venv/Scripts/python scripts/screenshots.py --native --aero-only` avec profil temporaire. Comparaison à la maquette 3 en clair et sombre, 1280×800 et 1920×1080. Après correction, boutons visibles et échelle de polaire correcte. Pas d’essai du raccourci de l’installateur.
+- Ruff check, format --check (241 fichiers), Pyright et git diff --check sans erreur.
+
 **16/12/2026 — T-070** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` sous Windows hors bac à sable. 989 réussis en 221,31 s, 0 échec, 0 ignoré. Une trace du serveur HTTP local de test est apparue sans échec pytest.
 
 - Avant modification, `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/aeronautics tests/ui/test_aeronautics.py` a donné 68 réussites. Échecs initiaux constatés en l’absence du module et des onglets. La même commande en fin de tâche a donné 96 réussites en 17,80 s. Les tests couvrent les références du §8.7, l’équilibre en palier, les propriétés physiques, l’optimum limité par CL maximal, les singularités, les unités, les champs partagés, les deux modes de saisie de k, la saisie erronée et les changements d’onglet. Deux échecs aux bornes exactes de ±10° ont été reproduits puis corrigés (ADR-036). `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (238 fichiers) et `.venv/Scripts/pyright.exe` sans erreur ni avertissement.

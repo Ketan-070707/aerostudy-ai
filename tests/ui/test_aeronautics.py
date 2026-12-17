@@ -1,6 +1,9 @@
+from pathlib import Path
+
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 from pytestqt.qtbot import QtBot
 
 from aerostudy.ui.screens.aeronautics import AeronauticsScreen
@@ -176,3 +179,51 @@ def test_power_units_and_domain(lab: AeronauticsScreen, qtbot: QtBot) -> None:
     lab.fields["available"].setText("1000 kW")
     qtbot.waitUntil(lambda: lab.status.text() == lab.ctx.t("aero.steep"))
     assert lab.values["gradient"].text() == "—"
+
+
+def test_polar_keeps_dimensionless_scale(lab: AeronauticsScreen, qtbot: QtBot) -> None:
+    lab.tabs.setCurrentIndex(1)
+    lab.example.click()
+    qtbot.waitUntil(lambda: "polar" in lab.charts)
+    lab.ctx.theme.apply("light")
+    lab.ctx.theme.apply("dark")
+    axis = lab.charts["polar"].graph.plot.getAxis("left")
+    assert axis.autoSIPrefixScale == 1
+
+
+def test_flight_exports_and_presets(
+    lab: AeronauticsScreen, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    dialogs: list[str] = []
+
+    def confirm(parent: object, title: str, body: str) -> QMessageBox.StandardButton:
+        dialogs.append(body)
+        return QMessageBox.StandardButton.Yes
+
+    monkeypatch.setattr(QMessageBox, "question", confirm)
+    lab.load.click()
+    qtbot.waitUntil(lambda: "thrust" in lab.charts)
+    chart = lab.charts["power"]
+    before = chart.graph.rows[0]
+    chart.graph.plot.setXRange(40, 50)
+    chart.reset.click()
+    assert chart.graph.plot.viewRange()[0][0] < 35
+    for suffix in ("png", "csv"):
+
+        def choose(*args: object, ext: str = suffix) -> tuple[str, str]:
+            return str(tmp_path / f"curve.{ext}"), ""
+
+        monkeypatch.setattr(QFileDialog, "getSaveFileName", choose)
+        getattr(chart, suffix).click()
+    assert (tmp_path / "curve.png").read_bytes().startswith(b"\x89PNG")
+    csv = (tmp_path / "curve.csv").read_text().splitlines()
+    assert csv[0] == "V (m/s),P (kW)" and len(csv) == 1 + len(chart.graph.rows)
+    lab.fields["mass"].setText("1300")
+    assert chart.isHidden()
+    qtbot.waitUntil(chart.isVisible)
+    assert chart.graph.rows[0][0] > before[0]
+    lab.aircraft.setCurrentIndex(2)
+    lab.load.click()
+    assert "https://cessna.txtav.com/" in dialogs[-1] and "17/12/2026" in dialogs[-1]
+    assert lab.fields["mass"].text() == "3629" and lab.fields["area"].text() == "25,96"
+    assert not lab.fields["k"].text() and chart.isHidden()

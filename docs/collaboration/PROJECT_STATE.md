@@ -1,5 +1,7 @@
 # État du projet
 
+**17/12/2026 — T-071** · Aéronautique (Ctrl+5). Polaire, puissance et poussée interactives, PNG de la vue et CSV complet. Deux Campus fictifs et deux Cessna avec masse maximale et surface seules, sources datées dans le sélecteur et les README. Bandeau conservé.
+
 **16/12/2026 — T-070** · Aéronautique (Ctrl+5). Cinq onglets ajoutés au point de vol existant. Polaire à k saisi ou calculé, palier avec limite de décrochage, montée et descente par excès de puissance, virage coordonné et équilibre longitudinal. Les champs communs sont repris entre les onglets, les résultats sont recalculés en tâche de fond. Exemple modifiable par onglet. Voir ADR-036 et TEST_REPORT.md.
 
 **16/12/2026 — T-069** · Aéronautique (Ctrl+5, barre latérale et Ctrl+K). Atmosphère ISA en air sec de 0 à 20 km géopotentiels, viscosité de Sutherland, pression dynamique, Mach, Reynolds sur la corde, portance, traînée et finesse. Calcul en SI dans une tâche de fond. Exemple du §8.7 chargé sur demande. Voir ADR-035 pour les hypothèses et TEST_REPORT.md pour les vérifications.

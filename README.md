@@ -112,6 +112,10 @@ Select **Load example** to reproduce the [§8.7](docs/SPEC.md) flight point at 6
 
 The polar assumes a fixed configuration. Level flight, climb, turn and pitch calculations reject speeds below the corresponding stall threshold. The excess power model uses level-flight drag and is limited here to ±10°. Positions run from 0 to 100% of mean chord aft of its leading edge. Positive moments are nose-up. The model does not check structural or propulsion limits. See [ADR-036](docs/collaboration/DECISIONS.md).
 
+Load an example in **Polar** or **Level flight**. The green dot marks the selected condition. Zoom with the wheel, drag to pan and fit the curve to reset the view. PNG saves the current view and CSV exports all samples. Level flight curves start at stall speed.
+
+Both Campus models are fictional. The [Caravan](https://cessna.txtav.com/en/turboprop/caravan) and [Grand Caravan EX-Pod](https://cessna.txtav.com/en/turboprop/grand-caravan-ex) provide only maximum takeoff mass and wing area (Textron Aviation, landplanes, accessed 17 December 2026). Loading an aircraft replaces inputs after confirmation. Supply the remaining parameters for an educational scenario.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |
