@@ -414,3 +414,9 @@ Une deuxième colonne du système annule les sources indépendantes et injecte 1
 Sources efficaces avec phase en degrés, convention exp(jωt). En régime sinusoïdal, seules les branches W sont assimilées à des fils. Les inductances et capacités ont les admittances 1/(jωL) et jωC. Résolution MNA complexe par NumPy. Refuser les systèmes de conditionnement excessif ou dont la plus petite valeur singulière tombe à 10⁻¹² de l’échelle des coefficients, y compris les annulations d’admittances à la résonance.
 
 Pour un port de sortie, utiliser une seule tension d’excitation active et le rapport de la tension différentielle à cette excitation. Fréquence centrale de 10⁻⁶ à 10¹² Hz. Balayage à 40 intervalles par décade de f/100 à 100 f avec phase déroulée. Gain nul refusé sur l’échelle logarithmique. La fréquence propre de la paire LC idéale ne préjuge pas du maximum de gain du circuit.
+
+## ADR-041 — T-077, transitoires et semi-conducteurs (17/12/2026)
+
+Échelon idéal sur un circuit série au repos. Deux calculs en temps réduit, formule fermée et intégration SciPy DOP853 ou Radau pour ζ > 3. Refus si l’écart normalisé dépasse 10⁻⁷. Tracé limité à huit constantes de temps ou, en oscillatoire, huit périodes propres au plus. Domaine de simulation ζ ≤ 1 000.
+
+En continu, explorer les états de quatre diodes au plus (81 combinaisons au pire). Une branche bloquée impose un courant nul, une branche passante impose sa tension de seuil. En inverse, seule la Zener peut conduire. Convention anode vers cathode, seuil direct Zener fixé à 0,7 V. À courant nul, retenir le blocage. Refuser les solutions ambiguës ou non déterminées, les équivalents linéaires et les phaseurs pour ce modèle.

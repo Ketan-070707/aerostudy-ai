@@ -137,6 +137,10 @@ En continu établi, les bobines idéales sont en court-circuit et les condensate
 
 Dans **Phaseurs et Bode**, charge le filtre RC. Les sources sont en valeurs efficaces. Ajoute une phase en degrés si nécessaire, par exemple `V1 in 0 1 V @30`. Sans bornes de sortie, l’application calcule seulement les phaseurs de tension et de courant à la fréquence choisie. Pour Bode, conserve une seule source de tension active, puis renseigne les deux nœuds de sortie. Les 161 points couvrent quatre décades autour de la fréquence saisie. Les résonances fines peuvent passer entre deux points. Le calcul refuse les systèmes singuliers ou mal conditionnés. Le CSV utilise des fréquences en Hz.
 
+Dans **Transitoires**, choisis RC, RL ou RLC série et charge un exemple. Le circuit est au repos avant l’échelon. Compare la solution analytique et l’intégration numérique avec le curseur. La tension affichée est celle du condensateur ou, pour RL, de la bobine. L’export concerne la méthode choisie. En RLC, le modèle accepte ζ ≤ 1 000 et limite le tracé oscillatoire à huit périodes propres.
+
+En **Courant continu**, essaie le montage Zener. La première borne est l’anode. Écris `D1 out 0 0,7 V` pour une diode de seuil 0,7 V et `Z1 0 out 5,1 V` pour un claquage à 5,1 V (seuil direct de 0,7 V). Quatre diodes maximum. Garde le port vide pour ces circuits non linéaires. Les résultats supposent un modèle à seuil sans fuite ni résistance dynamique.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

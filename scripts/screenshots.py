@@ -307,6 +307,23 @@ def main() -> int:
                         circuit = window.screens["electronics"]
                         assert isinstance(circuit, ElectronicsScreen)
                         window.sidebar.set_collapsed(False, animate=False)
+                        circuit.tabs.setCurrentIndex(2)
+                        transient = circuit.transient
+                        for kind in range(3):
+                            transient.kind.setCurrentIndex(kind)
+                            transient.example.click()
+                            deadline = time.monotonic() + 25
+                            while transient.task:
+                                if time.monotonic() > deadline:
+                                    raise TimeoutError("step")
+                                app.processEvents()
+                                time.sleep(0.01)
+                            if transient.response is None:
+                                raise RuntimeError(transient.status.text())
+                            for _ in range(5):
+                                app.processEvents()
+                            case = transient.kind.currentText()
+                            saved.append(grab(f"electronics-{case}-{theme}-{width}x{height}"))
                         circuit.tabs.setCurrentIndex(1)
                         circuit.example.click()
                         deadline = time.monotonic() + 15
@@ -323,6 +340,16 @@ def main() -> int:
                         circuit.tabs.setCurrentIndex(0)
                         circuit.reset()
                         saved.append(grab(f"electronics-empty-{theme}-{width}x{height}"))
+                        circuit.diode_example.click()
+                        deadline = time.monotonic() + 15
+                        while circuit.task:
+                            if time.monotonic() > deadline:
+                                raise TimeoutError("Zener")
+                            app.processEvents()
+                            time.sleep(0.01)
+                        if not circuit.branches.text():
+                            raise RuntimeError(circuit.status.text())
+                        saved.append(grab(f"electronics-zener-{theme}-{width}x{height}"))
                         circuit.example.click()
                         deadline = time.monotonic() + 15
                         while circuit.task:

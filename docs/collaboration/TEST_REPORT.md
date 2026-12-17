@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**17/12/2026 — T-077 terminée** · Avant modification, `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short` sous Windows, 1 061 réussis en 483,55 s, traces du serveur de test sans échec. Après modification, `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/electronics tests/ui/test_electronics.py tests/test_architecture.py` donne 75 réussis en 19,88 s, 0 échec, 0 ignoré.
+
+- Tests en échec avant moteurs et interface. Comparaison numérique sur les trois régimes d’amortissement, invariants RC et diode, changements d’onglet, unités, entrées invalides et solutions ambiguës. Ruff check et format --check (265 fichiers), Pyright et git diff --check propres.
+- Contrôles indépendants. À τ, UC = 12(1−e⁻¹) = 7,58545 V en RC et UL = 12/e = 4,41455 V en RL. Au régime critique à √(LC), UC = 12(1−2/e). Sous 12 V à travers 1 kΩ, une Zener inverse de 5,1 V absorbe 6,9 mA et 35,19 mW. La référence du courant anode vers cathode donne −6,9 mA.
+- `.venv/Scripts/python scripts/screenshots.py --native --electronics-only`. Inspection des exemples RC, RL, RLC et Zener en clair et sombre sous Windows sur profil temporaire à 1280×800 et 1920×1080.
+
 **17/12/2026 — T-077 partielle** · `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/electronics tests/ui/test_electronics.py tests/ui/test_palette.py tests/test_architecture.py` sous Windows. 59 réussis en 23,94 s, 0 échec, 0 ignoré. Dernière suite complète à T-071.
 
 - Tests en échec avant moteur et onglet. Contrôle du filtre RC, source déphasée, bobine, plage, circuit invalide et retour au continu. Le test LC parallèle à résonance a révélé une annulation numérique mal détectée. Refus vérifié après correction. Ruff check et format --check (260 fichiers), Pyright et git diff --check propres.

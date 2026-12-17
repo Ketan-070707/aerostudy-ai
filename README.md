@@ -138,6 +138,10 @@ At DC steady state, ideal inductors are shorts and capacitors are open. For Thé
 
 In **Phasors and Bode**, load the RC filter. Enter RMS sources with optional phase in degrees, for example `V1 in 0 1 V @30`. Leave output blank for voltage and current phasors at the selected frequency. For Bode, use one active voltage source and enter the two output nodes. The 161 samples span four decades centred on the selected frequency. Narrow resonances may be missed. Singular or ill-conditioned systems are rejected. CSV frequencies are in Hz.
 
+In **Transients**, select series RC, RL or RLC and load an example. The circuit starts at rest. Use the slider to compare the analytical solution and numerical integration. Voltage is measured across the capacitor or, for RL, across the inductor. Exports follow the selected method. RLC accepts ζ ≤ 1,000 and displays at most eight natural periods for oscillatory systems.
+
+In **Direct current**, try the Zener example. The first terminal is the anode. Enter `D1 out 0 0.7 V` for a 0.7 V forward drop or `Z1 0 out 5.1 V` for 5.1 V breakdown (0.7 V forward). Use up to four diodes and leave the port blank. This threshold model omits leakage and dynamic resistance.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

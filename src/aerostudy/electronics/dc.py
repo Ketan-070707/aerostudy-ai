@@ -44,6 +44,7 @@ class OperatingPoint:
     amps: dict[str, float]
     watts: dict[str, float]
     port: Equivalent | None
+    drops: dict[str, float]
 
 
 def validate(parts: Sequence[Branch], *, ac: bool = False) -> list[str]:
@@ -149,6 +150,7 @@ def solve(parts: Sequence[Branch], port: tuple[str, str] | None = None) -> Opera
         )
     amps: dict[str, float] = {}
     watts: dict[str, float] = {}
+    drops: dict[str, float] = {}
     for p in parts:
         drop = potential[p.a] - potential[p.b]
         if p.kind == "R":
@@ -159,6 +161,9 @@ def solve(parts: Sequence[Branch], port: tuple[str, str] | None = None) -> Opera
             current = Fraction()
         else:
             current = rows[extra[p.name]][-2]
+        drops[p.name] = float(drop)
         amps[p.name] = float(current)
         watts[p.name] = float(current * drop)
-    return OperatingPoint({n: float(v) for n, v in potential.items()}, amps, watts, equivalent)
+    return OperatingPoint(
+        {n: float(v) for n, v in potential.items()}, amps, watts, equivalent, drops
+    )

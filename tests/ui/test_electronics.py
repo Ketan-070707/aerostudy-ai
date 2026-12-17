@@ -68,3 +68,39 @@ def test_ac(lab: ElectronicsScreen, qtbot: QtBot) -> None:
     assert not lab.netlist.toPlainText()
     lab.tabs.setCurrentIndex(1)
     assert "@90" in lab.netlist.toPlainText()
+
+
+def test_series_step(lab: ElectronicsScreen, qtbot: QtBot) -> None:
+    lab.tabs.setCurrentIndex(2)
+    panel = lab.transient
+    panel.example.click()
+    qtbot.waitUntil(lambda: "7,58545 V" in panel.reading.text(), timeout=15000)
+    assert panel.charts[0].isVisible()
+    panel.method.setCurrentIndex(1)
+    assert "7,58545 V" in panel.reading.text()
+    panel.kind.setCurrentIndex(1)
+    panel.example.click()
+    qtbot.waitUntil(lambda: panel.response is not None)
+    assert panel.charts[0].graph.rows[0][1] == 12
+    panel.kind.setCurrentIndex(2)
+    panel.example.click()
+    qtbot.waitUntil(lambda: panel.response is not None)
+    assert "ζ = 0,5" in panel.status.text()
+    panel.fields["R"].setText("0")
+    assert not panel.charts[0].isVisible()
+    qtbot.waitUntil(lambda: panel.status.text() == lab.ctx.t("step.invalid"))
+    panel.clear.click()
+    assert not panel.reading.text()
+
+
+def test_zener(lab: ElectronicsScreen, qtbot: QtBot) -> None:
+    lab.diode_example.click()
+    qtbot.waitUntil(lambda: "5,1 V" in lab.nodes.text())
+    assert lab.ctx.t("diode.reverse") in lab.branches.text()
+    assert "-6,9 mA" in lab.branches.text()
+    lab.port.setText("out 0")
+    qtbot.waitUntil(lambda: lab.status.text() == lab.ctx.t("diode.port"))
+    lab.port.clear()
+    lab.netlist.setPlainText("V1 in 0 5 V\nR1 in out 1 kΩ\nD1 out 0 700 mV")
+    qtbot.waitUntil(lambda: lab.ctx.t("diode.forward") in lab.branches.text())
+    assert "4,3 mA" in lab.branches.text()
