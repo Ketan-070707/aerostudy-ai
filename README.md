@@ -170,6 +170,8 @@ Mock exams use manually edited templates or local suggestions from past papers a
 
 Submit the paper to see the review. Mark your own written answers against the reference before viewing the weighted score out of 20. Optional local AI comments never change the grade. Approve missed questions to create flashcards and a dated list in Partiels (three questions per day). The text viva reuses submitted questions without changing the grade.
 
+The overview shows chapters to revisit after an incorrect answer and offers targeted practice. Exercises and exam questions using the same template share a score. Answer weights halve every 30 days. From six answers onward, the most common error rate for the last five answers is compared with up to five preceding answers. Flashcard mastery is available per deck in History.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

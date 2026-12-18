@@ -32,6 +32,7 @@ from aerostudy.ui.components import (
     secondary_button,
     set_tone,
 )
+from aerostudy.ui.screens.training import Training
 
 if TYPE_CHECKING:
     from aerostudy.ui.context import UiContext
@@ -138,6 +139,8 @@ class OverviewScreen(QWidget):
         self.recent.body.addWidget(self.recent_library, 0, Qt.AlignmentFlag.AlignLeft)
         self.recent_buttons: list[QPushButton] = []
 
+        self.training = Training(ctx)
+        layout.addWidget(self.training)
         layout.addWidget(self.recent)
         layout.addWidget(services)
         layout.addWidget(actions)
@@ -157,6 +160,7 @@ class OverviewScreen(QWidget):
     def showEvent(self, event: QShowEvent) -> None:  # noqa: N802
         super().showEvent(event)
         self.refresh_due()
+        self.training.refresh()
 
     def refresh_due(self) -> None:
         if self.isVisible():
@@ -204,6 +208,8 @@ class OverviewScreen(QWidget):
     def _on_task_finished(self, _event: object) -> None:
         self.refresh_database()
         self.refresh_recent()
+        if self.isVisible():
+            self.training.refresh()
 
     def refresh_recent(self) -> None:
         """The last imported documents (real ones only; an invitation when there is none)."""

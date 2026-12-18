@@ -27,3 +27,30 @@ def test_attempt(ui: Ui, qtbot: QtBot) -> None:
     screen.check.click()
     qtbot.waitUntil(lambda: screen.task is None)
     assert screen.result.text() == ui.ctx.t("exo.correct")
+
+
+def test_targeted_retry(ui: Ui, qtbot: QtBot) -> None:
+    from aerostudy.exams.exercises import TOPICS
+    from aerostudy.ui.screens.overview import OverviewScreen
+
+    ui.window.show()
+    ui.window.show_screen("exercises")
+    screen = ui.window.screens["exercises"]
+    assert isinstance(screen, ExercisesScreen)
+    screen.topic.setCurrentIndex(TOPICS.index("rotation"))
+    screen.start.click()
+    qtbot.waitUntil(lambda: screen.task is None)
+    assert screen.active and screen.active.trap
+    screen.response.setText(f"{screen.active.trap} m")
+    for _ in range(2):
+        screen.check.click()
+        qtbot.waitUntil(lambda: screen.task is None)
+    ui.window.show_screen("overview")
+    view = ui.window.screens["overview"]
+    assert isinstance(view, OverviewScreen)
+    assert view.training.rows[0].score.total == 1
+    assert ui.ctx.t("exo.trig").split(" · ")[-1] in view.training.error.text()
+    view.training.practice.click()
+    qtbot.waitUntil(lambda: screen.task is None)
+    assert ui.window.current_screen == "exercises"
+    assert screen.active and screen.active.topic == "rotation" and screen.seed.value() == 2

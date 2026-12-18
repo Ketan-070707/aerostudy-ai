@@ -478,3 +478,11 @@ Les compteurs bruts portent sur le chapitre demandé jusqu’à l’instant de r
 Le chapitre d’un paquet a pour clé locale flashcards:deck:<id>. Le numéro reste stable lors d’un renommage. Cette identité vaut pour la durée de vie du paquet dans le profil courant. Ne pas rapprocher automatiquement des sources par leur seul libellé.
 
 Comme pour la rétention, exclure la première présentation de chaque carte et convertir À revoir en 0, Difficile, Correct et Facile en 1. Chaque rappel enregistré compte une fois. Le calcul ADR-051 lit toutes les notes éligibles en UTC, indépendamment de la liste des 50 dernières notes. Aucun changement de planification FSRS ou de schéma.
+
+## ADR-053 — Tentatives et exercices ciblés (19/12/2026)
+
+Accord de Ketan pour la migration additive 0013. La table learning_attempts stocke le chapitre, le type, l’instant UTC, la fraction obtenue et le code d’erreur. Une nouvelle saisie corrigée crée une observation. Deux validations consécutives du même texte sur le même tirage comptent une seule fois. La comparaison à une suggestion IA est conservée sans note, hors des calculs. Le profil ne duplique pas le texte des réponses.
+
+La remise crée une ligne par question dans la transaction de clôture. La correction automatique complète les lignes, puis l’auto-évaluation d’une réponse ouverte met à jour sa fraction sans modifier la date. Les copies antérieures à la migration ne sont pas antidatées. Même modèle moteur, même clé topic indépendamment du parcours. Les questions de cours restent groupées par copie et section pour éviter les rapprochements ambigus. Flashcards inchangées selon ADR-052.
+
+Une erreur à la dernière tentative place le modèle dans les exercices à retravailler. Le motif dominant est le plus fréquent, avec priorité au plus récent en cas d’égalité. À partir de six réponses, comparaison des cinq dernières aux cinq précédentes disponibles. Les indicateurs restent descriptifs. Aucun prédicteur externe.

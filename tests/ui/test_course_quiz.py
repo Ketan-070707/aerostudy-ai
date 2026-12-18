@@ -1,6 +1,8 @@
 import pytest
 from pytestqt.qtbot import QtBot
+from sqlalchemy import select
 
+from aerostudy.database.models import LearningAttempt
 from aerostudy.exams.quiz import parse_quiz
 from aerostudy.ui.screens.course_quiz import CourseQuiz
 from tests.ai.fake_provider import FakeProvider
@@ -44,6 +46,10 @@ def test_course(ui: Ui, qtbot: QtBot, mc: bool) -> None:
     dialog.reveal.click()
     assert "N·m" in dialog.solution.text()
     assert dialog.source.isVisible()
+    dialog.reveal.click()
+    with ui.services.database.db.session() as session:
+        row = session.scalars(select(LearningAttempt)).one()
+        assert row.fraction is None and row.error is None
     dialog.pages.setCurrentIndex(1)
     assert not dialog.solution.text() and not dialog.reveal.isEnabled()
 

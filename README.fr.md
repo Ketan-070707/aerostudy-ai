@@ -169,6 +169,8 @@ Dans Partiels, prépare un sujet libre ou vérifie les suggestions locales sur u
 
 Rends ta copie pour ouvrir la correction. Évalue tes réponses ouvertes avec le corrigé et le barème pour obtenir la note pondérée sur 20. L’avis facultatif de l’IA locale ne change aucun point. Valide les révisions pour créer les flashcards et un planning dans Partiels (trois questions par jour). La khôlle écrite reprend tes questions sans modifier ta note.
 
+La Vue d’ensemble indique les chapitres à retravailler après une réponse incorrecte et permet de lancer un nouvel exercice ciblé. Le suivi combine exercices et questions de partiel du même modèle. Les réponses perdent la moitié de leur poids tous les 30 jours. À partir de six réponses, le taux de l’erreur la plus fréquente sur les cinq dernières réponses est comparé aux cinq précédentes disponibles. Les flashcards se consultent par paquet dans Historique.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

@@ -36,8 +36,8 @@ def test_review(tmp_path: Path) -> None:
     for i, answer in enumerate([ex.answer, "Pa", "text"]):
         papers.change(run, 2, index=i)
         papers.change(run, 3, answer=answer)
-    papers.change(run, 4, finish=True)
     migrate.upgrade(db.engine)
+    papers.change(run, 4, finish=True)
     reviews = Reviews(db)
     assert reviews.history() == [(run.id, "Test")]
     assert assess(run, {}).score is None

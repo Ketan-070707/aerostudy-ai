@@ -1,10 +1,21 @@
 """Seeded exercise practice. No solver runs on the GUI thread."""
 
+from datetime import UTC, datetime
+
 from PySide6.QtCore import QElapsedTimer, QTimer
-from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QSpinBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QHBoxLayout,
+    QMessageBox,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
 
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
 from aerostudy.exams.exercises import TOPICS, Exercise, generate, grade
+from aerostudy.revision.training import record
 from aerostudy.ui.components import (
     Card,
     plain_label,
@@ -24,6 +35,7 @@ class ExercisesScreen(QWidget):
         t = ctx.t
         self.task: TaskHandle[Exercise | str] | None = None
         self.active: Exercise | None = None
+        self.last_submitted: str | None = None
         self.hints = 0
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -119,6 +131,7 @@ class ExercisesScreen(QWidget):
         self.hints = 0
         self.help_text.clear()
         self.question.setText(self.ctx.t("exo.guide"))
+        self.last_submitted = None
         self.response.clear()
         self.reset_feedback()
         self.rule.clear()
@@ -130,6 +143,21 @@ class ExercisesScreen(QWidget):
         self.check.setEnabled(ready)
         self.response.setEnabled(ready)
         self.hint.setEnabled(ready and self.hints < 2)
+
+    def target(self, topic: str) -> bool:
+        if self.task:
+            return True
+        if (
+            self.active
+            and self.response.text().strip()
+            and self.response.text().strip() != self.last_submitted
+            and QMessageBox.question(self, self.ctx.t("exo.title"), self.ctx.t("training.replace"))
+            != QMessageBox.StandardButton.Yes
+        ):
+            return False
+        self.topic.setCurrentIndex(TOPICS.index(topic))
+        self.advance()
+        return True
 
     def advance(self) -> None:
         self.seed.setValue((self.seed.value() + 1) % 1000000)
@@ -162,9 +190,15 @@ class ExercisesScreen(QWidget):
         if e is None or self.task:
             return
         value = self.response.text()
+        db = self.ctx.services.database.db
+        stamp = datetime.now(UTC)
+        changed = bool(value.strip()) and value.strip() != self.last_submitted
 
         def work(_task: TaskContext) -> Exercise | str:
-            return grade(e, value)
+            code = grade(e, value)
+            if changed:
+                record(db, e.topic, code, stamp)
+            return code
 
         self.result.setText(self.ctx.t("exo.busy"))
         self.task = self.ctx.services.tasks.submit(self.ctx.t("exo.check"), work)
@@ -186,6 +220,7 @@ class ExercisesScreen(QWidget):
             self.question.setText(t("exo." + outcome.topic + "_q", **outcome.params))
             self.rule.setText(t("exo.symbol" if isinstance(outcome.value, str) else "exo.rule"))
         elif self.active:
+            self.last_submitted = self.response.text().strip()
             e = self.active
             set_tone(self.result, "success" if outcome == "correct" else "warning")
             self.result.setText(t("exo." + outcome))

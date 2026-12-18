@@ -99,7 +99,7 @@ class ExamReviewPanel(QWidget):
         self.pending.clear()
         self.oral.setText(self.ctx.t("exam.oral"))
         self.questions.show()
-        self.run, marks = self.store.load(self.history.currentData())
+        self.run, _ = self.store.load(self.history.currentData())
         self.questions.blockSignals(True)
         self.questions.clear()
         self.questions.blockSignals(False)
@@ -110,7 +110,7 @@ class ExamReviewPanel(QWidget):
         self.detail.clear()
         self.plan.clear()
         self.summary.setText(self.ctx.t("exam.loading"))
-        self.submit(lambda: assess(run, marks))
+        self.submit(lambda: self.store.correct(run.id))
 
     def submit(self, fn: Callable[[], Result | str]) -> None:
         def work(task: TaskContext) -> Result | str:

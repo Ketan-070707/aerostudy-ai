@@ -3,13 +3,14 @@
 import json
 from collections import Counter
 from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from typing import Any, cast
 
 from sqlalchemy import select, update
 
 from aerostudy.core.errors import AeroStudyError
 from aerostudy.database.engine import Database
-from aerostudy.database.models import ExamAnalysis, ExamAttempt
+from aerostudy.database.models import ExamAnalysis, ExamAttempt, LearningAttempt
 from aerostudy.exams.exercises import TOPICS, Exercise, generate
 
 KINDS = (*TOPICS, "mc", "open")
@@ -226,6 +227,21 @@ class Papers:
             )
             if changed is None:
                 raise PaperError(message_key="exam.stale")
+            if finish:
+                stamp = datetime.fromtimestamp(min(now, run.deadline), UTC).replace(tzinfo=None)
+                for i, q in enumerate(run.items):
+                    chapter = (
+                        "topic:" + q.item.topic if q.exercise else f"exam:{run.id}:{q.item.section}"
+                    )
+                    s.add(
+                        LearningAttempt(
+                            exam_id=run.id,
+                            position=i,
+                            chapter=chapter,
+                            topic=q.item.topic if q.exercise else "course",
+                            answered=stamp,
+                        )
+                    )
         run.index = pos
         run.answers = answers
         run.closed = finish

@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from aerostudy.database.engine import Database
-from aerostudy.database.models import ExamAttempt, ExamReview, FlashCard, FlashDeck
+from aerostudy.database.models import ExamAttempt, ExamReview, FlashCard, FlashDeck, LearningAttempt
 from aerostudy.exams.exercises import grade
 from aerostudy.exams.papers import Attempt, PaperError, Question, read_attempt
 
@@ -87,11 +87,28 @@ class Reviews:
         with self.db.session() as s:
             return _load(s, attempt)
 
+    def correct(self, attempt: int) -> Result:
+        run, marks = self.load(attempt)
+        result = assess(run, marks)
+        with self.db.session() as s:
+            for row in s.scalars(select(LearningAttempt).where(LearningAttempt.exam_id == attempt)):
+                i = row.position
+                assert i is not None
+                if row.fraction is not None or result.codes[i] == "open":
+                    continue
+                row.fraction = float(result.codes[i] == "correct")
+                row.error = None if row.fraction else result.codes[i]
+        return result
+
     def save(self, attempt: int, i: int, value: float) -> None:
         with self.db.session() as s:
             run, marks = _load(s, attempt)
             assess(run, {**marks, i: value})
             _entry(s, run, i).points = value
+            row = s.scalar(select(LearningAttempt).filter_by(exam_id=attempt, position=i))
+            if row:
+                row.fraction = value / run.items[i].item.points
+                row.error = None if row.fraction == 1 else "partial"
 
     def plan(self) -> list[ExamReview]:
         with self.db.session() as s:

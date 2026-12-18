@@ -368,6 +368,16 @@ def main() -> int:
             assert demo_card
             due = cards.store.review(demo_card.id, 1, start)
             cards.store.review(demo_card.id, 3, due)
+        if args.exercises_only:
+            from datetime import UTC, datetime, timedelta
+
+            from aerostudy.revision.training import record
+
+            stamp = datetime.now(UTC)
+            for i, code in enumerate(
+                ("trig", "trig", "correct", "correct", "correct", "trig", "trig")
+            ):
+                record(services.database.db, "rotation", code, stamp - timedelta(days=6 - i))
         for theme in THEMES:
             ctx.theme.apply(theme)
             for width, height in SIZES:
@@ -471,6 +481,9 @@ def main() -> int:
                                 practice.response.setText(practice.active.answer)
                                 practice.check.click()
                         assert practice.solution.isVisible()
+                        window.show_screen("overview")
+                        saved.append(grab(f"training-{theme}-{width}x{height}"))
+                        window.show_screen("exercises")
                     if args.sheets_only:
                         sheet = window.screens["sheets"]
                         assert isinstance(sheet, SheetsScreen)

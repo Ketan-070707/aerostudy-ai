@@ -11,6 +11,7 @@ from aerostudy.ai.providers.ollama import chat_options
 from aerostudy.core.errors import AeroStudyError
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
 from aerostudy.exams.quiz import Quiz, parse_quiz, prompt
+from aerostudy.revision.training import record_comparison
 from aerostudy.ui.components import plain_label, primary_button, secondary_button
 from aerostudy.ui.context import UiContext
 
@@ -23,6 +24,7 @@ class CourseQuiz(QDialog):
         self.ctx = ctx
         self.job: TaskHandle[Quiz] | None = None
         self.quiz: Quiz | None = None
+        self.previous_answer = ""
         self.cancel = Cancellation()
         t = ctx.t
         self.setWindowTitle(t("exo.course"))
@@ -99,6 +101,7 @@ class CourseQuiz(QDialog):
 
     def reset(self) -> None:
         self.quiz = None
+        self.previous_answer = ""
         self.answer.clear()
         self.answer.hide()
         self.choices.clear()
@@ -208,5 +211,14 @@ class CourseQuiz(QDialog):
                 self.ctx.t("exo.same" if self.choices.currentText() == q.answer else "exo.other")
                 + "\n"
             )
+        response = self.choices.currentText() if q.choices else self.answer.toPlainText().strip()
+        if response and response != self.previous_answer:
+            try:
+                record_comparison(
+                    self.ctx.services.database.db, self.docs.currentData(), bool(q.choices)
+                )
+                self.previous_answer = response
+            except AeroStudyError as exc:
+                self.note.setText(self.ctx.t(exc.message_key, **dict(exc.params)))
         self.solution.setText(prefix + self.ctx.t("exo.proposed", answer=q.answer, reason=q.reason))
         self.source.show()

@@ -284,3 +284,16 @@ class ExamReview(Base):
     scheduled: Mapped[date | None]
     chapter: Mapped[str]
     method: Mapped[str]
+
+
+class LearningAttempt(Base):
+    __tablename__ = "learning_attempts"
+    __table_args__ = (UniqueConstraint("exam_id", "position"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    exam_id: Mapped[int | None] = mapped_column(ForeignKey("exam_attempts.id", ondelete="CASCADE"))
+    position: Mapped[int | None]
+    chapter: Mapped[str]
+    topic: Mapped[str]
+    answered: Mapped[datetime]
+    fraction: Mapped[float | None]
+    error: Mapped[str | None]

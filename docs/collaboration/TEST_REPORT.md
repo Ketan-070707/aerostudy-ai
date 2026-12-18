@@ -1,5 +1,11 @@
 # Rapport de tests
 
+## 19/12/2026 — T-089, parcours exercices et partiels
+
+- .venv/Scripts/python -m pytest -q --tb=short tests/revision tests/exams tests/ui/test_exercises.py tests/ui/test_exam_review.py tests/ui/test_mock_exam.py tests/ui/test_main_window.py tests/core/test_i18n.py tests/database tests/test_architecture.py tests/ui/test_course_quiz.py tests/ui/test_flashcards.py tests/ui/test_palette.py · 157 réussites en 80,01 s, aucun échec ou test ignoré. Une première sélection en bac à sable a échoué à l’ouverture du fichier de sauvegarde temporaire après 105 réussites. Test isolé puis sélection étendue réussis hors bac à sable, profils synthétiques uniquement.
+- Migration 0012 vers 0013, auto-évaluation remplacée, correction répétée, classement des erreurs, taux avant/après, double validation, comparaison IA hors score, exercice de rotation depuis la Vue d’ensemble. Ruff check et format (319 fichiers), Pyright et git diff --check propres.
+- .venv/Scripts/python scripts/screenshots.py --native --exercises-only sur profil temporaire Windows. Vue d’ensemble inspectée en clair et sombre en 1280×800 et 1920×1080. Aucun lancement sur base personnelle. Suite globale non relancée.
+
 ## 19/12/2026 — T-089, rappels FSRS
 
 - .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_recall.py tests/revision/test_mastery.py tests/ui/test_flashcards.py tests/flashcards tests/core/test_i18n.py tests/test_architecture.py -x · 70 réussites en 14,55 s, aucun échec ou test ignoré. Bases temporaires synthétiques. Paquets homonymes, renommage, conversion des quatre notes, exclusion de la première présentation, 51 rappels malgré la limite de 50, parcours Qt.

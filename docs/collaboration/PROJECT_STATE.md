@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-089 terminée** · Exercices et partiels alimentent la maîtrise, l’erreur dominante et son évolution dans la Vue d’ensemble. Relance ciblée et suivi FSRS par paquet. ADR-051 à 053.
+
 **19/12/2026 — T-089 en cours** · Maîtrise par paquet dans Flashcards, Historique. Tous les rappels après la première présentation alimentent le calcul. Voir ADR-052.
 
 **18/12/2026 — T-089 en cours** · Calcul pur de maîtrise par chapitre et compteurs explicatifs, testé sur données synthétiques. Voir ADR-051.

@@ -28,6 +28,7 @@ from aerostudy.ui.notifications import (
 from aerostudy.ui.palette import Command, CommandPalette, ShortcutHelp
 from aerostudy.ui.screens import NAVIGATION, SCREENS, Screen
 from aerostudy.ui.screens.assistant import AssistantScreen
+from aerostudy.ui.screens.exercises import ExercisesScreen
 from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.overview import OverviewScreen
 from aerostudy.ui.screens.settings import SECTIONS, SettingsScreen
@@ -85,6 +86,7 @@ class MainWindow(QMainWindow):
         overview = self.screens["overview"]
         assert isinstance(overview, OverviewScreen)
         overview.open_flashcards.connect(partial(self.show_screen, "flashcards"))
+        overview.training.requested.connect(self.targeted_practice)
         overview.open_settings.connect(self.open_settings)
         overview.open_palette.connect(self.open_palette)
         library = self.screens["library"]
@@ -121,6 +123,12 @@ class MainWindow(QMainWindow):
     def current_screen(self) -> str:
         current = self.stack.currentWidget()
         return next(sid for sid, widget in self.screens.items() if widget is current)
+
+    def targeted_practice(self, topic: str) -> None:
+        screen = self.screens["exercises"]
+        assert isinstance(screen, ExercisesScreen)
+        if screen.target(topic):
+            self.show_screen("exercises")
 
     def show_screen(self, screen_id: str) -> None:
         if screen_id not in self.screens:

@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/learning-profile depuis c6d651f. Travail local uniquement.
+19/12/2026 — Codex sur codex/learning-profile depuis 69cb07f. Travail local uniquement.
 
 ### Prochaine étape
 
-Pour T-089, proposer une migration additive dans database pour les tentatives d’exercices et d’examens, avec chapitre, source, instant UTC, fraction et étiquette d’erreur. Attendre l’accord de Ketan avant de modifier database ou core. Widgets à suivre.
+Phase 5, T-090 à planifier avec Ketan. Aucune intervention sur IPSA Companion. Profil complet prévu en T-097.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-089 terminée** · Exercices et partiels alimentent la maîtrise, l’erreur dominante et son évolution dans la Vue d’ensemble. Relance ciblée et suivi FSRS par paquet. ADR-051 à 053.
+
+database/models et migration 0013, exams/papers et marking, revision/training, ui/main_window, écrans overview, training, exercises, course_quiz et exam_review, i18n, scripts/screenshots.py, tests exams, revision et ui, README et docs/collaboration. Les anciennes copies ne reçoivent pas de date fictive. Les comparaisons IA restent hors note. Pas de changement de core. À vérifier sur la durée avec un historique volumineux.
 
 **19/12/2026 — T-089 en cours** · Maîtrise par paquet dans Flashcards, Historique. Tous les rappels après la première présentation alimentent le calcul. Voir ADR-052.
 
@@ -22,10 +26,6 @@ revision/recall, ui/screens/flashcards, i18n, tests revision et ui, scripts/scre
 **18/12/2026 — T-089 en cours** · Calcul pur de maîtrise par chapitre et compteurs explicatifs, testé sur données synthétiques. Voir ADR-051.
 
 src/aerostudy/revision/mastery.py, tests/revision/test_mastery.py et documents de collaboration. Aucun branchement, aucune migration, aucune interface. Définir les identifiants de chapitre et la conversion des évaluations FSRS avant intégration.
-
-**18/12/2026 — T-088** · Correction sur 20, auto-évaluation guidée, avis IA local sur demande, planning validé et khôlle écrite. Voir ADR-050.
-
-exams/marking et papers, database/models et migration 0012, ui/screens/exam_review et mock_exam, i18n, tests exams et ui, scripts/screenshots.py, README et docs/collaboration. Planning local à raccorder au calendrier T-094/T-095. Avis IA testé avec un double.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,8 @@ exams/marking et papers, database/models et migration 0012, ui/screens/exam_revi
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- Pour T-089, proposer une migration additive dans database pour les tentatives d’exercices et d’examens, avec chapitre, source, instant UTC, fraction et étiquette d’erreur. Attendre l’accord de Ketan avant de modifier database ou core. Widgets à suivre.
+- 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
+- Phase 5, T-090 à planifier avec Ketan. Aucune intervention sur IPSA Companion. Profil complet prévu en T-097.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +52,7 @@ exams/marking et papers, database/models et migration 0012, ui/screens/exam_revi
 
 ## Sessions précédentes (archive)
 
+- 18/12/2026 · T-088 · Correction et khôlle (91a9af6).
 - 18/12/2026 · T-087 · Examens blancs avec reprise (11f89c2).
 - 17/12/2026 · T-086 · Chronomètre et quiz sourcés (b6d0846).
 - 17/12/2026 · T-085 · Modèles reproductibles et correction moteur (5549123).
