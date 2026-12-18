@@ -460,3 +460,9 @@ Générateur pseudo-aléatoire local par graine et chapitre, calculs hors du fil
 ## ADR-049 — Examens blancs locaux (18/12/2026)
 
 Accord de Ketan pour le lot D et database. La migration 0011 sépare les analyses validées par empreinte des copies autonomes. Chaque réponse et déplacement est enregistré avec contrôle de version. Une échéance absolue maintient le décompte après fermeture avec l'horloge du poste. Les questions et valeurs moteur restent figées. La préparation est inaccessible pendant la composition.
+
+## ADR-050 — Barème et révision des copies (18/12/2026)
+
+Accord de Ketan pour le lot D et database. La migration 0012 rattache chaque auto-évaluation et date de révision à une question de la copie rendue. Numérique et QCM sont corrigés automatiquement. Une réponse vide vaut zéro. Une réponse ouverte renseignée exige une note de l'étudiant entre zéro et le maximum. L'avis local est facultatif et sans influence sur les points. La somme pondérée est ramenée sur 20, avec seuils indicatifs de 10 et 15 pour cette seule copie.
+
+Après validation, dates de révision et cartes FSRS sont créées dans une seule transaction. Les cartes sont disponibles immédiatement. Le planning local groupe trois questions par jour par validation en attendant le calendrier de phase 5. La khôlle reprend une copie rendue avec une relance par question en cas d'erreur ou de réponse ouverte, sans modifier la note.

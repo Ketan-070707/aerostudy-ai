@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-18/12/2026 — Codex sur codex/mock-exams depuis b6d0846. Travail local.
+18/12/2026 — Codex sur codex/mock-exams depuis 11f89c2. Travail local uniquement.
 
 ### Prochaine étape
 
-T-088 validée par Ketan avec le lot D. Prévoir la persistance des auto-évaluations et des révisions approuvées.
+Proposer le lot E (T-089) pour validation avec historique des tentatives, maîtrise par chapitre et étiquettes d’erreurs. Prévoir accord database et core si nécessaire.
 
 ### Message pour Claude Code
+
+**18/12/2026 — T-088** · Correction sur 20, auto-évaluation guidée, avis IA local sur demande, planning validé et khôlle écrite. Voir ADR-050.
+
+exams/marking et papers, database/models et migration 0012, ui/screens/exam_review et mock_exam, i18n, tests exams et ui, scripts/screenshots.py, README et docs/collaboration. Planning local à raccorder au calendrier T-094/T-095. Avis IA testé avec un double.
 
 **18/12/2026 — T-087** · Annales corrigibles, statistiques sur N annales et examen blanc avec reprise. Voir ADR-049.
 
@@ -22,10 +26,6 @@ exams/analysis et papers, database/models et migration 0011, ui/screens/mock_exa
 **17/12/2026 — T-086** · Chronomètre, QCM et questions ouvertes depuis un passage local, comparaison sans note IA. Correction numérique et symbolique livrée avec T-085.
 
 exams/quiz, ui/screens/course_quiz et exercises, traductions, scripts/screenshots.py, tests ui, README et docs/collaboration. Les questions IA sont à vérifier. Les filtres liés au profil et aux annales attendent les modules correspondants.
-
-**17/12/2026 — T-085** · Onze modèles par graine, indices, barème et correction par les moteurs. Voir ADR-048.
-
-exams/exercises, ui/screens/exercises et registre, traductions, scripts/screenshots.py, tests exams et ui, README et docs/collaboration. Correction numérique et polynomiale de T-086 intégrée pour pouvoir tester les corrigés.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ exams/exercises, ui/screens/exercises et registre, traductions, scripts/screensh
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- T-088 validée par Ketan avec le lot D. Prévoir la persistance des auto-évaluations et des révisions approuvées.
+- Proposer le lot E (T-089) pour validation avec historique des tentatives, maîtrise par chapitre et étiquettes d’erreurs. Prévoir accord database et core si nécessaire.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ exams/exercises, ui/screens/exercises et registre, traductions, scripts/screensh
 
 ## Sessions précédentes (archive)
 
+- 17/12/2026 · T-085 · Modèles reproductibles et correction moteur (5549123).
 - 17/12/2026 · T-084 · Exports des fiches (f238304).
 - 17/12/2026 · T-083 fiches et carte mentale (ece48a5).
 - 17/12/2026 · T-082 cartes sourcées et Anki (c521e7f).

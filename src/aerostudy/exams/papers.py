@@ -128,7 +128,7 @@ class Attempt:
         return max(0, self.deadline - now) if not self.closed else 0
 
 
-def _read(row: ExamAttempt) -> Attempt:
+def read_attempt(row: ExamAttempt) -> Attempt:
     questions: list[Question] = []
     for entry in json.loads(row.questions):
         ex = entry["exercise"]
@@ -171,7 +171,7 @@ class Papers:
     def latest(self) -> Attempt | None:
         with self.db.session() as s:
             row = s.scalar(select(ExamAttempt).order_by(ExamAttempt.id.desc()).limit(1))
-            return _read(row) if row else None
+            return read_attempt(row) if row else None
 
     def start(self, title: str, questions: list[Question], now: int) -> Attempt:
         validate([q.item for q in questions])
@@ -189,7 +189,7 @@ class Papers:
             )
             s.add(row)
             s.flush()
-            return _read(row)
+            return read_attempt(row)
 
     def change(
         self,

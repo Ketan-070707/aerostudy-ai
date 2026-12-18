@@ -168,6 +168,8 @@ Enable the stopwatch before generating a calculation. **Course questions** uses 
 
 Mock exams use manually edited templates or local suggestions from past papers and solutions. Validate the rows before starting. The timer continues while the app is closed.
 
+Submit the paper to see the review. Mark your own written answers against the reference before viewing the weighted score out of 20. Optional local AI comments never change the grade. Approve missed questions to create flashcards and a dated list in Partiels (three questions per day). The text viva reuses submitted questions without changing the grade.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

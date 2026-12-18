@@ -272,3 +272,15 @@ class ExamAttempt(Base):
     deadline: Mapped[int]
     closed: Mapped[bool]
     version: Mapped[int]
+
+
+class ExamReview(Base):
+    __tablename__ = "exam_reviews"
+    attempt: Mapped[int] = mapped_column(
+        ForeignKey("exam_attempts.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(primary_key=True)
+    points: Mapped[float | None]
+    scheduled: Mapped[date | None]
+    chapter: Mapped[str]
+    method: Mapped[str]

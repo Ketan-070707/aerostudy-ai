@@ -79,6 +79,7 @@ def main() -> int:
     from aerostudy.ui.screens.card_transfer import TransferDialog
     from aerostudy.ui.screens.course_quiz import CourseQuiz
     from aerostudy.ui.screens.electronics import ElectronicsScreen
+    from aerostudy.ui.screens.exam_review import ExamReviewPanel
     from aerostudy.ui.screens.exercises import ExercisesScreen
     from aerostudy.ui.screens.flashcards import FlashcardsScreen
     from aerostudy.ui.screens.library import LibraryScreen
@@ -418,7 +419,29 @@ def main() -> int:
                             exam.answer.setPlainText("20 N·m")
                         exam.tabs.setCurrentIndex(1)
                         saved.append(grab(f"exam-active-{theme}-{width}x{height}"))
+                        exam.navigate(3)
+                        exam.answer.setPlainText("Deux forces opposées.")
                         exam.close_paper()
+                        review = exam.review
+
+                        def wait_review(review: ExamReviewPanel) -> None:
+                            stop = time.monotonic() + 15
+                            while review.job and time.monotonic() < stop:
+                                app.processEvents()
+                                time.sleep(0.02)
+                            assert not review.job
+
+                        wait_review(review)
+                        review.points.setValue(2.5)
+                        review.save.click()
+                        wait_review(review)
+                        saved.append(grab(f"exam-review-{theme}-{width}x{height}"))
+                        review.oral.click()
+                        review.response.setPlainText("20 N·m")
+                        review.check.click()
+                        wait_review(review)
+                        saved.append(grab(f"exam-viva-{theme}-{width}x{height}"))
+                        review.oral.click()
                         continue
                     if args.exercises_only:
                         practice = window.screens["exercises"]

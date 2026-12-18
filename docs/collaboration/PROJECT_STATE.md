@@ -1,5 +1,7 @@
 # État du projet
 
+**18/12/2026 — T-088** · Correction sur 20, auto-évaluation guidée, avis IA local sur demande, planning validé et khôlle écrite. Voir ADR-050.
+
 **18/12/2026 — T-087** · Annales corrigibles, statistiques sur N annales et examen blanc avec reprise. Voir ADR-049.
 
 **17/12/2026 — T-086** · Chronomètre, QCM et questions ouvertes depuis un passage local, comparaison sans note IA. Correction numérique et symbolique livrée avec T-085.

@@ -1,5 +1,12 @@
 # Rapport de tests
 
+## 18/12/2026 — T-088 et régression du lot D
+
+- Avec QT_QPA_PLATFORM=offscreen, uv run --offline pytest -q --tb=short a donné 1 190 réussites, 0 échec et 0 ignoré en 575,10 s. Traces de déconnexion du serveur local pendant les tests HTTP sans échec pytest.
+- Barème pondéré avec Hypothesis, migration 0011 vers 0012, soumission obligatoire, auto-évaluation bornée et persistée, absence de doublons et retour arrière sur carte invalide. Avis local simulé et relance de khôlle testés dans Qt.
+- Ruff check, format (311 fichiers), Pyright et git diff --check propres. scripts/screenshots.py --native --exam-only sur profil Windows temporaire, 16 captures des quatre vues en clair et sombre à 1280×800 et 1920×1080. Contraste des champs corrigé puis vérifié visuellement.
+- Le planning propre aux partiels attend le calendrier de phase 5. La qualité des avis réels du modèle reste à évaluer.
+
 ## 18/12/2026 — T-087
 - Avant le lot D, uv run --offline pytest -q --tb=short en offscreen, 1 182 réussites en 538 s.
 - uv run --offline pytest -q --tb=short tests/exams tests/ui/test_mock_exam.py tests/ui/test_palette.py tests/ui/test_main_window.py tests/core/test_i18n.py tests/database tests/test_architecture.py en offscreen, 114 réussites en 65,07 s. Arrêt brutal du sous-processus, réouverture, délai, conflit et navigation. Nouveau filtre de disponibilité ajouté pendant cette passe, à reprendre dans la suite finale.

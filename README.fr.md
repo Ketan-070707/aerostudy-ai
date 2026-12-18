@@ -167,6 +167,8 @@ Active le chronomètre avant de générer un calcul. **Questions de cours** util
 
 Dans Partiels, prépare un sujet libre ou vérifie les suggestions locales sur une annale et son corrigé. Valide les lignes avant de commencer. Le temps continue de courir après fermeture.
 
+Rends ta copie pour ouvrir la correction. Évalue tes réponses ouvertes avec le corrigé et le barème pour obtenir la note pondérée sur 20. L’avis facultatif de l’IA locale ne change aucun point. Valide les révisions pour créer les flashcards et un planning dans Partiels (trois questions par jour). La khôlle écrite reprend tes questions sans modifier ta note.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

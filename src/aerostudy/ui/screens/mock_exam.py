@@ -36,6 +36,7 @@ from aerostudy.exams.papers import (
 )
 from aerostudy.ui.components import plain_label, primary_button, secondary_button
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.screens.exam_review import ExamReviewPanel
 
 FIELDS = ("section", "topic", "points", "minutes", "method", "question", "key", "choices")
 
@@ -71,6 +72,9 @@ class MockExam(QWidget):
         t = ctx.t
         self.tabs.addTab(self.setup, t("exam.analysis"))
         self.tabs.addTab(self.paper, t("exam.paper"))
+        self.review = ExamReviewPanel(ctx)
+        self.tabs.addTab(self.review, t("exam.review"))
+        self.tabs.setTabEnabled(2, False)
         self.note = plain_label()
         self.note.setWordWrap(True)
         self.root.addWidget(self.note)
@@ -147,6 +151,12 @@ class MockExam(QWidget):
 
     def colors(self) -> None:
         t = self.ctx.theme.tokens
+        for editor in self.findChildren(QPlainTextEdit):
+            editor.setStyleSheet(
+                f"QPlainTextEdit {{background:{t.bg_card};color:{t.text_primary};"
+                f"border:1px solid {t.border};padding:8px;border-radius:6px}}"
+                f"QPlainTextEdit:focus {{border:1px solid {t.text_primary}}}"
+            )
         self.table.setStyleSheet(
             f"QTableWidget {{background:{t.bg_card};color:{t.text_primary};"
             f"gridline-color:{t.border};"
@@ -178,7 +188,7 @@ class MockExam(QWidget):
             self.run = self.store.latest()
             if self.run:
                 self.show_question()
-                self.tabs.setCurrentIndex(1)
+                self.tabs.setCurrentIndex(2 if self.run.closed else 1)
         self.refresh_time()
 
     def edited(self) -> None:
@@ -322,6 +332,7 @@ class MockExam(QWidget):
 
     def busy(self, value: bool) -> None:
         self.setup.setEnabled(not value)
+        self.review.setEnabled(not value)
         self.stop.setVisible(value)
         if value:
             self.note.setText(self.ctx.t("exo.busy"))
@@ -376,6 +387,9 @@ class MockExam(QWidget):
         self.job = services.tasks.submit(self.ctx.t("exam.analyse"), work)
 
     def start(self) -> None:
+        if self.review.job:
+            self.note.setText(self.ctx.t("exam.loading"))
+            return
         if self.run and not self.run.closed:
             self.tabs.setCurrentIndex(1)
             self.note.setText(self.ctx.t("exam.active"))
@@ -530,6 +544,7 @@ class MockExam(QWidget):
                 return
             self.note.clear()
             self.show_question()
+            self.tabs.setCurrentIndex(2)
 
     def refresh_time(self) -> None:
         run = self.run
@@ -550,6 +565,9 @@ class MockExam(QWidget):
         if not run:
             return
         self.tabs.setTabEnabled(0, run.closed)
+        self.tabs.setTabEnabled(2, run.closed)
+        if run.closed and self.review.history.itemData(0) != run.id:
+            self.review.refresh()
         self.loading = True
         q = run.items[run.index]
         item = q.item
