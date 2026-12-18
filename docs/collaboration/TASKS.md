@@ -129,7 +129,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-086 | 4 | EXO | Correcteur : tolérance, unités, équivalence SymPy ; QCM et questions de cours générés et étiquetés | P1 | ChatGPT | terminé | Tests |
 | T-087 | 4 | EXAM | Analyse assistée des annales (« sur N annales »), examen blanc, chronomètre, reprise après plantage | P1 | ChatGPT | terminé | Tests de reprise |
 | T-088 | 4 | EXAM | Correction finale, note sur 20, révisions ciblées ; khôlle texte | P2 | ChatGPT | terminé | Tests |
-| T-089 | 4 | PROFIL | Maîtrise par chapitre avec oubli progressif, étiquettes d'erreurs, explication affichée | P1 | Claude Code | à faire | Tests |
+| T-089 | 4 | PROFIL | Maîtrise par chapitre avec oubli progressif, étiquettes d'erreurs, explication affichée | P1 | ChatGPT | en cours (ChatGPT) | Tests |
 
 ## Phase 5 — Organisation
 

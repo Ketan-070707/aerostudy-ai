@@ -466,3 +466,9 @@ Accord de Ketan pour le lot D et database. La migration 0011 sépare les analyse
 Accord de Ketan pour le lot D et database. La migration 0012 rattache chaque auto-évaluation et date de révision à une question de la copie rendue. Numérique et QCM sont corrigés automatiquement. Une réponse vide vaut zéro. Une réponse ouverte renseignée exige une note de l'étudiant entre zéro et le maximum. L'avis local est facultatif et sans influence sur les points. La somme pondérée est ramenée sur 20, avec seuils indicatifs de 10 et 15 pour cette seule copie.
 
 Après validation, dates de révision et cartes FSRS sont créées dans une seule transaction. Les cartes sont disponibles immédiatement. Le planning local groupe trois questions par jour par validation en attendant le calendrier de phase 5. La khôlle reprend une copie rendue avec une relance par question en cas d'erreur ou de réponse ouverte, sans modifier la note.
+
+## ADR-051 — Estimation par chapitre, première tranche (18/12/2026)
+
+Le §8.16 demande un oubli progressif sans imposer de constante. Choix initial réversible de 30 jours de demi-vie. Chaque réponse notée entre 0 et 1 reçoit un poids de 2 puissance (−âge en jours / 30). La moyenne pondérée est exprimée sur 100 sans arrondi d’affichage. La normalisation par la réponse la plus récente évite les divisions par zéro pour un historique ancien. Sans nouvelle réponse, la moyenne reste stable. Ce calcul estime la réussite observée, sans prédire la rétention.
+
+Les compteurs bruts portent sur le chapitre demandé jusqu’à l’instant de référence inclus et sur les dernières 168 heures, borne basse exclue. Les dates doivent comporter un fuseau. Un historique vide donne une estimation absente. La collecte et la conversion des réponses restent à définir.

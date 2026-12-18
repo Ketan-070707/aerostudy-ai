@@ -1,5 +1,9 @@
 # Rapport de tests
 
+## 18/12/2026 — T-089, calcul pur
+
+.venv/Scripts/python -m pytest -q tests/revision/test_mastery.py --tb=short · 10 réussites en 2,44 s, aucun échec ou test ignoré. Données fictives en mémoire. Chapitres isolés, réponse future, historique vide ou ancien, crédit partiel, borne des sept jours, fuseaux, entrées invalides et propriétés Hypothesis. Ruff et Pyright ciblés propres. Aucun test visuel ou global dans cette tranche.
+
 ## 18/12/2026 — T-088 et régression du lot D
 
 - Avec QT_QPA_PLATFORM=offscreen, uv run --offline pytest -q --tb=short a donné 1 190 réussites, 0 échec et 0 ignoré en 575,10 s. Traces de déconnexion du serveur local pendant les tests HTTP sans échec pytest.
