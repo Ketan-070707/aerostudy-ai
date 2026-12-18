@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 from aerostudy.core.errors import DatabaseError
 from aerostudy.database.models import FlashCard
 from aerostudy.flashcards.service import Flashcards
+from aerostudy.revision.recall import deck_mastery
 from aerostudy.ui.components import Card, primary_button, secondary_button, text_field
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.math_view import MathViewLike, make_math_view, math_available
@@ -264,10 +265,29 @@ class FlashcardsScreen(QWidget):
         deck = self.selected()
         if deck is None:
             return
+        dialog = self.history_dialog(deck)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def history_dialog(self, deck: int) -> QDialog:
         t = self.ctx.t
         dialog = QDialog(self)
         dialog.setWindowTitle(t("flash.history"))
+        dialog.resize(510, 420)
         box = QVBoxLayout(dialog)
+        report = deck_mastery(self.ctx.services.database.db, deck, datetime.now(UTC))
+        message = t("flash.no_mastery")
+        if report:
+            message = t(
+                "flash.mastery",
+                percent=f"{report.percent:.0f}",
+                total=report.total,
+                recent=report.last_seven_days,
+            )
+        summary = QLabel(message)
+        summary.setWordWrap(True)
+        summary.setObjectName("CardTitle")
+        box.addWidget(summary)
         note = QLabel(t("flash.explain"))
         note.setWordWrap(True)
         box.addWidget(note)
@@ -277,8 +297,7 @@ class FlashcardsScreen(QWidget):
         for review in self.store.history(deck):
             local = review.reviewed.replace(tzinfo=UTC).astimezone()
             entries.addItem(f"{local:%d/%m/%Y %H:%M} · " + t(f"flash.r{review.rating}"))
-        dialog.exec()
-        dialog.deleteLater()
+        return dialog
 
     def open_editor(self, new_deck: bool) -> None:
         t = self.ctx.t

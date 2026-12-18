@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-18/12/2026 — Codex sur codex/learning-profile depuis 91a9af6, travail local.
+19/12/2026 — Codex sur codex/learning-profile depuis c6d651f. Travail local uniquement.
 
 ### Prochaine étape
 
-Lot E autorisé pour le calcul pur uniquement. Pour la suite, prévoir la collecte des tentatives et les étiquettes d’erreurs, puis les widgets. Obtenir l’accord avant toute modification de database ou core.
+Pour T-089, proposer une migration additive dans database pour les tentatives d’exercices et d’examens, avec chapitre, source, instant UTC, fraction et étiquette d’erreur. Attendre l’accord de Ketan avant de modifier database ou core. Widgets à suivre.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-089 en cours** · Maîtrise par paquet dans Flashcards, Historique. Tous les rappels après la première présentation alimentent le calcul. Voir ADR-052.
+
+revision/recall, ui/screens/flashcards, i18n, tests revision et ui, scripts/screenshots.py et docs/collaboration. Lecture seule des notes existantes, aucun changement de database ou core. Identité locale du paquet à relier explicitement aux autres sources.
 
 **18/12/2026 — T-089 en cours** · Calcul pur de maîtrise par chapitre et compteurs explicatifs, testé sur données synthétiques. Voir ADR-051.
 
@@ -22,10 +26,6 @@ src/aerostudy/revision/mastery.py, tests/revision/test_mastery.py et documents d
 **18/12/2026 — T-088** · Correction sur 20, auto-évaluation guidée, avis IA local sur demande, planning validé et khôlle écrite. Voir ADR-050.
 
 exams/marking et papers, database/models et migration 0012, ui/screens/exam_review et mock_exam, i18n, tests exams et ui, scripts/screenshots.py, README et docs/collaboration. Planning local à raccorder au calendrier T-094/T-095. Avis IA testé avec un double.
-
-**18/12/2026 — T-087** · Annales corrigibles, statistiques sur N annales et examen blanc avec reprise. Voir ADR-049.
-
-exams/analysis et papers, database/models et migration 0011, ui/screens/mock_exam et registre, i18n, tests exams et ui, scripts/screenshots.py, README et docs/collaboration. Suggestions Ollama testées avec un double. Vérifier la qualité sur des annales personnelles.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -41,7 +41,7 @@ exams/analysis et papers, database/models et migration 0011, ui/screens/mock_exa
 - **ELEC** · Diviseur à vide, condensateur initialement déchargé pour 1−exp(−1), sortie du passe-bas aux bornes de C sans charge. À la coupure, H = (1−i)/2. Le LC idéal donne 5 032,92 Hz.
 
 ### Message pour ChatGPT
-- Lot E autorisé pour le calcul pur uniquement. Pour la suite, prévoir la collecte des tentatives et les étiquettes d’erreurs, puis les widgets. Obtenir l’accord avant toute modification de database ou core.
+- Pour T-089, proposer une migration additive dans database pour les tentatives d’exercices et d’examens, avec chapitre, source, instant UTC, fraction et étiquette d’erreur. Attendre l’accord de Ketan avant de modifier database ou core. Widgets à suivre.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -51,6 +51,7 @@ exams/analysis et papers, database/models et migration 0011, ui/screens/mock_exa
 
 ## Sessions précédentes (archive)
 
+- 18/12/2026 · T-087 · Examens blancs avec reprise (11f89c2).
 - 17/12/2026 · T-086 · Chronomètre et quiz sourcés (b6d0846).
 - 17/12/2026 · T-085 · Modèles reproductibles et correction moteur (5549123).
 - 17/12/2026 · T-084 · Exports des fiches (f238304).

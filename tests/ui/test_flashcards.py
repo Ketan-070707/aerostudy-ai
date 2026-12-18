@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -37,6 +37,31 @@ def test_session(ui: Ui, qtbot: QtBot) -> None:
     assert "0" in overview.flash_due.text()
     overview.flash_due.click()
     assert window.current_screen == "flashcards"
+
+
+def test_mastery_after_recall(ui: Ui, qtbot: QtBot) -> None:
+    from PySide6.QtWidgets import QLabel
+
+    screen = ui.window.screens["flashcards"]
+    assert isinstance(screen, FlashcardsScreen)
+    deck = screen.store.deck("Maths", "Calcul")
+    now = datetime.now(UTC)
+    first = now - timedelta(days=1)
+    screen.store.add(deck, "basic", "2+2", "4", first)
+    card = screen.store.next_due(deck, first)
+    assert card
+    assert screen.store.review(card.id, 1, first) <= now
+    before = screen.history_dialog(deck)
+    qtbot.addWidget(before)
+    assert ui.ctx.t("flash.no_mastery") in [w.text() for w in before.findChildren(QLabel)]
+    ui.window.show()
+    ui.window.show_screen("flashcards")
+    screen.flip()
+    screen.rate(3)
+    after = screen.history_dialog(deck)
+    qtbot.addWidget(after)
+    expected = ui.ctx.t("flash.mastery", percent="100", total=1, recent=1)
+    assert expected in [w.text() for w in after.findChildren(QLabel)]
 
 
 def test_create_cloze(ui: Ui, qtbot: QtBot) -> None:

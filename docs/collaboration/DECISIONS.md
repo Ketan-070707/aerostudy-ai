@@ -472,3 +472,9 @@ Après validation, dates de révision et cartes FSRS sont créées dans une seul
 Le §8.16 demande un oubli progressif sans imposer de constante. Choix initial réversible de 30 jours de demi-vie. Chaque réponse notée entre 0 et 1 reçoit un poids de 2 puissance (−âge en jours / 30). La moyenne pondérée est exprimée sur 100 sans arrondi d’affichage. La normalisation par la réponse la plus récente évite les divisions par zéro pour un historique ancien. Sans nouvelle réponse, la moyenne reste stable. Ce calcul estime la réussite observée, sans prédire la rétention.
 
 Les compteurs bruts portent sur le chapitre demandé jusqu’à l’instant de référence inclus et sur les dernières 168 heures, borne basse exclue. Les dates doivent comporter un fuseau. Un historique vide donne une estimation absente. La collecte et la conversion des réponses restent à définir.
+
+## ADR-052 — Maîtrise issue des rappels FSRS (19/12/2026)
+
+Le chapitre d’un paquet a pour clé locale flashcards:deck:<id>. Le numéro reste stable lors d’un renommage. Cette identité vaut pour la durée de vie du paquet dans le profil courant. Ne pas rapprocher automatiquement des sources par leur seul libellé.
+
+Comme pour la rétention, exclure la première présentation de chaque carte et convertir À revoir en 0, Difficile, Correct et Facile en 1. Chaque rappel enregistré compte une fois. Le calcul ADR-051 lit toutes les notes éligibles en UTC, indépendamment de la liste des 50 dernières notes. Aucun changement de planification FSRS ou de schéma.

@@ -348,7 +348,7 @@ def main() -> int:
             quiz.reveal.click()
             quiz.hide()
         if args.flash_only:
-            from datetime import UTC, datetime
+            from datetime import UTC, datetime, timedelta
 
             library_captures()
             cards = window.screens["flashcards"]
@@ -362,6 +362,12 @@ def main() -> int:
                 datetime.now(UTC),
             )
             cards.store.add(deck, "basic", "Unité SI de la contrainte ?", "Pa", datetime.now(UTC))
+            start = datetime.now(UTC) - timedelta(days=2)
+            cards.store.add(deck, "basic", "Unité de force ?", "N", start)
+            demo_card = cards.store.next_due(deck, start)
+            assert demo_card
+            due = cards.store.review(demo_card.id, 1, start)
+            cards.store.review(demo_card.id, 3, due)
         for theme in THEMES:
             ctx.theme.apply(theme)
             for width, height in SIZES:
@@ -493,6 +499,11 @@ def main() -> int:
                         assert active.answer.isVisible()
                         current_deck = active.selected()
                         assert current_deck is not None
+                        history = active.history_dialog(current_deck)
+                        history.show()
+                        saved.append(grab(f"cards-history-{theme}-{width}x{height}", history))
+                        history.reject()
+                        history.deleteLater()
                         dialog = TransferDialog(ctx, active.store, current_deck, active)
                         dialog.show()
                         assert dialog.units.count() > 0

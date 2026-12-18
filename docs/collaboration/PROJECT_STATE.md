@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-089 en cours** · Maîtrise par paquet dans Flashcards, Historique. Tous les rappels après la première présentation alimentent le calcul. Voir ADR-052.
+
 **18/12/2026 — T-089 en cours** · Calcul pur de maîtrise par chapitre et compteurs explicatifs, testé sur données synthétiques. Voir ADR-051.
 
 **18/12/2026 — T-088** · Correction sur 20, auto-évaluation guidée, avis IA local sur demande, planning validé et khôlle écrite. Voir ADR-050.

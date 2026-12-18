@@ -1,5 +1,11 @@
 # Rapport de tests
 
+## 19/12/2026 — T-089, rappels FSRS
+
+- .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_recall.py tests/revision/test_mastery.py tests/ui/test_flashcards.py tests/flashcards tests/core/test_i18n.py tests/test_architecture.py -x · 70 réussites en 14,55 s, aucun échec ou test ignoré. Bases temporaires synthétiques. Paquets homonymes, renommage, conversion des quatre notes, exclusion de la première présentation, 51 rappels malgré la limite de 50, parcours Qt.
+- Ruff et Pyright propres sur les cinq fichiers Python concernés. git diff --check propre. .venv/Scripts/python scripts/screenshots.py --native --flash-only sur profil temporaire. Historique vérifié en clair 1280×800 et sombre 1920×1080.
+- Aucun test global, aucune migration sur une base personnelle.
+
 ## 18/12/2026 — T-089, calcul pur
 
 .venv/Scripts/python -m pytest -q tests/revision/test_mastery.py --tb=short · 10 réussites en 2,44 s, aucun échec ou test ignoré. Données fictives en mémoire. Chapitres isolés, réponse future, historique vide ou ancien, crédit partiel, borne des sept jours, fuseaux, entrées invalides et propriétés Hypothesis. Ruff et Pyright ciblés propres. Aucun test visuel ou global dans cette tranche.
