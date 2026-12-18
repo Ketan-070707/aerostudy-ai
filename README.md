@@ -166,6 +166,8 @@ Use **Export** to create a new PDF (rendered formulas, A4 page numbers), Word fi
 
 Enable the stopwatch before generating a calculation. **Course questions** uses local Ollama on the first 3,000 characters of a selected page. Compare the suggested multiple-choice or open answer with the excerpt. AI suggestions are ungraded.
 
+Mock exams use manually edited templates or local suggestions from past papers and solutions. Validate the rows before starting. The timer continues while the app is closed.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

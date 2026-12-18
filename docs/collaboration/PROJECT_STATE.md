@@ -1,5 +1,7 @@
 # État du projet
 
+**18/12/2026 — T-087** · Annales corrigibles, statistiques sur N annales et examen blanc avec reprise. Voir ADR-049.
+
 **17/12/2026 — T-086** · Chronomètre, QCM et questions ouvertes depuis un passage local, comparaison sans note IA. Correction numérique et symbolique livrée avec T-085.
 
 **17/12/2026 — T-085** · Onze modèles par graine, indices, barème et correction par les moteurs. Voir ADR-048.

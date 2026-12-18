@@ -87,6 +87,7 @@ def test_palette_lists_only_real_commands(ui: Ui) -> None:
         "screen.flashcards",
         "screen.sheets",
         "screen.exercises",
+        "screen.mock_exam",
         "theme.light",
         "theme.dark",
         "theme.system",

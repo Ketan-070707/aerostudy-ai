@@ -253,3 +253,22 @@ class RevisionSheet(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str]
     markdown: Mapped[str] = mapped_column(Text)
+
+
+class ExamAnalysis(Base):
+    __tablename__ = "exam_analyses"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    title: Mapped[str]
+    content: Mapped[str] = mapped_column(Text)
+
+
+class ExamAttempt(Base):
+    __tablename__ = "exam_attempts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str]
+    questions: Mapped[str] = mapped_column(Text)
+    answers: Mapped[str] = mapped_column(Text)
+    position: Mapped[int]
+    deadline: Mapped[int]
+    closed: Mapped[bool]
+    version: Mapped[int]

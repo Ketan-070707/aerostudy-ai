@@ -53,6 +53,7 @@ def main() -> int:
         "--sheet-exports", type=Path, help="New output folder for the 10-formula fixture"
     )
     parser.add_argument("--quiz-model", help="Local model for one real quiz on the PDF fixture")
+    subset.add_argument("--exam-only", action="store_true", help="Capture mock exams")
     args = parser.parse_args()
 
     data_dir = Path(tempfile.mkdtemp(prefix="aerostudy-screens-"))
@@ -68,6 +69,7 @@ def main() -> int:
     from aerostudy.ai.status import AiState, AiStatus, check_ollama
     from aerostudy.app import bootstrap
     from aerostudy.app.gui import build_ui
+    from aerostudy.exams.papers import Item
     from aerostudy.ui.first_run import PAGES, FirstRunWizard
     from aerostudy.ui.gallery import ComponentGallery
     from aerostudy.ui.moodle_dialog import MoodleDialog
@@ -82,6 +84,7 @@ def main() -> int:
     from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.maths import MathsScreen
     from aerostudy.ui.screens.mechanics import MechanicsScreen
+    from aerostudy.ui.screens.mock_exam import MockExam
     from aerostudy.ui.screens.settings import SECTIONS
     from aerostudy.ui.screens.sheets import SheetsScreen
 
@@ -377,9 +380,46 @@ def main() -> int:
                         continue
                     if args.sheets_only and spec.screen_id != "sheets":
                         continue
+                    if args.exam_only and spec.screen_id != "mock_exam":
+                        continue
                     if args.exercises_only and spec.screen_id != "exercises":
                         continue
                     window.show_screen(spec.screen_id)
+                    if args.exam_only:
+                        exam = window.screens["mock_exam"]
+                        assert isinstance(exam, MockExam)
+                        exam.tabs.setCurrentIndex(0)
+                        exam.populate(
+                            [
+                                Item("Mécanique", "moment", 5, 6, "Produit vectoriel"),
+                                Item("RDM", "beam", 8, 15, "Équilibre des moments"),
+                                Item(
+                                    "Cours", "mc", 2, 3, "Unités", "Unité de force ?", "N", "N|Pa|J"
+                                ),
+                                Item(
+                                    "Cours",
+                                    "open",
+                                    5,
+                                    6,
+                                    "Définition",
+                                    "Définir un couple.",
+                                    "Moment seul.",
+                                ),
+                            ]
+                        )
+                        saved.append(grab(f"exam-plan-{theme}-{width}x{height}"))
+                        if not exam.run or exam.run.closed:
+                            exam.begin.click()
+                            deadline = time.monotonic() + 15
+                            while exam.job and time.monotonic() < deadline:
+                                app.processEvents()
+                                time.sleep(0.02)
+                            assert exam.run
+                            exam.answer.setPlainText("20 N·m")
+                        exam.tabs.setCurrentIndex(1)
+                        saved.append(grab(f"exam-active-{theme}-{width}x{height}"))
+                        exam.close_paper()
+                        continue
                     if args.exercises_only:
                         practice = window.screens["exercises"]
                         assert isinstance(practice, ExercisesScreen)
@@ -664,6 +704,7 @@ def main() -> int:
                 or args.aero_only
                 or args.mechanics_only
                 or args.electronics_only
+                or args.exam_only
                 or args.exercises_only
                 or args.flash_only
                 or args.sheets_only
@@ -675,6 +716,7 @@ def main() -> int:
             or args.aero_only
             or args.mechanics_only
             or args.electronics_only
+            or args.exam_only
             or args.exercises_only
             or args.flash_only
             or args.sheets_only

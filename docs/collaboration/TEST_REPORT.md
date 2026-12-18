@@ -1,5 +1,10 @@
 # Rapport de tests
 
+## 18/12/2026 — T-087
+- Avant le lot D, uv run --offline pytest -q --tb=short en offscreen, 1 182 réussites en 538 s.
+- uv run --offline pytest -q --tb=short tests/exams tests/ui/test_mock_exam.py tests/ui/test_palette.py tests/ui/test_main_window.py tests/core/test_i18n.py tests/database tests/test_architecture.py en offscreen, 114 réussites en 65,07 s. Arrêt brutal du sous-processus, réouverture, délai, conflit et navigation. Nouveau filtre de disponibilité ajouté pendant cette passe, à reprendre dans la suite finale.
+- Ruff, format, Pyright et git diff --check propres. scripts/screenshots.py --native --exam-only sur profil temporaire Windows, huit captures clair/sombre 1280×800 et 1920×1080. Défilement horizontal du tableau au format réduit. Ollama détecté, suggestions simulées dans les tests. Extraits limités à 4 000 et 1 500 caractères.
+
 ## 17/12/2026 — T-086
 
 `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/exams tests/ui/test_exercises.py tests/ui/test_main_window.py tests/ui/test_palette.py tests/core/test_i18n.py tests/test_architecture.py tests/ui/test_course_quiz.py -x` · 77 réussis avant adaptation du schéma des QCM. Le modèle a produit trois distracteurs. Acceptation de 3 à 5 choix distincts, réponse obligatoire dans la liste. Deux échecs de question vide en bac à sable après correction, cause non isolée. Hors bac à sable `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline pytest -q --tb=short tests/ui/test_course_quiz.py tests/ui/test_exercises.py tests/exams` · 20 réussis en 6,66 s. Ruff, format et Pyright OK. `.venv/Scripts/python scripts/screenshots.py --native --exercises-only --quiz-model qwen3.5:4b` · QCM réel sur la page 2 du cours fictif, avertissement et passage source, chronomètre sur poutre, contrôlés en clair et sombre aux deux résolutions. Questions ouvertes testées avec fournisseur simulé. Suite complète à relancer.

@@ -165,6 +165,8 @@ Le bouton **Exporter** crée un nouveau PDF A4 paginé avec formules rendues, un
 
 Active le chronomètre avant de générer un calcul. **Questions de cours** utilise Ollama local sur les 3 000 premiers caractères de la page choisie. Compare la proposition du QCM ou de la question ouverte au passage source. Les suggestions IA restent sans note.
 
+Dans Partiels, prépare un sujet libre ou vérifie les suggestions locales sur une annale et son corrigé. Valide les lignes avant de commencer. Le temps continue de courir après fermeture.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

@@ -21,6 +21,7 @@ from aerostudy.ui.screens.flashcards import FlashcardsScreen
 from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.maths import MathsScreen
 from aerostudy.ui.screens.mechanics import MechanicsScreen
+from aerostudy.ui.screens.mock_exam import MockExam
 from aerostudy.ui.screens.overview import OverviewScreen
 from aerostudy.ui.screens.settings import SettingsScreen
 from aerostudy.ui.screens.sheets import SheetsScreen
@@ -55,6 +56,7 @@ SCREENS: Final[tuple[ScreenSpec, ...]] = (
     ScreenSpec("flashcards", "organize", "flash.title", "library", FlashcardsScreen),
     ScreenSpec("sheets", "organize", "sheets.title", "file-text", SheetsScreen),
     ScreenSpec("exercises", "organize", "exo.title", "list", ExercisesScreen),
+    ScreenSpec("mock_exam", "organize", "exam.title", "file-text", MockExam),
     ScreenSpec("settings", BOTTOM, "screen.settings", "settings", SettingsScreen),
 )
 # Ctrl+1..9 go to the navigation screens, in sidebar order; settings has its own shortcut.

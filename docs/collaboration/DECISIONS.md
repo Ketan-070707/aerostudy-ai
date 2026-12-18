@@ -456,3 +456,7 @@ Markdown UTF-8 restitue le texte source. Word transforme les titres, listes simp
 ## ADR-048 — Exercices reproductibles (17/12/2026)
 
 Générateur pseudo-aléatoire local par graine et chapitre, calculs hors du fil Qt. Évaluation sur un point avec conversion SI avant comparaison (tolérance relative 0,1 %, seuil absolu 1e-8), ou comparaison polynomiale par la grammaire bornée du laboratoire et SymPy. Une saisie non reconnue doit être corrigée. Deux indices progressifs et diagnostics pour les erreurs courantes. Pas de note persistée à ce stade.
+
+## ADR-049 — Examens blancs locaux (18/12/2026)
+
+Accord de Ketan pour le lot D et database. La migration 0011 sépare les analyses validées par empreinte des copies autonomes. Chaque réponse et déplacement est enregistré avec contrôle de version. Une échéance absolue maintient le décompte après fermeture avec l'horloge du poste. Les questions et valeurs moteur restent figées. La préparation est inaccessible pendant la composition.
