@@ -1,5 +1,11 @@
 # Rapport de tests
 
+## 19/12/2026 — T-094, créneaux
+
+- .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_slots.py tests/test_architecture.py · 34 réussites en 1,19 s, aucun échec ou test ignoré. Ruff et Pyright ciblés propres.
+- Intervalles semi-ouverts en UTC, disponibilités superposées, obligations adjacentes, ordre des entrées, capacité insuffisante, durées de 25 à 50 minutes et remplacement explicite après une borne de reprise. Comparaison Hypothesis à une grille minute par minute.
+- Données synthétiques uniquement, sans interface ni suite globale. Détection automatique des absences aux séances et import ICS hors de cette tranche.
+
 ## 19/12/2026 — T-092, notes et progrès
 
 - .venv/Scripts/python -m pytest -q --tb=short tests/grades tests/ui/test_grades.py tests/ui/test_palette.py tests/ui/test_main_window.py tests/core/test_i18n.py tests/test_architecture.py · 112 réussites en 23,73 s. Saisie et modification Qt, aperçu après changement de colonnes, CSV, XLSX, JSON, refus des formules, absences, hypothèses, note minimale, progression, sauvegarde concurrente détectée et échec d’écriture simulé.

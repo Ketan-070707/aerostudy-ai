@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-094 en cours** · Proposition déterministe de créneaux libres, sans calendrier connecté. T-093 livrée dans 2216b98, statut synchronisé.
+
 **19/12/2026 — T-092 terminée** · Notes et progrès, import avec aperçu, projections et note minimale, absences, historique graphique et édition du préréglage. Voir ADR-055.
 
 **19/12/2026 — T-091 terminée** · Moteur Python des moyennes et préréglage indicatif IPSA Aéro 2 S1. Parité sur les 15 scénarios T-090, import et export JSON des règles. Voir ADR-054.

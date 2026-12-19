@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/grades depuis 68cfd9b. Travail local uniquement.
+19/12/2026 — Codex sur codex/planning depuis 2216b98. Travail local uniquement.
 
 ### Prochaine étape
 
-T-093 sur codex/grades. Rédiger la proposition de bouton d’export Auriga dans docs/integrations/auriga.md uniquement. Aucune modification du dépôt externe. Le JSON accepté est illustré dans README.fr.md.
+Suite de T-094 sur codex/planning · définir les priorités explicables et l’espacement, intégrer les obligations ICS, puis détecter les séances manquées et résumer les changements. Garder les propositions séparées des observations.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-094 en cours** · Proposition déterministe de créneaux libres, sans calendrier connecté. T-093 livrée dans 2216b98, statut synchronisé.
+
+src/aerostudy/revision/slots.py, tests/revision/test_slots.py et documents de collaboration. propose_slots accepte des intervalles avec fuseau, des obligations, des réservations hypothétiques et une borne de reprise. Le demandeur choisit le nombre de séances et leur durée commune. Le résultat peut être incomplet si la capacité manque. Ni écriture de calendrier ni connexion aux données de notes.
 
 **19/12/2026 — T-092 terminée** · Notes et progrès, import avec aperçu, projections et note minimale, absences, historique graphique et édition du préréglage. Voir ADR-055.
 
@@ -22,10 +26,6 @@ grades/book et imports, ui/screens/grades et grade_import, registre, i18n, tests
 **19/12/2026 — T-091 terminée** · Moteur Python des moyennes et préréglage indicatif IPSA Aéro 2 S1. Parité sur les 15 scénarios T-090, import et export JSON des règles. Voir ADR-054.
 
 grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, README et docs/collaboration. Les données de référence JS restent inchangées. Le moteur est autonome, sans interface à ce stade. Grade.subject_code permet une affectation manuelle explicite, parse_score distingue une valeur vide du zéro. Les absences se traitent séparément en T-092.
-
-**19/12/2026 — T-090 terminée** · 15 cas indicatifs de moyennes générés par Node depuis calculer au commit e771ae7 du dépôt de référence. Source et reproduction dans tests/fixtures/auriga_s1.md.
-
-scripts/make_grade_fixtures.mjs, tests/fixtures/auriga_s1.json et .md, tests/grades/test_reference.py et docs/collaboration. Le générateur lit le fichier Git épinglé, vérifie son empreinte et appelle la fonction exportée. La parité du futur moteur Python reste à établir. Pas de modification externe.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -42,7 +42,7 @@ scripts/make_grade_fixtures.mjs, tests/fixtures/auriga_s1.json et .md, tests/gra
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-093 sur codex/grades. Rédiger la proposition de bouton d’export Auriga dans docs/integrations/auriga.md uniquement. Aucune modification du dépôt externe. Le JSON accepté est illustré dans README.fr.md.
+- Suite de T-094 sur codex/planning · définir les priorités explicables et l’espacement, intégrer les obligations ICS, puis détecter les séances manquées et résumer les changements. Garder les propositions séparées des observations.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -52,6 +52,7 @@ scripts/make_grade_fixtures.mjs, tests/fixtures/auriga_s1.json et .md, tests/gra
 
 ## Sessions précédentes (archive)
 
+- 19/12/2026 · T-090 · Référence JavaScript des notes (c86aa5a).
 - 19/12/2026 · T-089 · Suivi des tentatives et exercices ciblés (5082a3b).
 - 19/12/2026 · T-089 · Suivi des rappels FSRS (69cb07f).
 - 18/12/2026 · T-089 · Maîtrise par chapitre (c6d651f).
