@@ -11,6 +11,8 @@ if (Get-ChildItem -LiteralPath $Package -Recurse -File -Filter '*.pyc') {
 $Work = if ($BuildId) { "build/package/$BuildId" } else { 'build/package' }
 & "$Root/.venv/Scripts/python" "$Root/installer/package_notices.py" "$Root/$Work/AeroStudy" $Package --verify
 if ($LASTEXITCODE -ne 0) { throw 'Notice verification failed' }
+& "$Root/.venv/Scripts/python" "$Root/installer/check_profile_paths.py" $Package
+if ($LASTEXITCODE -ne 0) { throw 'Profile path verification failed' }
 $CheckDir = Join-Path $Root ('build/check-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $CheckDir | Out-Null
 # A distribution must also start without the developer's Python or Qt on PATH.

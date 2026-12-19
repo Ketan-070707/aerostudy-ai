@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Poursuivre T-108 sur le paquet isolé et les métadonnées historiques. Ne pas redistribuer review3 ni les anciens dossiers. Aucun push.
+Utiliser dist/review5 pour la recette sur un compte Windows vierge. Revoir les attributions et les sources de Qt WebEngine et Chromium, les anciens fichiers signalés dans docs/RELEASE_AUDIT.md et la référence finale Git avec Ketan. Terminer l’essai au casque et la recette manuelle des écrans. Ne pas publier, pousser ou réécrire l’historique sans son accord.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-108** · Paquet Windows review5 contrôlé, 1 419 tests réussis et 52 tests d’installation vérifiés sur le code final.
+
+B-014 corrigé dans installer/hooks, package_entry.py et package_notices.py. Vérification du profil de compilation dans check_profile_paths.py et check_windows.ps1. Textes FSF dans installer/licenses, tests dans tests/installer/test_notices.py et test_profile_paths.py. Guides installer/PACKAGE.md, docs/RELEASE_AUDIT.md, docs/THIRD_PARTY_LICENSES.md et suivi de collaboration actualisés. Construction locale dist/review5, mise à jour depuis review4 et démarrage via la cible du raccourci de test réussis. L’audit de 169 commits à 71846a0 situe les deux anciennes pièces nominatives. Les profils et versions antérieurs ont été conservés.
 
 **19/12/2026 — T-106** · Installateur Windows et mise à jour réelle de review3 vers review4 dans un profil de test.
 

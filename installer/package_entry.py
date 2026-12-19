@@ -51,6 +51,22 @@ def _check_upgrade(root: Path) -> None:
         service.close()
 
 
+def _check_windows_plugins(app: QApplication) -> None:
+    """Check text input, speech discovery and media startup without using a device."""
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+    from PySide6.QtMultimedia import QMediaPlayer
+    from PySide6.QtTextToSpeech import QTextToSpeech
+    from PySide6.QtWidgets import QLineEdit
+
+    field = QLineEdit()
+    event = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_E, Qt.KeyboardModifier.NoModifier, "é")
+    app.sendEvent(field, event)
+    assert field.text() == "é"
+    assert {"winrt", "sapi"}.intersection(QTextToSpeech.availableEngines())
+    assert QMediaPlayer().isAvailable()
+
+
 def _check_calendar() -> None:
     from aerostudy.revision.ics import busy_intervals
     from aerostudy.ui.calendar_zone import CalendarZones
@@ -129,6 +145,7 @@ def smoke() -> None:
         QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
         app = QApplication([])
         pricing()
+        _check_windows_plugins(app)
         _check_upgrade(Path(root))
         _check_calendar()
         services = bootstrap.start()

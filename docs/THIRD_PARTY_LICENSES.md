@@ -7,7 +7,15 @@
 
 Le [script de collecte](../installer/package_notices.py) lit les tables PYZ et COLLECT de PyInstaller et les fichiers RECORD des distributions installées. Il ajoute les notices des ressources AeroStudy, de Python et du chargeur PyInstaller. Les chemins de l’inventaire sont relatifs. Les sous-dossiers de licences sont conservés, dont les 37 fichiers de PDFium. Les fichiers sont copiés à l’identique, puis comparés avec les sources à la vérification. La colonne de version du registre ci-dessous reste celle de la vérification initiale. Consulter NOTICES/inventory.json dans le paquet concerné pour les versions embarquées.
 
-Le dossier local review3 recense 47 distributions Python et 143 fichiers de notices. Le texte CC0 des palettes de PyQtGraph, déjà livré avec les palettes, est désormais inclus dans les empreintes des notices. L’inventaire distingue les 517 binaires par chemin relatif. Le recensement ne couvre pas à lui seul les composants natifs, les bibliothèques intégrées dans d’autres binaires et les obligations de redistribution. Points à lever dans [l’audit](RELEASE_AUDIT.md), en particulier pour les composants Qt, WebEngine et les codecs.
+Le dossier local **review5** recense 47 distributions Python, 146 fichiers de notices et 243 fichiers natifs par chemin relatif. Les notices incluent le texte CC0 des palettes PyQtGraph. La correspondance avec les fichiers installés et leurs empreintes est contrôlée par le script. Les composants intégrés à une DLL nécessitent une revue supplémentaire, détaillée dans [l’audit](RELEASE_AUDIT.md).
+
+### Qt dans le dossier Windows
+
+Les métadonnées des roues PySide6 et Shiboken déclarent une option LGPL-3.0-only mais leur répertoire de licences ne fournit que LicenseRef-Qt-Commercial.txt. Conformément à ADR-005, le dossier conserve les DLL remplaçables. Les fichiers de `installer/licenses/` ajoutent à `NOTICES/Qt` les textes intégraux [LGPL v3](https://www.gnu.org/licenses/lgpl-3.0.txt) et [GPL v3](https://www.gnu.org/licenses/gpl-3.0.txt) de la FSF, ainsi qu’une note de provenance. Les tests contrôlent les empreintes des deux originaux téléchargés le 19 décembre 2026.
+
+- Les conditions publiées par Qt pour [Virtual Keyboard](https://doc.qt.io/qt-6/qtvirtualkeyboard-index.html) et [Quick 3D](https://doc.qt.io/qt-6/qtquick3d-index.html) indiquent une licence commerciale ou GPLv3. Le paquet écarte le greffon de clavier virtuel et les outils de profilage QML qui entraînaient la collecte des deux DLL supplémentaires. La présence d’un fichier de support tel que Quick3DUtils ne suffit pas à établir son régime individuel.
+- Pour [Qt Multimedia](https://doc.qt.io/qt-6/qtmultimedia-index.html), le paquet utilise le moteur Windows. Le contrôle refuse le greffon FFmpeg et les DLL autonomes recensées sur review4. Il ne couvre pas les codecs compilés dans d’autres bibliothèques.
+- La roue PySide6-WebEngine 6.12.1.140 de cette construction déclare à l’exécution Qt WebEngine 6.140.0 et Chromium 140.0.7339.264. La [liste publiée par Qt pour WebEngine](https://doc.qt.io/qt-6/qtwebengine-licensing.html) distingue les composants de Qt et les licences tierces de Chromium. La page interne `chrome://credits/` n’a pas chargé lors de l’essai local. Recouper les attributions et les sources de la version embarquée avant toute redistribution.
 
 ## Dépendances Python
 

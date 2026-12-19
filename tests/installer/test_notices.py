@@ -66,6 +66,13 @@ def test_notices_are_relative_and_reproducible(package: Path) -> None:
     assert package.parent.name not in manifest
     data = json.loads(manifest)
     assert data["distributions"] == {"example": "1"}
+    assert data["sha256"]["Qt/LGPL-3.0.txt"] == (
+        "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+    )
+    assert data["sha256"]["Qt/GPL-3.0.txt"] == (
+        "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    )
+    assert (root / "Qt/README.txt").is_file()
     assert data["native_outside_wheels"] == ["AeroStudy.exe", "_internal/demo.dll"]
     assert data["native_origins"] == {
         "AeroStudy.exe": "PyInstaller",
@@ -144,4 +151,27 @@ def test_native_dll_from_unrelated_path_is_rejected_even_with_matching_bytes(pac
     table.write_text(index.replace(repr(str(base / "demo.dll")), repr(str(dll))), encoding="utf-8")
     with pytest.raises(ValueError, match="Unrecognized native build input"):
         package_notices.write_notices(base, package, verify=False)
+    assert not (package / "NOTICES").exists()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Qt6VirtualKeyboard.dll",
+        "QtVirtualKeyboardPlugin.dll",
+        "Qt6Quick3DUtils.dll",
+        "Qt6Charts.dll",
+        "Qt6DataVisualization.dll",
+        "qmldbg_quick3dprofiler.dll",
+        "FFmpegMediaPlugin.DLL",
+        "avcodec-63.dll",
+        "swscale-11.dll",
+    ],
+)
+def test_build_rejects_optional_components_before_writing_notices(package: Path, name: str) -> None:
+    table = package.parent / "COLLECT-00.toc"
+    index = table.read_text(encoding="utf-8")
+    table.write_text(index.replace("sub/demo.dll", f"sub/{name}"), encoding="utf-8")
+    with pytest.raises(ValueError, match="Excluded component"):
+        package_notices.write_notices(package.parent, package, verify=False)
     assert not (package / "NOTICES").exists()

@@ -17,6 +17,12 @@ NOTICE = re.compile(r"licen[cs]e|copying|copyright|notice|authors|CC0 legal code
 
 
 NATIVE_SUFFIXES = {".dll", ".pyd", ".exe"}
+# Fail closed if a new Qt wheel or PyInstaller hook brings back excluded components.
+EXCLUDED_NATIVE = re.compile(
+    r"(?:qtvirtualkeyboardplugin|qt6(?:virtualkeyboard|quick3d|charts|datavisualization).*"
+    r"|qmldbg_.*|ffmpegmediaplugin|(?:avcodec|avformat|avutil|swresample|swscale)-\d+)\.dll",
+    re.I,
+)
 
 
 def _sources(tables: Path) -> tuple[set[Path], dict[Path, Path]]:
@@ -36,6 +42,8 @@ def _sources(tables: Path) -> tuple[set[Path], dict[Path, Path]]:
             relative = Path(name)
             if relative.anchor or ".." in relative.parts or not source:
                 raise ValueError("Invalid native file entry in COLLECT")
+            if EXCLUDED_NATIVE.fullmatch(relative.name):
+                raise ValueError(f"Excluded component in Windows build: {relative}")
             if kind != "EXECUTABLE":
                 relative = "_internal" / relative
             if relative in binaries:
@@ -93,6 +101,9 @@ def inventory(tables: Path, package: Path) -> tuple[dict[str, Path], dict[str, o
     files = {
         "AeroStudy/LICENSE": ROOT / "LICENSE",
         "Python/LICENSE.txt": Path(sys.base_prefix) / "LICENSE.txt",
+        "Qt/LGPL-3.0.txt": ROOT / "installer/licenses/LGPL-3.0.txt",
+        "Qt/GPL-3.0.txt": ROOT / "installer/licenses/GPL-3.0.txt",
+        "Qt/README.txt": ROOT / "installer/licenses/README.txt",
     }
     for path in (ROOT / "src/aerostudy/assets").rglob("LICENSE-*.txt"):
         files[f"AeroStudy/{path.name}"] = path

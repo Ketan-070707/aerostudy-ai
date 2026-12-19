@@ -1,5 +1,15 @@
 # Rapport de tests
 
+**19/12/2026 — T-108** · Paquet Windows review5 contrôlé, 1 419 tests réussis et 52 tests d’installation vérifiés sur le code final.
+
+Dans la session PowerShell avec `$env:QT_QPA_PLATFORM='offscreen'`, `.venv/Scripts/python -m pytest -q --tb=short --durations=12 --junitxml=build/validation10.xml` a donné 1 419 réussites, 0 échec, 0 erreur et 0 ignoré en 780,89 s, dont 47 tests d’installation. Deux réinitialisations de connexion 10054 consignées par le serveur de test local sur 127.0.0.1. Les cinq tests de chemins de profil ont été ajoutés après le début de ce passage. Dernier contrôle ciblé sur le code final avec `.venv/Scripts/python -m pytest -q --tb=short tests/installer` · 52 réussis, 0 échec, 0 ignoré. Une première exécution dans l’environnement restreint avait donné 45 réussites et deux erreurs d’accès pour uv et la copie SQLite. Les mêmes 47 cas ont ensuite réussi dans la session Windows autorisée.
+
+`.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (406 fichiers), `.venv/Scripts/pyright.exe`, `.venv/Scripts/pyright.exe installer tests/installer` et `git diff --cached --check` réussis. Vérification des dix liens locaux dans l’audit, le registre, le guide du paquet et le brouillon de publication.
+
+`.\installer\build_windows.ps1 -BuildId review5` puis `.\installer\check_windows.ps1 -BuildId review5` réussis sous Windows. Contrôle répété hors écran, y compris la recherche du profil dans les archives. Même liste d’avertissements sur les imports facultatifs que review4. Aucun fichier .pyc autonome, profil de compilation non retrouvé. 1 139 fichiers, 671 613 439 octets, 146 notices, 47 distributions et 243 binaires vérifiés. SHA-256 de l’exécutable local `a9ecd39b43beecd7acf8362a69b3329d50f86f6fcdfa38a26ea856a78f6c203e`. La page interne chrome://credits/ de WebEngine n’était pas disponible.
+
+`.\dist\review5\Install-AeroStudy.ps1 -LocalOnly` exécuté avec LOCALAPPDATA, APPDATA et AEROSTUDY_DATA_DIR dédiés au profil fictif de review4. Version précédente conservée et nouvelle cible du raccourci contrôlée. Empreinte de la base inchangée par l’installation. Démarrage du binaire via la cible du raccourci, fermeture normale ciblée par WM_CLOSE et sortie 0. Deux fiches, fichier, profil et sauvegarde 0012 lisibles. Aucun contrôle visuel supplémentaire de l’interface, aucune ouverture du microphone. Le test utilise le compte courant isolé par variables de processus.
+
 **19/12/2026 — T-106** · Installateur Windows et mise à jour réelle de review3 vers review4 dans un profil de test.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/installer tests/database/test_service.py tests/database/test_migrate.py tests/ui/test_calendar_zone.py tests/ui/test_math_view.py tests/ui/test_sheets.py` · 75 réussis, 0 échec, 0 ignoré, dont 38 tests d’installation. `.venv/Scripts/pyright.exe` et `.venv/Scripts/pyright.exe installer tests/installer` sans erreur. Ruff et formatage du dépôt OK (402 fichiers). Tests négatifs sur fichier altéré, absent ou supplémentaire et DLL extérieure de contenu identique.
