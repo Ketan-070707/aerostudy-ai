@@ -26,11 +26,13 @@ from aerostudy.ui.notifications import (
     ToastHost,
 )
 from aerostudy.ui.palette import Command, CommandPalette, ShortcutHelp
+from aerostudy.ui.reminders import Reminders
 from aerostudy.ui.screens import NAVIGATION, SCREENS, Screen
 from aerostudy.ui.screens.assistant import AssistantScreen
 from aerostudy.ui.screens.exercises import ExercisesScreen
 from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.overview import OverviewScreen
+from aerostudy.ui.screens.planning import Planning
 from aerostudy.ui.screens.settings import SECTIONS, SettingsScreen
 from aerostudy.ui.screens.sheets import SheetsScreen
 from aerostudy.ui.sidebar import Sidebar
@@ -104,6 +106,9 @@ class MainWindow(QMainWindow):
         self.toast_host = ToastHost(ctx, self.notifications, self)
         self.notification_button = NotificationButton(ctx, self.notifications)
         self.header.add_trailing(self.notification_button)
+        planner = self.screens["planning"]
+        assert isinstance(planner, Planning)
+        self.reminders = Reminders(self, planner, self.notifications, self.open_planning)
 
         self.shortcuts: dict[str, QShortcut] = {}
         self.bind_shortcuts()
@@ -340,6 +345,13 @@ class MainWindow(QMainWindow):
         self._state.setValue("window/screen", self.current_screen)
         self._state.sync()
 
+    def open_planning(self) -> None:
+        if self.isMinimized():
+            self.showNormal()
+        self.raise_()
+        self.activateWindow()
+        self.show_screen("planning")
+
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt override
         if not self._ctx.settings.delete_requested:  # nothing may be written any more
             sheets = self.screens["sheets"]
@@ -348,3 +360,5 @@ class MainWindow(QMainWindow):
                 return
             self.save_state()
         super().closeEvent(event)
+        if event.isAccepted():
+            self.reminders.stop()
