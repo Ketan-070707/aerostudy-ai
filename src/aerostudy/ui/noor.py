@@ -180,7 +180,12 @@ class NoorPanel(QWidget):
                 if title is None:
                     raise AeroStudyError(message_key="noor.missing")
                 sources = [
-                    Source(f"{title} · {u.kind} {u.ref}", u.chapter or "", u.text)
+                    Source(
+                        f"{title} · {u.kind} {u.ref}",
+                        u.chapter or "",
+                        u.text,
+                        page=u.ref if u.kind == "page" else None,
+                    )
                     for u in services.library.units(doc)
                 ]
                 text = compose("short", sources, title, label, task.check_cancelled)

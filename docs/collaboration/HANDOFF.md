@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/release-docs depuis b2a2930, dernier changement logiciel fc17407. Travail local uniquement.
+19/12/2026 — Codex sur codex/release-docs depuis d62529b. Travail local uniquement.
 
 ### Prochaine étape
 
-Rester sur codex/release-docs. Traiter B-012 sur corpus synthétique, puis compléter la recette de review2 sur Windows vierge, le test vocal au casque et la revue des licences binaires et fichiers historiques. Relire les guides avec Ketan. Aucune publication, fusion ni réécriture sans accord.
+Mettre à jour la démo T-107 puis les contrôles du paquet T-108. Ne pas publier.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-119** · B-012 corrigé pour la synthèse et le tableau, y compris via Noor.
+
+revision/sheets.py, ui/screens/sheets.py, ui/noor.py et leurs tests. Détection sur au moins deux pages distinctes, numéro de page vérifié, même préfixe et même total. Aucun changement de la source, du détail ou des sélections. Une ligne unique ou sans pagination explicite est conservée.
 
 **19/12/2026 — T-108** · Paquet review2 vérifié et suite finale de 1 382 tests réussie.
 

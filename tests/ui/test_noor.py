@@ -94,7 +94,12 @@ def test_noor(ui: Ui, qtbot: QtBot) -> None:
         qtbot.waitUntil(lambda: all(h.wait(0) for h in panel.jobs.values()), timeout=10000)
         result = call("/jobs", job)
         assert result["state"] == "succeeded"
-        assert Sheets(ui.services.database.db).listing()[0][0] == result["sheet_id"]
+        sheets = Sheets(ui.services.database.db)
+        key = sheets.listing()[0][0]
+        assert key == result["sheet_id"]
+        body = sheets.read(key)
+        assert "Document fictif rédigé" not in body
+        assert "page 2" in body
         call("/exercise", {"topic": "moment"})
         assert ui.window.current_screen == "exercises"
         call("/focus", {"subject": "Mécanique"})

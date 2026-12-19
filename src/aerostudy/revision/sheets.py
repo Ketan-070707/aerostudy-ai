@@ -38,6 +38,46 @@ class Source:
     ref: str
     chapter: str
     text: str
+    # Only complete page units have a page number. Never infer one from a translated citation.
+    page: str | None = None
+
+
+_PAGINATION = re.compile(
+    r"(?:^|[—\u2013|·-]\s*)page\s+([1-9][0-9]{0,6})\s*(?:/|sur|of)\s*([1-9][0-9]{0,6})$",
+    re.IGNORECASE,
+)
+
+
+def _footer(source: Source) -> tuple[str, str] | None:
+    """Identify a final pagination line, not arbitrary repeated course content."""
+    if source.page is None:
+        return None
+    line = source.text.rstrip().rsplit("\n", 1)[-1].strip()
+    if len(line) > 240:
+        return None
+    match = _PAGINATION.search(line)
+    if not match or match[1] != source.page or int(match[1]) > int(match[2]):
+        return None
+    prefix = " ".join(line[: match.start()].split())
+    # Keep formulae, measurements and other ambiguous lines even if they end in pagination.
+    if any(not (c.isalpha() or c in " .,·'\u2019—\u2013-©") for c in prefix):
+        return None
+    return prefix.casefold(), match[2]
+
+
+def _repeated_footers(sources: list[Source], check: Callable[[], None] | None) -> set[int]:
+    """Require the same label and page total on at least two distinct physical pages."""
+    groups: dict[tuple[str, str], list[int]] = {}
+    for i, source in enumerate(sources):
+        if check:
+            check()
+        if (key := _footer(source)) is not None:
+            groups.setdefault(key, []).append(i)
+    remove: set[int] = set()
+    for indices in groups.values():
+        if len({sources[i].page for i in indices}) >= 2:
+            remove.update(indices)
+    return remove
 
 
 def _examples(line: str) -> list[str]:
@@ -66,8 +106,10 @@ def _conversions(line: str) -> list[str]:
     return results
 
 
-def _extract(kind: str, source: Source) -> list[str]:
+def _extract(kind: str, source: Source, *, omit_footer: bool) -> list[str]:
     lines = [line.strip() for line in source.text.splitlines() if line.strip()]
+    if omit_footer:
+        lines.pop()
     if kind in PATTERNS:
         return [line for line in lines if re.search(PATTERNS[kind], line, re.I)]
     if kind == "examples":
@@ -103,10 +145,11 @@ def compose(
     if kind not in KINDS:
         raise ValueError(kind)
     parts: list[str] = []
-    for source in sources:
+    skip = _repeated_footers(sources, check) if kind in {"short", "table"} else set[int]()
+    for i, source in enumerate(sources):
         if check:
             check()
-        lines = list(dict.fromkeys(_extract(kind, source)))
+        lines = list(dict.fromkeys(_extract(kind, source, omit_footer=i in skip)))
         if not lines:
             continue
         if kind == "table":

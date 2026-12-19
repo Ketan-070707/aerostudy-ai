@@ -355,7 +355,8 @@ class SheetsScreen(QWidget):
             text = self.raw.textCursor().selection().toPlainText() if scope == 2 else unit.text
             if text.strip():
                 ref = self.ref + " · " + self.ctx.t("library.unit." + unit.kind, ref=unit.ref)
-                sources.append(Source(ref, unit.chapter or "", text))
+                page = unit.ref if unit.kind == "page" and scope != 2 else None
+                sources.append(Source(ref, unit.chapter or "", text, page=page))
         kind = KINDS[self.kind.currentIndex()]
         title = self.kind.currentText() + " · " + self.documents.currentText()
         label = self.ctx.t("sheets.source")

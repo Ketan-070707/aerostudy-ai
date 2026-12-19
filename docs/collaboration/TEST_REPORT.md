@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-119** · B-012 corrigé pour la synthèse et le tableau, y compris via Noor.
+
+Avant correction, les deux tests d’interface renforcés échouent et le PDF de mécanique donne deux pieds de page en synthèse et deux en tableau. Après correction, zéro dans les deux modes et six en détail. `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_sheets.py tests/ui/test_sheets.py tests/ui/test_noor.py tests/ui/test_sheet_export.py tests/documents/test_extract.py tests/rag/test_corpus.py` · 122 réussis, 0 échec, 0 ignoré. Une assertion intermédiaire a été adaptée à la segmentation des phrases abrégées. Ruff et Pyright ciblés OK. `Demarrer_AeroStudy.bat` instrumenté avec profil temporaire hors ligne, import, six pages citées, sauvegarde et relecture vérifiées. Quatre captures contrôlées en clair et sombre, 1 280 × 800 et 1 920 × 1 080.
+
 **19/12/2026 — T-108** · Paquet review2 vérifié et suite finale de 1 382 tests réussie.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short --durations=12 --junitxml=build/validation8.xml` · 1 382 réussis, 0 échec, 0 ignoré en 730,74 s sous Python 3.13.17. Des traces de connexion interrompue apparaissent dans le journal des serveurs HTTP locaux. `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (399 fichiers), `.venv/Scripts/pyright.exe` et types des scripts modifiés OK.

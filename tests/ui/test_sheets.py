@@ -36,13 +36,14 @@ def test_extraction(ui: Ui, qtbot: QtBot) -> None:
     assert isinstance(screen, SheetsScreen)
     screen.generate.click()
     qtbot.waitUntil(lambda: screen.task is None, timeout=15000)
+    assert "Document fictif rédigé" not in screen.editor.toPlainText()
     assert "Page 1" in screen.editor.toPlainText()
     assert "Page 2" in screen.editor.toPlainText()
     screen.save.click()
     screen.scope.setCurrentIndex(2)
     screen.raw.selectAll()
     selection = screen.raw.textCursor().selectedText()
-    assert selection
+    assert "Document fictif rédigé" in selection
     screen.generate.click()
     qtbot.waitUntil(lambda: screen.task is None)
     assert "Page 2" not in screen.editor.toPlainText()
