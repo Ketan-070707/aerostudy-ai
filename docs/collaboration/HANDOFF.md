@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/performance depuis 53e4b56. Travail local uniquement.
+19/12/2026 — Codex sur codex/windows-package depuis 75fce8c. Travail local uniquement.
 
 ### Prochaine étape
 
-T-106 paquet Windows puis documentation et audit. Conserver les essais sur profils temporaires.
+T-107 documents de diffusion puis T-108 audit et préparation locale de la publication.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-106** · Paquet Windows de validation construit et démarré, installation indépendante à vérifier.
+
+installer/build_windows.ps1, check_windows.ps1, package_entry.py, PACKAGE.md, tests/installer/test_upgrade.py, licences et workflow manuel sans publication. Dossier local dist/AeroStudy ignoré par Git. Pas d’installateur binaire validé. Vérifier fuseaux ICS non intégrés, fonctions scientifiques différées et mise à jour sur Windows vierge.
 
 **19/12/2026 — T-105** · Mesures de démarrage, indexation et assistant local.
 

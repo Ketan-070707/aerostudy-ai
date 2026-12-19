@@ -66,7 +66,7 @@
 | hypothesis | 6.173.3 | MPL-2.0 | Installé (phase 3), outil de test, non distribué |
 | ruff | 0.17.7 | MIT | Utilisé (phase 0) |
 | pyright | 1.1.414 | MIT | Utilisé (phase 0) |
-| pyinstaller | 6.22.3 | GPL-2.0-or-later avec exception pour le bootloader | Prévu (phase 7) ; l'exception permet de distribuer l'application sous MIT |
+| pyinstaller | 6.22.3 | GPL-2.0-or-later avec exception pour le bootloader | Outil de construction Windows (phase 7), l'exception permet de distribuer l'application sous MIT |
 
 ## Ressources embarquées
 

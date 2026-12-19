@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-106** · Paquet Windows de validation construit et démarré, installation indépendante à vérifier.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/installer tests/database/test_service.py tests/database/test_migrate.py` · 30 réussis, 0 échec, 0 ignoré, migration 0012 → 0013 et fiche témoin présente dans la sauvegarde. Ruff et Pyright ciblé OK. `installer/build_windows.ps1` avec PyInstaller 6.22.3 · 3 802 fichiers, 790 185 268 octets. `installer/check_windows.ps1` · OK sur ce PC avec profil temporaire, accès Noor désactivé et 14 écrans. Avertissements sur pyqtgraph.opengl, pycparser, tzdata, plugin QML, scipy.special._cdflib et pilotes SQL facultatifs. Pas de test des fonctions de chaque écran dans le paquet.
+
 **19/12/2026 — T-105** · Mesures de démarrage, indexation et assistant local.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_performance.py tests/ui/test_privacy_and_diagnostics.py` · 13 réussis, 0 échec, 0 ignoré. Ruff et Pyright ciblé OK. Quatre essais de scripts/measure_desktop.py et une série de scripts/measure_chat.py --model qwen3.5:4b. Détail et limites dans docs/PERFORMANCE.md.
