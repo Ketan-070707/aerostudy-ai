@@ -83,8 +83,7 @@ try {
     if (Test-Path $VPy) {
         $current = Invoke-Native { & $VPy -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null }
         if ($LASTEXITCODE -ne 0 -or "$current".Trim() -ne '3.13') {
-            Note (T 'Environnement existant inutilisable : il est recréé (il ne contient aucune donnée).' 'Existing environment unusable: it is rebuilt (it holds no data).')
-            Remove-Item -Recurse -Force $Venv
+            throw (T "Environnement incompatible dans $Venv. Conserve ce dossier sous un autre nom et relance l'installation." "Incompatible environment in $Venv. Keep this folder under a different name and run setup again.")
         }
     }
     if (-not (Test-Path $VPy)) {
@@ -110,14 +109,15 @@ try {
     $ollama = Get-Command ollama -ErrorAction SilentlyContinue
     if (-not $ollama) { $ollama = Get-Item (Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe') -ErrorAction SilentlyContinue }
     if ($ollama) { Ok (T 'Ollama est installé' 'Ollama is installed') }
-    else { Note (T 'Ollama absent : l''assistant IA (prochaine version) en aura besoin. Téléchargement : https://ollama.com/download' 'Ollama missing: the AI assistant (next version) will need it. Download: https://ollama.com/download') }
+    else { Note (T 'Ollama absent : installe-le pour utiliser l''assistant local. Téléchargement : https://ollama.com/download' 'Ollama missing: install it to use the local assistant. Download: https://ollama.com/download') }
     $tesseract = Get-Command tesseract -ErrorAction SilentlyContinue
     if (-not $tesseract) { $tesseract = Get-Item (Join-Path $env:ProgramFiles 'Tesseract-OCR\tesseract.exe') -ErrorAction SilentlyContinue }
     if ($tesseract) {
-        $langs = (Invoke-Native { & $tesseract.Source --list-langs 2>&1 }) -join ' '
+        $tesseractExe = if ($tesseract -is [System.IO.FileInfo]) { $tesseract.FullName } else { $tesseract.Source }
+        $langs = (Invoke-Native { & $tesseractExe --list-langs 2>&1 }) -join ' '
         if ($langs -match '\bfra\b') { Ok (T 'Tesseract installé, avec le français' 'Tesseract installed, with French') }
         else { Note (T 'Tesseract est installé sans la langue « fra » : ajoute-la pour lire les cours scannés.' 'Tesseract is installed without the "fra" language: add it to read scanned courses.') }
-    } else { Note (T 'Tesseract absent : la lecture des cours scannés (prochaine version) en aura besoin. Voir https://github.com/UB-Mannheim/tesseract/wiki' 'Tesseract missing: reading scanned courses (next version) will need it. See https://github.com/UB-Mannheim/tesseract/wiki') }
+    } else { Note (T 'Tesseract absent : installe-le pour extraire le texte des cours scannés. Voir https://github.com/UB-Mannheim/tesseract/wiki' 'Tesseract missing: install it to extract text from scanned courses. See https://github.com/UB-Mannheim/tesseract/wiki') }
 
     Step (T '7/7 Raccourcis' '7/7 Shortcuts')
     if ($NoShortcuts) { Ok (T 'Ignorés (option -NoShortcuts)' 'Skipped (-NoShortcuts option)') }

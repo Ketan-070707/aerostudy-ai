@@ -13,13 +13,17 @@ uv pip install --only-binary :all: pyinstaller==6.22.3
 .\installer\check_windows.ps1
 ```
 
-Le script refuse de remplacer un dossier dist/AeroStudy existant. Conserver la version précédente avant de relancer une construction. Le workflow manuel **Check Windows folder build** reprend ces opérations sans téléverser le résultat. Ne pas exécuter le workflow depuis une branche non relue.
+Le script refuse de remplacer un dossier dist/AeroStudy existant. Pour comparer deux versions, passer le même paramètre, par exemple `-BuildId review1`, à la construction et au contrôle. Le nouveau dossier est alors dist/review1/AeroStudy. Garder les sorties de construction sous build/package pour examiner les dépendances embarquées.
+
+Les migrations sont ajoutées par motif de source. Un cache Python peut inclure le chemin absolu du profil de compilation. Le contrôle refuse tout paquet contenant un fichier .pyc. Le dossier de validation initial du 19 décembre en contient et doit rester local.
+
+Le workflow manuel **Check Windows folder build** reprend ces opérations sans téléverser le résultat. Ne pas exécuter le workflow depuis une branche non relue.
 
 ## Tester avant distribution
 
-1. Vérifier le résultat de check_windows.ps1 dans build/check-…/AeroStudy-check.txt. Le contrôle lance le binaire avec un profil temporaire, ouvre les écrans, vérifie les migrations, les tarifs embarqués et la désactivation de Noor. Il ne valide pas les fonctionnalités de chaque écran.
+1. Vérifier le résultat de check_windows.ps1 dans build/check-…/AeroStudy-check.txt. Le contrôle ouvre le binaire avec un profil temporaire. Il sélectionne « Plus tard » au premier lancement, parcourt les écrans et vérifie que Noor est désactivé. Il charge les tarifs et les migrations, crée une fiche sous le schéma 0012 dans une autre base temporaire, puis vérifie la fiche dans la base mise à jour et dans sa sauvegarde. Il contrôle aussi deux noms de fuseau lors du passage à l’heure d’été, une optimisation symbolique, une spline SciPy, un tracé avec exports PNG et CSV et une formule KaTeX dans la page Qt WebEngine. Ce parcours automatisé utilise une IA indisponible simulée.
 2. Sur un compte Windows de test, copier le dossier entier et lancer AeroStudy.exe. Vérifier le premier démarrage, l’import d’un PDF fictif, les formules, les graphiques, les exports, les traductions et la fermeture.
-3. Créer une fiche fictive dans l’ancienne version, quitter, puis ouvrir le même profil avec la nouvelle version. Vérifier la fiche et la sauvegarde précédant une éventuelle migration. Le test automatisé de schéma complète cette manipulation.
+3. Créer une fiche fictive dans l’ancienne version, quitter, puis ouvrir le même profil avec la nouvelle version. Vérifier la fiche et la sauvegarde précédant une éventuelle migration. Le test automatisé ne remplace pas un essai avec deux versions installées sur un compte Windows vierge.
 4. Si un contrôle échoue, conserver le rapport en local. Ne pas publier de rapport brut contenant des chemins personnels. La procédure d’installation Python existante reste distincte.
 
 Aucun téléchargement de modèle vocal, aucune clé et aucun envoi à un fournisseur payant ne sont nécessaires pour ce contrôle.

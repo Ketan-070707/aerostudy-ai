@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-106, éliminer les caches du paquet et vérifier la mise à jour dans le binaire, puis T-108. Aucun push.
+Vérifier review1 et le profil fictif après réinstallation. Compléter T-108 et la démonstration T-107 avant toute diffusion.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-106** · Contrôle Windows étendu et conservation des environnements incompatibles.
+
+installer/install.ps1, build_windows.ps1, check_windows.ps1, package_entry.py, PACKAGE.md, tests/installer/test_installer_files.py et KNOWN_BUGS. Les caches des migrations ont révélé un chemin de profil dans les 14 fichiers .pyc du premier paquet local. Interdiction de le diffuser. La construction parallèle review1 et la réinstallation sur profil fictif sont à contrôler.
 
 **19/12/2026 — T-119** · Générateur de documents fictifs vérifié en mode strict.
 

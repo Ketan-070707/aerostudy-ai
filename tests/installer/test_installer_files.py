@@ -34,7 +34,9 @@ def test_powershell_scripts_have_a_bom(name: str) -> None:
 
 
 @pytest.mark.skipif(shutil.which("powershell") is None, reason="Windows PowerShell absent")
-@pytest.mark.parametrize("name", SCRIPTS)
+@pytest.mark.parametrize(
+    "name", (*SCRIPTS, "installer/build_windows.ps1", "installer/check_windows.ps1")
+)
 def test_powershell_scripts_parse(name: str) -> None:
     command = (
         "$e = $null; [System.Management.Automation.Language.Parser]::ParseFile("
@@ -55,6 +57,12 @@ def test_installer_never_uses_the_default_python() -> None:
     assert "py -3.13" in script
     assert "& python " not in script and "python.exe -m venv" not in script
     assert "--require-hashes" in script
+
+
+def test_update_never_deletes_the_existing_environment() -> None:
+    script = (ROOT / "installer/install.ps1").read_text(encoding="utf-8-sig")
+    assert "Remove-Item" not in script
+    assert "prochaine version" not in script and "next version" not in script
 
 
 def test_requirements_are_pinned_with_hashes() -> None:

@@ -1,7 +1,13 @@
 # Exercise a previously built application from a fresh working directory.
+param([ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$BuildId)
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path $PSScriptRoot -Parent
-$Exe = (Resolve-Path -LiteralPath (Join-Path $Root 'dist/AeroStudy/AeroStudy.exe')).Path
+$Dist = if ($BuildId) { "dist/$BuildId" } else { 'dist' }
+$Package = Join-Path $Root "$Dist/AeroStudy"
+$Exe = (Resolve-Path -LiteralPath (Join-Path $Package 'AeroStudy.exe')).Path
+if (Get-ChildItem -LiteralPath $Package -Recurse -File -Filter '*.pyc') {
+    throw 'Python caches may contain local build paths. Rebuild before testing.'
+}
 $CheckDir = Join-Path $Root ('build/check-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $CheckDir | Out-Null
 $Process = Start-Process -FilePath $Exe -ArgumentList '--self-check' -WorkingDirectory $CheckDir -WindowStyle Hidden -PassThru

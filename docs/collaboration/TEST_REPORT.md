@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-106** · Contrôle Windows étendu et conservation des environnements incompatibles.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/installer tests/database/test_service.py tests/database/test_migrate.py tests/ui/test_calendar_zone.py` · 36 réussis, 0 échec, 0 ignoré. Depuis un dossier vide, `.venv/Scripts/python installer/package_entry.py --self-check` avec chemins absolus, résultat OK sous Python. Ruff et Pyright ciblés OK. Analyse des 3 802 fichiers du premier paquet, 14 chemins de profil trouvés dans les caches des migrations. Windows PowerShell 5.1 refuse l’exécution directe du script avec la politique active. Installation isolée lancée dans PowerShell 7 sans changer les réglages.
+
 **19/12/2026 — T-119** · Générateur de documents fictifs vérifié en mode strict.
 
 `.venv/Scripts/pyright.exe scripts/make_corpus.py` passe de 15 à 0 erreur. Ruff ciblé OK. Appel de `build()` et `preview_sheet()` avec répertoires temporaires, 16 fichiers générés et planche de prévisualisation écrite. Comparaison exacte des questions, du texte, du Markdown, de l’image PNG et de chaque entrée du PPTX avec le corpus suivi. La suite du dépôt tourne séparément.
