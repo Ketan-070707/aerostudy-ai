@@ -159,6 +159,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
+| T-119 | 7 | Audit de vérité | Contrôler les parcours et les libellés selon le lot A | P1 | ChatGPT | en revue | 14 écrans lancés, B-005 et B-006 corrigés, parcours manuels exhaustifs restants |
 | T-104 | 7 | PERF | Détecteur de blocage du thread UI > 100 ms, tableau de diagnostic complet | P1 | Claude Code | à faire | Tests ; capture |
 | T-105 | 7 | PERF | `docs/PERFORMANCE.md` : mesures datées (configuration, Noor lancé ou non) | P1 | Claude Code | à faire | Aucun chiffre sans mesure |
 | T-106 | 7 | INST | Paquet PyInstaller (mode dossier) et installateur Windows si stable | P2 | Claude Code | à faire | Installation et lancement réels |

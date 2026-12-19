@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/noor-api depuis e0cba1e. Travail local uniquement.
+19/12/2026 — Codex sur codex/release-audit depuis 190338c. Travail local uniquement.
 
 ### Prochaine étape
 
-Phase 7, audit de vérité, puis T-104 diagnostics et performances.
+T-104 diagnostics puis mesures T-105. T-101 et T-102 en revue pour essais matériels.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-119** · Audit de vérité initial, B-005 et B-006 corrigés.
+
+Parcours du lanceur sur profil temporaire, textes FR/EN de confidentialité, premier démarrage et diagnostic corrigés, avertissement dans screens/flashcards, README de phase mis à jour. Toutes les fonctions ne sont pas encore validées manuellement.
 
 **19/12/2026 — T-103** · Interface locale Noor désactivée par défaut.
 

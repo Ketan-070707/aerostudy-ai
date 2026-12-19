@@ -1,5 +1,6 @@
 """Deck selection and keyboard-driven review."""
 
+import logging
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
@@ -328,7 +329,7 @@ class FlashcardsScreen(QWidget):
                     pick.setText(Path(path).name)
                     return
             except OSError:
-                pass
+                logging.getLogger(__name__).warning("Flashcard image cannot be read")
             QMessageBox.warning(dialog, t("flash.image"), t("flash.invalid"))
 
         pick = secondary_button(t("flash.pick"), choose)

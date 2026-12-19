@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-119** · Audit de vérité initial, B-005 et B-006 corrigés.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests --ignore=tests/ui` · 1 111 réussis hors UI, aucune erreur finale malgré des traces de connexions interrompues dans des serveurs de test. `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_first_run.py tests/ui/test_privacy_and_diagnostics.py tests/ui/test_flashcards.py tests/core/test_i18n.py` · 34 réussis après reprise de la formulation Tesseract attendue par le premier démarrage (33/34 au premier passage). Ruff et Pyright ciblé OK. Demarrer_AeroStudy.bat, profil temporaire, 14 écrans ouverts, activation, recherche et désactivation Noor OK. Inspection des boutons visibles actifs sans signal clicked ou pressed, hors bascules, aucune alerte. Recherche AST des principaux textes statiques et revue des except/pass UI. Ce contrôle ne teste pas toutes les interactions.
+
 **19/12/2026 — T-103** · Interface locale Noor désactivée par défaut.
 
 `undefined` · 84 réussis, 0 échec, 0 ignoré. Ruff et Pyright OK. HTTP sur boucle locale avec profil éphémère, cours fictif, deux activations, port occupé, refus, export, six fonctions et fermeture. Aucun appel de Noor réel. scripts/screenshots.py --native --keys-only, Confidentialité contrôlée en clair et sombre. Texte obsolète sur le stockage relevé pour la phase 7.

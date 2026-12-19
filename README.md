@@ -4,7 +4,7 @@ In Sheets, Read aloud uses the local Windows voice for raw text including markup
 
 With voice support installed, **Read with mic…** also lets you interrupt a sheet by speaking. Use headphones so playback does not trigger a stop. Confirm **Start microphone and read**. Speech detection processes 384 ms windows in memory without transcribing speech. Playback and listening end together on completion, speech detection, Esc or Ctrl+Alt+M. Background voices can also interrupt playback.
 
-> **Phase 3 of 7 in progress.** The Math, Aeronautics, Mechanics and Electronics labs are available.
+> **Phase 7 of 7 in progress. Windows release checks are underway.** The Math, Aeronautics, Mechanics and Electronics labs are available.
 
 [Version française](README.fr.md)
 
