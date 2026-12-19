@@ -450,6 +450,56 @@ def main() -> int:
                         timer.show()
                         saved.append(grab(f"pomodoro-{theme}-{width}x{height}", timer))
                         timer.close()
+                        from dataclasses import replace
+
+                        from aerostudy.grades.book import Book, Entry
+                        from aerostudy.ui.screens.grades import GradesScreen
+                        from aerostudy.ui.screens.overview import OverviewScreen
+
+                        overview = window.screens["overview"]
+                        scores = window.screens["grades"]
+                        assert isinstance(overview, OverviewScreen) and isinstance(
+                            scores, GradesScreen
+                        )
+                        from datetime import UTC, datetime
+
+                        from aerostudy.revision.training import record
+
+                        if not overview.training.rows:
+                            for code in ("correct", "correct", "trig"):
+                                record(
+                                    planner.ctx.services.database.db,
+                                    "rotation",
+                                    code,
+                                    datetime.now(UTC),
+                                )
+                        sample = date.today()
+                        planner.agenda = Agenda(
+                            tuple(
+                                replace(
+                                    item,
+                                    start=local_start(
+                                        sample
+                                        + timedelta(
+                                            days=item.start.astimezone(planner.zone).weekday() - 5
+                                        ),
+                                        540 + i * 60,
+                                        planner.zone,
+                                    ),
+                                    done=item.start.astimezone(planner.zone).weekday() < 5,
+                                )
+                                for i, item in enumerate(sessions)
+                            )
+                        )
+                        scores.book = Book(
+                            scores.book.rules,
+                            [
+                                Entry("RDM", "Partiel", None, sample + timedelta(days=2)),
+                                Entry("Maths", "TP", 15, sample),
+                            ],
+                        )
+                        window.show_screen("overview")
+                        saved.append(grab(f"dashboard-{theme}-{width}x{height}"))
                         continue
                     if args.grades_only:
                         from datetime import date

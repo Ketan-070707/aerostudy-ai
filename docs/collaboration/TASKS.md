@@ -141,7 +141,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-093 | 5 | NOTES | Proposer à Ketan (sans rien écrire dans son dépôt) le bouton « Exporter pour AeroStudy » du script Tampermonkey | P3 | ChatGPT | terminé | Proposition écrite dans `docs/integrations/` |
 | T-094 | 5 | PLAN | Algorithme de planification déterministe et explicable, import ICS, replanification | P1 | ChatGPT | terminé | Tests de l'acceptation §8.15 |
 | T-095 | 5 | PLAN | Calendrier hebdomadaire modifiable, Pomodoro, mode concentration, rappels Windows | P1 | ChatGPT | terminée | Calendrier, Pomodoro et rappels locaux. Maquette 6 comparée. Bannière Windows à confirmer manuellement. |
-| T-096 | 5 | DASH | Tableau de bord complet, chaque recommandation avec son « pourquoi » | P1 | ChatGPT | en cours (ChatGPT) | §8.2, comparer à la maquette 1 |
+| T-096 | 5 | DASH | Tableau de bord complet, chaque recommandation avec son « pourquoi » | P1 | ChatGPT | terminé | §8.2, comparaison maquette 1, données synthétiques, parcours Windows et suite complète |
 | T-097 | 5 | PROFIL | Profil complet : temps par matière, préférences, résumé local ajouté au prompt | P2 | Claude Code | à faire | Tests |
 
 ## Phase 6 — Extensions

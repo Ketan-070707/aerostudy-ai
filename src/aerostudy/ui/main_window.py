@@ -30,6 +30,7 @@ from aerostudy.ui.reminders import Reminders
 from aerostudy.ui.screens import NAVIGATION, SCREENS, Screen
 from aerostudy.ui.screens.assistant import AssistantScreen
 from aerostudy.ui.screens.exercises import ExercisesScreen
+from aerostudy.ui.screens.grades import GradesScreen
 from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.overview import OverviewScreen
 from aerostudy.ui.screens.planning import Planning
@@ -108,6 +109,11 @@ class MainWindow(QMainWindow):
         self.header.add_trailing(self.notification_button)
         planner = self.screens["planning"]
         assert isinstance(planner, Planning)
+        grades = self.screens["grades"]
+        assert isinstance(grades, GradesScreen)
+        overview.dashboard.planner = planner
+        overview.dashboard.grades = grades
+        overview.dashboard.requested.connect(self.show_screen)
         self.reminders = Reminders(self, planner, self.notifications, self.open_planning)
 
         self.shortcuts: dict[str, QShortcut] = {}

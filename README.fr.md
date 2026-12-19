@@ -188,6 +188,16 @@ Exemple de fichier JSON fictif compatible avec le préréglage, sans connexion �
 
 Le carnet local `grades.json` et sa version précédente `grades.bak` se trouvent dans le dossier de données affiché sur la Vue d’ensemble. Ils sont distincts des sauvegardes SQLite. Pour transférer les notes, copie également ces fichiers, application fermée. L’export des règles ne contient aucune note.
 
+### Planning et tableau de bord
+
+Dans **Planning**, ajoute une séance de 25 à 50 minutes. Déplace-la à la souris ou tire le bord inférieur pour ajuster sa durée. Ouvre la séance pour lancer le Pomodoro, régler les durées et passer en concentration. Chaque phase démarre sur commande. Le mode concentration coupe les alertes d’AeroStudy. Sous Windows, tant que l’application tourne, l’icône de notification donne accès au planning. Les rappels sont émis pendant la première minute d’une séance non cochée. Leur affichage dépend des paramètres de Windows.
+
+L’import ICS local remplace les plages occupées après confirmation. Les répétitions quotidiennes et hebdomadaires doivent avoir une fin. Copie `planning.json` séparément des sauvegardes SQLite, application fermée.
+
+La vue d’ensemble additionne les durées prévues des séances cochées une fois leur heure de fin passée. Elle répartit les minutes à minuit local. Modifier ou supprimer une séance modifie cet historique. Le temps du Pomodoro ne valide aucune séance automatiquement.
+
+Dans le carnet, saisis un partiel daté sans note, hors simulation, pour afficher son compte à rebours. La vue d’ensemble distingue les notes datées de l’objectif du simulateur actif. La maîtrise moyenne donne le même poids à chaque chapitre évalué. Les suggestions retiennent jusqu’à trois chapitres dont la dernière réponse est incorrecte, par maîtrise croissante, ainsi que le prochain partiel.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |
@@ -204,7 +214,7 @@ Produites par `scripts/screenshots.py` sur un dossier de données neuf et vide.
 |---|---|
 | 3 | Suite des laboratoires de maths, aéronautique, RDM et électronique |
 | 4 | Flashcards FSRS, fiches et exports, exercices, mode partiel |
-| 5 | Notes et moyennes, planning, Pomodoro, import de calendrier (ICS), tableau de bord complet |
+| 5 | Profil complet et raccordement de la replanification au calendrier |
 | 6 | Extensions facultatives : API OpenAI / Anthropic, voix, khôlle orale |
 | 7 | Mesures de performance, packaging, documentation, première version publique |
 

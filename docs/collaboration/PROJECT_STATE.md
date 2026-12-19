@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-096 terminée** · Tableau de bord explicable, durées déclarées, planning, partiel, notes et maîtrise. Suite complète de 1 297 tests réussie.
+
 **19/12/2026 — T-096 en cours** · Temps déclaré des séances cochées et échues, par jour local.
 
 **19/12/2026 — T-095 terminée** · Rappels au début des séances, icône Windows et silence en concentration.

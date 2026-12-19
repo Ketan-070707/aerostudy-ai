@@ -180,6 +180,16 @@ Excused and unexcused absences are counted separately without automatic penaltie
 
 The app saves `grades.json` and its previous version `grades.bak` in the data directory shown on Overview. These files are separate from SQLite backups. Copy both files with the app closed when moving data. Rule exports do not contain marks.
 
+### Planning and dashboard
+
+In **Planning**, add a 25–50 minute session. Drag it to move it or drag its bottom edge to resize it. Open a session to adjust the Pomodoro work and break durations. Start each phase manually. Focus mode silences AeroStudy alerts. While the app runs on Windows, use the tray icon to open the planner. Reminders for unchecked sessions are issued during the first minute, subject to Windows notification settings.
+
+Local ICS import replaces busy intervals after confirmation. Daily and weekly repeats require an end. Copy `planning.json` separately from SQLite backups with the app closed.
+
+Overview totals scheduled minutes for checked sessions after their end, splitting at local midnight. Editing or removing sessions updates those totals. The Pomodoro never marks a session complete automatically.
+
+Enter a dated, ungraded Partiel in the grade book outside simulation for its countdown. Overview separates dated marks from the active simulator target. Mean mastery weights each assessed chapter equally. Suggestions cover up to three chapters with an incorrect last answer, lowest mastery first, plus the nearest exam.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |
@@ -196,7 +206,7 @@ Captured with `scripts/screenshots.py` on a fresh, empty data folder.
 |---|---|
 | 3 | Further math tools and labs for aeronautics, strength of materials and electronics |
 | 4 | FSRS flashcards, summary sheets and exports, exercises, mock exam mode |
-| 5 | Grades and averages, planning, Pomodoro, calendar (ICS) import, full dashboard |
+| 5 | Full profile and rescheduling in the calendar |
 | 6 | Optional extensions: OpenAI / Anthropic APIs, voice, oral exam practice |
 | 7 | Performance measurements, packaging, documentation, first public release |
 

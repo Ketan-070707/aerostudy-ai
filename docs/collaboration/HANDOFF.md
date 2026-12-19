@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-096 · Afficher la semaine, le programme, les notes et les motifs des suggestions.
+T-097 · Profil complet selon §8.16. À suivre séparément, raccordement de la replanification au calendrier. Ne pas modifier les modules partagés sans accord.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-096 terminée** · Tableau de bord explicable, durées déclarées, planning, partiel, notes et maîtrise. Suite complète de 1 297 tests réussie.
+
+ui/screens/dashboard.py et overview.py, ui/main_window.py, i18n, tests/ui/test_dashboard.py, scripts/screenshots.py et README FR/EN. Historique calculé depuis les séances cochées et échues, recalculé après édition. Partiel réel daté sans note, objectif affiché pendant une simulation active. Trois dernières erreurs de chapitre au plus, triées par maîtrise croissante parmi les chapitres dont la dernière réponse est incorrecte. Chaque conseil expose sa source. Vrai lanceur avec venv temporaire. Pas d’installation persistante. Vérifier la visibilité effective des bannières Windows sur la machine cible.
 
 **19/12/2026 — T-096 en cours** · Temps déclaré des séances cochées et échues, par jour local.
 
@@ -41,7 +45,7 @@ revision/ics.py, ui/calendar_zone.py et tests associés. DAILY et WEEKLY avec CO
 
 T-094 · revision/replan.py et test_replan.py. À partir des séances terminées observées, remplace les créneaux échus sans validation, conserve les autres, retourne déplacements et chapitres non replacés. Test de répétition et saturation. Pas de modification des notes.
 
-T-094 · revision/ics.py et test_ics.py. Import local UTF-8 par octets, VEVENT simples avec DTEND ou journées entières. Pas de titres conservés. Les récurrences, DURATION et fuseaux inconnus sont refusés. Fournir les zones si la machine manque de données IANA. Pas encore d’interface.
+T-094 · La première version ICS limitée aux événements simples a été étendue dans a95aafb. Import avec confirmation dans le planning depuis e6056b7.
 
 T-094 · revision/priority.py et test_priority.py. Urgence inverse des jours restants plafonnée à 1, coefficient, écart à la cible et chapitres admissibles restants. La note sert de repli sans maîtrise, puis la cible entière sans observation. Alternance si possible.
 
@@ -72,7 +76,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-096 · Afficher la semaine, le programme, les notes et les motifs des suggestions.
+- T-097 · Profil complet selon §8.16. À suivre séparément, raccordement de la replanification au calendrier. Ne pas modifier les modules partagés sans accord.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan

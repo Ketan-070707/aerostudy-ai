@@ -1,8 +1,4 @@
-"""Overview (minimal, phase 1): greeting, date, real state of the services, actions that
-really exist now, current scope.
-
-No figure is displayed until real data exists (golden rule 1).
-"""
+"""Student overview with local study, grade and training evidence."""
 
 from __future__ import annotations
 
@@ -32,6 +28,7 @@ from aerostudy.ui.components import (
     secondary_button,
     set_tone,
 )
+from aerostudy.ui.screens.dashboard import Dashboard
 from aerostudy.ui.screens.training import Training
 
 if TYPE_CHECKING:
@@ -96,7 +93,7 @@ class OverviewScreen(QWidget):
         scope_text.setObjectName("Secondary")
         scope.body.addWidget(scope_text)
         self.flash_due = secondary_button("", self.open_flashcards.emit)
-        scope.body.addWidget(self.flash_due)
+
         self.due_timer = QTimer(self)
         self.due_timer.timeout.connect(self.refresh_due)
         self.due_timer.start(30000)
@@ -140,6 +137,9 @@ class OverviewScreen(QWidget):
         self.recent_buttons: list[QPushButton] = []
 
         self.training = Training(ctx)
+        self.dashboard = Dashboard(ctx, self.training)
+        self.dashboard.due.body.addWidget(self.flash_due)
+        layout.addWidget(self.dashboard)
         layout.addWidget(self.training)
         layout.addWidget(self.recent)
         layout.addWidget(services)
@@ -159,11 +159,12 @@ class OverviewScreen(QWidget):
 
     def showEvent(self, event: QShowEvent) -> None:  # noqa: N802
         super().showEvent(event)
-        self.refresh_due()
         self.training.refresh()
+        self.refresh_due()
 
     def refresh_due(self) -> None:
         if self.isVisible():
+            self.dashboard.refresh()
             count = Flashcards(self._ctx.services.database.db).stats(datetime.now(UTC)).due
             self.flash_due.setText(self._ctx.t("flash.due", count=count))
 
