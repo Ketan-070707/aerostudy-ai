@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-104** · Diagnostic et journal des pauses de la boucle Qt.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_performance.py tests/ui/test_privacy_and_diagnostics.py tests/ui/test_noor.py tests/core/test_i18n.py tests/test_architecture.py` · 55 tests réussis, 0 échec, 0 ignoré. Import qVersion corrigé puis correction B-007 après 54/55. Ruff et Pyright OK. `scripts/screenshots.py --native --keys-only` · diagnostic et confidentialité vérifiés en clair et sombre. Les pauses de la capture incluent les attentes du script.
+
 **19/12/2026 — T-119** · Audit de vérité initial, B-005 et B-006 corrigés.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests --ignore=tests/ui` · 1 111 réussis hors UI, aucune erreur finale malgré des traces de connexions interrompues dans des serveurs de test. `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_first_run.py tests/ui/test_privacy_and_diagnostics.py tests/ui/test_flashcards.py tests/core/test_i18n.py` · 34 réussis après reprise de la formulation Tesseract attendue par le premier démarrage (33/34 au premier passage). Ruff et Pyright ciblé OK. Demarrer_AeroStudy.bat, profil temporaire, 14 écrans ouverts, activation, recherche et désactivation Noor OK. Inspection des boutons visibles actifs sans signal clicked ou pressed, hors bascules, aucune alerte. Recherche AST des principaux textes statiques et revue des except/pass UI. Ce contrôle ne teste pas toutes les interactions.

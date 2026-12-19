@@ -234,6 +234,7 @@ class MessageView(QFrame):
 
 class AssistantScreen(QWidget):
     paid_active = Signal(bool)
+    answer_measured = Signal(object)
     review_requested = Signal(object)
     _partial = Signal(str)  # emitted by the worker thread, shown in the UI thread
 
@@ -707,6 +708,8 @@ class AssistantScreen(QWidget):
         self.send_button.setVisible(True)
         if event.state is TaskState.SUCCEEDED:
             reply = handle.result()
+            if reply.usage is not None:
+                self.answer_measured.emit(reply.usage)
             if self._pending is not None:
                 self._pending.deleteLater()
                 self.messages.remove(self._pending)

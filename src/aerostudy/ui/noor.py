@@ -31,6 +31,7 @@ type Answer = tuple[int, Body]
 
 class NoorPanel(QWidget):
     requested = Signal(int, str, object, object)
+    active_changed = Signal(bool)
 
     def __init__(self, ctx: UiContext):
         super().__init__()
@@ -93,6 +94,7 @@ class NoorPanel(QWidget):
             _log.warning("Cannot start Noor listener")
             self.status.setText(self.ctx.t("noor.error"))
             return
+        self.active_changed.emit(True)
         self.button.setText(self.ctx.t("noor.disable"))
         self.status.setText(self.ctx.t("noor.on", port=self.api.port))
 
@@ -106,6 +108,7 @@ class NoorPanel(QWidget):
         for job in self.jobs.values():
             job.cancel()
         self.jobs.clear()
+        self.active_changed.emit(False)
         self.button.setText(self.ctx.t("noor.enable"))
         self.status.setText(self.ctx.t("noor.off"))
 

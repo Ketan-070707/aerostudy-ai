@@ -109,6 +109,7 @@ class MainWindow(QMainWindow):
         assert isinstance(settings_screen, SettingsScreen)
         self.noor = settings_screen.noor
         self.noor.host = self
+        self.noor.active_changed.connect(settings_screen.diagnostics.show_noor)
         self.notification_sources = NotificationSources(ctx, self.notifications)
         self.toast_host = ToastHost(ctx, self.notifications, self)
         self.notification_button = NotificationButton(ctx, self.notifications)
@@ -125,6 +126,7 @@ class MainWindow(QMainWindow):
         )
         assistant = self.screens["assistant"]
         assert isinstance(assistant, AssistantScreen)
+        assistant.answer_measured.connect(settings_screen.diagnostics.heartbeat.metrics.answer)
         assistant.paid_active.connect(self.show_paid_status)
         assistant.profile_summary = lambda: local_summary(self.preferences, overview.training)
         assistant.set_preferred_mode(self.preferences.current.mode)

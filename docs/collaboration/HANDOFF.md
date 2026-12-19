@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-104 diagnostics puis mesures T-105. T-101 et T-102 en revue pour essais matériels.
+T-105 mesures sur profil temporaire puis T-106 paquet Windows.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-104** · Diagnostic et journal des pauses de la boucle Qt.
+
+ui/performance, screens/diagnostics et assistant, main_window, ui/noor, traductions et tests/ui/test_performance. Échantillonnage toutes les 20 ms, journal au-delà de 100 ms entre deux battements. Un retard peut provenir de la mise en veille ou de la charge du système. Moyennes calculées en session sur les réponses de l’Assistant avec mesures disponibles. Statistiques de l’index et modèles Ollama locaux en tâche de fond.
 
 **19/12/2026 — T-119** · Audit de vérité initial, B-005 et B-006 corrigés.
 
