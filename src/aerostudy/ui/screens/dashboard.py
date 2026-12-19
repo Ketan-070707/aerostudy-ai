@@ -45,6 +45,7 @@ class Activity(QWidget):
 
 class Dashboard(QWidget):
     requested = Signal(str)
+    open_profile = Signal()
 
     def __init__(self, ctx: UiContext, training: Training) -> None:
         super().__init__()
@@ -88,7 +89,10 @@ class Dashboard(QWidget):
             bars.addWidget(label, 1)
             self.days.append(label)
         self.hint = field(chart)
-        self.reason = field(panel("review", 1, 2, 2))
+        review = panel("review", 1, 2, 2)
+        self.reason = field(review)
+        self.profile_button = secondary_button(t("plan.profile"), self.open_profile.emit)
+        review.body.addWidget(self.profile_button)
         program = panel("today", 2, 0, 2)
         self.program = field(program)
         program.body.addWidget(

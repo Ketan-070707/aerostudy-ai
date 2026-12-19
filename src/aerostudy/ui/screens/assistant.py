@@ -282,7 +282,8 @@ class AssistantScreen(QWidget):
         self.mode.setToolTip(t("assistant.mode"))
         for item in MODES:
             self.mode.addItem(t(f"assistant.mode.{item.key}"), item.key)
-        self.mode.setCurrentIndex(self.mode.findData("detailed"))
+        self.preferred_mode = "detailed"
+        self.mode.setCurrentIndex(self.mode.findData(self.preferred_mode))
         self.mode.activated.connect(self._on_mode)
         bar.addWidget(self.history, 1)
         bar.addWidget(self.new_button)
@@ -462,10 +463,16 @@ class AssistantScreen(QWidget):
         self._fill_history()
         self._scroll_to_end()
 
+    def set_preferred_mode(self, key: str) -> None:
+        self.preferred_mode = key
+        if self._conversation is None and not self.busy and not self.question.text().strip():
+            self.mode.setCurrentIndex(self.mode.findData(key))
+
     def new_conversation(self) -> None:
         if self.busy:
             return
         self._conversation = None
+        self.mode.setCurrentIndex(self.mode.findData(self.preferred_mode))
         self._clear_thread()
         self._say("")
         self._fill_history()

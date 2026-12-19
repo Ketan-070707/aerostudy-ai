@@ -98,7 +98,11 @@ def main() -> int:
     try:
         if services.startup_backup is not None:
             services.startup_backup.wait(10)
-        real = check_ollama(services.config.settings.ai.ollama_url)
+        real = (
+            AiStatus(AiState.UNAVAILABLE)
+            if args.planning_only
+            else check_ollama(services.config.settings.ai.ollama_url)
+        )
         current = {"status": real}
         ctx, window = build_ui(app, services, lambda: current["status"])
         ctx.theme.reduce_animations = True
@@ -500,6 +504,14 @@ def main() -> int:
                         )
                         window.show_screen("overview")
                         saved.append(grab(f"dashboard-{theme}-{width}x{height}"))
+                        from aerostudy.ui.profile import LearningProfile
+
+                        profile = LearningProfile(
+                            window, ctx, window.preferences, planner, overview.training
+                        )
+                        profile.show()
+                        saved.append(grab(f"profile-{theme}-{width}x{height}", profile))
+                        profile.close()
                         continue
                     if args.grades_only:
                         from datetime import date
@@ -995,7 +1007,11 @@ def main() -> int:
         ctx.ai.stop()
         ctx.events.close()
         window.close()
-        print(f"Ollama (real check): {real.state.value}")
+        print(
+            "Ollama check skipped"
+            if args.planning_only
+            else f"Ollama (real check): {real.state.value}"
+        )
         for path in saved:
             print(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path)
     finally:

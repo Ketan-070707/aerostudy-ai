@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-097 · Affichage du profil, préférences locales et tests Windows sans service réel.
+T-097 · Reste à étudier le résumé dans le prompt avec une garantie de traitement local. Ne pas transmettre au fournisseur externe ou à un endpoint distant configurable. Vérifier le contexte et les tests avec faux fournisseur avant intégration.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-097 partielle** · Profil local depuis la vue d’ensemble, temps par matière, préférences et aperçu du chapitre. Aucune transmission du profil.
+
+ui/profile.py, main_window, screens/assistant et dashboard, i18n, scripts/screenshots.py, tests/ui/test_learning_profile.py et README FR/EN. learning-preferences.json séparé de SQLite, écrit via QSaveFile. Le mode par défaut préserve le brouillon et les conversations existantes. Niveau affiché uniquement. Contrôle Ollama désactivé pour --planning-only. Sans changement de database/core. Aucun service réel dans ce lot.
 
 **19/12/2026 — T-097 en cours** · Temps déclaré par matière et format des préférences locales.
 
@@ -80,7 +84,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-097 · Affichage du profil, préférences locales et tests Windows sans service réel.
+- T-097 · Reste à étudier le résumé dans le prompt avec une garantie de traitement local. Ne pas transmettre au fournisseur externe ou à un endpoint distant configurable. Vérifier le contexte et les tests avec faux fournisseur avant intégration.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan

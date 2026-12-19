@@ -198,6 +198,12 @@ La vue d’ensemble additionne les durées prévues des séances cochées une fo
 
 Dans le carnet, saisis un partiel daté sans note, hors simulation, pour afficher son compte à rebours. La vue d’ensemble distingue les notes datées de l’objectif du simulateur actif. La maîtrise moyenne donne le même poids à chaque chapitre évalué. Les suggestions retiennent jusqu’à trois chapitres dont la dernière réponse est incorrecte, par maîtrise croissante, ainsi que le prochain partiel.
 
+### Profil pédagogique local
+
+Dans la vue d’ensemble, ouvre **Profil pédagogique**. Le tableau regroupe les durées déclarées par matière pour la semaine en cours, la semaine précédente et l’ensemble du planning conservé. La casse et les espaces ne créent pas de matières distinctes.
+
+Le mode pédagogique choisi s’applique aux nouvelles conversations. Il préserve le mode des conversations enregistrées et des brouillons en cours. Le niveau et le bilan du chapitre sélectionné restent dans l’aperçu local. Aucun résumé n’est ajouté aux requêtes du modèle. Seuls les choix de mode et de niveau sont enregistrés dans `learning-preferences.json`, séparément de SQLite. Un fichier invalide ou modifié en dehors de l’application bloque l’écriture.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

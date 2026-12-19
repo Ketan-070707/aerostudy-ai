@@ -190,6 +190,12 @@ Overview totals scheduled minutes for checked sessions after their end, splittin
 
 Enter a dated, ungraded Partiel in the grade book outside simulation for its countdown. Overview separates dated marks from the active simulator target. Mean mastery weights each assessed chapter equally. Suggestions cover up to three chapters with an incorrect last answer, lowest mastery first, plus the nearest exam.
 
+### Local learning profile
+
+Open **Learning profile** on Overview. The table groups declared minutes by subject for the current calendar week, the previous week and the entire retained schedule. Differences in case and spacing are ignored.
+
+The preferred teaching mode applies to new conversations. Saved conversations and existing drafts keep their modes. The preferred level and the selected chapter summary stay in the local preview. No profile summary is appended to model requests. Only mode and level are saved in `learning-preferences.json`, separately from SQLite. An invalid or externally changed file blocks saving.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

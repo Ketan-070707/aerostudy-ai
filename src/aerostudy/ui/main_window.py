@@ -26,6 +26,7 @@ from aerostudy.ui.notifications import (
     ToastHost,
 )
 from aerostudy.ui.palette import Command, CommandPalette, ShortcutHelp
+from aerostudy.ui.profile import LearningProfile, LocalPreferences
 from aerostudy.ui.reminders import Reminders
 from aerostudy.ui.screens import NAVIGATION, SCREENS, Screen
 from aerostudy.ui.screens.assistant import AssistantScreen
@@ -114,6 +115,20 @@ class MainWindow(QMainWindow):
         overview.dashboard.planner = planner
         overview.dashboard.grades = grades
         overview.dashboard.requested.connect(self.show_screen)
+        self.preferences = LocalPreferences(
+            ctx.services.paths.data_dir / "learning-preferences.json"
+        )
+        assistant = self.screens["assistant"]
+        assert isinstance(assistant, AssistantScreen)
+        assistant.set_preferred_mode(self.preferences.current.mode)
+
+        def edit_profile() -> None:
+            profile = LearningProfile(self, ctx, self.preferences, planner, overview.training)
+            if profile.exec():
+                assistant.set_preferred_mode(self.preferences.current.mode)
+            profile.deleteLater()
+
+        overview.dashboard.open_profile.connect(edit_profile)
         self.reminders = Reminders(self, planner, self.notifications, self.open_planning)
 
         self.shortcuts: dict[str, QShortcut] = {}
