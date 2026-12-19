@@ -1,5 +1,15 @@
 # Rapport de tests
 
+## 19/12/2026 — T-102 · Khôlle orale
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_exam_review.py tests/ui/test_mock_exam.py tests/exams/test_marking.py tests/exams/test_papers.py tests/ui/test_oral_exam.py tests/ui/test_dictation.py tests/core/test_i18n.py tests/test_architecture.py`
+
+Huit tests de référence avant modification. Premier lancement interrompu par une annotation évaluée avant import, corrigée avec annotations différées. Puis 56 réussis et un échec sur Échap. La fenêtre intercepte désormais ce raccourci et le test active la fenêtre modale. Deux tests dédiés réussis, puis 57 tests réussis, 0 échec et 0 ignoré. Ruff check . et format --check . OK (378 fichiers), Pyright global et ciblé 0 erreur. Suite globale non relancée.
+
+`.venv/Scripts/python scripts/screenshots.py --native --exam-only` a produit 20 captures. Faible contraste en clair corrigé via PreviewText. Contrôle du corrigé clair et du dialogue de khôlle en clair à 1280×800 et en sombre à 1920×1080.
+
+Demarrer_AeroStudy.bat, profil temporaire, lecture Windows à volume nul pour cette instance, micro remplacé par un échantillon de voix SAPI, transcription locale tiny. Question ouverte, indice, correction et note lus, 4 points auto-attribués sur 5 donnent 16/20, copie vérifiée inchangée. ENTRY_OK READS=4 SCORE=True WRITTEN_UNCHANGED RECOGNITION_OK. Test humain avec micro et haut-parleurs non réalisé.
+
 ## 19/12/2026 — T-101 · Interruption de la lecture
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_dictation.py tests/voice tests/ui/test_sheet_voice.py tests/core/test_i18n.py tests/test_architecture.py tests/installer/test_installer_files.py tests/ui/test_sheets.py tests/ui/test_sheet_export.py tests/ui/test_assistant_screen.py tests/ui/test_consent.py tests/ui/test_main_window.py`

@@ -285,3 +285,9 @@ uv sync --locked --extra voice
 ```
 
 Dans Assistant, après import d’un cours, clique sur **Dicter**, choisis le modèle puis **Activer le micro**. Le micro par défaut doit accepter le format mono 16 kHz, 16 bits. **Couper et transcrire** arrête le micro avant la transcription. La capture s’arrête aussi après 30 secondes. Échap ou Ctrl+Alt+M pendant l’écoute annule la capture. L’application n’écrit aucun fichier audio. Vérifie le texte ajouté au brouillon avant de l’envoyer. La dictée ne contacte aucun service. L’installation standard par lot Windows reste sans cette option.
+
+## Khôlle orale
+
+Dans **Partiels**, ouvre le corrigé d’une copie rendue et choisis **Khôlle orale**. Windows lit une question à la fois. Échap interrompt la lecture. **Dicter** ouvre la dictée locale et demande d’activer le micro. Relis le texte, notamment les unités et les choix de QCM, puis clique sur **Répondre**. La saisie au clavier reste disponible.
+
+Après une erreur ou pour une question ouverte, une relance propose un indice. Seule ta dernière réponse compte. Les exercices et les QCM reprennent le barème de la copie. Pour une question ouverte, compare ta réponse au corrigé et saisis tes points. La note indicative sur 20 reste dans la fenêtre. Elle ne modifie ni la copie ni le profil.

@@ -7,13 +7,19 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/voice depuis 5aa3dd5. Travail local uniquement.
+19/12/2026 — Codex sur codex/oral-exam depuis cd4a739. Travail local uniquement.
 
 ### Prochaine étape
 
-T-101 · Sur codex/voice, essai matériel avec Ketan dans .venv (option voice). Dicter une question, vérifier Ctrl+Alt+M et l’indicateur, puis lire au casque et interrompre à la voix. Tiny et base disponibles au choix. L’environnement standard de Demarrer_AeroStudy.bat est absent sur cette machine. T-102 reste séparée.
+T-103 · Interface locale Noor selon §8.18, désactivée par défaut, sur branche dédiée. Aucun changement dans Noor.
+
+T-101 et T-102 · Essai matériel avec Ketan dans .venv (option voice). Dicter une question, vérifier Ctrl+Alt+M et l’indicateur, puis lire au casque et interrompre à la voix. Tiny et base disponibles au choix. L’environnement standard de Demarrer_AeroStudy.bat est absent sur cette machine. Dans Partiels → Correction → Khôlle orale, vérifier la réponse dictée et le résultat indicatif.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-102 en revue** · Khôlle orale sur copie rendue, dictée locale avec relecture, une relance, corrigé et note indicative séparée du partiel.
+
+ui/screens/exam_review.py et oral_exam.py, traductions, scripts/screenshots.py, tests/ui/test_oral_exam.py et README FR/EN. Réutilise les questions, les méthodes et evaluate de la copie. Les questions ouvertes sont auto-évaluées après affichage de la correction. La dernière réponse seule compte. Résultat éphémère, sans écriture sur la copie ni le profil. Test du lanceur à volume nul avec entrée synthétique, 16/20 après auto-évaluation. Reste à tester au casque avec une voix humaine.
 
 **T-101 interruption** · Lecture avec micro sur confirmation, casque recommandé. Silero VAD hors ligne, fenêtre glissante de 384 ms, vérification tous les 128 ms lorsque le traitement suit. Modifications dans voice/recognition, ui/dictation, ui/screens/sheets, i18n, tests/ui/test_dictation.py, scripts/screenshots.py et README. 102 tests ciblés réussis. Écoute et sortie sonore physiques non validées.
 

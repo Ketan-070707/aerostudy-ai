@@ -277,3 +277,9 @@ uv sync --locked --extra voice
 ```
 
 With a course imported, open Assistant, click **Dictate**, choose a model and **Start microphone**. The default input must support 16 kHz mono 16-bit audio. Stop and transcribe turns the microphone off before processing. Capture stops after 30 seconds. Esc or Ctrl+Alt+M cancels active capture. No audio files are written. Review the draft before sending. Dictation runs offline. The standard Windows batch installation omits this extra.
+
+## Spoken exam practice
+
+Under **Mock exams**, open a submitted paper’s review and choose **Spoken practice**. Windows reads one question at a time. Esc stops playback. **Dictate** opens local dictation and requires you to start the microphone. Check the transcript, especially units and multiple-choice answers, then submit. You can also type.
+
+An incorrect answer or an open question triggers one follow-up hint. Only the last answer counts. Exercises and multiple-choice questions use the paper’s scoring rules. For open questions, compare your response with the solution and award yourself points. The indicative score out of 20 stays in the dialog and leaves your paper and profile unchanged.

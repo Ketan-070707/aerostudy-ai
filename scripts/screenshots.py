@@ -680,6 +680,13 @@ def main() -> int:
                         review.save.click()
                         wait_review(review)
                         saved.append(grab(f"exam-review-{theme}-{width}x{height}"))
+                        from aerostudy.ui.screens.oral_exam import OralExam
+
+                        spoken = OralExam(review)
+                        spoken.show()
+                        saved.append(grab(f"exam-spoken-{theme}-{width}x{height}", spoken))
+                        spoken.reject()
+                        spoken.deleteLater()
                         review.oral.click()
                         review.response.setPlainText("20 N·m")
                         review.check.click()

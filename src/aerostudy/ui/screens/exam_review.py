@@ -1,4 +1,4 @@
-"""Submitted papers, self-assessment and a separate text viva."""
+"""Submitted papers, self-assessment and separate written and spoken practice."""
 
 import json
 from collections.abc import Callable
@@ -46,6 +46,8 @@ class ExamReviewPanel(QWidget):
         self.oral = secondary_button(t("exam.oral"), self.toggle)
         top.addWidget(self.history, 1)
         top.addWidget(self.oral)
+        self.spoken = secondary_button(t("viva.title"), self.start_spoken)
+        top.addWidget(self.spoken)
         layout.addLayout(top)
         self.summary = plain_label()
         self.summary.setWordWrap(True)
@@ -92,6 +94,7 @@ class ExamReviewPanel(QWidget):
         self.load()
 
     def load(self) -> None:
+        self.spoken.show()
         self.response.hide()
         self.check.hide()
         self.advance.hide()
@@ -121,6 +124,7 @@ class ExamReviewPanel(QWidget):
             self.history,
             self.questions,
             self.oral,
+            self.spoken,
             self.save,
             self.check,
             self.advice,
@@ -140,6 +144,7 @@ class ExamReviewPanel(QWidget):
             self.history,
             self.questions,
             self.oral,
+            self.spoken,
             self.save,
             self.check,
             self.advice,
@@ -309,8 +314,21 @@ class ExamReviewPanel(QWidget):
         self.stop.show()
         self.submit(work)
 
+    def start_spoken(self) -> None:
+        from aerostudy.ui.screens.oral_exam import OralExam
+
+        if not self.run or not self.run.items or self.job or not self.response.isHidden():
+            return
+        dialog = OralExam(self)
+        try:
+            dialog.replay()
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
+
     def toggle(self) -> None:
         start = self.response.isHidden()
+        self.spoken.setVisible(not start)
         self.response.setVisible(start)
         self.check.setVisible(start)
         self.advance.setVisible(start)
