@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-119** · Bibliothèque au singulier et libellés de stockage local corrigés en français et anglais.
+
 **19/12/2026 — T-108** · Notices du paquet review1, réinstallation isolée et migration vérifiées.
 
 **19/12/2026 — T-106** · Contrôle Windows étendu et conservation des environnements incompatibles.

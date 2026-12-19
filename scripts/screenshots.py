@@ -38,6 +38,7 @@ def main() -> int:
         "which the offscreen platform cannot draw (windows appear on screen)",
     )
     subset = parser.add_mutually_exclusive_group()
+    subset.add_argument("--library-only", action="store_true", help="One local course")
     subset.add_argument("--graph-only", action="store_true", help="Capture only the function graph")
     subset.add_argument("--mechanics-only", action="store_true", help="Capture only mechanics")
     subset.add_argument("--sheets-only", action="store_true", help="Capture revision sheets")
@@ -102,11 +103,20 @@ def main() -> int:
             services.startup_backup.wait(10)
         real = (
             AiStatus(AiState.UNAVAILABLE)
-            if args.planning_only or args.keys_only or args.voice_only
+            if args.planning_only or args.keys_only or args.voice_only or args.library_only
             else check_ollama(services.config.settings.ai.ollama_url)
         )
         current = {"status": real}
-        ctx, window = build_ui(app, services, lambda: current["status"])
+        if args.library_only:
+            from aerostudy.ai.embeddings import Embedder, EmbeddingError
+            from aerostudy.core.config import AiSettings
+
+            def offline(_: AiSettings) -> Embedder:
+                raise EmbeddingError("Offline capture", message_key="search.semantic.no_model")
+
+            ctx, window = build_ui(app, services, lambda: current["status"], offline)
+        else:
+            ctx, window = build_ui(app, services, lambda: current["status"])
         ctx.theme.reduce_animations = True
         window.show()
 
@@ -194,7 +204,11 @@ def main() -> int:
             assert isinstance(library, LibraryScreen)
             library.start_import(
                 [CORPUS / "cm_mecanique_solide.pdf"]
-                if args.flash_only or args.sheets_only or args.voice_only or args.exercises_only
+                if args.flash_only
+                or args.sheets_only
+                or args.voice_only
+                or args.exercises_only
+                or args.library_only
                 else [CORPUS]
             )
             deadline = time.monotonic() + 300
@@ -210,6 +224,7 @@ def main() -> int:
                 time.sleep(0.01)
             if (
                 args.solver_only
+                or args.library_only
                 or args.flash_only
                 or args.sheets_only
                 or args.voice_only
@@ -343,7 +358,7 @@ def main() -> int:
         refresh(real)
         saved: list[Path] = []
         quiz = None
-        if args.sheets_only or args.voice_only or args.exercises_only:
+        if args.sheets_only or args.voice_only or args.exercises_only or args.library_only:
             library_captures()
         if args.exercises_only and args.quiz_model:
             assert args.quiz_model in {model.name for model in services.ollama.models()}
@@ -399,6 +414,8 @@ def main() -> int:
                 window.resize(width, height)
                 for spec in SCREENS:
                     if args.solver_only:
+                        continue
+                    if args.library_only and spec.screen_id != "library":
                         continue
                     if args.graph_only and spec.screen_id != "maths":
                         continue
@@ -992,6 +1009,7 @@ def main() -> int:
                 window.sidebar.set_collapsed(False, animate=False)
             if not (
                 args.graph_only
+                or args.library_only
                 or args.aero_only
                 or args.mechanics_only
                 or args.electronics_only
@@ -1008,6 +1026,7 @@ def main() -> int:
                 overlays(theme)
         if not (
             args.graph_only
+            or args.library_only
             or args.aero_only
             or args.mechanics_only
             or args.electronics_only
@@ -1091,7 +1110,7 @@ def main() -> int:
         window.close()
         print(
             "Ollama check skipped"
-            if args.planning_only or args.keys_only or args.voice_only
+            if args.planning_only or args.keys_only or args.voice_only or args.library_only
             else f"Ollama (real check): {real.state.value}"
         )
         for path in saved:

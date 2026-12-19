@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-119** · Bibliothèque au singulier et libellés de stockage local corrigés en français et anglais.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_library_screen.py tests/core/test_i18n.py tests/ui/test_sheets.py` · 37 réussis, 0 échec, 0 ignoré. Premier essai 36/37 car le changement de langue des réglages ne prend effet qu’au prochain lancement. Le test vérifie les deux catalogues sur son traducteur isolé. `scripts/screenshots.py --library-only --output screenshots/library-review` · huit vues contrôlées, clair et sombre, 1280×800 et 1920×1080, barre ouverte et repliée. Ruff, formatage et Pyright du projet et de scripts/screenshots.py OK.
+
 **19/12/2026 — T-108** · Notices du paquet review1, réinstallation isolée et migration vérifiées.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short --durations=12 --junitxml=build/validation7.xml` sur la collecte initiale · 1 373 réussis, 0 échec, 0 ignoré, 641,45 s. Traces HTTP locales de refus dans les serveurs de test. Après ajout des contrôles de paquet, `.venv/Scripts/python -m pytest -q --tb=short tests/installer tests/database/test_service.py tests/database/test_migrate.py tests/ui/test_calendar_zone.py` · 41 réussis, 0 échec, 0 ignoré après correction des fichiers manquants de la fixture RECORD (37/41 au premier essai). Ruff et formatage du dépôt OK. Pyright ciblé installer, tests/installer et scripts/make_corpus.py OK.

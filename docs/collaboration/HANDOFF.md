@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-107, ajouter une démonstration courte à partir du programme réel, relire les guides. Aucun push ni diffusion sans validation.
+T-107, finaliser la démonstration et la documentation. Vérifier la construction review2 avec les textes corrigés avant diffusion.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-119** · Bibliothèque au singulier et libellés de stockage local corrigés en français et anglais.
+
+src/aerostudy/ui/screens/library.py, i18n/fr.json et en.json, tests/ui/test_library_screen.py, scripts/screenshots.py. Le nouveau mode --library-only importe le PDF fictif hors ligne. B-011 corrigé. B-012, pieds de page dans les synthèses, observé pendant la démonstration.
 
 **19/12/2026 — T-108** · Notices du paquet review1, réinstallation isolée et migration vérifiées.
 

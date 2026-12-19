@@ -1223,11 +1223,12 @@ class LibraryScreen(QWidget):
 
     def header_texts(self) -> tuple[str, str]:
         count = len(self._all)
-        subtitle_text = (
-            self._ctx.t("library.subtitle", count=count)
-            if count
-            else self._ctx.t("library.subtitle_empty")
-        )
+        if count == 0:
+            subtitle_text = self._ctx.t("library.subtitle_empty")
+        elif count == 1:
+            subtitle_text = self._ctx.t("library.subtitle_one")
+        else:
+            subtitle_text = self._ctx.t("library.subtitle", count=count)
         return self._ctx.t("screen.library"), subtitle_text
 
     def _toggle(self, icon: str, tip: str) -> QPushButton:

@@ -54,13 +54,22 @@ def test_empty_library_invites_to_import(ui: Ui) -> None:
     assert not screen.subject_filter.isEnabled()
 
 
+def test_one_document_uses_singular_in_both_languages(ui: Ui, qtbot: QtBot) -> None:
+    screen = screen_of(ui)
+    ui.window.show_screen("library")
+    import_and_wait(screen, qtbot, [CORPUS / "notes_vecteurs.md"])
+    assert screen.header_texts()[1] == "1 document stocké sur cet ordinateur"
+    ui.services.translator.language = "en"  # Settings normally apply on the next launch.
+    assert screen.header_texts()[1] == "1 document stored on this computer"
+
+
 def test_import_shows_progress_report_and_documents(ui: Ui, qtbot: QtBot, tmp_path: Path) -> None:
     screen = screen_of(ui)
     folder = course_folder(tmp_path, "td_statique_corrige.pdf", "notes_vecteurs.md")
     (folder / "vide.pdf").write_bytes(b"")
     import_and_wait(screen, qtbot, [folder])
     assert screen.progress_label.text() == (
-        "Import terminé : 2 importé(s), 0 doublon(s), 1 refusé(s) ou en échec."
+        "Import terminé · Ajouts 2 · Doublons 0 · Refus ou échecs 1"
     )
     assert "vide.pdf" in screen.report_details.text()
     assert screen.import_files_button.isEnabled()
@@ -71,7 +80,7 @@ def test_import_shows_progress_report_and_documents(ui: Ui, qtbot: QtBot, tmp_pa
     assert ui.window.header.subtitle.text().startswith("2 documents")
 
     import_and_wait(screen, qtbot, [folder / "notes_vecteurs.md"])
-    assert "1 doublon(s)" in screen.progress_label.text()
+    assert "Doublons 1" in screen.progress_label.text()
     screen.close_report_button.click()
     assert not screen.progress_card.isVisibleTo(screen)
 

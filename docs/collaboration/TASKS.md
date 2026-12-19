@@ -159,7 +159,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
-| T-119 | 7 | Audit de vérité | Contrôler les parcours et les libellés selon le lot A | P1 | ChatGPT | en revue | 14 écrans lancés, corpus régénéré hors dépôt, B-005 et B-006 corrigés, parcours manuels exhaustifs restants |
+| T-119 | 7 | Audit de vérité | Contrôler les parcours et les libellés selon le lot A | P1 | ChatGPT | en revue | 14 écrans lancés, corpus et bibliothèque contrôlés, B-005, B-006 et B-011 corrigés. Parcours manuels exhaustifs restants. |
 | T-104 | 7 | PERF | Détecteur de blocage du thread UI > 100 ms, tableau de diagnostic complet | P1 | ChatGPT | terminé | 55 tests ciblés, diagnostic contrôlé en clair et sombre |
 | T-105 | 7 | PERF | `docs/PERFORMANCE.md` : mesures datées (configuration, Noor lancé ou non) | P1 | ChatGPT | terminé | docs/PERFORMANCE.md, quatre essais bureau et trois questions locales |
 | T-106 | 7 | INST | Paquet PyInstaller (mode dossier) et installateur Windows si stable | P2 | ChatGPT | en revue | Paquet review1 vérifié, réinstallation Python et migration via le lanceur réussies. Compte Windows vierge à vérifier. |
