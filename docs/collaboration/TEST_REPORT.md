@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**19/12/2026 — T-108** · Paquet review2 vérifié et suite finale de 1 382 tests réussie.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short --durations=12 --junitxml=build/validation8.xml` · 1 382 réussis, 0 échec, 0 ignoré en 730,74 s sous Python 3.13.17. Des traces de connexion interrompue apparaissent dans le journal des serveurs HTTP locaux. `.venv/Scripts/ruff.exe check .`, `.venv/Scripts/ruff.exe format --check .` (399 fichiers), `.venv/Scripts/pyright.exe` et types des scripts modifiés OK.
+
+`installer/build_windows.ps1 -BuildId review2` puis `installer/check_windows.ps1 -BuildId review2` · contrôle natif OK, 142 notices, 3 924 fichiers, 790 252 591 octets. Vérification des deux catalogues contre les sources et de l’inventaire par comparaison avec review1, aucune différence. Aucun .pyc ni chemin de profil recherché. Historique local revu jusqu’à 3bbf6f9 inclus, 164 commits, 1 320 arbres et 1 595 blobs. Même ensemble d’alertes. Les limites sont détaillées dans docs/RELEASE_AUDIT.md.
+
 **19/12/2026 — T-107** · Démonstration de la révision sur le PDF fictif, du premier import à la carte mentale.
 
 `$env:QT_QPA_PLATFORM='offscreen:configfile=tests/ui/offscreen.json'; .venv/Scripts/python -X utf8 scripts/record_demo.py` · import du PDF, contrôle de la page 2 et de la sauvegarde, carte mentale. Six captures vérifiées visuellement puis décodage du GIF, 1 280 × 800, 14,2 secondes, 370 148 octets. Vérification des liens locaux de six documents, aucun lien manquant. Ruff du dépôt et Pyright de scripts/record_demo.py OK.

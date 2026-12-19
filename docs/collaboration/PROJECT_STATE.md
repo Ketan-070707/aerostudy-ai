@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-108** · Paquet review2 vérifié et suite finale de 1 382 tests réussie.
+
 **19/12/2026 — T-107** · Démonstration de la révision sur le PDF fictif, du premier import à la carte mentale.
 
 **19/12/2026 — T-119** · Bibliothèque au singulier et libellés de stockage local corrigés en français et anglais.

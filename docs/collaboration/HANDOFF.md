@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/release-docs depuis b2a2930. Travail local uniquement.
+19/12/2026 — Codex sur codex/release-docs depuis b2a2930, dernier changement logiciel fc17407. Travail local uniquement.
 
 ### Prochaine étape
 
-Contrôler le paquet review2 et la dernière suite complète. Poursuivre la revue des composants natifs et des fichiers historiques avec Ketan. Aucune publication autorisée.
+Rester sur codex/release-docs. Traiter B-012 sur corpus synthétique, puis compléter la recette de review2 sur Windows vierge, le test vocal au casque et la revue des licences binaires et fichiers historiques. Relire les guides avec Ketan. Aucune publication, fusion ni réécriture sans accord.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-108** · Paquet review2 vérifié et suite finale de 1 382 tests réussie.
+
+docs/RELEASE_AUDIT.md et collaboration. Construction avec les deux traductions corrigées, les contrôles intégrés et les notices. Fichiers locaux sous dist/review2/AeroStudy et rapports sous build, exclus de Git. Aucun service payant ni publication. B-012 reste ouvert.
 
 **19/12/2026 — T-107** · Démonstration de la révision sur le PDF fictif, du premier import à la carte mentale.
 
