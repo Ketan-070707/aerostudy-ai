@@ -43,6 +43,7 @@ from aerostudy.ui.api_keys import ApiKeys
 from aerostudy.ui.components import Card, form_row, secondary_button, set_tone
 from aerostudy.ui.expenses import Expenses
 from aerostudy.ui.model_panel import ModelPanel
+from aerostudy.ui.noor import NoorPanel
 from aerostudy.ui.screens.diagnostics import DiagnosticsPanel
 from aerostudy.ui.screens.privacy import PrivacyPanel
 
@@ -276,6 +277,8 @@ class SettingsScreen(QWidget):
         dialog.deleteLater()
 
     def _build_privacy(self, card: Card) -> None:
+        self.noor = NoorPanel(self._ctx)
+        card.body.addWidget(self.noor)
         self.privacy = PrivacyPanel(self._ctx)
         card.body.addWidget(self.privacy)
 

@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-103** · Interface locale Noor désactivée par défaut.
+
 **19/12/2026 — T-102 en revue** · Khôlle orale sur copie rendue, dictée locale avec relecture, une relance, corrigé et note indicative séparée du partiel.
 
 **19/12/2026 — T-101 en cours** · Interruption vocale locale des fiches avec consentement, arrêt conjoint de la voix et du micro. Essai matériel restant.

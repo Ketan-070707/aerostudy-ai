@@ -105,6 +105,10 @@ class MainWindow(QMainWindow):
         ctx.ai.status_changed.connect(self.show_ai_status)
 
         self.notifications = NotificationCenter(self)
+        settings_screen = self.screens["settings"]
+        assert isinstance(settings_screen, SettingsScreen)
+        self.noor = settings_screen.noor
+        self.noor.host = self
         self.notification_sources = NotificationSources(ctx, self.notifications)
         self.toast_host = ToastHost(ctx, self.notifications, self)
         self.notification_button = NotificationButton(ctx, self.notifications)
@@ -396,4 +400,5 @@ class MainWindow(QMainWindow):
             self.save_state()
         super().closeEvent(event)
         if event.isAccepted():
+            self.noor.stop()
             self.reminders.stop()

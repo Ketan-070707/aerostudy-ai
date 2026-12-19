@@ -474,6 +474,9 @@ def main() -> int:
                         consent.show()
                         saved.append(grab(f"consent-{theme}-{width}x{height}", consent))
                         consent.reject()
+                        for section in ("privacy", "diagnostics"):
+                            settings.open_section(section)
+                            saved.append(grab(f"settings-{section}-{theme}-{width}x{height}"))
                         continue
                     if args.planning_only:
                         from datetime import date, timedelta

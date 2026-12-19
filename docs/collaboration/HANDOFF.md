@@ -7,15 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/oral-exam depuis cd4a739. Travail local uniquement.
+19/12/2026 — Codex sur codex/noor-api depuis e0cba1e. Travail local uniquement.
 
 ### Prochaine étape
 
-T-103 · Interface locale Noor selon §8.18, désactivée par défaut, sur branche dédiée. Aucun changement dans Noor.
-
-T-101 et T-102 · Essai matériel avec Ketan dans .venv (option voice). Dicter une question, vérifier Ctrl+Alt+M et l’indicateur, puis lire au casque et interrompre à la voix. Tiny et base disponibles au choix. L’environnement standard de Demarrer_AeroStudy.bat est absent sur cette machine. Dans Partiels → Correction → Khôlle orale, vérifier la réponse dictée et le résultat indicatif.
+Phase 7, audit de vérité, puis T-104 diagnostics et performances.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-103** · Interface locale Noor désactivée par défaut.
+
+integrations/noor.py, ui/noor.py, main_window, settings, security/data_control, traductions, captures, tests/ui/test_noor.py et docs/integrations/noor.md. Accès temporaire depuis Confidentialité, jeton exclu des exports. Recherche lexicale et résumé limité aux séances du planning. Aucun changement dans Noor. T-101 et T-102 restent à essayer avec Ketan au casque.
 
 **19/12/2026 — T-102 en revue** · Khôlle orale sur copie rendue, dictée locale avec relecture, une relance, corrigé et note indicative séparée du partiel.
 

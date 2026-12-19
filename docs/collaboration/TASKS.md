@@ -153,7 +153,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-100 | 6 | SECU | Fenêtre de consentement montrant exactement ce qui part ; routage explicite | P1 | ChatGPT | terminé | ADR-059, 132 tests ciblés, refus et envoi ponctuel sur HTTPS simulé |
 | T-101 | 6 | VOIX | Reconnaissance faster-whisper (taille choisie après mesure), voix Windows, interruption (bargein) | P2 | ChatGPT | en revue | ADR-060, dictée, lecture et interruption vocale, mesures tiny/base. Reste essai micro et sortie sonore avec Ketan |
 | T-102 | 6 | VOIX | Khôlle orale | P3 | ChatGPT | en revue | Essai noté via lanceur sur entrée synthétique. Essai humain restant |
-| T-103 | 6 | NOOR | API locale pour Noor (127.0.0.1, jeton aléatoire, désactivée par défaut) + `docs/integrations/noor.md` | P2 | Claude Code | à faire | Tests ; aucun changement dans le dépôt Noor |
+| T-103 | 6 | NOOR | API locale pour Noor (127.0.0.1, jeton aléatoire, désactivée par défaut) + `docs/integrations/noor.md` | P2 | ChatGPT | terminé | 84 tests ciblés, six fonctions testées en HTTP local. Noor non modifié |
 
 ## Phase 7 — Publication
 

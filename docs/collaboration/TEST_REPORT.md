@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-103** · Interface locale Noor désactivée par défaut.
+
+`undefined` · 84 réussis, 0 échec, 0 ignoré. Ruff et Pyright OK. HTTP sur boucle locale avec profil éphémère, cours fictif, deux activations, port occupé, refus, export, six fonctions et fermeture. Aucun appel de Noor réel. scripts/screenshots.py --native --keys-only, Confidentialité contrôlée en clair et sombre. Texte obsolète sur le stockage relevé pour la phase 7.
+
 ## 19/12/2026 — T-102 · Khôlle orale
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_exam_review.py tests/ui/test_mock_exam.py tests/exams/test_marking.py tests/exams/test_papers.py tests/ui/test_oral_exam.py tests/ui/test_dictation.py tests/core/test_i18n.py tests/test_architecture.py`
