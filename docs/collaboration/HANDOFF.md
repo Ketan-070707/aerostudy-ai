@@ -15,6 +15,10 @@ Rebâtir sous un identifiant neuf pour inclure B-015 à B-017 quand une nouvelle
 
 ### Message pour Claude Code
 
+**19/12/2026 — T-107** · Contrôle des 66 liens locaux et des médias de présentation des deux README.
+
+Suivi uniquement dans HANDOFF, PROJECT_STATE, TASKS et TEST_REPORT. Les deux README visent les mêmes médias et le même PDF d’exemple. La capture de khôlle montre la fenêtre de dialogue. Les dimensions dans les noms de fichier correspondent au scénario de capture, les pixels du fichier peuvent différer.
+
 **19/12/2026 — T-108** · Audit étendu aux 173 commits accessibles à 1db438f et aux métadonnées des captures.
 
 docs/RELEASE_AUDIT.md et quatre fichiers de suivi. Deux anciennes pièces identifiées restent à arbitrer. Le dernier paquet testé est review5. Aucun changement de programme, aucune diffusion.

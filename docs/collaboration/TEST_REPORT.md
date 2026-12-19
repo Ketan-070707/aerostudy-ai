@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-107** · Contrôle des 66 liens locaux et des médias de présentation des deux README.
+
+Vérification locale en Python des cibles Markdown et HTML par rapport au disque et à `git ls-files -z`. 66 cibles sur 66 accessibles dans 13 documents (deux README, CHANGELOG, ROADMAP, CONTRIBUTING, SECURITY, GUIDE, ARCHITECTURE, PERFORMANCE, RELEASE_DRAFT, RELEASE_AUDIT, THIRD_PARTY_LICENSES et PACKAGE). Liens externes et ancres exclus. Décodage complet avec Pillow de revision.gif, six images de 1 280 × 800 sur 14,2 s. Les deux PNG de présentation se chargent et ont été examinés visuellement en réduction. La fiche claire mesure 2 560 × 1 600 pixels et la boîte de khôlle sombre 1 520 × 1 100. Aucun microphone ni service externe. Les deux tests de reprise supplémentaires de T-119 sont distincts des 1 428 tests du passage global.
+
 **19/12/2026 — T-108** · Audit étendu aux 173 commits accessibles à 1db438f et aux métadonnées des captures.
 
 `git rev-list --objects --all` et `git cat-file --batch` · 173 commits, 1 377 arbres, 1 690 blobs. Les alertes textuelles sont les exemples de tests ou les adresses de non-réponse déjà identifiées, y compris les chemins fictifs du contrôle du paquet. Aucune entrée suivie sous build ou dist. Sur les 72 objets supplémentaires depuis 71846a0, aucun nouveau blob binaire ou chemin du profil recherché. Lecture Pillow des métadonnées de sept PNG, deux GIF et une icône. Zéro alerte sur les champs examinés. Ce contrôle n’analyse pas les pixels ni les références distantes absentes. Aucune nouvelle inspection visuelle pour ce lot documentaire.

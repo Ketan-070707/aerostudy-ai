@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-107** · Contrôle des 66 liens locaux et des médias de présentation des deux README.
+
 **19/12/2026 — T-108** · Audit étendu aux 173 commits accessibles à 1db438f et aux métadonnées des captures.
 
 **19/12/2026 — T-106** · Refus d’une mise à jour invalide et réinstallation de review5 vérifiés sur le profil fictif.
