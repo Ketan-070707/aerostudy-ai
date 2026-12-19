@@ -151,7 +151,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-098 | 6 | PROV | `OpenAIProvider`, `AnthropicProvider`, clés dans le Gestionnaire d'identifiants (repris de Noor) | P1 | ChatGPT | terminé | ADR-057, 159 tests ciblés. Appels en ligne non activés. |
 | T-099 | 6 | PROV | Budgets quotidien et mensuel bloquants, table de prix datée, modèle inconnu au tarif le plus cher | P1 | ChatGPT | terminé | ADR-058, 88 tests ciblés, dépenses et diagnostic, fournisseurs simulés. |
 | T-100 | 6 | SECU | Fenêtre de consentement montrant exactement ce qui part ; routage explicite | P1 | ChatGPT | terminé | ADR-059, 132 tests ciblés, refus et envoi ponctuel sur HTTPS simulé |
-| T-101 | 6 | VOIX | Reconnaissance faster-whisper (taille choisie après mesure), voix Windows, interruption (bargein) | P2 | ChatGPT | en cours (ChatGPT) | ADR-060, dictée et lecture, mesures tiny/base. Reste interruption vocale et essai matériel |
+| T-101 | 6 | VOIX | Reconnaissance faster-whisper (taille choisie après mesure), voix Windows, interruption (bargein) | P2 | ChatGPT | en cours (ChatGPT) | ADR-060, dictée, lecture et interruption vocale, mesures tiny/base. Reste essai micro et sortie sonore avec Ketan |
 | T-102 | 6 | VOIX | Khôlle orale | P3 | Claude Code | à faire | Essai réel noté |
 | T-103 | 6 | NOOR | API locale pour Noor (127.0.0.1, jeton aléatoire, désactivée par défaut) + `docs/integrations/noor.md` | P2 | Claude Code | à faire | Tests ; aucun changement dans le dépôt Noor |
 

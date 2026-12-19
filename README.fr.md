@@ -1,6 +1,8 @@
 # AeroStudy AI
 
-Dans Fiches, « Lire à voix haute » lit le texte brut avec la voix Windows locale, balises et formules comprises. Échap arrête la lecture. Aucun micro utilisé.
+Dans Fiches, « Lire à voix haute » lit le texte brut avec la voix Windows locale, balises et formules comprises. Échap arrête la lecture. Ce bouton n’utilise pas le micro.
+
+Avec l’option voix installée, **Lecture avec micro…** permet aussi d’interrompre la fiche en parlant. Mets un casque pour éviter que la synthèse soit elle-même détectée. Confirme **Activer le micro et lire** pour commencer. Le détecteur analyse des fenêtres de 384 ms en mémoire, sans transcrire tes paroles. La fin de lecture, une prise de parole détectée, Échap ou Ctrl+Alt+M coupe la lecture et le micro. Des voix en arrière-plan peuvent aussi l’interrompre.
 
 > **Phase 3 sur 7 en cours.** Les laboratoires Maths, Aéronautique, Mécanique et Électronique sont disponibles.
 

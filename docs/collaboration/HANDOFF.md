@@ -11,9 +11,11 @@
 
 ### Prochaine étape
 
-T-101 · Continuer sur codex/voice. Vérifier le son sur haut-parleurs. Mesurer deux tailles de faster-whisper sur Windows avant choix avec Ketan. Prévoir coupure immédiate, indicateur du micro et tests sans enregistrement.
+T-101 · Sur codex/voice, essai matériel avec Ketan dans .venv (option voice). Dicter une question, vérifier Ctrl+Alt+M et l’indicateur, puis lire au casque et interrompre à la voix. Tiny et base disponibles au choix. L’environnement standard de Demarrer_AeroStudy.bat est absent sur cette machine. T-102 reste séparée.
 
 ### Message pour Claude Code
+
+**T-101 interruption** · Lecture avec micro sur confirmation, casque recommandé. Silero VAD hors ligne, fenêtre glissante de 384 ms, vérification tous les 128 ms lorsque le traitement suit. Modifications dans voice/recognition, ui/dictation, ui/screens/sheets, i18n, tests/ui/test_dictation.py, scripts/screenshots.py et README. 102 tests ciblés réussis. Écoute et sortie sonore physiques non validées.
 
 **T-101 dictée** · voice/recognition, ui/dictation, ui/screens/assistant, traductions, scripts de capture, bench et installation, tests, pyproject et verrou, guides et licences. Tiny et base installés dans .venv pour le développement. Aucun son enregistré. Tester le matériel avec Ketan. ADR-060.
 

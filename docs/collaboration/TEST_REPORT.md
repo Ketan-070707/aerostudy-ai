@@ -1,5 +1,15 @@
 # Rapport de tests
 
+## 19/12/2026 — T-101 · Interruption de la lecture
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_dictation.py tests/voice tests/ui/test_sheet_voice.py tests/core/test_i18n.py tests/test_architecture.py tests/installer/test_installer_files.py tests/ui/test_sheets.py tests/ui/test_sheet_export.py tests/ui/test_assistant_screen.py tests/ui/test_consent.py tests/ui/test_main_window.py`
+
+102 tests réussis, 0 échec, 0 ignoré en 148,83 s. Ruff check . et format --check . réussis (376 fichiers) après tri des imports, Pyright 0 erreur et 0 avertissement. Pas de nouvelle suite globale.
+
+Avec la phrase synthétique de scripts/benchmark_voice.py, Silero a détecté de la parole sur 26 des 31 fenêtres, dès la première fenêtre de 384 ms. Le tampon de silence n’a pas déclenché d’arrêt. Ce résultat ne mesure pas le délai de coupure du matériel. Test via Demarrer_AeroStudy.bat avec profil isolé, voix WinRT au volume nul pour cette instance seulement et première fenêtre synthétique injectée à la place du micro. Résultat ENTRY_OK [1] Speaking, released, Ready, stopped=True. Windows déclare le format mono 16 kHz 16 bits compatible sur le périphérique par défaut, sans ouvrir de capture physique.
+
+`.venv/Scripts/python scripts/screenshots.py --native --sheets-only` a produit douze captures. Contrôle visuel de Fiches en clair à 1280×800 et de la confirmation micro à 1280×800 en clair et 1920×1080 en sombre. Vérifier encore avec Ketan le son audible, la coupure globale depuis une autre application et la détection avec sa voix au casque.
+
 ## 19/12/2026 — T-101 · Dictée locale
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_dictation.py tests/voice tests/ui/test_sheet_voice.py tests/core/test_i18n.py tests/test_architecture.py tests/installer/test_installer_files.py`

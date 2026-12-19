@@ -4,9 +4,11 @@ import ctypes
 import logging
 import sys
 from ctypes import wintypes
+from importlib.util import find_spec
+from queue import Empty, Queue
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QByteArray, QIODevice, QTimer
+from PySide6.QtCore import QByteArray, QIODevice, QTimer, Signal
 from PySide6.QtGui import QHideEvent
 from PySide6.QtWidgets import QComboBox, QDialog, QHBoxLayout, QVBoxLayout, QWidget
 
@@ -18,9 +20,12 @@ from aerostudy.voice.recognition import (
     MAX_SECONDS,
     RATE,
     SIZES,
+    STEP,
+    WINDOW,
     available,
     load,
     recognize,
+    speech_detected,
 )
 
 if TYPE_CHECKING:
@@ -61,9 +66,9 @@ class Dictation(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(22, 20, 22, 20)
         layout.setSpacing(14)
-        note = plain_label(t("voice.note"))
-        note.setWordWrap(True)
-        layout.addWidget(note)
+        self.note = plain_label(t("voice.note"))
+        self.note.setWordWrap(True)
+        layout.addWidget(self.note)
         self.models = QComboBox()
         self.models.setAccessibleName(t("voice.model"))
         for size in SIZES:
@@ -97,9 +102,6 @@ class Dictation(QDialog):
 
     def hideEvent(self, event: QHideEvent) -> None:  # noqa: N802
         self.release()
-        if self.task:
-            self.task.cancel()
-            self.task = None
         super().hideEvent(event)
 
     def release(self) -> None:
@@ -110,6 +112,9 @@ class Dictation(QDialog):
             audio.reset()
             audio.deleteLater()
         self.pcm.clear()
+        if self.task:
+            self.task.cancel()
+            self.task = None
         if self.registered:
             self.registered = False
             if not hotkey(int(self.winId()), False):
@@ -128,7 +133,7 @@ class Dictation(QDialog):
         if self.audio is not None:
             self.finish_capture()
             return
-        if self.task or not self.models.count():
+        if self.task or not self.button.isEnabled():
             return
         self.registered = hotkey(int(self.winId()), True)
         if not self.registered:
@@ -204,3 +209,78 @@ class Dictation(QDialog):
         else:
             self.button.setEnabled(True)
             self.fail(event.message_key or "voice.failed")
+
+
+class Interruption(Dictation):
+    """Stop a sheet reader on speech. A rolling window replaces full dictation."""
+
+    listening = Signal()
+    failed = Signal()
+
+    def __init__(self, parent: QWidget, ctx: UiContext) -> None:
+        super().__init__(parent, ctx)
+        self.setWindowTitle(ctx.t("voice.interrupt"))
+        self.note.setText(ctx.t("voice.headset"))
+        self.models.hide()
+        self.button.setText(ctx.t("voice.both"))
+        installed = find_spec("faster_whisper") is not None
+        self.button.setEnabled(installed)
+        self.status.setText(ctx.t("voice.off" if installed else "voice.missingVAD"))
+        self.frames: Queue[bytes] = Queue(maxsize=1)
+        self.fresh = 0
+
+    def open_input(self) -> None:
+        super().open_input()
+        if self.audio is not None:
+            self.timer.stop()
+            self.button.setText(self.ctx.t("voice.stop"))
+            frames = self.frames
+
+            def work(task: TaskContext) -> str:
+                while True:
+                    task.check_cancelled()
+                    try:
+                        frame = frames.get(timeout=0.1)
+                    except Empty:
+                        continue
+                    if speech_detected(frame):
+                        return "speech"
+
+            self.task = self.ctx.services.tasks.submit(self.ctx.t("voice.interrupt"), work)
+            self.listening.emit()
+
+    def release(self) -> None:
+        super().release()
+        self.frames = Queue(maxsize=1)
+        self.fresh = 0
+
+    def finish_capture(self) -> None:
+        self.accept()
+
+    def fail(self, key: str) -> None:
+        super().fail(key)
+        self.button.setText(self.ctx.t("voice.both"))
+        self.fresh = 0
+        self.failed.emit()
+
+    def consume(self) -> None:
+        if self.stream is None:
+            return
+        block = self.stream.readAll().data()
+        self.fresh += len(block)
+        self.pcm.extend(block)
+        del self.pcm[:-WINDOW]
+        if self.fresh < STEP or len(self.pcm) < WINDOW:
+            return
+        self.fresh = 0
+        if not self.frames.full():
+            self.frames.put_nowait(bytes(self.pcm))
+
+    def on_result(self, event: TaskFinished) -> None:
+        if self.task is None or self.task.task_id != event.task_id:
+            return
+        job, self.task = self.task, None
+        if event.state != TaskState.SUCCEEDED:
+            self.fail("voice.detectorError")
+        elif job.result():
+            self.accept()

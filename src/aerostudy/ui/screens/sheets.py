@@ -7,6 +7,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QFontMetrics, QHideEvent, QPen, QShowEvent
 from PySide6.QtWidgets import (
     QComboBox,
+    QDialog,
     QGraphicsScene,
     QGraphicsView,
     QHBoxLayout,
@@ -75,6 +76,10 @@ class SheetsScreen(QWidget):
         self.read.setToolTip(t("voice.tip"))
         self.read.setEnabled(False)
         self.toolbar.addWidget(self.read)
+        self.listener: QDialog | None = None
+        self.interrupt = secondary_button(t("voice.interrupt"), self.read_with_mic)
+        self.interrupt.setEnabled(False)
+        self.toolbar.addWidget(self.interrupt)
         self.root.addLayout(self.toolbar)
         self.filters = QWidget()
         row = QHBoxLayout(self.filters)
@@ -143,13 +148,45 @@ class SheetsScreen(QWidget):
 
     def reset_reading(self) -> None:
         self.stop_reading()
-        self.read.setEnabled(bool(self.editor.toPlainText().strip()))
+        enabled = bool(self.editor.toPlainText().strip())
+        self.read.setEnabled(enabled)
+        self.interrupt.setEnabled(enabled and self.speaker is None)
+
+    def read_with_mic(self) -> None:
+        from aerostudy.ui.dictation import Interruption
+
+        if self.speaker or self.listener:
+            return
+        dialog = Interruption(self, self.ctx)
+        self.listener = dialog
+
+        def start() -> None:
+            self.toggle_reading()
+            if self.speaker is None:
+                dialog.reject()
+
+        dialog.listening.connect(start)
+
+        def failed() -> None:
+            self.stop_reading()
+            self.status.setText(dialog.status.text())
+
+        dialog.failed.connect(failed)
+        try:
+            dialog.exec()
+        finally:
+            self.listener = None
+            self.stop_reading()
+            dialog.deleteLater()
 
     def stop_reading(self) -> bool:
         if self.speaker is None:
             return False
         engine, self.speaker = self.speaker, None
         self.read.setText(self.ctx.t("voice.read"))
+        self.interrupt.setEnabled(bool(self.editor.toPlainText().strip()))
+        if self.listener is not None:
+            self.listener.reject()
         engine.stop()
         engine.deleteLater()
         return True
@@ -181,6 +218,7 @@ class SheetsScreen(QWidget):
                     self.stop_reading()
 
             engine.stateChanged.connect(update)
+            self.interrupt.setEnabled(False)
             self.read.setText(self.ctx.t("voice.stop"))
             self.status.clear()
             engine.say(text)

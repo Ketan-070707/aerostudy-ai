@@ -81,3 +81,24 @@ def recognize(model: Recognizer, pcm: bytes, check: Callable[[], None]) -> str:
     if not text:
         raise VoiceError(message_key="voice.silence")
     return text
+
+
+# Twelve 32 ms Silero frames. Re-evaluate after four new frames.
+WINDOW = 12 * 512 * 2
+STEP = 4 * 512 * 2
+
+
+def speech_detected(pcm: bytes) -> bool:
+    """Detect speech without decoding words or loading a Whisper model."""
+    import numpy as np
+
+    if len(pcm) != WINDOW:
+        return False
+    samples = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
+    if np.max(np.abs(samples)) < 0.005:
+        return False
+    try:
+        detect = import_module("faster_whisper.vad").get_speech_timestamps
+        return bool(detect(samples, threshold=0.65, min_speech_duration_ms=96, speech_pad_ms=0))
+    except (ImportError, ValueError, RuntimeError, OSError) as exc:
+        raise VoiceError() from exc

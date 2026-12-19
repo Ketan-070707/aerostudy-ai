@@ -1,6 +1,8 @@
 # AeroStudy AI
 
-In Sheets, Read aloud uses the local Windows voice for raw text including markup and formulas. Esc stops playback. No microphone is used.
+In Sheets, Read aloud uses the local Windows voice for raw text including markup and formulas. Esc stops playback. This button does not use a microphone.
+
+With voice support installed, **Read with mic…** also lets you interrupt a sheet by speaking. Use headphones so playback does not trigger a stop. Confirm **Start microphone and read**. Speech detection processes 384 ms windows in memory without transcribing speech. Playback and listening end together on completion, speech detection, Esc or Ctrl+Alt+M. Background voices can also interrupt playback.
 
 > **Phase 3 of 7 in progress.** The Math, Aeronautics, Mechanics and Electronics labs are available.
 

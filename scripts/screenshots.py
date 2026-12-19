@@ -729,6 +729,12 @@ def main() -> int:
                             app.processEvents()
                             time.sleep(0.02)
                         saved.append(grab(f"sheets-preview-{theme}-{width}x{height}"))
+                        from aerostudy.ui.dictation import Interruption
+
+                        listener = Interruption(sheet, ctx)
+                        listener.show()
+                        saved.append(grab(f"interrupt-{theme}-{width}x{height}", listener))
+                        listener.reject()
                         sheet.tabs.setCurrentIndex(1)
                         saved.append(grab(f"sheets-map-{theme}-{width}x{height}"))
                         continue

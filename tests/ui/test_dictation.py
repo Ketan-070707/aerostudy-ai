@@ -11,8 +11,9 @@ from PySide6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
 from aerostudy.ui import dictation
-from aerostudy.ui.dictation import Dictation
+from aerostudy.ui.dictation import Dictation, Interruption
 from aerostudy.ui.screens.assistant import AssistantScreen
+from aerostudy.ui.screens.sheets import SheetsScreen
 from aerostudy.voice.recognition import MAX_BYTES
 from tests.ui.conftest import Ui
 
@@ -133,3 +134,68 @@ def test_insert_draft(
     screen.dictate_button.click()
     assert screen.question.text() == "Déjà là question dictée"
     assert not screen.busy and not screen.messages
+
+
+@pytest.mark.parametrize("speech", [True, False])
+def test_interrupt_sheet(
+    ui: Ui, monkeypatch: pytest.MonkeyPatch, shortcuts: list[bool], speech: bool
+) -> None:
+    ui.window.show()
+    ui.window.show_screen("sheets")
+    sheet = ui.window.screens["sheets"]
+    assert isinstance(sheet, SheetsScreen)
+    sheet.editor.setPlainText("Une force")
+    source = Input()
+    played: list[str] = []
+    detected: list[bytes] = []
+    outcomes: list[int] = []
+
+    class Reader:
+        def stop(self) -> None:
+            played.append("stopped")
+
+        def deleteLater(self) -> None:  # noqa: N802
+            pass
+
+    def toggle() -> None:
+        played.append("started")
+        monkeypatch.setattr(sheet, "speaker", Reader())
+
+    def open_input(dialog: Dictation) -> None:
+        dialog.audio = cast(QAudioSource, source)
+        stream = QBuffer(dialog)
+        stream.setData(b"x" * (dictation.WINDOW * 2))
+        stream.open(QIODevice.OpenModeFlag.ReadOnly)
+        dialog.stream = stream
+
+    def detect(frame: bytes) -> bool:
+        detected.append(frame)
+        return speech
+
+    def installed(name: str) -> object:
+        return object()
+
+    def start() -> None:
+        dialog = QApplication.activeModalWidget()
+        assert isinstance(dialog, Interruption)
+        assert not played and not shortcuts
+        dialog.finished.connect(outcomes.append)
+        QTimer.singleShot(5000, dialog.reject)
+        dialog.button.click()
+        assert played == ["started"]
+        dialog.consume()
+        assert len(dialog.pcm) == dictation.WINDOW
+        if not speech:
+            QTimer.singleShot(300, dialog.reject)
+
+    monkeypatch.setattr(dictation, "find_spec", installed)
+    monkeypatch.setattr(dictation, "speech_detected", detect)
+    monkeypatch.setattr(Dictation, "open_input", open_input)
+    monkeypatch.setattr(sheet, "toggle_reading", toggle)
+    QTimer.singleShot(0, start)
+    sheet.interrupt.click()
+    assert detected == [b"x" * dictation.WINDOW]
+    assert outcomes == [int(speech)]
+    assert played == ["started", "stopped"]
+    assert source.stopped and shortcuts == [True, False]
+    assert sheet.speaker is None and sheet.listener is None
