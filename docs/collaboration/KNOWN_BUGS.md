@@ -12,3 +12,4 @@ Gravité : `bloquant` (perte de données, plantage, résultat scientifique faux)
 | B-004 | majeur | Sauvegardes | Chemin avec # tronqué | test_backup_with_uri_characters | corrigé le 16/12/2026 | URI absolue encodée, sauvegarde puis restauration testées |
 | B-005 | majeur | Confidentialité | La description annonçait que seules des données techniques étaient stockées | Ouvrir Paramètres puis Confidentialité | corrigé, T-119 | Description FR/EN alignée sur les modèles SQLAlchemy et distinction des fichiers importés. |
 | B-006 | mineur | Accueil | Ollama et OCR annoncés pour une phase future | Premier démarrage sans services | corrigé, T-119 | Informations de disponibilité et procédure actualisées en FR/EN. |
+| B-007 | mineur | Noor | Windows pouvait abandonner une connexion avant lecture du refus HTTP | POST sans autorisation avec corps | corrigé, T-104 | Lecture bornée avant refus, sans décodage du contenu non authentifié. Dix refus consécutifs vérifiés. |

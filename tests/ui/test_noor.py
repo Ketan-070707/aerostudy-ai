@@ -43,7 +43,8 @@ def test_listener(tmp_path: Path) -> None:
     try:
         assert api.server.server_address[0] == HOST and api.port > 0
         assert not api.server.verify_request(None, ("192.0.2.1", 2000))
-        assert request(api, "/reviews", {}, "")[0] == 401
+        for _ in range(10):
+            assert request(api, "/reviews", {}, "")[0] == 401
         assert request(api, "/reviews", {}, "wrong")[0] == 401
         assert request(api, "/reviews", {}, origin=True)[0] == 403
         for data in (b"[]", b"{", b'{"id":1,"id":2}', b"x" * 4097):

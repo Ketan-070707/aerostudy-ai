@@ -61,6 +61,20 @@ class LocalAPI:
             def do_POST(self) -> None:
                 self.close_connection = True
                 h = self.headers
+                # Drain a bounded request before rejecting it. Closing with unread bytes
+                # can reset the connection on Windows and lose the HTTP error response.
+                lengths = h.get_all("Content-Length") or []
+                if (
+                    len(lengths) != 1
+                    or not lengths[0].isascii()
+                    or not lengths[0].isdigit()
+                    or len(lengths[0]) > 4
+                    or "Transfer-Encoding" in h
+                ):
+                    self.reply(400, {})
+                    return
+                length = int(lengths[0])
+                raw = self.rfile.read(length)
                 if (
                     owner.closed.is_set()
                     or h.get_all("Host") != [f"{HOST}:{owner.port}"]
@@ -75,21 +89,14 @@ class LocalAPI:
                 ):
                     self.reply(401, {})
                     return
-                lengths = h.get_all("Content-Length") or []
                 if (
-                    len(lengths) != 1
-                    or not lengths[0].isascii()
-                    or not lengths[0].isdigit()
-                    or len(lengths[0]) > 4
-                    or not 1 <= int(lengths[0]) <= 4096
+                    not 1 <= length <= 4096
+                    or len(raw) != length
                     or h.get_content_type() != "application/json"
                 ):
                     self.reply(400, {})
                     return
                 try:
-                    raw = self.rfile.read(int(lengths[0]))
-                    if len(raw) != int(lengths[0]):
-                        raise ValueError
                     body: object = json.loads(raw.decode("utf8"), object_pairs_hook=unique)
                     if not isinstance(body, dict) or owner.closed.is_set():
                         raise ValueError
