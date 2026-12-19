@@ -126,7 +126,7 @@ class DiagnosticsPanel(QWidget):
             self.data_rows.set(key, t(f"diag.size.{key}"), t("diag.measuring"))
         self.show_noor(False)
         self.show_ai(ctx.ai.status)
-        self.show_static()
+        # Read versions, OCR paths and database metadata only when diagnostics are opened.
 
     # ----- life cycle -----
     def showEvent(self, event: QShowEvent) -> None:  # noqa: N802 - Qt override

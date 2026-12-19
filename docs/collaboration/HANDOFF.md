@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/release-audit depuis 190338c. Travail local uniquement.
+19/12/2026 — Codex sur codex/performance depuis 53e4b56. Travail local uniquement.
 
 ### Prochaine étape
 
-T-105 mesures sur profil temporaire puis T-106 paquet Windows.
+T-106 paquet Windows puis documentation et audit. Conserver les essais sur profils temporaires.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-105** · Mesures de démarrage, indexation et assistant local.
+
+docs/PERFORMANCE.md et scripts/measure_desktop.py, différer show_static dans ui/screens/diagnostics.py. Des pauses de démarrage restent visibles. Noor non détecté.
 
 **19/12/2026 — T-104** · Diagnostic et journal des pauses de la boucle Qt.
 

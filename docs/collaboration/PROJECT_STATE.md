@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-105** · Mesures de démarrage, indexation et assistant local.
+
 **19/12/2026 — T-104** · Diagnostic et journal des pauses de la boucle Qt.
 
 **19/12/2026 — T-119** · Audit de vérité initial, B-005 et B-006 corrigés.

@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-105** · Mesures de démarrage, indexation et assistant local.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_performance.py tests/ui/test_privacy_and_diagnostics.py` · 13 réussis, 0 échec, 0 ignoré. Ruff et Pyright ciblé OK. Quatre essais de scripts/measure_desktop.py et une série de scripts/measure_chat.py --model qwen3.5:4b. Détail et limites dans docs/PERFORMANCE.md.
+
 **19/12/2026 — T-104** · Diagnostic et journal des pauses de la boucle Qt.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_performance.py tests/ui/test_privacy_and_diagnostics.py tests/ui/test_noor.py tests/core/test_i18n.py tests/test_architecture.py` · 55 tests réussis, 0 échec, 0 ignoré. Import qVersion corrigé puis correction B-007 après 54/55. Ruff et Pyright OK. `scripts/screenshots.py --native --keys-only` · diagnostic et confidentialité vérifiés en clair et sombre. Les pauses de la capture incluent les attentes du script.
