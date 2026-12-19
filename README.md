@@ -263,3 +263,15 @@ The shared rules are in [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md). T
 ## Licence
 
 MIT — see [`LICENSE`](LICENSE). Third-party components (Inter font, Lucide icons, Python libraries): [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md).
+
+## Local French dictation on Windows
+
+From the checkout in PowerShell with uv, install the voice extra and a model. Packages come from PyPI and Systran weights from Hugging Face. Model files stay under voice-models in the virtual environment. Allow about 78 MB for tiny or 148 MB for base in addition to packages. SHA-256 checks run before installation. Replace tiny with base to install the other size.
+
+```powershell
+uv sync --locked --extra voice
+.venv/Scripts/python scripts/install_voice_model.py tiny
+.venv/Scripts/python -m aerostudy
+```
+
+With a course imported, open Assistant, click **Dictate**, choose a model and **Start microphone**. The default input must support 16 kHz mono 16-bit audio. Stop and transcribe turns the microphone off before processing. Capture stops after 30 seconds. Esc or Ctrl+Alt+M cancels active capture. No audio files are written. Review the draft before sending. Dictation runs offline. The standard Windows batch installation omits this extra.

@@ -363,6 +363,8 @@ class AssistantScreen(QWidget):
         self.paid_button.setToolTip(t("online.chooseNote"))
         self.online_draft = ""
         self.review_requested.connect(self.review_online, Qt.ConnectionType.QueuedConnection)
+        self.dictate_button = secondary_button(t("voice.dictate"), self.dictate)
+        ask_row.addWidget(self.dictate_button)
         ask_row.addWidget(self.paid_button)
         ask_row.addWidget(self.send_button)
         ask_row.addWidget(self.stop_button)
@@ -539,6 +541,24 @@ class AssistantScreen(QWidget):
 
     # ------------------------------------------------------------------ questions
 
+    def dictate(self) -> None:
+        from aerostudy.ui.dictation import Dictation
+
+        if self.busy:
+            return
+        dialog = Dictation(self, self._ctx)
+        try:
+            if dialog.exec() and dialog.text:
+                draft = self.question.text()
+                combined = draft + (" " if draft else "") + dialog.text
+                if len(combined.encode("utf-16-le")) // 2 > self.question.maxLength():
+                    self._say(self._ctx.t("voice.full"), "warning")
+                    return
+                self.question.setText(combined)
+                self.question.setFocus()
+        finally:
+            dialog.deleteLater()
+
     def send(self) -> bool:
         text = self.question.text().strip()
         if not text:
@@ -641,6 +661,7 @@ class AssistantScreen(QWidget):
         self._pending.set_text(t("assistant.thinking"))
         self._say("")
         self._cancel = cancel
+        self.dictate_button.hide()
         self.paid_button.hide()
         self.send_button.setVisible(False)
         self.stop_button.setVisible(True)
@@ -673,6 +694,7 @@ class AssistantScreen(QWidget):
         self._task = None
         self._cancel = None
         self.paid_active.emit(False)
+        self.dictate_button.show()
         self.paid_button.show()
         if (
             self.online_draft

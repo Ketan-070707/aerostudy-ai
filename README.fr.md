@@ -271,3 +271,15 @@ Les règles communes sont dans [`CLAUDE.md`](CLAUDE.md) et [`AGENTS.md`](AGENTS.
 ## Licence
 
 MIT — voir [`LICENSE`](LICENSE). Composants tiers (police Inter, icônes Lucide, bibliothèques Python) : [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md).
+
+## Dictée française locale sous Windows
+
+Depuis la racine du projet, dans PowerShell avec uv, installe l’option voix puis le modèle voulu. Les téléchargements se font depuis PyPI et Hugging Face. Les poids Systran restent dans le dossier voice-models de l’environnement virtuel. Compte environ 78 Mo pour tiny ou 148 Mo pour base, en plus des dépendances. Les empreintes SHA-256 sont vérifiées avant installation. Remplace tiny par base pour installer le second modèle.
+
+```powershell
+uv sync --locked --extra voice
+.venv/Scripts/python scripts/install_voice_model.py tiny
+.venv/Scripts/python -m aerostudy
+```
+
+Dans Assistant, après import d’un cours, clique sur **Dicter**, choisis le modèle puis **Activer le micro**. Le micro par défaut doit accepter le format mono 16 kHz, 16 bits. **Couper et transcrire** arrête le micro avant la transcription. La capture s’arrête aussi après 30 secondes. Échap ou Ctrl+Alt+M pendant l’écoute annule la capture. L’application n’écrit aucun fichier audio. Vérifie le texte ajouté au brouillon avant de l’envoyer. La dictée ne contacte aucun service. L’installation standard par lot Windows reste sans cette option.

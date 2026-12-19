@@ -48,8 +48,12 @@
 | pytesseract | 0.3.13 | Apache-2.0 | 2 | Appel de Tesseract | Non retenue (lot 2-B2) : Tesseract est appelé directement (ADR-021) |
 | fsrs | 6.3.4 | MIT | 4 | Répétition espacée | Installée, T-081 |
 | icalendar | 7.3.3 | BSD-2-Clause | 5 | Import ICS | Prévue |
-| faster-whisper | 1.2.1 | MIT | 6 | Reconnaissance vocale | Prévue |
-| ctranslate2 | 4.9.3 | MIT | 6 | (dépendance de faster-whisper) | Prévue |
+| faster-whisper | 1.2.1 | MIT | 6 | Reconnaissance vocale locale avec Silero VAD | Option voice |
+| ctranslate2 | 4.9.3 | MIT | 6 | (dépendance de faster-whisper) | Option voice |
+| av | 19.1.0 | BSD-3-Clause | 6 | Décodage, dépendance de faster-whisper | Option voice |
+| huggingface-hub | 0.36.2 | Apache-2.0 | 6 | Dépendance de faster-whisper | Option voice |
+| onnxruntime | 1.32.0 | MIT | 6 | Détection vocale CPU | Option voice |
+| tokenizers | 0.23.3 | Apache | 6 | Segmentation | Option voice |
 | faiss-cpu / sqlite-vec | 1.16.1 / 0.1.9 | MIT / MIT ou Apache-2.0 | 2+ | Index vectoriel | Seulement après mesure |
 
 ## Outils de développement (non distribués)

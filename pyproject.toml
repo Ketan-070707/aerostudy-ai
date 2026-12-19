@@ -40,6 +40,13 @@ dependencies = [
     "sympy==1.14.0",
 ]
 
+[project.optional-dependencies]
+voice = [
+    "faster-whisper==1.2.1",
+    "ctranslate2==4.9.3",
+    "huggingface-hub==0.36.2",
+]
+
 [project.gui-scripts]
 aerostudy = "aerostudy.app.gui:main"
 

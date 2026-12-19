@@ -1,5 +1,13 @@
 # Rapport de tests
 
+## 19/12/2026 — T-101 · Dictée locale
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_dictation.py tests/voice tests/ui/test_sheet_voice.py tests/core/test_i18n.py tests/test_architecture.py tests/installer/test_installer_files.py`
+
+65 réussis, aucun échec ou test ignoré. Ruff et Pyright OK après correction des annotations de tests. `.venv/Scripts/python scripts/screenshots.py --native --voice-only` donne huit captures. Contrôle du dialogue clair et sombre et de l’Assistant clair à 1280×800. Demarrer_AeroStudy.bat sur profil et environnement temporaires avec modèles de développement, voix SAPI synthétique et entrée simulée, ENTRY_OK WM_HOTKEY_OK DRAFT_OK RECOGNITION_OK. Enregistrement réel du raccourci, message WM_HOTKEY injecté dans la fenêtre du test. Aucun micro physique, son sur haut-parleurs non testé. Environnement standard du lanceur absent.
+
+`.venv/Scripts/python scripts/benchmark_voice.py` · Windows, Python 3.13, CPU int8, quatre threads, une phrase SAPI française de 4,35 s en mémoire. Un processus par modèle, trois transcriptions. Tiny chargé en 1,264 s, traitements 1,066 / 0,591 / 0,574 s, pic du processus 249,9 Mio. Base chargé en 1,526 s, traitements 1,556 / 1,144 / 1,090 s, pic 317,2 Mio. Ces mesures n’évaluent pas la précision sur une voix humaine. Les deux jeux de fichiers passent la vérification de scripts/install_voice_model.py.
+
 ## 19/12/2026 — T-101 · Lecture de fiches
 
 `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline --frozen pytest -q --tb=short tests/ui/test_sheets.py tests/revision/test_sheets.py tests/test_architecture.py tests/core/test_i18n.py tests/ui/test_sheet_voice.py`

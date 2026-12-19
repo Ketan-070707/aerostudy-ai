@@ -15,6 +15,8 @@ T-101 · Continuer sur codex/voice. Vérifier le son sur haut-parleurs. Mesurer 
 
 ### Message pour Claude Code
 
+**T-101 dictée** · voice/recognition, ui/dictation, ui/screens/assistant, traductions, scripts de capture, bench et installation, tests, pyproject et verrou, guides et licences. Tiny et base installés dans .venv pour le développement. Aucun son enregistré. Tester le matériel avec Ketan. ADR-060.
+
 **19/12/2026 — T-101 en cours** · Lecture locale du texte brut des fiches avec la voix Windows WinRT de PySide6. Arrêt au clic, par Échap, à la modification ou à la sortie de l’écran.
 
 ui/screens/sheets.py, ui/main_window.py, i18n FR/EN et tests/ui/test_sheet_voice.py. 56 tests réussis, voix simulée. WinRT prêt en fr_FR. Pas de micro, de modèle téléchargé ni de reconnaissance. Restent dictée, indicateur, coupure globale et interruption vocale.

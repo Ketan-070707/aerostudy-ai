@@ -53,6 +53,7 @@ def main() -> int:
         "--sheet-exports", type=Path, help="New output folder for the 10-formula fixture"
     )
     parser.add_argument("--quiz-model", help="Local model for one real quiz on the PDF fixture")
+    subset.add_argument("--voice-only", action="store_true", help="Dictation with closed mic")
     subset.add_argument("--keys-only", action="store_true", help="Offline credentials dialog")
     subset.add_argument("--planning-only", action="store_true", help="Capture weekly planning")
     subset.add_argument("--grades-only", action="store_true", help="Capture grade book")
@@ -101,7 +102,7 @@ def main() -> int:
             services.startup_backup.wait(10)
         real = (
             AiStatus(AiState.UNAVAILABLE)
-            if args.planning_only or args.keys_only
+            if args.planning_only or args.keys_only or args.voice_only
             else check_ollama(services.config.settings.ai.ollama_url)
         )
         current = {"status": real}
@@ -193,7 +194,7 @@ def main() -> int:
             assert isinstance(library, LibraryScreen)
             library.start_import(
                 [CORPUS / "cm_mecanique_solide.pdf"]
-                if args.flash_only or args.sheets_only or args.exercises_only
+                if args.flash_only or args.sheets_only or args.voice_only or args.exercises_only
                 else [CORPUS]
             )
             deadline = time.monotonic() + 300
@@ -207,7 +208,13 @@ def main() -> int:
             ):
                 app.processEvents()
                 time.sleep(0.01)
-            if args.solver_only or args.flash_only or args.sheets_only or args.exercises_only:
+            if (
+                args.solver_only
+                or args.flash_only
+                or args.sheets_only
+                or args.voice_only
+                or args.exercises_only
+            ):
                 return
             by_name = {d.original_name: d.id for d in services.library.documents()}
             library.select_document(by_name["cm_mecanique_solide.pdf"])
@@ -336,7 +343,7 @@ def main() -> int:
         refresh(real)
         saved: list[Path] = []
         quiz = None
-        if args.sheets_only or args.exercises_only:
+        if args.sheets_only or args.voice_only or args.exercises_only:
             library_captures()
         if args.exercises_only and args.quiz_model:
             assert args.quiz_model in {model.name for model in services.ollama.models()}
@@ -405,6 +412,8 @@ def main() -> int:
                         continue
                     if args.sheets_only and spec.screen_id != "sheets":
                         continue
+                    if args.voice_only and spec.screen_id != "assistant":
+                        continue
                     if args.keys_only and spec.screen_id != "settings":
                         continue
                     if args.planning_only and spec.screen_id != "planning":
@@ -416,6 +425,15 @@ def main() -> int:
                     if args.exercises_only and spec.screen_id != "exercises":
                         continue
                     window.show_screen(spec.screen_id)
+                    if args.voice_only:
+                        from aerostudy.ui.dictation import Dictation
+
+                        saved.append(grab(f"voice-assistant-{theme}-{width}x{height}"))
+                        voice = Dictation(window, ctx)
+                        voice.show()
+                        saved.append(grab(f"voice-{theme}-{width}x{height}", voice))
+                        voice.reject()
+                        continue
                     if args.keys_only:
                         from aerostudy.security.credentials import Credentials
                         from aerostudy.ui.api_keys import ApiKeys
@@ -962,6 +980,7 @@ def main() -> int:
                 or args.mechanics_only
                 or args.electronics_only
                 or args.keys_only
+                or args.voice_only
                 or args.planning_only
                 or args.grades_only
                 or args.exam_only
@@ -977,6 +996,7 @@ def main() -> int:
             or args.mechanics_only
             or args.electronics_only
             or args.keys_only
+            or args.voice_only
             or args.planning_only
             or args.grades_only
             or args.exam_only
@@ -1055,7 +1075,7 @@ def main() -> int:
         window.close()
         print(
             "Ollama check skipped"
-            if args.planning_only or args.keys_only
+            if args.planning_only or args.keys_only or args.voice_only
             else f"Ollama (real check): {real.state.value}"
         )
         for path in saved:

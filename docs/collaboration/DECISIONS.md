@@ -526,3 +526,7 @@ Plafonds par dossier communs aux deux fournisseurs, nuls initialement. Journal l
 ## ADR-059 — Accord pour un seul corps de requête (19/12/2026)
 
 Le choix du fournisseur et du modèle vaut pour une question. Le client prépare une seule fois les octets JSON en UTF-8 après sélection des passages et de l’historique. La fenêtre affiche ces octets décodés en texte brut, la destination et la réservation estimée. La clé reste hors du corps et de l’aperçu. Le refus et la fermeture ne déclenchent ni lecture de clé, ni réservation, ni envoi. Après accord, le budget est contrôlé à nouveau à la réservation. L’accord ne se conserve pas. Le résumé du profil reste réservé au traitement local vérifié. Le coût affiché dépend du barème local et ne garantit pas la facture du fournisseur.
+
+## ADR-060 — Voix locale facultative (19/12/2026)
+
+WinRT pour la lecture et option uv voice pour la dictée. faster-whisper 1.2.1, CTranslate2 4.9.3 et huggingface-hub 0.36.2. Roues Windows résolues pour 3.12 et installation testée sous 3.13. Environ 205 Mio pour les six principales dépendances installées. Aucune dépendance GPU. Modèles multilingues Systran hors dépôt, révisions et empreintes fixées dans scripts/install_voice_model.py. Chargement CPU int8 sur quatre threads à la demande dans une tâche de fond. Aucun téléchargement implicite. Tiny en tête de liste pour sa latence, les deux tailles restent sélectionnables. Mesures dans TEST_REPORT. Micro désactivé par défaut, raccourci global réservé pendant l’écoute seulement. Aucune question envoyée automatiquement.
