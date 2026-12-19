@@ -1,5 +1,13 @@
 # Rapport de tests
 
+**19/12/2026 — T-108** · Notices du paquet review1, réinstallation isolée et migration vérifiées.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short --durations=12 --junitxml=build/validation7.xml` sur la collecte initiale · 1 373 réussis, 0 échec, 0 ignoré, 641,45 s. Traces HTTP locales de refus dans les serveurs de test. Après ajout des contrôles de paquet, `.venv/Scripts/python -m pytest -q --tb=short tests/installer tests/database/test_service.py tests/database/test_migrate.py tests/ui/test_calendar_zone.py` · 41 réussis, 0 échec, 0 ignoré après correction des fichiers manquants de la fixture RECORD (37/41 au premier essai). Ruff et formatage du dépôt OK. Pyright ciblé installer, tests/installer et scripts/make_corpus.py OK.
+
+`installer/build_windows.ps1 -BuildId review1` a produit un dossier séparé. Collecte avec `.venv/Scripts/python installer/package_notices.py build/package/review1/AeroStudy dist/review1/AeroStudy`, puis `installer/check_windows.ps1 -BuildId review1` hors écran et en mode natif, deux OK. 142 notices, 47 distributions, 3 924 fichiers au total, 790 252 452 octets. Aucun .pyc ni chemin de profil recherché. Avertissements de modules optionnels comme au premier passage. Historique au commit 78b272c, 161 commits, 1 298 arbres, 1 564 blobs, mêmes alertes de tests et de métadonnées. Détails et restrictions dans docs/RELEASE_AUDIT.md.
+
+Sous PowerShell 7, `installer/install.ps1 -NoLaunch -NoShortcuts` deux fois avec LOCALAPPDATA, APPDATA et AEROSTUDY_DATA_DIR de test. Empreinte de la base 0012 inchangée à la réinstallation. `Demarrer_AeroStudy.bat` instrumenté sur ce profil, IA simulée indisponible, fiche présente en 0013 et dans la sauvegarde 0012, 14 écrans ouverts. Aucun compte Windows créé. Le .bat d’installation avec raccourcis reste à essayer sur session vierge.
+
 **19/12/2026 — T-106** · Contrôle Windows étendu et conservation des environnements incompatibles.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/installer tests/database/test_service.py tests/database/test_migrate.py tests/ui/test_calendar_zone.py` · 36 réussis, 0 échec, 0 ignoré. Depuis un dossier vide, `.venv/Scripts/python installer/package_entry.py --self-check` avec chemins absolus, résultat OK sous Python. Ruff et Pyright ciblés OK. Analyse des 3 802 fichiers du premier paquet, 14 chemins de profil trouvés dans les caches des migrations. Windows PowerShell 5.1 refuse l’exécution directe du script avec la politique active. Installation isolée lancée dans PowerShell 7 sans changer les réglages.

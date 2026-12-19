@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Vérifier review1 et le profil fictif après réinstallation. Compléter T-108 et la démonstration T-107 avant toute diffusion.
+T-107, ajouter une démonstration courte à partir du programme réel, relire les guides. Aucun push ni diffusion sans validation.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-108** · Notices du paquet review1, réinstallation isolée et migration vérifiées.
+
+installer/package_notices.py, build_windows.ps1, check_windows.ps1 et PACKAGE.md, tests/installer/test_notices.py, docs/THIRD_PARTY_LICENSES.md, RELEASE_AUDIT.md. Les notices disponibles sont comparées aux sources locales. Le dossier review1 a passé les contrôles du binaire. Les composants Qt, Chromium, codecs et binaires natifs, le compte Windows vierge et les anciennes images demandent encore une revue.
 
 **19/12/2026 — T-106** · Contrôle Windows étendu et conservation des environnements incompatibles.
 

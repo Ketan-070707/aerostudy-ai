@@ -19,6 +19,17 @@ Les migrations sont ajoutées par motif de source. Un cache Python peut inclure 
 
 Le workflow manuel **Check Windows folder build** reprend ces opérations sans téléverser le résultat. Ne pas exécuter le workflow depuis une branche non relue.
 
+## Notices locales
+
+La construction ajoute NOTICES dans le dossier complet de l’application. Le contrôle utilise les tables de compilation et le même environnement Python pour comparer les fichiers à leurs originaux. Toute modification ou absence provoque un échec. Pour une construction déjà réalisée sans NOTICES, utiliser les deux commandes suivantes avec les chemins correspondant au même lot. La première refuse d’écraser un inventaire existant.
+
+```powershell
+.venv/Scripts/python installer/package_notices.py build/package/review1/AeroStudy dist/review1/AeroStudy
+.venv/Scripts/python installer/package_notices.py build/package/review1/AeroStudy dist/review1/AeroStudy --verify
+```
+
+Ne pas distribuer les tables sous build, qui contiennent des chemins absolus. Examiner les éléments en attente dans [l’audit](../docs/RELEASE_AUDIT.md) avant diffusion.
+
 ## Tester avant distribution
 
 1. Vérifier le résultat de check_windows.ps1 dans build/check-…/AeroStudy-check.txt. Le contrôle ouvre le binaire avec un profil temporaire. Il sélectionne « Plus tard » au premier lancement, parcourt les écrans et vérifie que Noor est désactivé. Il charge les tarifs et les migrations, crée une fiche sous le schéma 0012 dans une autre base temporaire, puis vérifie la fiche dans la base mise à jour et dans sa sauvegarde. Il contrôle aussi deux noms de fuseau lors du passage à l’heure d’été, une optimisation symbolique, une spline SciPy, un tracé avec exports PNG et CSV et une formule KaTeX dans la page Qt WebEngine. Ce parcours automatisé utilise une IA indisponible simulée.

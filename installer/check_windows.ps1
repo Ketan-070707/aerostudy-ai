@@ -8,6 +8,9 @@ $Exe = (Resolve-Path -LiteralPath (Join-Path $Package 'AeroStudy.exe')).Path
 if (Get-ChildItem -LiteralPath $Package -Recurse -File -Filter '*.pyc') {
     throw 'Python caches may contain local build paths. Rebuild before testing.'
 }
+$Work = if ($BuildId) { "build/package/$BuildId" } else { 'build/package' }
+& "$Root/.venv/Scripts/python" "$Root/installer/package_notices.py" "$Root/$Work/AeroStudy" $Package --verify
+if ($LASTEXITCODE -ne 0) { throw 'Notice verification failed' }
 $CheckDir = Join-Path $Root ('build/check-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $CheckDir | Out-Null
 $Process = Start-Process -FilePath $Exe -ArgumentList '--self-check' -WorkingDirectory $CheckDir -WindowStyle Hidden -PassThru

@@ -20,3 +20,5 @@ if (Test-Path -LiteralPath "$Dist/AeroStudy") {
     --exclude-module ctranslate2 --exclude-module huggingface_hub `
     "$PWD/installer/package_entry.py"
 if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed' }
+& .venv/Scripts/python installer/package_notices.py "$Work/AeroStudy" "$Dist/AeroStudy"
+if ($LASTEXITCODE -ne 0) { throw 'Notice collection failed' }

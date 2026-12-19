@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-108** · Notices du paquet review1, réinstallation isolée et migration vérifiées.
+
 **19/12/2026 — T-106** · Contrôle Windows étendu et conservation des environnements incompatibles.
 
 **19/12/2026 — T-119** · Générateur de documents fictifs vérifié en mode strict.
