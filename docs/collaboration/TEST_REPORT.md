@@ -1,5 +1,11 @@
 # Rapport de tests
 
+## 19/12/2026 — T-091, moyennes indicatives
+
+- .venv/Scripts/python -m pytest -q --tb=short tests/grades tests/core/test_i18n.py tests/test_architecture.py · 80 réussites en 3,11 s, 0 échec et 0 ignoré. Les 15 cas JS sont comparés aux résultats Python sans régénérer les données. Tolérance absolue 1e-12 pour les moyennes, égalité exacte pour les codes, valeurs absentes, ECTS et états de complétude. Ma211 = 13,20. Test de permutation Hypothesis, règles personnalisées, validation, poids extrêmes et aller-retour JSON.
+- Le premier passage a révélé une erreur de précision sur un coefficient personnalisé. Correction par mise à l’échelle binaire. Ruff et Pyright ciblés propres.
+- uv build --offline --wheel --out-dir dist/t091 puis vérification des octets de grades/ipsa_s1.json dans le paquet. Cache uv inaccessible dans le bac à sable, succès hors bac à sable. Pas de modification d’interface ni de suite globale.
+
 ## 19/12/2026 — T-090, référence des moyennes
 
 - Node 26.15.0, node scripts/make_grade_fixtures.mjs $ref puis même commande avec --check. 15 cas reproduits sur le clone temporaire du dépôt moyennes-auriga-ipsa, commit e771ae7a18426f37de7b209e205b6c41f7929ffa. Arbre source propre après lecture.

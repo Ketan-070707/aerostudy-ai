@@ -352,6 +352,7 @@
   "exam.finish_oral": "Terminer la khôlle",
   "exam.loading": "Correction en cours…",
   "exam.rubric": "0 si hors sujet · points partiels pour les étapes justes · totalité si complet",
+  "grades.invalid": "Vérifie les règles, les coefficients et les notes sur 20.",
   "training.title": "Exercices en attente",
   "training.errors": "Erreurs fréquentes",
   "training.none": "Corrige un exercice ou rends une copie pour suivre tes progrès.",

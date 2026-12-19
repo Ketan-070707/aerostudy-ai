@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-091 terminée** · Moteur Python des moyennes et préréglage indicatif IPSA Aéro 2 S1. Parité sur les 15 scénarios T-090, import et export JSON des règles. Voir ADR-054.
+
 **19/12/2026 — T-090 terminée** · 15 cas indicatifs de moyennes générés par Node depuis calculer au commit e771ae7 du dépôt de référence. Source et reproduction dans tests/fixtures/auriga_s1.md.
 
 **19/12/2026 — T-089 terminée** · Exercices et partiels alimentent la maîtrise, l’erreur dominante et son évolution dans la Vue d’ensemble. Relance ciblée et suivi FSRS par paquet. ADR-051 à 053.

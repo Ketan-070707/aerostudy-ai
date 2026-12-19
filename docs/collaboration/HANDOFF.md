@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/grades depuis 5082a3b, travail local.
+19/12/2026 — Codex sur codex/grades depuis c86aa5a. Travail local uniquement.
 
 ### Prochaine étape
 
-T-091 sur codex/grades. Porter les règles en Python et comparer chaque résultat aux 15 cas. Ne pas régénérer les valeurs attendues depuis Python. Aucun accès à Auriga ou à IPSA Companion requis.
+T-092 sur codex/grades. Brancher la saisie et les imports, puis les simulations, absences et graphiques. Conserver les lignes non rattachées. Aucun accès automatique à Auriga. Les règles sont dans grades/ipsa_s1.json.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-091 terminée** · Moteur Python des moyennes et préréglage indicatif IPSA Aéro 2 S1. Parité sur les 15 scénarios T-090, import et export JSON des règles. Voir ADR-054.
+
+grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, README et docs/collaboration. Les données de référence JS restent inchangées. Le moteur est autonome, sans interface à ce stade. Grade.subject_code permet une affectation manuelle explicite, parse_score distingue une valeur vide du zéro. Les absences se traitent séparément en T-092.
 
 **19/12/2026 — T-090 terminée** · 15 cas indicatifs de moyennes générés par Node depuis calculer au commit e771ae7 du dépôt de référence. Source et reproduction dans tests/fixtures/auriga_s1.md.
 
@@ -22,10 +26,6 @@ scripts/make_grade_fixtures.mjs, tests/fixtures/auriga_s1.json et .md, tests/gra
 **19/12/2026 — T-089 terminée** · Exercices et partiels alimentent la maîtrise, l’erreur dominante et son évolution dans la Vue d’ensemble. Relance ciblée et suivi FSRS par paquet. ADR-051 à 053.
 
 database/models et migration 0013, exams/papers et marking, revision/training, ui/main_window, écrans overview, training, exercises, course_quiz et exam_review, i18n, scripts/screenshots.py, tests exams, revision et ui, README et docs/collaboration. Les anciennes copies ne reçoivent pas de date fictive. Les comparaisons IA restent hors note. Pas de changement de core. À vérifier sur la durée avec un historique volumineux.
-
-**19/12/2026 — T-089 en cours** · Maîtrise par paquet dans Flashcards, Historique. Tous les rappels après la première présentation alimentent le calcul. Voir ADR-052.
-
-revision/recall, ui/screens/flashcards, i18n, tests revision et ui, scripts/screenshots.py et docs/collaboration. Lecture seule des notes existantes, aucun changement de database ou core. Identité locale du paquet à relier explicitement aux autres sources.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -42,7 +42,7 @@ revision/recall, ui/screens/flashcards, i18n, tests revision et ui, scripts/scre
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-091 sur codex/grades. Porter les règles en Python et comparer chaque résultat aux 15 cas. Ne pas régénérer les valeurs attendues depuis Python. Aucun accès à Auriga ou à IPSA Companion requis.
+- T-092 sur codex/grades. Brancher la saisie et les imports, puis les simulations, absences et graphiques. Conserver les lignes non rattachées. Aucun accès automatique à Auriga. Les règles sont dans grades/ipsa_s1.json.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -52,6 +52,7 @@ revision/recall, ui/screens/flashcards, i18n, tests revision et ui, scripts/scre
 
 ## Sessions précédentes (archive)
 
+- 19/12/2026 · T-089 · Suivi des rappels FSRS (69cb07f).
 - 18/12/2026 · T-089 · Maîtrise par chapitre (c6d651f).
 - 18/12/2026 · T-088 · Correction et khôlle (91a9af6).
 - 18/12/2026 · T-087 · Examens blancs avec reprise (11f89c2).

@@ -352,6 +352,7 @@
   "exam.finish_oral": "Finish viva",
   "exam.loading": "Review in progress…",
   "exam.rubric": "0 if off topic · partial credit for correct steps · full marks if complete",
+  "grades.invalid": "Check the rules, weights and marks out of 20.",
   "training.title": "Pending exercises",
   "training.errors": "Frequent errors",
   "training.none": "Check an exercise or submit an exam to track progress.",

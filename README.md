@@ -172,6 +172,10 @@ Submit the paper to see the review. Mark your own written answers against the re
 
 The overview shows chapters to revisit after an incorrect answer and offers targeted practice. Exercises and exam questions using the same template share a score. Answer weights halve every 30 days. From six answers onward, the most common error rate for the last five answers is compared with up to five preceding answers. Flashcard mastery is available per deck in History.
 
+### Indicative averages · Python engine
+
+The [IPSA Aéro 2 S1 preset](src/aerostudy/grades/ipsa_s1.json) follows the [JavaScript reference](https://github.com/Ketan-070707/moyennes-auriga-ipsa/blob/e771ae7a18426f37de7b209e205b6c41f7929ffa/moyennes-auriga-ipsa.user.js). Rules can be edited and exchanged as JSON. Provisional averages exclude missing marks. The engine makes no official pass or fail decisions. Grade entry in the UI is planned for T-092.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

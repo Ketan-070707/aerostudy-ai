@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "name": "IPSA Aéro 2 – S1 – 2026-2027",
+  "indicative": true,
+  "source": "https://github.com/Ketan-070707/moyennes-auriga-ipsa/blob/e771ae7a18426f37de7b209e205b6c41f7929ffa/moyennes-auriga-ipsa.user.js",
+  "matcher": "ipsa_s1",
+  "weights": {
+    "Partiel": 3,
+    "Devoir sur table": 2,
+    "TP": 1,
+    "Contrôle continu": 1,
+    "Projet": 1,
+    "Colle": 1,
+    "Autre": 1
+  },
+  "units": [
+    {
+      "code": "PSF 21",
+      "name": "Sciences fondamentales",
+      "ects": 7,
+      "subjects": [
+        {
+          "code": "Ma211",
+          "name": "Analyse : calcul différentiel",
+          "weight": 54
+        },
+        {
+          "code": "Ma212",
+          "name": "Analyse : intégrales multiples et curvilignes",
+          "weight": 46
+        }
+      ]
+    },
+    {
+      "code": "PSI 21",
+      "name": "Sciences de l'ingénieur 1",
+      "ects": 6,
+      "subjects": [
+        {
+          "code": "Phv211",
+          "name": "Thermodynamique 1",
+          "weight": 28
+        },
+        {
+          "code": "Mé213",
+          "name": "Résistance des matériaux 1",
+          "weight": 33
+        },
+        {
+          "code": "Mé212",
+          "name": "Mécanique du solide 1",
+          "weight": 30
+        },
+        {
+          "code": "Mé211",
+          "name": "CAO 1",
+          "weight": 9
+        }
+      ]
+    },
+    {
+      "code": "PSI 22",
+      "name": "Sciences de l'ingénieur 2",
+      "ects": 7,
+      "subjects": [
+        {
+          "code": "Phs213",
+          "name": "Électromagnétisme 1",
+          "weight": 26
+        },
+        {
+          "code": "Phv212",
+          "name": "Physique des ondes 1",
+          "weight": 32
+        },
+        {
+          "code": "El211",
+          "name": "Électronique 1",
+          "weight": 26
+        },
+        {
+          "code": "In211",
+          "name": "Programmation Python 1",
+          "weight": 16
+        }
+      ]
+    },
+    {
+      "code": "PAS 21",
+      "name": "Aéronautique et spatial",
+      "ects": 7,
+      "subjects": [
+        {
+          "code": "Aé211",
+          "name": "Aéronautique 1",
+          "weight": 23
+        },
+        {
+          "code": "Gp211",
+          "name": "Grand projet programmation",
+          "weight": 20
+        },
+        {
+          "code": "PHV213",
+          "name": "Physique de l'Univers",
+          "weight": 24
+        },
+        {
+          "code": "Gp212",
+          "name": "Projet ROVER",
+          "weight": 33
+        }
+      ]
+    },
+    {
+      "code": "PSHL 21",
+      "name": "Sciences humaines et langues",
+      "ects": 3,
+      "subjects": [
+        {
+          "code": "Sh211",
+          "name": "Éthique de l'ingénieur / Badges TEDS",
+          "weight": 30
+        },
+        {
+          "code": "Mi211",
+          "name": "Gestion de projet",
+          "weight": 10
+        },
+        {
+          "code": "Sh212",
+          "name": "Enseignement Voltaire",
+          "weight": 0
+        },
+        {
+          "code": "La211",
+          "name": "Business English (TOEIC)",
+          "weight": 60
+        }
+      ]
+    }
+  ]
+}

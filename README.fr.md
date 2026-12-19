@@ -171,6 +171,10 @@ Rends ta copie pour ouvrir la correction. Évalue tes réponses ouvertes avec le
 
 La Vue d’ensemble indique les chapitres à retravailler après une réponse incorrecte et permet de lancer un nouvel exercice ciblé. Le suivi combine exercices et questions de partiel du même modèle. Les réponses perdent la moitié de leur poids tous les 30 jours. À partir de six réponses, le taux de l’erreur la plus fréquente sur les cinq dernières réponses est comparé aux cinq précédentes disponibles. Les flashcards se consultent par paquet dans Historique.
 
+### Moyennes indicatives · moteur Python
+
+Le [préréglage IPSA Aéro 2 S1](src/aerostudy/grades/ipsa_s1.json) reprend la [source JavaScript](https://github.com/Ketan-070707/moyennes-auriga-ipsa/blob/e771ae7a18426f37de7b209e205b6c41f7929ffa/moyennes-auriga-ipsa.user.js). Les règles sont modifiables et échangeables en JSON. Les notes manquantes sont exclues des moyennes provisoires. Aucune règle de validation officielle n’est déduite. La saisie dans l’interface est prévue en T-092.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

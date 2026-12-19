@@ -486,3 +486,9 @@ Accord de Ketan pour la migration additive 0013. La table learning_attempts stoc
 La remise crée une ligne par question dans la transaction de clôture. La correction automatique complète les lignes, puis l’auto-évaluation d’une réponse ouverte met à jour sa fraction sans modifier la date. Les copies antérieures à la migration ne sont pas antidatées. Même modèle moteur, même clé topic indépendamment du parcours. Les questions de cours restent groupées par copie et section pour éviter les rapprochements ambigus. Flashcards inchangées selon ADR-052.
 
 Une erreur à la dernière tentative place le modèle dans les exercices à retravailler. Le motif dominant est le plus fréquent, avec priorité au plus récent en cas d’égalité. À partir de six réponses, comparaison des cinq dernières aux cinq précédentes disponibles. Les indicateurs restent descriptifs. Aucun prédicteur externe.
+
+## ADR-054 — Moteur indicatif des moyennes (19/12/2026)
+
+Le fichier grades/ipsa_s1.json contient la maquette de la [révision e771ae7](https://github.com/Ketan-070707/moyennes-auriga-ipsa/blob/e771ae7a18426f37de7b209e205b6c41f7929ffa/moyennes-auriga-ipsa.user.js). Aucune dépendance aux tests ou à Node à l’exécution. Le schéma 1 transporte des données et sélectionne un mode de rattachement intégré, sans exécuter des expressions fournies dans le JSON. Le mode exact reconnaît les codes et les noms non ambigus. Le mode ipsa_s1 reproduit les priorités du script, notamment pour le projet Python et le rejet du second semestre.
+
+La pondération s’effectue par type, puis coefficient ECUE, puis ECTS des UE ayant une moyenne. Les moyennes restent non arrondies. Les coefficients nuls neutralisent une contribution. Les notes manquantes restent distinctes de zéro. Un type inconnu reçoit le poids 1 selon le script. Les calculs ne déterminent ni compensation, ni rattrapage, ni validation officielle.
