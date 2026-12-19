@@ -140,7 +140,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | T-092 | 5 | NOTES | Saisie, import CSV / Excel / JSON, simulation, note nécessaire, absences, graphiques | P1 | ChatGPT | terminé | Tests ; captures |
 | T-093 | 5 | NOTES | Proposer à Ketan (sans rien écrire dans son dépôt) le bouton « Exporter pour AeroStudy » du script Tampermonkey | P3 | ChatGPT | terminé | Proposition écrite dans `docs/integrations/` |
 | T-094 | 5 | PLAN | Algorithme de planification déterministe et explicable, import ICS, replanification | P1 | ChatGPT | terminé | Tests de l'acceptation §8.15 |
-| T-095 | 5 | PLAN | Calendrier hebdomadaire modifiable, Pomodoro, mode concentration, rappels Windows | P1 | Claude Code | à faire | Captures comparées à la maquette 6 |
+| T-095 | 5 | PLAN | Calendrier hebdomadaire modifiable, Pomodoro, mode concentration, rappels Windows | P1 | ChatGPT | en cours (ChatGPT) | Captures comparées à la maquette 6 |
 | T-096 | 5 | DASH | Tableau de bord complet, chaque recommandation avec son « pourquoi » | P1 | Claude Code | à faire | Captures comparées à la maquette 1 |
 | T-097 | 5 | PROFIL | Profil complet : temps par matière, préférences, résumé local ajouté au prompt | P2 | Claude Code | à faire | Tests |
 

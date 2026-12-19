@@ -1,5 +1,7 @@
 # Rapport de tests
 
+19/12/2026 — T-095 · .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_ics.py tests/revision/test_slots.py tests/revision/test_priority.py tests/revision/test_replan.py tests/ui/test_calendar_zone.py tests/test_architecture.py tests/revision/test_week.py · 57 réussites, 0 échec. Conflits, déplacement, durée et sérialisation. Ruff et Pyright propres.
+
 19/12/2026 — T-094 · .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_ics.py tests/revision/test_slots.py tests/revision/test_priority.py tests/revision/test_replan.py tests/ui/test_calendar_zone.py tests/test_architecture.py · 55 réussites, 0 échec, transitions été et hiver de Paris sous Windows. Ruff et Pyright ciblés propres. Calendriers synthétiques uniquement.
 
 19/12/2026 · T-094 · pytest sur test_slots, test_priority, test_ics et test_replan, 16 réussites en 0,74 s. Ruff et Pyright ciblés propres, données synthétiques.
