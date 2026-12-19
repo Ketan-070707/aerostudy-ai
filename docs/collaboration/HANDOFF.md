@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Prochaine construction Windows sous un identifiant neuf pour inclure B-015 à B-017. review5 reste inchangé. Sur compte Windows vierge, contrôler première ouverture, raccourci et mise à jour. Revue au casque avec Ketan. Poursuivre les contrôles de diffusion de docs/RELEASE_AUDIT.md. Aucune publication.
+Rebâtir sous un identifiant neuf pour inclure B-015 à B-017 quand une nouvelle construction sera prévue. review5 reste inchangé. Tester première ouverture, raccourci du menu Démarrer et mise à jour sur un compte Windows vierge. Revue au casque avec Ketan. Vérifier les points de docs/RELEASE_AUDIT.md avant toute diffusion. Aucun push.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-106** · Refus d’une mise à jour invalide et réinstallation de review5 vérifiés sur le profil fictif.
+
+Seuls les quatre documents de suivi ont changé. Une copie jetable du manifeste indiquait une empreinte erronée pour AeroStudy.exe. Rejet confirmé avant changement de raccourci. Réinstallation du paquet original puis démarrage normal, sans reconstruction. Les trois versions installées pour la recette sont distinctes du profil utilisateur.
 
 **19/12/2026 — T-119** · Reprise des révisions, notes et planning vérifiée. B-015 à B-017 corrigés dans les sources.
 

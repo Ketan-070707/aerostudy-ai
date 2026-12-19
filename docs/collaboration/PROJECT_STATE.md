@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-106** · Refus d’une mise à jour invalide et réinstallation de review5 vérifiés sur le profil fictif.
+
 **19/12/2026 — T-119** · Reprise des révisions, notes et planning vérifiée. B-015 à B-017 corrigés dans les sources.
 
 **19/12/2026 — T-119** · Persistance de la fenêtre vérifiée sur deux lancements du binaire review5.

@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-106** · Refus d’une mise à jour invalide et réinstallation de review5 vérifiés sur le profil fictif.
+
+PowerShell 7 sur ce PC, variables LOCALAPPDATA, APPDATA et AEROSTUDY_DATA_DIR de test. Copie du script et du manifeste dans build. Premier essai avec l’empreinte erronée dans la copie et `-LocalOnly -Package` vers le dossier review5 intact. Refus sur AeroStudy.exe, empreintes inchangées du raccourci et de la base. Deuxième essai avec `.\dist\review5\Install-AeroStudy.ps1 -LocalOnly`. Contrôle de démarrage réussi, même cible de raccourci et base inchangée. Troisième contrôle par démarrage de cette cible et fermeture WM_CLOSE, sortie 0. Réglages, document, deux fiches, schéma 0013 et sauvegarde 0012 vérifiés. Trois contrôles conformes. Pas de contrôle visuel, de compte Windows neuf ni de menu Démarrer réel. Le rejet peut laisser un répertoire temporaire, comme prévu dans installer/PACKAGE.md.
+
 **19/12/2026 — T-119** · Reprise des révisions, notes et planning vérifiée. B-015 à B-017 corrigés dans les sources.
 
 Trois parcours sur profils fictifs distincts avec LOCALAPPDATA, APPDATA et AEROSTUDY_DATA_DIR de test, IA simulée indisponible et adresse de boucle locale. Création et vérification via les widgets de l’application Python hors écran, séparées par un démarrage natif de `dist/review5/AeroStudy/AeroStudy.exe` sur chaque profil. Fermeture par WM_CLOSE ciblée sur son processus, trois sorties 0. Le binaire intermédiaire a rouvert le profil et conservé le dernier écran. Les interactions métier et les captures ont été réalisées dans les sources.
