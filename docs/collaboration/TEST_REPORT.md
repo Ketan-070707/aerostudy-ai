@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-119** · Persistance de la fenêtre vérifiée sur deux lancements du binaire review5.
+
+Deux lancements de `dist/review5/AeroStudy/AeroStudy.exe` via `Start-Process -WindowStyle Hidden` avec LOCALAPPDATA, APPDATA et AEROSTUDY_DATA_DIR isolés sous build. Prénom fictif, assistant de première ouverture déjà passé par configuration, Ollama sur une adresse de boucle locale indisponible. Base et window.ini initialement absents. Premier lancement à 2 586 × 1 671 pixels, redimensionnement Win32 de la fenêtre du processus de test, mesure effective à 2 074 × 1 351. Fermeture WM_CLOSE, création de la base et de window.ini. Deuxième processus à 2 074 × 1 351 avant toute intervention, écran overview enregistré. Deux sorties 0, un scénario réussi, aucun échec. Contrôle automatisé sans inspection visuelle. Ni reconstruction, ni suite complète, ni micro.
+
 **19/12/2026 — T-108** · Paquet Windows review5 contrôlé, 1 419 tests réussis et 52 tests d’installation vérifiés sur le code final.
 
 Dans la session PowerShell avec `$env:QT_QPA_PLATFORM='offscreen'`, `.venv/Scripts/python -m pytest -q --tb=short --durations=12 --junitxml=build/validation10.xml` a donné 1 419 réussites, 0 échec, 0 erreur et 0 ignoré en 780,89 s, dont 47 tests d’installation. Deux réinitialisations de connexion 10054 consignées par le serveur de test local sur 127.0.0.1. Les cinq tests de chemins de profil ont été ajoutés après le début de ce passage. Dernier contrôle ciblé sur le code final avec `.venv/Scripts/python -m pytest -q --tb=short tests/installer` · 52 réussis, 0 échec, 0 ignoré. Une première exécution dans l’environnement restreint avait donné 45 réussites et deux erreurs d’accès pour uv et la copie SQLite. Les mêmes 47 cas ont ensuite réussi dans la session Windows autorisée.

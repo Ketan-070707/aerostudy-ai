@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-119** · Persistance de la fenêtre vérifiée sur deux lancements du binaire review5.
+
 **19/12/2026 — T-108** · Paquet Windows review5 contrôlé, 1 419 tests réussis et 52 tests d’installation vérifiés sur le code final.
 
 **19/12/2026 — T-106** · Installateur Windows et mise à jour réelle de review3 vers review4 dans un profil de test.

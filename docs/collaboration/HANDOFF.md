@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Utiliser dist/review5 pour la recette sur un compte Windows vierge. Revoir les attributions et les sources de Qt WebEngine et Chromium, les anciens fichiers signalés dans docs/RELEASE_AUDIT.md et la référence finale Git avec Ketan. Terminer l’essai au casque et la recette manuelle des écrans. Ne pas publier, pousser ou réécrire l’historique sans son accord.
+Sur un compte Windows réellement vierge, vérifier l’installation sans environnement de développement, le raccourci du menu Démarrer, le premier démarrage puis la mise à jour avec conservation des données. Reprendre ensuite la recette manuelle et les réserves de docs/RELEASE_AUDIT.md. Aucun push.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-119** · Persistance de la fenêtre vérifiée sur deux lancements du binaire review5.
+
+Recette locale uniquement. Fichiers modifiés dans docs/collaboration uniquement (TASKS, PROJECT_STATE, TEST_REPORT, HANDOFF). Profil applicatif jetable sur le compte courant. Aucun changement de code ni de paquet.
 
 **19/12/2026 — T-108** · Paquet Windows review5 contrôlé, 1 419 tests réussis et 52 tests d’installation vérifiés sur le code final.
 
