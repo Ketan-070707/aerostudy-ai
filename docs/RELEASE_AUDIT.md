@@ -1,15 +1,17 @@
 # Audit de prépublication du 19 décembre 2026
 
-**Décision proposée** — garder AeroStudy en validation locale. La revue de l’historique s’arrête au commit `71846a0`. L’examen du dossier Windows porte également sur les changements de T-108 préparés après ce commit.
+**Décision proposée** — garder AeroStudy en validation locale. La revue de l’historique s’arrête au commit `1db438f`. Le paquet review5 précède les corrections d’interface B-015 à B-017 de `c81d723`. Il faudra les vérifier sur la prochaine construction.
 
 ## Historique et données
 
-L’inventaire par `git rev-list --objects --all` puis `git cat-file --batch` couvre les 169 commits, 1 354 arbres et 1 645 blobs accessibles via les références locales. Les contrôles de contenu portent sur les commits et les blobs. Ils excluent les références distantes absentes, les objets inaccessibles et les archives de services externes.
+L’inventaire par `git rev-list --objects --all` puis `git cat-file --batch` couvre les 173 commits, 1 377 arbres et 1 690 blobs accessibles via les références locales. Les contrôles de contenu portent sur les commits et les blobs. Ils excluent les références distantes absentes, les objets inaccessibles et les archives de services externes.
 
-- Les recherches de préfixes de clés, clés privées, affectations de secrets, adresses électroniques et chemins utilisateur Windows n’ont identifié aucun secret opérationnel. Les valeurs d’exemple des tests de journalisation et du faux Moodle, les chemins fictifs du test de classement et l’URL négative du test Moodle expliquent les alertes examinées. Les adresses trouvées dans les commits sont des adresses de non-réponse.
+- Les recherches de préfixes de clés, clés privées, affectations de secrets, adresses électroniques et chemins utilisateur Windows n’ont identifié aucun secret opérationnel. Les valeurs d’exemple des tests de journalisation et du faux Moodle, les chemins fictifs des tests de classement et de contrôle du paquet Windows et l’URL négative du test Moodle expliquent les alertes examinées. Les adresses trouvées dans les commits sont des adresses de non-réponse.
 - Aucun nom repéré pour une base, un certificat privé, un journal, un fichier .env, settings.json ou noor_api.json. Les dossiers dist et les profils de test sont exclus de Git.
 - Parmi les six versions de fichiers PDF, cinq sont lisibles avec PDFium, soit 19 pages. Aucun chemin de profil Windows ou courriel détecté dans le texte extractible et les métadonnées. Le sixième est le fichier volontairement tronqué du corpus de test. L’analyse ne couvre ni les images scannées par OCR ni les données compressées arbitraires.
 - Les quatre chemins Office représentent six versions distinctes. Les fichiers DOCX, XLSX et PPTX valides portent le créateur du corpus. Aucun lien externe, chemin local ou courriel repéré dans les XML examinés. Les miniatures des trois formats correspondent aux modèles locaux, sans coordonnées GPS détectées. Le faux DOCX est un fichier texte volontairement invalide.
+
+Les métadonnées des sept PNG, deux GIF et une icône ICO de l’historique ont été examinées avec Pillow. Pas de champ EXIF d’auteur, GPS, commentaire utilisateur, propriétaire ou numéro de série détecté, ni de chemin de profil Windows ou courriel dans les champs textuels examinés. Cette vérification exclut les pixels, notamment le chemin visible sur l’ancienne capture. Aucun nouveau blob binaire ni chemin du profil de compilation détecté dans les objets ajoutés depuis `71846a0`.
 
 ### Deux fichiers à arbitrer avant publication
 
@@ -43,7 +45,7 @@ Le [contrôle Windows](../installer/PACKAGE.md) vérifie le premier démarrage, 
 | `review3` | Correction B-012, 3 925 fichiers et 143 notices, dont le texte CC0 des palettes PyQtGraph. Parmi 517 binaires, 445 provenaient des roues et 72 avaient une autre origine. Les 44 DLL Windows collectées via le PATH d’un autre logiciel ont motivé B-013. |
 | `review4` | B-013 corrigé. PATH isolé et retrait des ressources QML inutilisées. 1 159 fichiers, 694 293 186 octets, 143 notices et 266 binaires dont 238 issus des roues, 27 de Python et un de PyInstaller. Des extensions Qt facultatives restaient présentes. |
 
-L’installation Python a réussi deux passages sans raccourci sous PowerShell 7 sur ce PC. Base fictive 0012 inchangée pendant la réinstallation, sauvegarde 0012 et fiche conservée sous 0013 via Demarrer_AeroStudy.bat. Pour le paquet autonome, installation de review3 et mise à jour vers review4 dans un profil de test. Ancienne version, deux fiches, fichier, profil et sauvegarde conservés. Le workflow manuel n’a pas été exécuté sur GitHub.
+L’installation Python a réussi deux passages sans raccourci sous PowerShell 7 sur ce PC. Base fictive 0012 inchangée pendant la réinstallation, sauvegarde 0012 et fiche conservée sous 0013 via Demarrer_AeroStudy.bat. Pour le paquet autonome, installation de review3 et mise à jour vers review4 dans un profil de test. Ancienne version, deux fiches, fichier, profil et sauvegarde conservés. Sur review5, une copie de manifeste avec une empreinte erronée pour l’exécutable a été refusée sans changement de la base ni du raccourci de test. La réinstallation valide a conservé la cible et les données. Le workflow manuel n’a pas été exécuté sur GitHub.
 
 ## Conditions restantes
 

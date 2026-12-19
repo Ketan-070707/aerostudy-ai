@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-108** · Audit étendu aux 173 commits accessibles à 1db438f et aux métadonnées des captures.
+
+`git rev-list --objects --all` et `git cat-file --batch` · 173 commits, 1 377 arbres, 1 690 blobs. Les alertes textuelles sont les exemples de tests ou les adresses de non-réponse déjà identifiées, y compris les chemins fictifs du contrôle du paquet. Aucune entrée suivie sous build ou dist. Sur les 72 objets supplémentaires depuis 71846a0, aucun nouveau blob binaire ou chemin du profil recherché. Lecture Pillow des métadonnées de sept PNG, deux GIF et une icône. Zéro alerte sur les champs examinés. Ce contrôle n’analyse pas les pixels ni les références distantes absentes. Aucune nouvelle inspection visuelle pour ce lot documentaire.
+
 **19/12/2026 — T-106** · Refus d’une mise à jour invalide et réinstallation de review5 vérifiés sur le profil fictif.
 
 PowerShell 7 sur ce PC, variables LOCALAPPDATA, APPDATA et AEROSTUDY_DATA_DIR de test. Copie du script et du manifeste dans build. Premier essai avec l’empreinte erronée dans la copie et `-LocalOnly -Package` vers le dossier review5 intact. Refus sur AeroStudy.exe, empreintes inchangées du raccourci et de la base. Deuxième essai avec `.\dist\review5\Install-AeroStudy.ps1 -LocalOnly`. Contrôle de démarrage réussi, même cible de raccourci et base inchangée. Troisième contrôle par démarrage de cette cible et fermeture WM_CLOSE, sortie 0. Réglages, document, deux fiches, schéma 0013 et sauvegarde 0012 vérifiés. Trois contrôles conformes. Pas de contrôle visuel, de compte Windows neuf ni de menu Démarrer réel. Le rejet peut laisser un répertoire temporaire, comme prévu dans installer/PACKAGE.md.
