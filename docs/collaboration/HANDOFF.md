@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-097 · Profil complet selon §8.16. À suivre séparément, raccordement de la replanification au calendrier. Ne pas modifier les modules partagés sans accord.
+T-097 · Affichage du profil, préférences locales et tests Windows sans service réel.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-097 en cours** · Temps déclaré par matière et format des préférences locales.
+
+revision/profile.py et tests/revision/test_profile.py. Semaines civiles locale et précédente, total cumulé, regroupement des variantes de casse et d’espaces. Seules les séances cochées et échues comptent.
 
 **19/12/2026 — T-096 terminée** · Tableau de bord explicable, durées déclarées, planning, partiel, notes et maîtrise. Suite complète de 1 297 tests réussie.
 
@@ -76,7 +80,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-097 · Profil complet selon §8.16. À suivre séparément, raccordement de la replanification au calendrier. Ne pas modifier les modules partagés sans accord.
+- T-097 · Affichage du profil, préférences locales et tests Windows sans service réel.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan

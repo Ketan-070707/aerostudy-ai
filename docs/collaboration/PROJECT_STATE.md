@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-097 en cours** · Temps déclaré par matière et format des préférences locales.
+
 **19/12/2026 — T-096 terminée** · Tableau de bord explicable, durées déclarées, planning, partiel, notes et maîtrise. Suite complète de 1 297 tests réussie.
 
 **19/12/2026 — T-096 en cours** · Temps déclaré des séances cochées et échues, par jour local.
