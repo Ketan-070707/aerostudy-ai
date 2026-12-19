@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable, Iterator, Sequence
 from typing import cast
 
+from aerostudy.ai.budget import Budget
 from aerostudy.ai.providers.base import (
     Cancellation,
     ChatMessage,
@@ -73,10 +74,15 @@ class _Online:
     path: str
 
     def __init__(
-        self, *, credentials: Credentials | None = None, permit: Permit | None = None
+        self,
+        *,
+        credentials: Credentials | None = None,
+        permit: Permit | None = None,
+        budget: Budget | None = None,
     ) -> None:
         self.credentials = credentials or Credentials()
         self.permit = permit
+        self.budget = budget
 
     def _headers(self, key: str) -> dict[str, str]:
         raise NotImplementedError
@@ -152,6 +158,8 @@ class _Online:
             or (opts.num_predict is not None and opts.num_predict <= 0)
         ):
             raise ProviderError(message_key="online.invalidRequest")
+        if self.budget is None:
+            raise ProviderError(message_key="online.disabled")
         headers = self._authorize(model, items, opts)
         request = json.dumps(self._body(model, items, opts)).encode()
         connection = http.client.HTTPSConnection(self.host, timeout=90)
@@ -162,6 +170,13 @@ class _Online:
         usage: dict[str, object] = {}
         try:
             if token.cancelled:
+                raise TaskCancelledError()
+            # Text-only request: reserve one token per serialized byte plus framing.
+            ticket = self.budget.reserve(
+                self.name, model, len(request) + 256 + 32 * len(items), opts.num_predict or 1024
+            )
+            if token.cancelled:
+                self.budget.settle(ticket, Usage(exact=True))
                 raise TaskCancelledError()
             connection.request("POST", self.path, body=request, headers=headers)
             for event in _events(self._response(connection)):
@@ -188,7 +203,7 @@ class _Online:
                             for k in ("cache_creation_input_tokens", "cache_read_input_tokens")
                         )
                     elapsed = time.monotonic() - started
-                    return ChatResult(
+                    result = ChatResult(
                         text,
                         model,
                         Usage(
@@ -200,6 +215,8 @@ class _Online:
                             exact=inputs is not None and outputs is not None,
                         ),
                     )
+                    self.budget.settle(ticket, result.usage)
+                    return result
         except (ValueError, OSError, http.client.HTTPException, RecursionError):
             pass
         finally:

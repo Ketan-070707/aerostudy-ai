@@ -208,7 +208,13 @@ Le mode pédagogique choisi s’applique aux nouvelles conversations. Il préser
 
 Dans **Paramètres → IA locale → Clés des API en ligne**, sélectionne OpenAI ou Anthropic. Le champ masqué sert à enregistrer ou remplacer la clé dans le Gestionnaire d’identifiants Windows. L’application relit la valeur pour vérifier l’enregistrement sans afficher la clé ni tester sa validité auprès du fournisseur. **Oublier la clé** demande confirmation puis contrôle sa disparition.
 
-Les clés sont liées au compte Windows sur ce PC, en dehors du dossier de données et de son export. Oublie les clés avant de supprimer ce dossier si tu veux aussi les effacer. Enregistrer une clé laisse le traitement local actif. Les appels payants restent désactivés dans l’application en attendant les budgets et le consentement.
+Les clés sont liées au compte Windows sur ce PC, en dehors du dossier de données et de son export. Oublie les clés avant de supprimer ce dossier si tu veux aussi les effacer. Enregistrer une clé laisse le traitement local actif. Les appels payants restent désactivés dans l’application en attendant le consentement et le routage explicite.
+
+### Dépenses API
+
+Dans **Paramètres → IA locale → Dépenses API**, fixe deux plafonds en USD. Ils sont communs aux fournisseurs de ce dossier de données et valent zéro au départ. Le budget se calcule par jour et par mois civils locaux, à la date de départ de la requête. Enregistrer de nouveaux plafonds conserve les dépenses.
+
+AeroStudy refuse une demande si sa réservation dépasse le disponible. Le coût estimé utilise les jetons annoncés et les tarifs texte standard du fichier [pricing.json](src/aerostudy/assets/pricing.json). Une demande interrompue sans compte fiable reste réservée. Les modèles absents utilisent les tarifs maximaux de la table. Le suivi local dans `api-budget.json` ne couvre ni les autres applications ni les écarts de facturation du fournisseur. Conserve ce fichier en changeant de dossier de données.
 
 ## Captures
 

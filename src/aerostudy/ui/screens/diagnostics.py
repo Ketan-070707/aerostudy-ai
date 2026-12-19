@@ -15,6 +15,8 @@ from PySide6.QtCore import QLocale, QTimer, qVersion
 from PySide6.QtGui import QGuiApplication, QHideEvent, QShowEvent
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
+from aerostudy.ai.budget import Budget, usd
+from aerostudy.ai.providers.base import ProviderError
 from aerostudy.ai.status import AiStatus
 from aerostudy.core.diagnostics import (
     SIZE_GROUPS,
@@ -206,6 +208,16 @@ class DiagnosticsPanel(QWidget):
 
     def show_static(self) -> None:
         t = self._ctx.t
+        try:
+            snapshot = Budget(self._ctx.services.paths.data_dir).snapshot()
+            value = t(
+                "online.diag",
+                day=usd(snapshot.today.committed),
+                month=usd(snapshot.month.committed),
+            )
+        except ProviderError:
+            value = t("online.budgetError")
+        self.service_rows.set("spending", t("online.expenses"), value)
         tesseract = find_tesseract()
         self.service_rows.set(
             "tesseract",

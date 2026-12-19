@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-099 · Budgets bloquants quotidien et mensuel et tarifs datés. Maintenir les appels payants désactivés jusqu’au consentement et au routage de T-100. Conserver ADR-056.
+T-100 · Consentement préalable avec aperçu exact, routage explicite et badge payant. Réutiliser Budget et Permit, exclure tout résumé pédagogique des fournisseurs externes. Aucun appel réel sans accord.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-099 terminée** · Plafonds quotidien et mensuel, réservations, dépenses et diagnostic. Appels payants désactivés. ADR-058.
+
+ai/budget.py, ai/providers/online.py, assets/pricing.json, ui/expenses.py, réglages, diagnostic, traductions, captures, tests ai/ui et README. Les plafonds en centimes sont nuls par défaut. Conserver api-budget.json séparément de SQLite. Toute interruption sans compte fiable maintient le montant réservé. Vérifier les prix avant activation. Contrôle local des estimations, sans garantie sur la facture du compte.
 
 **19/12/2026 — T-098 terminée** · Fournisseurs OpenAI et Anthropic inactifs par défaut, clés Windows avec saisie masquée, vérification de l’écriture et de la suppression. ADR-057.
 

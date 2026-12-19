@@ -2,9 +2,11 @@
 
 import io
 import json
+from pathlib import Path
 
 import pytest
 
+from aerostudy.ai.budget import Budget
 from aerostudy.ai.providers.base import (
     Cancellation,
     ChatMessage,
@@ -21,6 +23,8 @@ MESSAGES = (ChatMessage("system", "style"), ChatMessage("user", "question"))
 
 
 class Wire:
+    budget: Budget
+
     def __init__(self) -> None:
         self.host = ""
         self.status = 200
@@ -61,8 +65,10 @@ class Response(io.BytesIO):
 
 
 @pytest.fixture
-def wire(monkeypatch: pytest.MonkeyPatch) -> Wire:
+def wire(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Wire:
     result = Wire()
+    result.budget = Budget(tmp_path)
+    result.budget.configure(100, 100)
     monkeypatch.setattr("http.client.HTTPSConnection", result.connect)
     return result
 
@@ -71,11 +77,11 @@ def allow(name: str, model: str, messages: tuple[ChatMessage, ...], options: Cha
     return True
 
 
-def enabled(kind: type[OpenAIProvider] | type[AnthropicProvider]) -> Provider:
+def enabled(wire: Wire, kind: type[OpenAIProvider] | type[AnthropicProvider]) -> Provider:
     vault = Memory()
     keys = Credentials(lambda: vault)
     keys.save(kind.name, "sensitive-marker")
-    return kind(credentials=keys, permit=allow)
+    return kind(credentials=keys, permit=allow, budget=wire.budget)
 
 
 @pytest.mark.parametrize("kind", [OpenAIProvider, AnthropicProvider])
@@ -89,10 +95,10 @@ def test_closed_by_default(
     with pytest.raises(ProviderError):
         provider.models()
     with pytest.raises(ProviderError):
-        enabled(kind).embed("demo", ["document"])
+        enabled(wire, kind).embed("demo", ["document"])
     assert not wire.host
     wire.payload = b'{"data":[{"id":"demo"}]}'
-    assert enabled(kind).models()[0].name == "demo"
+    assert enabled(wire, kind).models()[0].name == "demo"
     assert wire.path == "/v1/models" and wire.closed
 
 
@@ -106,7 +112,7 @@ def test_openai_response(wire: Wire) -> None:
         },
     )
     seen: list[str] = []
-    result = enabled(OpenAIProvider).chat(
+    result = enabled(wire, OpenAIProvider).chat(
         "demo", MESSAGES, options=ChatOptions(num_predict=99), on_text=seen.append
     )
     assert wire.host == "api.openai.com" and wire.path == "/v1/responses"
@@ -133,7 +139,7 @@ def test_anthropic_response(wire: Wire) -> None:
         {"type": "message_delta", "usage": {"output_tokens": 4}},
         {"type": "message_stop"},
     )
-    result = enabled(AnthropicProvider).chat("demo", MESSAGES)
+    result = enabled(wire, AnthropicProvider).chat("demo", MESSAGES)
     assert wire.host == "api.anthropic.com" and wire.path == "/v1/messages"
     assert wire.headers["x-api-key"] == "sensitive-marker"
     data = json.loads(wire.body)
@@ -151,24 +157,25 @@ def test_fail_closed(wire: Wire, status: int) -> None:
     wire.status = status
     wire.stream({"type": "error", "error": {"detail": "sensitive-marker"}})
     with pytest.raises(ProviderError) as err:
-        enabled(OpenAIProvider).chat("demo", MESSAGES)
+        enabled(wire, OpenAIProvider).chat("demo", MESSAGES)
     assert wire.closed and "sensitive-marker" not in str(err.value)
 
 
 def test_partial_and_stop(wire: Wire) -> None:
     wire.stream({"type": "response.output_text.delta", "delta": "partial"})
     with pytest.raises(ProviderError) as err:
-        enabled(OpenAIProvider).chat("demo", MESSAGES)
+        enabled(wire, OpenAIProvider).chat("demo", MESSAGES)
     assert err.value.partial == "partial"
+    assert wire.budget.snapshot().month.held > 0
     token = Cancellation()
     with pytest.raises(TaskCancelledError):
-        enabled(OpenAIProvider).chat(
+        enabled(wire, OpenAIProvider).chat(
             "demo", MESSAGES, on_text=lambda _: token.cancel(), cancel=token
         )
     assert wire.closed
     wire.host = ""
     with pytest.raises(TaskCancelledError):
-        enabled(AnthropicProvider).chat("demo", MESSAGES, cancel=token)
+        enabled(wire, AnthropicProvider).chat("demo", MESSAGES, cancel=token)
     assert not wire.host
 
 
@@ -176,14 +183,15 @@ def test_partial_and_stop(wire: Wire) -> None:
 def test_bad_event(wire: Wire, data: bytes) -> None:
     wire.payload = data
     with pytest.raises(ProviderError):
-        enabled(AnthropicProvider).chat("demo", MESSAGES)
+        enabled(wire, AnthropicProvider).chat("demo", MESSAGES)
     assert wire.closed
 
 
 def test_missing_usage_is_not_exact(wire: Wire) -> None:
     wire.stream({"type": "response.completed", "response": {}})
-    result = enabled(OpenAIProvider).chat("demo", MESSAGES)
+    result = enabled(wire, OpenAIProvider).chat("demo", MESSAGES)
     assert not result.usage.exact
+    assert wire.budget.snapshot().today.held > 0
 
 
 def test_rejected_operation_never_reads_secret(wire: Wire) -> None:
@@ -194,3 +202,23 @@ def test_rejected_operation_never_reads_secret(wire: Wire) -> None:
     with pytest.raises(ProviderError):
         provider.chat("demo", MESSAGES)
     assert not wire.host
+
+
+def test_budget_blocks_before_http_and_keeps_spending(wire: Wire) -> None:
+    provider = enabled(wire, OpenAIProvider)
+    wire.budget.configure(0, 100)
+    with pytest.raises(ProviderError) as err:
+        provider.chat("demo", MESSAGES)
+    assert err.value.message_key == "online.dailyBlocked"
+    assert not wire.path
+    wire.budget.configure(100, 100)
+    wire.stream(
+        {
+            "type": "response.completed",
+            "response": {"usage": {"input_tokens": 8, "output_tokens": 2}},
+        }
+    )
+    provider.chat("demo", MESSAGES)
+    day = wire.budget.snapshot().today
+    assert (day.held, day.used, day.inputs, day.outputs) == (0, 24800, 8, 2)
+    assert b"question" not in wire.budget.path.read_bytes()

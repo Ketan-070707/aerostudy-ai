@@ -428,6 +428,12 @@ def main() -> int:
                         dialog.show()
                         saved.append(grab(f"keys-{theme}-{width}x{height}", dialog))
                         dialog.reject()
+                        from aerostudy.ui.expenses import Expenses
+
+                        expenses = Expenses(settings, ctx)
+                        expenses.show()
+                        saved.append(grab(f"expenses-{theme}-{width}x{height}", expenses))
+                        expenses.reject()
                         continue
                     if args.planning_only:
                         from datetime import date, timedelta

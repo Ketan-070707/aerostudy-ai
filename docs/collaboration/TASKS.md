@@ -149,7 +149,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
 | T-098 | 6 | PROV | `OpenAIProvider`, `AnthropicProvider`, clés dans le Gestionnaire d'identifiants (repris de Noor) | P1 | ChatGPT | terminé | ADR-057, 159 tests ciblés. Appels en ligne non activés. |
-| T-099 | 6 | PROV | Budgets quotidien et mensuel bloquants, table de prix datée, modèle inconnu au tarif le plus cher | P1 | Claude Code | à faire | Tests |
+| T-099 | 6 | PROV | Budgets quotidien et mensuel bloquants, table de prix datée, modèle inconnu au tarif le plus cher | P1 | ChatGPT | terminé | ADR-058, 88 tests ciblés, dépenses et diagnostic, fournisseurs simulés. |
 | T-100 | 6 | SECU | Fenêtre de consentement montrant exactement ce qui part ; routage explicite | P1 | Claude Code | à faire | Test : aucun envoi sans consentement |
 | T-101 | 6 | VOIX | Reconnaissance faster-whisper (taille choisie après mesure), voix Windows, interruption (bargein) | P2 | Claude Code | à faire | Mesures ; tests de la logique |
 | T-102 | 6 | VOIX | Khôlle orale | P3 | Claude Code | à faire | Essai réel noté |

@@ -200,7 +200,13 @@ The preferred teaching mode applies to new conversations. Saved conversations an
 
 Open **Settings → Local AI → Online API keys** and select OpenAI or Anthropic. The masked field saves or replaces a key in Windows Credential Manager. AeroStudy checks the saved value without displaying it or contacting the provider. **Forget key** asks for confirmation and verifies removal.
 
-Keys belong to your Windows account on this PC and stay outside the data folder and its exports. Forget them separately before removing the folder. Saving a key keeps local processing active. Paid requests remain disabled in the app pending budget and consent controls.
+Keys belong to your Windows account on this PC and stay outside the data folder and its exports. Forget them separately before removing the folder. Saving a key keeps local processing active. Paid requests remain disabled in the app pending consent and explicit routing.
+
+### API spending
+
+Set daily and monthly USD limits in **Settings → Local AI → API spending**. Both default to zero and apply across providers in this data directory. Charges belong to the local calendar day and month when a request starts. Editing limits preserves existing spending.
+
+AeroStudy blocks requests whose reservation exceeds the remaining allowance. Estimated spending uses reported tokens and the standard text rates in [pricing.json](src/aerostudy/assets/pricing.json). Interrupted requests without reliable counts stay reserved. Unknown models use the highest rates in the table. Local accounting in `api-budget.json` cannot cover other applications or differences in provider billing. Keep this file when moving your data.
 
 ## Screenshots
 

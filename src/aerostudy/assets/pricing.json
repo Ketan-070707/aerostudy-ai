@@ -1,0 +1,23 @@
+{
+  "as_of": "2026-12-19",
+  "unit": "USD cents per million text tokens",
+  "sources": {
+    "openai": "https://developers.openai.com/api/docs/pricing/",
+    "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  "long_above": 272000,
+  "rates": {
+    "openai": {
+      "gpt-6.3-astra": [800, 4000, 1600, 6000],
+      "gpt-6.2-sol": [200, 1000, 400, 1500],
+      "gpt-6.1-terra": [100, 500, 200, 750],
+      "gpt-6-luna": [10, 50, 20, 75]
+    },
+    "anthropic": {
+      "claude-opus-5-5": [400, 2000, 400, 2000],
+      "claude-sonnet-5-5": [200, 1000, 200, 1000],
+      "claude-opus-4-6": [500, 2500, 500, 2500],
+      "claude-sonnet-4-6": [300, 1500, 300, 1500]
+    }
+  }
+}

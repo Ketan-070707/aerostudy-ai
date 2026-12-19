@@ -41,6 +41,7 @@ from aerostudy.database.backups import BackupInfo
 from aerostudy.security.credentials import Credentials
 from aerostudy.ui.api_keys import ApiKeys
 from aerostudy.ui.components import Card, form_row, secondary_button, set_tone
+from aerostudy.ui.expenses import Expenses
 from aerostudy.ui.model_panel import ModelPanel
 from aerostudy.ui.screens.diagnostics import DiagnosticsPanel
 from aerostudy.ui.screens.privacy import PrivacyPanel
@@ -261,7 +262,13 @@ class SettingsScreen(QWidget):
         self.model_panel = ModelPanel(self._ctx)
         card.body.addWidget(self.model_panel)
         self.api_keys = secondary_button(t("online.title"), self.manage_keys)
-        card.body.addWidget(self.api_keys)
+        self.expenses = secondary_button(t("online.expenses"), self.manage_expenses)
+        card.body.addLayout(_left(self.api_keys, self.expenses))
+
+    def manage_expenses(self) -> None:
+        dialog = Expenses(self, self._ctx)
+        dialog.exec()
+        dialog.deleteLater()
 
     def manage_keys(self) -> None:
         dialog = ApiKeys(self, self._ctx, Credentials(), self.confirm)
