@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-095 · Pomodoro et concentration associés aux séances, puis rappels locaux.
+T-095 · Rappels et icône Windows pendant l’exécution, respecter la concentration. Historique pour le tableau de bord et raccordement des propositions de replanification à vérifier ensuite.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-095 en cours** · Pomodoro réglable lié à la séance enregistrée et concentration plein écran. Les toasts restent dans le centre de notifications.
+
+ui/pomodoro.py, ui/screens/planning.py, ui/notifications.py, traductions, tests/ui/test_pomodoro.py et scripts/screenshots.py. Chaque nouvelle phase attend un démarrage manuel. La séance reste à cocher explicitement. Parcours Windows validé via le module avec le Python du projet, le pythonw du lanceur installé est absent.
 
 **19/12/2026 — T-095 en cours** · Grille hebdomadaire, déplacement et durée à la souris, édition et import ICS local avec confirmation.
 
@@ -60,7 +64,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-095 · Pomodoro et concentration associés aux séances, puis rappels locaux.
+- T-095 · Rappels et icône Windows pendant l’exécution, respecter la concentration. Historique pour le tableau de bord et raccordement des propositions de replanification à vérifier ensuite.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan

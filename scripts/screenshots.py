@@ -444,6 +444,12 @@ def main() -> int:
                         planner.navigate(monday)
                         planner.scroll_initial()
                         saved.append(grab(f"planning-{theme}-{width}x{height}"))
+                        from aerostudy.ui.pomodoro import Pomodoro
+
+                        timer = Pomodoro(window, planner.ctx, sessions[0])
+                        timer.show()
+                        saved.append(grab(f"pomodoro-{theme}-{width}x{height}", timer))
+                        timer.close()
                         continue
                     if args.grades_only:
                         from datetime import date

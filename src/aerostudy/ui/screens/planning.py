@@ -41,6 +41,7 @@ from aerostudy.revision.week import Agenda, Booking
 from aerostudy.ui.calendar_zone import CalendarZone, CalendarZones
 from aerostudy.ui.components import plain_label, primary_button, secondary_button, text_field
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.pomodoro import Pomodoro
 
 GUTTER = 60
 HOUR = 84
@@ -86,6 +87,10 @@ class BookingEditor(QDialog):
         self.note = plain_label()
         self.note.setWordWrap(True)
         form.addRow(self.note)
+        self.pomodoro = secondary_button(
+            t("plan.launch"), lambda: self.apply(owner, item, launch=True)
+        )
+        form.addRow(self.pomodoro)
         actions = QHBoxLayout()
         self.save = primary_button(t("plan.save"), lambda: self.apply(owner, item))
         actions.addWidget(secondary_button(t("plan.cancel"), self.reject))
@@ -94,7 +99,7 @@ class BookingEditor(QDialog):
         actions.addWidget(self.save)
         form.addRow(actions)
 
-    def apply(self, owner: Planning, item: Booking | None) -> None:
+    def apply(self, owner: Planning, item: Booking | None, *, launch: bool = False) -> None:
         d = self.day.date()
         c = self.clock.time()
         day = date(d.year(), d.month(), d.day())
@@ -115,6 +120,10 @@ class BookingEditor(QDialog):
             owner.navigate(day)
             owner.viewport_scroll.verticalScrollBar().setValue(max(0, (c.hour() - 2) * HOUR))
             self.accept()
+            if launch:
+                timer = Pomodoro(owner.window(), owner.ctx, entry)
+                timer.exec()
+                timer.deleteLater()
         else:
             self.note.setText(owner.ctx.t("plan.io"))
 
