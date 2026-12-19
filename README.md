@@ -196,6 +196,12 @@ Open **Learning profile** on Overview. The table groups declared minutes by subj
 
 The preferred teaching mode applies to new conversations. Saved conversations and existing drafts keep their modes. The course assistant can use the saved level, mastery, answer counts and a recognized recurring error from the exercise selected on Overview. The summary excludes raw answers, filenames and schedules. It is reserved for loopback Ollama requests with an explicit `:local` source and verified GGUF metadata. If verification fails, the server lacks this syntax or context space runs out, the assistant omits the summary. Use a trusted local installation. Only mode and level are saved in `learning-preferences.json`, separately from SQLite. An invalid or externally changed file blocks saving.
 
+### Online API keys
+
+Open **Settings → Local AI → Online API keys** and select OpenAI or Anthropic. The masked field saves or replaces a key in Windows Credential Manager. AeroStudy checks the saved value without displaying it or contacting the provider. **Forget key** asks for confirmation and verifies removal.
+
+Keys belong to your Windows account on this PC and stay outside the data folder and its exports. Forget them separately before removing the folder. Saving a key keeps local processing active. Paid requests remain disabled in the app pending budget and consent controls.
+
 ## Screenshots
 
 | Overview (dark) | Settings (light) |

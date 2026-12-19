@@ -53,6 +53,7 @@ def main() -> int:
         "--sheet-exports", type=Path, help="New output folder for the 10-formula fixture"
     )
     parser.add_argument("--quiz-model", help="Local model for one real quiz on the PDF fixture")
+    subset.add_argument("--keys-only", action="store_true", help="Offline credentials dialog")
     subset.add_argument("--planning-only", action="store_true", help="Capture weekly planning")
     subset.add_argument("--grades-only", action="store_true", help="Capture grade book")
     subset.add_argument("--exam-only", action="store_true", help="Capture mock exams")
@@ -100,7 +101,7 @@ def main() -> int:
             services.startup_backup.wait(10)
         real = (
             AiStatus(AiState.UNAVAILABLE)
-            if args.planning_only
+            if args.planning_only or args.keys_only
             else check_ollama(services.config.settings.ai.ollama_url)
         )
         current = {"status": real}
@@ -404,6 +405,8 @@ def main() -> int:
                         continue
                     if args.sheets_only and spec.screen_id != "sheets":
                         continue
+                    if args.keys_only and spec.screen_id != "settings":
+                        continue
                     if args.planning_only and spec.screen_id != "planning":
                         continue
                     if args.grades_only and spec.screen_id != "grades":
@@ -413,6 +416,19 @@ def main() -> int:
                     if args.exercises_only and spec.screen_id != "exercises":
                         continue
                     window.show_screen(spec.screen_id)
+                    if args.keys_only:
+                        from aerostudy.security.credentials import Credentials
+                        from aerostudy.ui.api_keys import ApiKeys
+                        from aerostudy.ui.screens.settings import SettingsScreen
+
+                        settings = window.screens["settings"]
+                        assert isinstance(settings, SettingsScreen)
+                        settings.open_section("ai")
+                        dialog = ApiKeys(settings, ctx, Credentials(), settings.confirm)
+                        dialog.show()
+                        saved.append(grab(f"keys-{theme}-{width}x{height}", dialog))
+                        dialog.reject()
+                        continue
                     if args.planning_only:
                         from datetime import date, timedelta
 
@@ -917,6 +933,7 @@ def main() -> int:
                 or args.aero_only
                 or args.mechanics_only
                 or args.electronics_only
+                or args.keys_only
                 or args.planning_only
                 or args.grades_only
                 or args.exam_only
@@ -931,6 +948,7 @@ def main() -> int:
             or args.aero_only
             or args.mechanics_only
             or args.electronics_only
+            or args.keys_only
             or args.planning_only
             or args.grades_only
             or args.exam_only
@@ -1009,7 +1027,7 @@ def main() -> int:
         window.close()
         print(
             "Ollama check skipped"
-            if args.planning_only
+            if args.planning_only or args.keys_only
             else f"Ollama (real check): {real.state.value}"
         )
         for path in saved:

@@ -204,6 +204,12 @@ Dans la vue d’ensemble, ouvre **Profil pédagogique**. Le tableau regroupe les
 
 Le mode pédagogique choisi s’applique aux nouvelles conversations. Il préserve le mode des conversations enregistrées et des brouillons en cours. Le niveau enregistré et les statistiques de l’exercice sélectionné sur l’accueil peuvent guider les réponses de l’assistant de cours. Le résumé utilise le taux de maîtrise, les effectifs et une erreur fréquente reconnue. Il exclut les réponses brutes, les noms de documents et le planning. L’assistant le réserve aux requêtes Ollama sur la machine, avec une source explicite `:local` et un modèle GGUF vérifié. Si la vérification échoue, si le serveur ne reconnaît pas cette syntaxe ou si le contexte manque de place, la question part sans résumé. Utilise une installation locale de confiance. Seuls les choix de mode et de niveau sont enregistrés dans `learning-preferences.json`, séparément de SQLite. Un fichier invalide ou modifié en dehors de l’application bloque l’écriture.
 
+### Clés des API en ligne
+
+Dans **Paramètres → IA locale → Clés des API en ligne**, sélectionne OpenAI ou Anthropic. Le champ masqué sert à enregistrer ou remplacer la clé dans le Gestionnaire d’identifiants Windows. L’application relit la valeur pour vérifier l’enregistrement sans afficher la clé ni tester sa validité auprès du fournisseur. **Oublier la clé** demande confirmation puis contrôle sa disparition.
+
+Les clés sont liées au compte Windows sur ce PC, en dehors du dossier de données et de son export. Oublie les clés avant de supprimer ce dossier si tu veux aussi les effacer. Enregistrer une clé laisse le traitement local actif. Les appels payants restent désactivés dans l’application en attendant les budgets et le consentement.
+
 ## Captures
 
 | Vue d'ensemble (sombre) | Paramètres (clair) |

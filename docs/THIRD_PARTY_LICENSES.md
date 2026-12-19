@@ -17,7 +17,10 @@
 | typing-extensions | 4.16.0 | PSF-2.0 | 1 | (dépendance de SQLAlchemy) | **Utilisée** (lot A2) |
 | httpx | 0.29.0 | BSD-3-Clause | 1-2 | HTTP (Ollama) | Prévue |
 | psutil | 7.2.2 | BSD-3-Clause | 1 | Diagnostic | Prévue |
-| keyring | 25.7.0 | MIT | 6 | Secrets | Prévue |
+| keyring | 25.7.0 | MIT | 6 | Gestionnaire d’identifiants Windows | Utilisée (T-098, Windows uniquement) |
+| jaraco.classes, jaraco.context, jaraco.functools | 3.4.0, 6.1.2, 4.6.0 | MIT | 6 | Dépendances de keyring | Utilisées |
+| more-itertools | 11.2.1 | MIT | 6 | Dépendance indirecte de keyring | Utilisée |
+| pywin32-ctypes | 0.2.3 | BSD-3-Clause | 6 | Accès au coffre Windows via keyring | Utilisée |
 | numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (métadonnées du paquet) | 2 | Vecteurs de la recherche par le sens, calcul (phase 3) | Installée (lot 2-D, accord de Ketan pour le téléchargement) |
 | scipy | 1.18.1 | BSD-3-Clause | 3 | Optimisation et interpolation | Installée, T-067. Roue Windows avec OpenBLAS (BSD-3-Clause), LAPACK (BSD-3-Clause-Open-MPI), runtime GCC (GPL-3.0-or-later WITH GCC-exception-3.1). Notices dans scipy-1.18.1.dist-info/LICENSE.txt. |
 | sympy | 1.14.0 | BSD-3-Clause | 3 | Calcul rationnel exact | Installée, T-064 |

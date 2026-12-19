@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/planning depuis 2216b98. Travail local uniquement.
+19/12/2026 — Codex sur codex/online-providers depuis 2357e3e. Travail local uniquement.
 
 ### Prochaine étape
 
-T-098 · Phase 6, fournisseurs optionnels avec doubles de test uniquement. Préserver la séparation du profil local (ADR-056).
+T-099 · Budgets bloquants quotidien et mensuel et tarifs datés. Maintenir les appels payants désactivés jusqu’au consentement et au routage de T-100. Conserver ADR-056.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-098 terminée** · Fournisseurs OpenAI et Anthropic inactifs par défaut, clés Windows avec saisie masquée, vérification de l’écriture et de la suppression. ADR-057.
+
+ai/providers/online.py, security/credentials.py, ui/api_keys.py, ui/screens/settings.py, traductions, scripts/screenshots.py, tests ai/security/ui, pyproject.toml et verrous, README FR/EN, licences. Les clés des deux comptes Windows restent hors des exports. Tests avec coffre et HTTPS simulés, aucun appel payant. Le lanceur a ouvert les réglages sur profil temporaire. Pas d’écriture dans le vrai coffre, pas de test de clé en ligne. Ne pas brancher de permission inconditionnelle dans l’application. Gérer les réservations et les interruptions dans T-099 avant T-100.
 
 **19/12/2026 — T-097 terminée** · Résumé pédagogique dans le seul message système des requêtes Ollama locales vérifiées. ADR-056. 116 tests ciblés réussis.
 

@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-098 terminée** · Fournisseurs OpenAI et Anthropic inactifs par défaut, clés Windows avec saisie masquée, vérification de l’écriture et de la suppression. ADR-057.
+
 **19/12/2026 — T-097 terminée** · Résumé pédagogique dans le seul message système des requêtes Ollama locales vérifiées. ADR-056. 116 tests ciblés réussis.
 
 **19/12/2026 — T-097 partielle** · Profil local depuis la vue d’ensemble, temps par matière, préférences et aperçu du chapitre. Aucune transmission du profil.

@@ -38,6 +38,8 @@ from aerostudy.core.errors import AeroStudyError
 from aerostudy.core.shortcuts import ACTIONS
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskState
 from aerostudy.database.backups import BackupInfo
+from aerostudy.security.credentials import Credentials
+from aerostudy.ui.api_keys import ApiKeys
 from aerostudy.ui.components import Card, form_row, secondary_button, set_tone
 from aerostudy.ui.model_panel import ModelPanel
 from aerostudy.ui.screens.diagnostics import DiagnosticsPanel
@@ -258,6 +260,13 @@ class SettingsScreen(QWidget):
         card.body.addSpacing(12)
         self.model_panel = ModelPanel(self._ctx)
         card.body.addWidget(self.model_panel)
+        self.api_keys = secondary_button(t("online.title"), self.manage_keys)
+        card.body.addWidget(self.api_keys)
+
+    def manage_keys(self) -> None:
+        dialog = ApiKeys(self, self._ctx, Credentials(), self.confirm)
+        dialog.exec()
+        dialog.deleteLater()
 
     def _build_privacy(self, card: Card) -> None:
         self.privacy = PrivacyPanel(self._ctx)
