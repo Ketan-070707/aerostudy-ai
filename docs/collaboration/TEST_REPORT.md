@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-119** · Générateur de documents fictifs vérifié en mode strict.
+
+`.venv/Scripts/pyright.exe scripts/make_corpus.py` passe de 15 à 0 erreur. Ruff ciblé OK. Appel de `build()` et `preview_sheet()` avec répertoires temporaires, 16 fichiers générés et planche de prévisualisation écrite. Comparaison exacte des questions, du texte, du Markdown, de l’image PNG et de chaque entrée du PPTX avec le corpus suivi. La suite du dépôt tourne séparément.
+
 **19/12/2026 — T-108** · Audit de prépublication et brouillon de diffusion locaux.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/documents/test_extract.py tests/rag/test_corpus.py` · 90 réussis, 0 échec, 0 ignoré. Inspection de 158 commits et 1 539 blobs au point 1e95356. Vérification du PPTX par comparaison des entrées ZIP, seul docProps/core.xml diffère. Dix documents sans lien local cassé. Ruff OK. Pyright du projet (src et tests) sans erreur. Vérification additionnelle hors périmètre sur scripts/make_corpus.py, 15 erreurs de typage sur la version antérieure et 15 après changement. À reprendre séparément.

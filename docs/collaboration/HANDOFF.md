@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/release-docs depuis a925c7f. Travail local uniquement.
+19/12/2026 — Codex sur codex/release-docs depuis b2a2930. Travail local uniquement.
 
 ### Prochaine étape
 
-Rester sur codex/release-docs. Avant toute publication, revoir docs/RELEASE_AUDIT.md avec Ketan. Tester le paquet sur compte Windows vierge et au casque, compléter la revue des licences binaires et de l’historique. Accord impératif avant publication. Aucun achat ni recharge.
+T-106, éliminer les caches du paquet et vérifier la mise à jour dans le binaire, puis T-108. Aucun push.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-119** · Générateur de documents fictifs vérifié en mode strict.
+
+scripts/make_corpus.py, correction du typage Qt et Office et vérification des retours de sauvegarde PNG. Les fichiers suivis du corpus sont inchangés.
 
 **19/12/2026 — T-108** · Audit de prépublication et brouillon de diffusion locaux.
 

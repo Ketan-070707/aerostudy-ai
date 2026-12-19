@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-119** · Générateur de documents fictifs vérifié en mode strict.
+
 **19/12/2026 — T-108** · Audit de prépublication et brouillon de diffusion locaux.
 
 **19/12/2026 — T-107** · Documentation de validation en français et anglais.
