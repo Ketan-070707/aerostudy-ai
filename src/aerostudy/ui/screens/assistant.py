@@ -283,7 +283,7 @@ class AssistantScreen(QWidget):
         self.scope = QComboBox()
         self.scope.setAccessibleName(t("assistant.scope"))
         self.scope.setToolTip(t("assistant.scope"))
-        self.scope.setMinimumWidth(200)
+        self.scope.setMinimumWidth(154)
         self.scope.activated.connect(self._on_scope)
         self.mode = QComboBox()
         self.mode.setAccessibleName(t("assistant.mode"))

@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Sur un compte Windows réellement vierge, vérifier l’installation sans environnement de développement, le raccourci du menu Démarrer, le premier démarrage puis la mise à jour avec conservation des données. Reprendre ensuite la recette manuelle et les réserves de docs/RELEASE_AUDIT.md. Aucun push.
+Prochaine construction Windows sous un identifiant neuf pour inclure B-015 à B-017. review5 reste inchangé. Sur compte Windows vierge, contrôler première ouverture, raccourci et mise à jour. Revue au casque avec Ketan. Poursuivre les contrôles de diffusion de docs/RELEASE_AUDIT.md. Aucune publication.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-119** · Reprise des révisions, notes et planning vérifiée. B-015 à B-017 corrigés dans les sources.
+
+ui/sidebar.py et ui/screens/{assistant,exam_review,grades,oral_exam,score_input,sheets}.py. Libellés de groupes masqués sous 760 px de haut, commandes des fiches sur deux rangées si nécessaire, sélecteur de cours plus étroit et note lisible dans les deux thèmes. Tests UI assistant_screen, main_window, score_input, sheets et study_resume ajoutés ou complétés. Trois passages par review5 avec des profils fictifs. Détails et échecs intermédiaires dans TEST_REPORT. Les captures restent dans build.
 
 **19/12/2026 — T-119** · Persistance de la fenêtre vérifiée sur deux lancements du binaire review5.
 

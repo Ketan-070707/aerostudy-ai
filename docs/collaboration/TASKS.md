@@ -159,7 +159,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
-| T-119 | 7 | Audit de vérité | Contrôler les parcours et les libellés selon le lot A | P1 | ChatGPT | en revue | 14 écrans lancés, corpus et bibliothèque contrôlés, B-005, B-006, B-011 et B-012 corrigés. Taille de fenêtre restaurée au second lancement de review5. Recette manuelle exhaustive restante. |
+| T-119 | 7 | Audit de vérité | Contrôler les parcours et les libellés selon le lot A | P1 | ChatGPT | en revue | 14 écrans à 1 024 × 640, fiches, examens, cartes, notes et planning après relance. B-005, B-006, B-011, B-012 et B-015 à B-017 corrigés dans les sources. Recette matérielle et paquet actualisé restants. |
 | T-104 | 7 | PERF | Détecteur de blocage du thread UI > 100 ms, tableau de diagnostic complet | P1 | ChatGPT | terminé | 55 tests ciblés, diagnostic contrôlé en clair et sombre |
 | T-105 | 7 | PERF | `docs/PERFORMANCE.md` : mesures datées (configuration, Noor lancé ou non) | P1 | ChatGPT | terminé | docs/PERFORMANCE.md, quatre essais bureau et trois questions locales |
 | T-106 | 7 | INST | Paquet PyInstaller (mode dossier) et installateur Windows si stable | P2 | ChatGPT | en revue | Installations locales review3 → review4 → review5. Migration 0012 → 0013 et conservation des données vérifiées. Compte Windows vierge à vérifier. |

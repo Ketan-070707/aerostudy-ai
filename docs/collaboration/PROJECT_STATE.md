@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-119** · Reprise des révisions, notes et planning vérifiée. B-015 à B-017 corrigés dans les sources.
+
 **19/12/2026 — T-119** · Persistance de la fenêtre vérifiée sur deux lancements du binaire review5.
 
 **19/12/2026 — T-108** · Paquet Windows review5 contrôlé, 1 419 tests réussis et 52 tests d’installation vérifiés sur le code final.

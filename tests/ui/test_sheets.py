@@ -7,6 +7,27 @@ from tests.ui.conftest import Ui
 from tests.ui.test_library_screen import CORPUS, import_and_wait, screen_of
 
 
+def test_actions_fit_short_window(ui: Ui, qtbot: QtBot) -> None:
+    window = ui.window
+    window.resize(1024, 640)
+    window.show()
+    window.show_screen("sheets")
+    qtbot.waitExposed(window)
+    screen = window.screens["sheets"]
+    assert isinstance(screen, SheetsScreen)
+    fields = (
+        screen.save,
+        screen.saved,
+        screen.output.button,
+        screen.output.format_box,
+        screen.read,
+        screen.interrupt,
+    )
+    qtbot.waitUntil(lambda: all(w.width() >= w.minimumSizeHint().width() for w in fields))
+    window.resize(1440, 900)
+    qtbot.waitUntil(lambda: screen.save.y() == screen.read.y())
+
+
 def test_editor(ui: Ui, qtbot: QtBot) -> None:
     window = ui.window
     window.show()

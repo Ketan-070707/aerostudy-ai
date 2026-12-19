@@ -1,6 +1,7 @@
 """Assistant screen: questions, streamed answers, sources, Stop and errors (fake provider)."""
 
 import threading
+from itertools import pairwise
 
 import pytest
 from pytestqt.qtbot import QtBot
@@ -36,6 +37,16 @@ def assistant_of(ui: Ui) -> AssistantScreen:
     screen = ui.window.screens["assistant"]
     assert isinstance(screen, AssistantScreen)
     return screen
+
+
+def test_toolbar_does_not_overlap_at_minimum_width(ui: Ui, qtbot: QtBot) -> None:
+    ui.window.resize(1024, 640)
+    ui.window.show()
+    screen = assistant_of(ui)
+    qtbot.waitExposed(ui.window)
+    fields = [screen.history, screen.new_button, screen.delete_button, screen.scope, screen.mode]
+    for left, right in pairwise(fields):
+        assert left.geometry().right() < right.geometry().left()
 
 
 def ready(ui: Ui, qtbot: QtBot) -> AssistantScreen:

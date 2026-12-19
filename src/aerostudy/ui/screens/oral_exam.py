@@ -7,12 +7,13 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QHideEvent, QKeyEvent
-from PySide6.QtWidgets import QDialog, QDoubleSpinBox, QHBoxLayout, QPlainTextEdit, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QPlainTextEdit, QVBoxLayout
 
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
 from aerostudy.exams.marking import evaluate
 from aerostudy.ui.components import plain_label, primary_button, secondary_button
 from aerostudy.ui.dictation import Dictation
+from aerostudy.ui.screens.score_input import ScoreInput
 
 if TYPE_CHECKING:
     from PySide6.QtTextToSpeech import QTextToSpeech
@@ -62,7 +63,7 @@ class OralExam(QDialog):
         self.status = plain_label()
         self.status.setWordWrap(True)
         root.addWidget(self.status)
-        self.points = QDoubleSpinBox()
+        self.points = ScoreInput(self.ctx.theme)
         self.points.setDecimals(4)
         self.points.setSingleStep(0.5)
         self.points.setAccessibleName(t("viva.self"))

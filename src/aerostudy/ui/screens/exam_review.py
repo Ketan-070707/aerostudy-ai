@@ -6,7 +6,6 @@ from dataclasses import replace
 
 from PySide6.QtWidgets import (
     QComboBox,
-    QDoubleSpinBox,
     QHBoxLayout,
     QPlainTextEdit,
     QVBoxLayout,
@@ -21,6 +20,7 @@ from aerostudy.exams.marking import Result, Reviews, assess, evaluate
 from aerostudy.exams.papers import Attempt, Question
 from aerostudy.ui.components import plain_label, primary_button, secondary_button
 from aerostudy.ui.context import UiContext
+from aerostudy.ui.screens.score_input import ScoreInput
 
 
 class ExamReviewPanel(QWidget):
@@ -65,7 +65,7 @@ class ExamReviewPanel(QWidget):
         self.response.hide()
         layout.addWidget(self.response, 2)
         actions = QHBoxLayout()
-        self.points = QDoubleSpinBox()
+        self.points = ScoreInput(self.ctx.theme)
         self.points.setDecimals(4)
         self.points.setSingleStep(0.5)
         self.save = primary_button(t("exam.save_mark"), self.mark)

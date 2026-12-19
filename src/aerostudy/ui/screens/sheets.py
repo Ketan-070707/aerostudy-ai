@@ -4,8 +4,9 @@ import logging
 from typing import TYPE_CHECKING, cast
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QBrush, QColor, QFontMetrics, QHideEvent, QPen, QShowEvent
+from PySide6.QtGui import QBrush, QColor, QFontMetrics, QHideEvent, QPen, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QComboBox,
     QDialog,
     QGraphicsScene,
@@ -70,17 +71,21 @@ class SheetsScreen(QWidget):
         self.toolbar.addWidget(self.new)
         self.toolbar.addWidget(self.save)
         self.output = SheetExport(self)
-        self.toolbar.addWidget(self.output)
+        self.export_row = QHBoxLayout()
+        self.export_row.addWidget(self.output)
         self.speaker: QTextToSpeech | None = None
         self.read = secondary_button(t("voice.read"), self.toggle_reading)
         self.read.setToolTip(t("voice.tip"))
         self.read.setEnabled(False)
-        self.toolbar.addWidget(self.read)
+        self.export_row.addWidget(self.read)
         self.listener: QDialog | None = None
         self.interrupt = secondary_button(t("voice.interrupt"), self.read_with_mic)
         self.interrupt.setEnabled(False)
-        self.toolbar.addWidget(self.interrupt)
-        self.root.addLayout(self.toolbar)
+        self.export_row.addWidget(self.interrupt)
+        self.rows = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self.rows.addLayout(self.toolbar, 1)
+        self.rows.addLayout(self.export_row)
+        self.root.addLayout(self.rows)
         self.filters = QWidget()
         row = QHBoxLayout(self.filters)
         row.setContentsMargins(0, 0, 0, 0)
@@ -232,6 +237,15 @@ class SheetsScreen(QWidget):
 
     def header_texts(self) -> tuple[str, str]:
         return self.ctx.t("sheets.title"), self.ctx.t("sheets.sub")
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        width = self.toolbar.minimumSize().width() + self.export_row.minimumSize().width()
+        self.rows.setDirection(
+            QBoxLayout.Direction.TopToBottom
+            if self.contentsRect().width() < width + self.rows.spacing()
+            else QBoxLayout.Direction.LeftToRight
+        )
 
     def showEvent(self, event: QShowEvent) -> None:  # noqa: N802
         super().showEvent(event)

@@ -7,7 +7,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
-    QDoubleSpinBox,
     QFileDialog,
     QGridLayout,
     QHBoxLayout,
@@ -29,6 +28,7 @@ from aerostudy.ui.components import plain_label, primary_button, secondary_butto
 from aerostudy.ui.context import UiContext
 from aerostudy.ui.science import SciencePlot
 from aerostudy.ui.screens.grade_import import FIELDS, ImportDialog, entry_rows, fill, table
+from aerostudy.ui.screens.score_input import ScoreInput
 
 
 def combo() -> QComboBox:
@@ -360,7 +360,7 @@ class GradesScreen(QWidget):
         self.scope = combo()
         for key in ("subject", "unit", "general"):
             self.scope.addItem(t("grades." + key), key)
-        self.target = QDoubleSpinBox()
+        self.target = ScoreInput(self.ctx.theme)
         self.target.setRange(0, 20)
         self.target.setValue(14)
         self.answer = plain_label()
