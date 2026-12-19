@@ -13,19 +13,62 @@ from pathlib import Path
 from typing import cast
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTICE = re.compile(r"licen[cs]e|copying|copyright|notice|authors", re.I)
+NOTICE = re.compile(r"licen[cs]e|copying|copyright|notice|authors|CC0 legal code", re.I)
 
 
-def _sources(tables: Path) -> set[Path]:
+NATIVE_SUFFIXES = {".dll", ".pyd", ".exe"}
+
+
+def _sources(tables: Path) -> tuple[set[Path], dict[Path, Path]]:
     """PyInstaller 6.22.3 stores Python modules and collected files in separate tables."""
     sources: set[Path] = set()
+    binaries: dict[Path, Path] = {}
     for table, index in (("PYZ", 1), ("COLLECT", 0)):
         raw = (tables / f"{table}-00.toc").read_text(encoding="utf-8")
         rows = cast("list[tuple[str, str, str]]", ast.literal_eval(raw)[index])
         if not rows:
             raise ValueError(f"Empty {table} table")
-        sources.update(Path(source) for _, source, _ in rows if source)
-    return sources
+        for name, source, kind in rows:
+            if source:
+                sources.add(Path(source))
+            if table != "COLLECT" or Path(name).suffix.lower() not in NATIVE_SUFFIXES:
+                continue
+            relative = Path(name)
+            if relative.anchor or ".." in relative.parts or not source:
+                raise ValueError("Invalid native file entry in COLLECT")
+            if kind != "EXECUTABLE":
+                relative = "_internal" / relative
+            if relative in binaries:
+                raise ValueError(f"Duplicate packaged file: {relative}")
+            binaries[relative] = Path(source)
+    return sources, binaries
+
+
+def _digest(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _verify_binaries(package: Path, binaries: dict[Path, Path]) -> dict[str, str]:
+    """Compare native files with their build inputs before recording their relative names."""
+    actual = {
+        p.relative_to(package)
+        for p in package.rglob("*")
+        if p.suffix.lower() in NATIVE_SUFFIXES and p.is_file()
+    }
+    if actual != binaries.keys():
+        raise ValueError("Native files do not match COLLECT")
+    root = package.resolve()
+    digests: dict[str, str] = {}
+    for relative, source in binaries.items():
+        dest = package / relative
+        if not dest.resolve(strict=True).is_relative_to(root):
+            raise ValueError("Native file outside package")
+        digest = _digest(dest)
+        if digest != _digest(source):
+            raise ValueError(f"Changed native file: {relative}")
+        digests[relative.as_posix()] = digest
+    return digests
 
 
 def _is_notice(relative: Path) -> bool:
@@ -45,8 +88,8 @@ def _is_notice(relative: Path) -> bool:
     }
 
 
-def inventory(tables: Path) -> tuple[dict[str, Path], dict[str, object]]:
-    sources = _sources(tables)
+def inventory(tables: Path, package: Path) -> tuple[dict[str, Path], dict[str, object]]:
+    sources, binaries = _sources(tables)
     files = {
         "AeroStudy/LICENSE": ROOT / "LICENSE",
         "Python/LICENSE.txt": Path(sys.base_prefix) / "LICENSE.txt",
@@ -55,7 +98,7 @@ def inventory(tables: Path) -> tuple[dict[str, Path], dict[str, object]]:
         files[f"AeroStudy/{path.name}"] = path
     packages: dict[str, str] = {}
     missing: list[str] = []
-    matched: set[Path] = set()
+    owners: dict[Path, str] = {}
     for dist in distributions():
         base = Path(str(dist.locate_file("")))
         records = [Path(str(f)) for f in dist.files or ()]
@@ -63,7 +106,7 @@ def inventory(tables: Path) -> tuple[dict[str, Path], dict[str, object]]:
         # The executable also contains the PyInstaller bootloader.
         if not included and dist.name.lower() != "pyinstaller":
             continue
-        matched.update(included)
+        owners.update(dict.fromkeys(included, dist.name))
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", dist.name):
             raise ValueError("Invalid distribution name")
         if dist.name in packages:
@@ -78,16 +121,21 @@ def inventory(tables: Path) -> tuple[dict[str, Path], dict[str, object]]:
                 raise ValueError("Notice outside distribution root")
             files[f"wheels/{dist.name}/{record.as_posix()}"] = path
 
-    if not packages or any("site-packages" in p.parts for p in sources - matched):
+    if not packages or any("site-packages" in p.parts for p in sources - owners.keys()):
         raise ValueError("Unmatched wheel sources. Use the original build environment.")
-    native = sorted(
-        {p.name for p in sources - matched if p.suffix.lower() in {".dll", ".pyd", ".exe"}}
-    )
+    native = _verify_binaries(package, binaries)
+    wheel_files = {
+        relative.as_posix(): owners[source]
+        for relative, source in binaries.items()
+        if source in owners
+    }
     return files, {
         "python": sys.version.split()[0],
         "distributions": packages,
         "without_notice": sorted(missing),
-        "native_outside_wheels": native,
+        "native_sha256": native,
+        "native_wheels": wheel_files,
+        "native_outside_wheels": sorted(native.keys() - wheel_files.keys()),
         "review_required": [
             "Review Qt modules, PySide6 and Shiboken. Commercial reference files alone "
             "do not document the open-source distribution.",
@@ -100,7 +148,7 @@ def inventory(tables: Path) -> tuple[dict[str, Path], dict[str, object]]:
 def write_notices(tables: Path, package: Path, *, verify: bool) -> None:
     if not (package / "AeroStudy.exe").is_file():
         raise FileNotFoundError("Missing packaged executable")
-    files, metadata = inventory(tables)
+    files, metadata = inventory(tables, package)
     target = package / "NOTICES"
     if not verify:
         target.mkdir(exist_ok=False)

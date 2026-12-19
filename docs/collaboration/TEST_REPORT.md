@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**19/12/2026 — T-108** · Paquet review3 contrôlé et 1 399 tests réussis.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short --durations=12 --junitxml=build/validation9.xml` · 1 399 réussis, 0 échec, 0 erreur, 0 ignoré en 617,83 s. Traces HTTP locales de déconnexion pendant les tests. `tests/installer` · 27 réussis. Un premier passage du test de notices dans un chemin temporaire long a provoqué WinError 206. Après raccourcissement des noms de la fixture, les 10 tests de notices passent aussi dans ce contexte. Ruff et formatage du dépôt, Pyright du projet, de installer et des scripts modifiés OK.
+
+`installer/build_windows.ps1 -BuildId review3` et `installer/check_windows.ps1 -BuildId review3` · démarrage réussi, 3 925 fichiers et 790 361 375 octets, 143 notices et 517 binaires comparés, dont 445 associés aux distributions et 72 hors roues. Les trois copies de VCRUNTIME140.dll sont distinctes. Aucun cache .pyc ni chemin de profil recherché. Historique jusqu’à d282ae5, 167 commits, 1 339 arbres et 1 620 blobs. Mêmes alertes de tests et de métadonnées.
+
 **19/12/2026 — T-107** · Démonstration actualisée avec la synthèse filtrée.
 
 `$env:QT_QPA_PLATFORM='offscreen:configfile=tests/ui/offscreen.json'; .venv/Scripts/python -X utf8 scripts/record_demo.py` · six pages citées, six captures contrôlées visuellement, GIF décodé en 1 280 × 800 et 14,2 secondes. Ruff et Pyright du script OK.

@@ -7,7 +7,7 @@
 
 Le [script de collecte](../installer/package_notices.py) lit les tables PYZ et COLLECT de PyInstaller et les fichiers RECORD des distributions installées. Il ajoute les notices des ressources AeroStudy, de Python et du chargeur PyInstaller. Les chemins de l’inventaire sont relatifs. Les sous-dossiers de licences sont conservés, dont les 37 fichiers de PDFium. Les fichiers sont copiés à l’identique, puis comparés avec les sources à la vérification. La colonne de version du registre ci-dessous reste celle de la vérification initiale. Consulter NOTICES/inventory.json dans le paquet concerné pour les versions embarquées.
 
-Le dossier local review1 recense 47 distributions Python et 142 fichiers de notices. Le recensement ne couvre pas à lui seul les composants natifs, les bibliothèques intégrées dans d’autres binaires et les obligations de redistribution. Points à lever dans [l’audit](RELEASE_AUDIT.md), en particulier pour les composants Qt, WebEngine et les codecs.
+Le dossier local review3 recense 47 distributions Python et 143 fichiers de notices. Le texte CC0 des palettes de PyQtGraph, déjà livré avec les palettes, est désormais inclus dans les empreintes des notices. L’inventaire distingue les 517 binaires par chemin relatif. Le recensement ne couvre pas à lui seul les composants natifs, les bibliothèques intégrées dans d’autres binaires et les obligations de redistribution. Points à lever dans [l’audit](RELEASE_AUDIT.md), en particulier pour les composants Qt, WebEngine et les codecs.
 
 ## Dépendances Python
 

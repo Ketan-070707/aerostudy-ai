@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-108** · Paquet review3 contrôlé et 1 399 tests réussis.
+
 **19/12/2026 — T-107** · Démonstration actualisée avec la synthèse filtrée.
 
 **19/12/2026 — T-119** · B-012 corrigé pour la synthèse et le tableau, y compris via Noor.

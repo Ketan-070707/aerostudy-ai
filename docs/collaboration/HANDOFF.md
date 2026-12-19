@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-108, ajouter la notice CC0 de PyQtGraph et vérifier les binaires par chemin relatif. Aucune diffusion.
+Conserver codex/release-docs. Dernier candidat local dans dist/review3/AeroStudy. Détails et points de revue dans docs/RELEASE_AUDIT.md. Restent le contrôle des composants natifs et des métadonnées historiques, l’essai sur compte Windows vierge, la voix au casque et la relecture des guides avec Ketan. Aucune publication, fusion ni réécriture sans accord.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-108** · Paquet review3 contrôlé et 1 399 tests réussis.
+
+installer/package_notices.py, tests/installer/test_notices.py, installer/PACKAGE.md, docs/THIRD_PARTY_LICENSES.md et docs/RELEASE_AUDIT.md. La vérification compare les binaires livrés avec les entrées de compilation et le manifeste initial par chemin relatif. Les 72 fichiers natifs sans correspondance RECORD et les composants intégrés aux roues, notamment Qt, demandent une revue. Dossier dist/review3/AeroStudy local, non publié.
 
 **19/12/2026 — T-107** · Démonstration actualisée avec la synthèse filtrée.
 

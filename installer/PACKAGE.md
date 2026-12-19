@@ -13,7 +13,7 @@ uv pip install --only-binary :all: pyinstaller==6.22.3
 .\installer\check_windows.ps1
 ```
 
-Le script refuse de remplacer un dossier dist/AeroStudy existant. Pour comparer deux versions, passer le même paramètre, par exemple `-BuildId review1`, à la construction et au contrôle. Le nouveau dossier est alors dist/review1/AeroStudy. Garder les sorties de construction sous build/package pour examiner les dépendances embarquées.
+Le script refuse de remplacer un dossier dist/AeroStudy existant. Pour comparer deux versions, passer le même paramètre, par exemple `-BuildId review3`, à la construction et au contrôle. Le nouveau dossier est alors dist/review3/AeroStudy. Garder les sorties de construction sous build/package pour examiner les dépendances embarquées.
 
 Les migrations sont ajoutées par motif de source. Un cache Python peut inclure le chemin absolu du profil de compilation. Le contrôle refuse tout paquet contenant un fichier .pyc. Le dossier de validation initial du 19 décembre en contient et doit rester local.
 
@@ -24,9 +24,13 @@ Le workflow manuel **Check Windows folder build** reprend ces opérations sans t
 La construction ajoute NOTICES dans le dossier complet de l’application. Le contrôle utilise les tables de compilation et le même environnement Python pour comparer les fichiers à leurs originaux. Toute modification ou absence provoque un échec. Pour une construction déjà réalisée sans NOTICES, utiliser les deux commandes suivantes avec les chemins correspondant au même lot. La première refuse d’écraser un inventaire existant.
 
 ```powershell
-.venv/Scripts/python installer/package_notices.py build/package/review1/AeroStudy dist/review1/AeroStudy
-.venv/Scripts/python installer/package_notices.py build/package/review1/AeroStudy dist/review1/AeroStudy --verify
+.venv/Scripts/python installer/package_notices.py build/package/review3/AeroStudy dist/review3/AeroStudy
+.venv/Scripts/python installer/package_notices.py build/package/review3/AeroStudy dist/review3/AeroStudy --verify
 ```
+
+Le fichier `NOTICES/inventory.json` distingue les fichiers .dll, .pyd et .exe par leur chemin relatif, y compris les bibliothèques de même nom placées dans plusieurs dossiers. La section `native_sha256` répertorie leurs empreintes. La section `native_wheels` indique la distribution Python identifiée par le fichier RECORD. Les chemins sans correspondance figurent dans `native_outside_wheels`. Le contrôle compare chaque binaire à la source décrite dans COLLECT, puis à l’inventaire produit à la construction. Garder l’environnement et les entrées de compilation intacts jusqu’à cette vérification.
+
+Les anciens dossiers review1 et review2 ont été contrôlés avec la version antérieure du script. Leur inventaire est incomplet pour ce contrôle. Conserver ces dossiers séparément et reconstruire sous un nouvel identifiant.
 
 Ne pas distribuer les tables sous build, qui contiennent des chemins absolus. Examiner les éléments en attente dans [l’audit](../docs/RELEASE_AUDIT.md) avant diffusion.
 
