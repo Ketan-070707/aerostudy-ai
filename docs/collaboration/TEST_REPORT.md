@@ -1,5 +1,11 @@
 # Rapport de tests
 
+## 19/12/2026 — T-101 · Lecture de fiches
+
+`$env:QT_QPA_PLATFORM='offscreen'; uv run --offline --frozen pytest -q --tb=short tests/ui/test_sheets.py tests/revision/test_sheets.py tests/test_architecture.py tests/core/test_i18n.py tests/ui/test_sheet_voice.py`
+
+55 tests avant ajout, puis 56 réussis, 0 échec, 0 ignoré (18,72 s). Simulation du moteur, arrêts et moteur absent. Signature du double corrigée après Pyright. Ruff check et format --check sur 370 fichiers OK, Pyright 0 erreur. WinRT Ready fr_FR sur ce poste, sortie sonore non testée. `.venv/Scripts/python scripts/screenshots.py --native --sheets-only` a produit huit captures, aperçu clair 1280×800 et carte sombre 1920×1080 contrôlés. Pas de nouvelle suite globale.
+
 ## 19/12/2026 — T-100 · Consentement et routage
 
 `$env:QT_QPA_PLATFORM='offscreen'; uv run --offline --frozen pytest -q --tb=short tests/ui/test_consent.py tests/ai/test_online.py tests/ai/test_budget.py tests/rag/test_assistant.py tests/ui/test_assistant_screen.py tests/ui/test_main_window.py tests/test_architecture.py tests/core/test_i18n.py tests/ui/test_privacy_and_diagnostics.py tests/ui/test_settings_screen.py tests/ui/test_learning_profile.py`

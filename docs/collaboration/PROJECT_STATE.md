@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-101 en cours** · Lecture locale du texte brut des fiches avec la voix Windows WinRT de PySide6. Arrêt au clic, par Échap, à la modification ou à la sortie de l’écran.
+
 **19/12/2026 — T-100 terminée** · Routage ponctuel, aperçu du corps JSON exact, accord à usage unique et badge payant. ADR-059.
 
 **19/12/2026 — T-099 terminée** · Plafonds quotidien et mensuel, réservations, dépenses et diagnostic. Appels payants désactivés. ADR-058.

@@ -1,5 +1,7 @@
 # AeroStudy AI
 
+In Sheets, Read aloud uses the local Windows voice for raw text including markup and formulas. Esc stops playback. No microphone is used.
+
 > **Phase 3 of 7 in progress.** The Math, Aeronautics, Mechanics and Electronics labs are available.
 
 [Version française](README.fr.md)

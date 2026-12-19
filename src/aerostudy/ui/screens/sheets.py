@@ -1,9 +1,10 @@
 """Local study sheet workspace with linked excerpts and live Markdown preview."""
 
-from typing import cast
+import logging
+from typing import TYPE_CHECKING, cast
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QBrush, QColor, QFontMetrics, QPen, QShowEvent
+from PySide6.QtGui import QBrush, QColor, QFontMetrics, QHideEvent, QPen, QShowEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QGraphicsScene,
@@ -32,6 +33,11 @@ from aerostudy.ui.math_view import (
     math_available,
 )
 from aerostudy.ui.screens.sheet_export import SheetExport
+
+if TYPE_CHECKING:
+    from PySide6.QtTextToSpeech import QTextToSpeech
+
+_log = logging.getLogger(__name__)
 
 
 def _combo() -> QComboBox:
@@ -64,6 +70,11 @@ class SheetsScreen(QWidget):
         self.toolbar.addWidget(self.save)
         self.output = SheetExport(self)
         self.toolbar.addWidget(self.output)
+        self.speaker: QTextToSpeech | None = None
+        self.read = secondary_button(t("voice.read"), self.toggle_reading)
+        self.read.setToolTip(t("voice.tip"))
+        self.read.setEnabled(False)
+        self.toolbar.addWidget(self.read)
         self.root.addLayout(self.toolbar)
         self.filters = QWidget()
         row = QHBoxLayout(self.filters)
@@ -115,6 +126,7 @@ class SheetsScreen(QWidget):
         self.delay.setSingleShot(True)
         self.delay.timeout.connect(self.refresh)
         self.editor.textChanged.connect(self.changed)
+        self.editor.textChanged.connect(self.reset_reading)
         self.documents.currentIndexChanged.connect(self.load_doc)
         self.where.currentIndexChanged.connect(self.update_raw)
         self.scope.currentIndexChanged.connect(self.scope_changed)
@@ -124,6 +136,61 @@ class SheetsScreen(QWidget):
         ctx.theme.changed.connect(self.refresh)
         ctx.events.task_finished.connect(self.finished)
         self.reload_list()
+
+    def hideEvent(self, event: QHideEvent) -> None:  # noqa: N802
+        self.stop_reading()
+        super().hideEvent(event)
+
+    def reset_reading(self) -> None:
+        self.stop_reading()
+        self.read.setEnabled(bool(self.editor.toPlainText().strip()))
+
+    def stop_reading(self) -> bool:
+        if self.speaker is None:
+            return False
+        engine, self.speaker = self.speaker, None
+        self.read.setText(self.ctx.t("voice.read"))
+        engine.stop()
+        engine.deleteLater()
+        return True
+
+    def toggle_reading(self) -> None:
+        if self.stop_reading():
+            return
+        text = self.editor.toPlainText().strip()
+        if not text:
+            return
+        try:
+            from PySide6.QtTextToSpeech import QTextToSpeech
+
+            if "winrt" not in QTextToSpeech.availableEngines():
+                self.voice_failed()
+                return
+            engine = QTextToSpeech("winrt", self)
+            self.speaker = engine
+            if engine.state() != QTextToSpeech.State.Ready:
+                self.voice_failed()
+                return
+
+            def update(state: QTextToSpeech.State) -> None:
+                if self.speaker is not engine:
+                    return
+                if state == QTextToSpeech.State.Error:
+                    self.voice_failed()
+                elif state == QTextToSpeech.State.Ready:
+                    self.stop_reading()
+
+            engine.stateChanged.connect(update)
+            self.read.setText(self.ctx.t("voice.stop"))
+            self.status.clear()
+            engine.say(text)
+        except (ImportError, RuntimeError, OSError):
+            self.voice_failed()
+
+    def voice_failed(self) -> None:
+        _log.warning("Windows speech synthesis unavailable")
+        self.stop_reading()
+        self.status.setText(self.ctx.t("voice.error"))
 
     def header_texts(self) -> tuple[str, str]:
         return self.ctx.t("sheets.title"), self.ctx.t("sheets.sub")

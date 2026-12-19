@@ -184,7 +184,10 @@ class MainWindow(QMainWindow):
         library.open_passage(hit)
 
     def cancel_generation(self) -> bool:
-        """Esc: stop the assistant's answer being written, if there is one."""
+        """Esc stops the visible reader before cancelling an assistant reply."""
+        sheets = self.screens.get("sheets")
+        if isinstance(sheets, SheetsScreen) and sheets.stop_reading():
+            return True
         assistant = self.screens.get("assistant")
         return isinstance(assistant, AssistantScreen) and assistant.stop()
 

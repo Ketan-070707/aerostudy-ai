@@ -1,5 +1,7 @@
 # AeroStudy AI
 
+Dans Fiches, « Lire à voix haute » lit le texte brut avec la voix Windows locale, balises et formules comprises. Échap arrête la lecture. Aucun micro utilisé.
+
 > **Phase 3 sur 7 en cours.** Les laboratoires Maths, Aéronautique, Mécanique et Électronique sont disponibles.
 
 [English version](README.md)

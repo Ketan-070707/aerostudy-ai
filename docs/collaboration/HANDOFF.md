@@ -7,13 +7,18 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/online-providers depuis 2357e3e. Travail local uniquement.
+19/12/2026 — Codex sur codex/voice depuis 5aa3dd5. Travail local uniquement.
 
 ### Prochaine étape
 
-T-101 · Lot B, voix locale sur branche dédiée. Mesurer deux tailles de faster-whisper sur Windows avant choix avec Ketan. Prévoir coupure immédiate, indicateur du micro et tests sans enregistrement.
+T-101 · Continuer sur codex/voice. Vérifier le son sur haut-parleurs. Mesurer deux tailles de faster-whisper sur Windows avant choix avec Ketan. Prévoir coupure immédiate, indicateur du micro et tests sans enregistrement.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-101 en cours** · Lecture locale du texte brut des fiches avec la voix Windows WinRT de PySide6. Arrêt au clic, par Échap, à la modification ou à la sortie de l’écran.
+
+ui/screens/sheets.py, ui/main_window.py, i18n FR/EN et tests/ui/test_sheet_voice.py. 56 tests réussis, voix simulée. WinRT prêt en fr_FR. Pas de micro, de modèle téléchargé ni de reconnaissance. Restent dictée, indicateur, coupure globale et interruption vocale.
+
 
 **19/12/2026 — T-100 terminée** · Routage ponctuel, aperçu du corps JSON exact, accord à usage unique et badge payant. ADR-059.
 
