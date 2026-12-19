@@ -123,6 +123,25 @@ def inventory(tables: Path, package: Path) -> tuple[dict[str, Path], dict[str, o
 
     if not packages or any("site-packages" in p.parts for p in sources - owners.keys()):
         raise ValueError("Unmatched wheel sources. Use the original build environment.")
+    # PyInstaller searches the build process PATH. Reject unrelated host DLLs even if
+    # their contents match the file copied into the package.
+    python = Path(sys.base_prefix).resolve()
+    executable = (tables / "AeroStudy.exe").resolve()
+    origins: dict[str, str] = {}
+    for dest, source in binaries.items():
+        if source in owners:
+            continue
+        resolved = source.resolve(strict=True)
+        if dest == Path("AeroStudy.exe") and resolved == executable:
+            origin = "PyInstaller"
+        elif resolved.parent in (python, python / "DLLs") and resolved.suffix.lower() in {
+            ".dll",
+            ".pyd",
+        }:
+            origin = "Python"
+        else:
+            raise ValueError(f"Unrecognized native build input: {dest}")
+        origins[dest.as_posix()] = origin
     native = _verify_binaries(package, binaries)
     wheel_files = {
         relative.as_posix(): owners[source]
@@ -135,7 +154,8 @@ def inventory(tables: Path, package: Path) -> tuple[dict[str, Path], dict[str, o
         "without_notice": sorted(missing),
         "native_sha256": native,
         "native_wheels": wheel_files,
-        "native_outside_wheels": sorted(native.keys() - wheel_files.keys()),
+        "native_outside_wheels": sorted(origins),
+        "native_origins": origins,
         "review_required": [
             "Review Qt modules, PySide6 and Shiboken. Commercial reference files alone "
             "do not document the open-source distribution.",

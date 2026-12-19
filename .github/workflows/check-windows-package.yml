@@ -27,5 +27,19 @@ jobs:
         run: .\installer\build_windows.ps1
       - name: Start executable with a temporary profile
         run: .\installer\check_windows.ps1
+      - name: Install and verify the same release in an isolated profile
+        shell: pwsh
+        run: |
+          $base = Join-Path $PWD 'build/setup'
+          $env:LOCALAPPDATA = Join-Path $base 'local'
+          $env:APPDATA = Join-Path $base 'roaming'
+          $env:AEROSTUDY_DATA_DIR = Join-Path $base 'profile'
+          $root = Join-Path $env:LOCALAPPDATA 'Programs/AeroStudy AI'
+          $link = Join-Path $root 'AeroStudy AI (Windows).lnk'
+          .\dist\Install-AeroStudy.ps1 -LocalOnly
+          .\dist\Install-AeroStudy.ps1 -LocalOnly
+          $exe = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Broken shortcut' }
+          if (Test-Path -LiteralPath $env:AEROSTUDY_DATA_DIR) { throw 'Profile modified' }
       - name: Verify the previous schema and backup
         run: .venv\Scripts\python -m pytest -q tests/installer/test_upgrade.py

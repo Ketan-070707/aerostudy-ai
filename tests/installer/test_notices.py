@@ -35,7 +35,7 @@ def package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (site / "example/CC0 legal code - maps.txt").write_bytes(b"CC0")
     (site / "example/demo.dll").write_bytes(b"wheel")
     (tmp_path / "demo.dll").write_bytes(b"other")
-    (tmp_path / "app.exe").write_bytes(b"app")
+    (tmp_path / "AeroStudy.exe").write_bytes(b"app")
     target = tmp_path / "pkg"
     (target / "_internal/sub").mkdir(parents=True)
     (target / "AeroStudy.exe").write_bytes(b"app")
@@ -45,7 +45,7 @@ def package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "PYZ": ("archive", [("example", str(site / "example.py"), "PYMODULE")]),
         "COLLECT": (
             [
-                ("AeroStudy.exe", str(tmp_path / "app.exe"), "EXECUTABLE"),
+                ("AeroStudy.exe", str(tmp_path / "AeroStudy.exe"), "EXECUTABLE"),
                 ("demo.dll", str(tmp_path / "demo.dll"), "BINARY"),
                 ("sub/demo.dll", str(site / "example/demo.dll"), "BINARY"),
             ],
@@ -67,6 +67,10 @@ def test_notices_are_relative_and_reproducible(package: Path) -> None:
     data = json.loads(manifest)
     assert data["distributions"] == {"example": "1"}
     assert data["native_outside_wheels"] == ["AeroStudy.exe", "_internal/demo.dll"]
+    assert data["native_origins"] == {
+        "AeroStudy.exe": "PyInstaller",
+        "_internal/demo.dll": "Python",
+    }
     assert data["native_wheels"] == {"_internal/sub/demo.dll": "example"}
     assert data["native_sha256"] == {
         "AeroStudy.exe": hashlib.sha256(b"app").hexdigest(),
@@ -126,4 +130,18 @@ def test_build_rejects_mismatched_executable_before_writing_notices(package: Pat
     (package / "AeroStudy.exe").write_bytes(b"bad")
     with pytest.raises(ValueError, match="Changed native file"):
         package_notices.write_notices(package.parent, package, verify=False)
+    assert not (package / "NOTICES").exists()
+
+
+def test_native_dll_from_unrelated_path_is_rejected_even_with_matching_bytes(package: Path) -> None:
+    base = package.parent
+    host = base / "unrelated"
+    host.mkdir()
+    dll = host / "demo.dll"
+    dll.write_bytes((package / "_internal/demo.dll").read_bytes())
+    table = base / "COLLECT-00.toc"
+    index = table.read_text(encoding="utf-8")
+    table.write_text(index.replace(repr(str(base / "demo.dll")), repr(str(dll))), encoding="utf-8")
+    with pytest.raises(ValueError, match="Unrecognized native build input"):
+        package_notices.write_notices(base, package, verify=False)
     assert not (package / "NOTICES").exists()

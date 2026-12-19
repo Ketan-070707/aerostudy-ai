@@ -17,7 +17,7 @@ BATS = (
     "Desinstaller_AeroStudy.bat",
     "Diagnostic_AeroStudy.bat",
 )
-SCRIPTS = ("installer/install.ps1", "installer/uninstall.ps1")
+SCRIPTS = ("installer/install.ps1", "installer/uninstall.ps1", "installer/install_folder.ps1")
 
 
 @pytest.mark.parametrize("name", BATS)

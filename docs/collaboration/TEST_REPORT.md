@@ -1,5 +1,13 @@
 # Rapport de tests
 
+**19/12/2026 — T-106** · Installateur Windows et mise à jour réelle de review3 vers review4 dans un profil de test.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/installer tests/database/test_service.py tests/database/test_migrate.py tests/ui/test_calendar_zone.py tests/ui/test_math_view.py tests/ui/test_sheets.py` · 75 réussis, 0 échec, 0 ignoré, dont 38 tests d’installation. `.venv/Scripts/pyright.exe` et `.venv/Scripts/pyright.exe installer tests/installer` sans erreur. Ruff et formatage du dépôt OK (402 fichiers). Tests négatifs sur fichier altéré, absent ou supplémentaire et DLL extérieure de contenu identique.
+
+`installer/build_windows.ps1 -BuildId review4`, puis `installer/prepare_folder.py dist/review4/AeroStudy` appelé séparément pendant la mise au point, intégré aux prochaines constructions. `installer/check_windows.ps1 -BuildId review4` réussi, y compris avec PATH réduit à Windows. 1 159 fichiers pour 694 293 186 octets, 266 binaires attribués, 143 notices. Les modules QML additionnels ne sont plus copiés. Avertissements de construction sur les imports optionnels OpenGL, pycparser, tzdata, scipy.special._cdflib et deux pilotes SQL.
+
+Dossier de test sous build avec LOCALAPPDATA, APPDATA et AEROSTUDY_DATA_DIR dédiés. `Install-AeroStudy.ps1 -LocalOnly` pour review3 puis review4. Profil synthétique initial en 0012. Lancement de l’exécutable ciblé par le raccourci, migration et sauvegarde 0012 vérifiées. La fenêtre Qt cachée n’était pas repérée par MainWindowHandle. Fermeture normale par WM_CLOSE ciblée sur la fenêtre du processus de test, sortie 0. Ajout d’une deuxième fiche par le service de stockage. Mise à jour vers review4, ancienne version conservée, empreinte de la base inchangée par l’installateur. Après redémarrage, deux fiches, fichier, profil et sauvegarde conservés. Réinstallation identique réussie sans changement de la base ni de la cible. Aucun raccourci utilisateur réel créé.
+
 **19/12/2026 — T-108** · Paquet review3 contrôlé et 1 399 tests réussis.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short --durations=12 --junitxml=build/validation9.xml` · 1 399 réussis, 0 échec, 0 erreur, 0 ignoré en 617,83 s. Traces HTTP locales de déconnexion pendant les tests. `tests/installer` · 27 réussis. Un premier passage du test de notices dans un chemin temporaire long a provoqué WinError 206. Après raccourcissement des noms de la fixture, les 10 tests de notices passent aussi dans ce contexte. Ruff et formatage du dépôt, Pyright du projet, de installer et des scripts modifiés OK.

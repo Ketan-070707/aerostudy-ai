@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/release-docs depuis d62529b. Travail local uniquement.
+19/12/2026 — Codex sur codex/release-docs depuis dd560d9. Travail local uniquement.
 
 ### Prochaine étape
 
-Conserver codex/release-docs. Dernier candidat local dans dist/review3/AeroStudy. Détails et points de revue dans docs/RELEASE_AUDIT.md. Restent le contrôle des composants natifs et des métadonnées historiques, l’essai sur compte Windows vierge, la voix au casque et la relecture des guides avec Ketan. Aucune publication, fusion ni réécriture sans accord.
+Poursuivre T-108 sur le paquet isolé et les métadonnées historiques. Ne pas redistribuer review3 ni les anciens dossiers. Aucun push.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-106** · Installateur Windows et mise à jour réelle de review3 vers review4 dans un profil de test.
+
+installer/build_windows.ps1, check_windows.ps1, hooks, package_notices.py, prepare_folder.py, install_folder.ps1, PACKAGE.md, tests/installer et workflow manuel. B-013 corrigé, les 44 DLL héritées du PATH de compilation sont absentes de review4. Le nouvel installateur vérifie chaque fichier, maintient les versions côte à côte et ne remplace le raccourci qu’après un démarrage de contrôle. Test sous PowerShell 7 avec -LocalOnly. Le menu Démarrer réel, le compte Windows vierge et le workflow distant restent à vérifier.
 
 **19/12/2026 — T-108** · Paquet review3 contrôlé et 1 399 tests réussis.
 

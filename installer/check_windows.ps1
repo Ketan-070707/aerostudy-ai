@@ -13,7 +13,14 @@ $Work = if ($BuildId) { "build/package/$BuildId" } else { 'build/package' }
 if ($LASTEXITCODE -ne 0) { throw 'Notice verification failed' }
 $CheckDir = Join-Path $Root ('build/check-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $CheckDir | Out-Null
-$Process = Start-Process -FilePath $Exe -ArgumentList '--self-check' -WorkingDirectory $CheckDir -WindowStyle Hidden -PassThru
+# A distribution must also start without the developer's Python or Qt on PATH.
+$OriginalPath = $env:PATH
+try {
+    $env:PATH = "$env:SystemRoot/System32;$env:SystemRoot"
+    $Process = Start-Process -FilePath $Exe -ArgumentList '--self-check' -WorkingDirectory $CheckDir -WindowStyle Hidden -PassThru
+} finally {
+    $env:PATH = $OriginalPath
+}
 if (-not $Process.WaitForExit(120000)) { throw 'Packaged self-check timed out' }
 $Report = Get-Content -Raw -LiteralPath (Join-Path $CheckDir 'AeroStudy-check.txt')
 if ($Process.ExitCode -ne 0 -or $Report -ne 'OK') { throw $Report }

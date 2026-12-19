@@ -2,6 +2,20 @@
 
 La construction produit un dossier PyInstaller pour Windows x64. Distribuer un exécutable seul ne fonctionnerait pas. Les DLL de Qt, les données de l’application et les migrations doivent rester avec lui. La dictée et l’interruption par microphone sont réservées à l’environnement Python avec l’option voice. Les modèles Ollama, Tesseract et les données de l’utilisateur ne font pas partie du paquet.
 
+## Installer ou mettre à jour le candidat local
+
+Utiliser le dossier complet de la construction vérifiée, avec `AeroStudy/`, `AeroStudy-files.json` et `Install-AeroStudy.ps1` côte à côte. Pour tester la version du 19 décembre sans toucher au menu Démarrer, ouvrir PowerShell 7 dans **dist/review4**, puis exécuter la commande suivante.
+
+```powershell
+.\Install-AeroStudy.ps1 -LocalOnly
+```
+
+Le raccourci local se trouve dans `%LOCALAPPDATA%\Programs\AeroStudy AI\AeroStudy AI (Windows).lnk`. Sans `-LocalOnly`, le raccourci est créé dans le menu Démarrer du compte courant. Conserver la même option lors des mises à jour. Respecter les restrictions d’exécution du poste. L’exécutable peut aussi être lancé depuis son dossier complet. Aucun Python système n’est requis pour utiliser ce paquet.
+
+Fermer l’application avant une mise à jour. Les fichiers sont vérifiés et copiés dans un dossier de version séparé. Le raccourci change uniquement après réussite du contrôle de démarrage de la copie installée. Une interruption peut laisser un répertoire temporaire sous `versions`. Les anciennes versions sont conservées. Les réglages, documents, fiches et sauvegardes restent dans le profil AeroStudy. Un ancien programme peut refuser une base déjà migrée. Consulter les sauvegardes avant tout retour en arrière.
+
+Le manifeste détecte des écarts de contenu. Obtenir l’ensemble des fichiers auprès d’une source de confiance. Le candidat reste destiné aux essais locaux, sans publication.
+
 ## Construire
 
 Dans un checkout dédié, depuis la racine du dépôt sous PowerShell avec Python 3.13 et uv, exécuter chaque commande après réussite de la précédente.
@@ -13,24 +27,26 @@ uv pip install --only-binary :all: pyinstaller==6.22.3
 .\installer\check_windows.ps1
 ```
 
-Le script refuse de remplacer un dossier dist/AeroStudy existant. Pour comparer deux versions, passer le même paramètre, par exemple `-BuildId review3`, à la construction et au contrôle. Le nouveau dossier est alors dist/review3/AeroStudy. Garder les sorties de construction sous build/package pour examiner les dépendances embarquées.
+Le script refuse de remplacer un dossier dist/AeroStudy existant. Pour comparer deux versions, passer le même paramètre, par exemple `-BuildId review4`, à la construction et au contrôle. Le nouveau dossier est alors dist/review4/AeroStudy. Garder les sorties de construction sous build/package pour examiner les dépendances embarquées.
 
 Les migrations sont ajoutées par motif de source. Un cache Python peut inclure le chemin absolu du profil de compilation. Le contrôle refuse tout paquet contenant un fichier .pyc. Le dossier de validation initial du 19 décembre en contient et doit rester local.
 
-Le workflow manuel **Check Windows folder build** reprend ces opérations sans téléverser le résultat. Ne pas exécuter le workflow depuis une branche non relue.
+La construction limite temporairement PATH aux répertoires Python et Windows. Le contrôle lance le binaire avec seulement les chemins Windows. Le hook Qt conserve le moteur partagé utilisé par WebEngine et exclut le catalogue de démos et modules QML que l’application Widgets n’utilise pas. Tout binaire sans provenance identifiée dans les roues, la distribution Python ou la sortie PyInstaller est refusé.
+
+Le workflow manuel **Check Windows folder build** reprend ces opérations et teste deux installations du même paquet dans un profil temporaire sans téléverser le résultat. Ne pas exécuter le workflow depuis une branche non relue.
 
 ## Notices locales
 
 La construction ajoute NOTICES dans le dossier complet de l’application. Le contrôle utilise les tables de compilation et le même environnement Python pour comparer les fichiers à leurs originaux. Toute modification ou absence provoque un échec. Pour une construction déjà réalisée sans NOTICES, utiliser les deux commandes suivantes avec les chemins correspondant au même lot. La première refuse d’écraser un inventaire existant.
 
 ```powershell
-.venv/Scripts/python installer/package_notices.py build/package/review3/AeroStudy dist/review3/AeroStudy
-.venv/Scripts/python installer/package_notices.py build/package/review3/AeroStudy dist/review3/AeroStudy --verify
+.venv/Scripts/python installer/package_notices.py build/package/review4/AeroStudy dist/review4/AeroStudy
+.venv/Scripts/python installer/package_notices.py build/package/review4/AeroStudy dist/review4/AeroStudy --verify
 ```
 
 Le fichier `NOTICES/inventory.json` distingue les fichiers .dll, .pyd et .exe par leur chemin relatif, y compris les bibliothèques de même nom placées dans plusieurs dossiers. La section `native_sha256` répertorie leurs empreintes. La section `native_wheels` indique la distribution Python identifiée par le fichier RECORD. Les chemins sans correspondance figurent dans `native_outside_wheels`. Le contrôle compare chaque binaire à la source décrite dans COLLECT, puis à l’inventaire produit à la construction. Garder l’environnement et les entrées de compilation intacts jusqu’à cette vérification.
 
-Les anciens dossiers review1 et review2 ont été contrôlés avec la version antérieure du script. Leur inventaire est incomplet pour ce contrôle. Conserver ces dossiers séparément et reconstruire sous un nouvel identifiant.
+Les anciens dossiers review1, review2 et review3 ont été contrôlés avec la version antérieure du script. Leur inventaire est incomplet pour ce contrôle. Conserver ces dossiers séparément et reconstruire sous un nouvel identifiant.
 
 Ne pas distribuer les tables sous build, qui contiennent des chemins absolus. Examiner les éléments en attente dans [l’audit](../docs/RELEASE_AUDIT.md) avant diffusion.
 

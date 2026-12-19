@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-106** · Installateur Windows et mise à jour réelle de review3 vers review4 dans un profil de test.
+
 **19/12/2026 — T-108** · Paquet review3 contrôlé et 1 399 tests réussis.
 
 **19/12/2026 — T-107** · Démonstration actualisée avec la synthèse filtrée.
