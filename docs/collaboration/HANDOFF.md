@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-095 · calendrier hebdomadaire Windows, import local et outils de concentration.
+T-095 · Pomodoro et concentration associés aux séances, puis rappels locaux.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-095 en cours** · Grille hebdomadaire, déplacement et durée à la souris, édition et import ICS local avec confirmation.
+
+ui/screens/planning et registre, i18n, tests ui/planning et palette, scripts/screenshots.py. planning.json indépendant de SQLite, écrit via QSaveFile. Les obligations importées remplacent les précédentes après validation.
 
 **19/12/2026 — T-095 en cours** · Modèle de semaine modifiable.
 
@@ -56,7 +60,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-095 · calendrier hebdomadaire Windows, import local et outils de concentration.
+- T-095 · Pomodoro et concentration associés aux séances, puis rappels locaux.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan

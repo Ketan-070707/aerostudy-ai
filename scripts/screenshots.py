@@ -53,6 +53,7 @@ def main() -> int:
         "--sheet-exports", type=Path, help="New output folder for the 10-formula fixture"
     )
     parser.add_argument("--quiz-model", help="Local model for one real quiz on the PDF fixture")
+    subset.add_argument("--planning-only", action="store_true", help="Capture weekly planning")
     subset.add_argument("--grades-only", action="store_true", help="Capture grade book")
     subset.add_argument("--exam-only", action="store_true", help="Capture mock exams")
     args = parser.parse_args()
@@ -399,6 +400,8 @@ def main() -> int:
                         continue
                     if args.sheets_only and spec.screen_id != "sheets":
                         continue
+                    if args.planning_only and spec.screen_id != "planning":
+                        continue
                     if args.grades_only and spec.screen_id != "grades":
                         continue
                     if args.exam_only and spec.screen_id != "mock_exam":
@@ -406,6 +409,42 @@ def main() -> int:
                     if args.exercises_only and spec.screen_id != "exercises":
                         continue
                     window.show_screen(spec.screen_id)
+                    if args.planning_only:
+                        from datetime import date, timedelta
+
+                        from aerostudy.revision.slots import Interval
+                        from aerostudy.revision.week import Agenda, Booking
+                        from aerostudy.ui.screens.planning import Planning, local_start
+
+                        planner = window.screens["planning"]
+                        assert isinstance(planner, Planning)
+                        monday = date(2026, 12, 14)
+                        sessions = tuple(
+                            Booking(
+                                subject,
+                                chapter,
+                                local_start(monday + timedelta(days=i), minute, planner.zone),
+                                50,
+                            )
+                            for i, minute, subject, chapter in [
+                                (0, 540, "RDM", "Flexion"),
+                                (1, 630, "Électronique", "Diodes"),
+                                (2, 750, "Flashcards", "Révision"),
+                                (3, 570, "Aéro", "Portance"),
+                                (4, 660, "Maths", "Matrices"),
+                                (5, 750, "RDM", "Torsion"),
+                                (0, 720, "Maths", "Intégrales"),
+                                (6, 810, "Bilan", "Semaine"),
+                            ]
+                        )
+                        busy = local_start(monday + timedelta(days=2), 540, planner.zone)
+                        planner.agenda = Agenda(
+                            sessions, (Interval(busy, busy + timedelta(minutes=90)),)
+                        )
+                        planner.navigate(monday)
+                        planner.scroll_initial()
+                        saved.append(grab(f"planning-{theme}-{width}x{height}"))
+                        continue
                     if args.grades_only:
                         from datetime import date
 
@@ -810,6 +849,7 @@ def main() -> int:
                 or args.aero_only
                 or args.mechanics_only
                 or args.electronics_only
+                or args.planning_only
                 or args.grades_only
                 or args.exam_only
                 or args.exercises_only
@@ -823,6 +863,7 @@ def main() -> int:
             or args.aero_only
             or args.mechanics_only
             or args.electronics_only
+            or args.planning_only
             or args.grades_only
             or args.exam_only
             or args.exercises_only

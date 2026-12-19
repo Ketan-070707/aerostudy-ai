@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-095 en cours** · Grille hebdomadaire, déplacement et durée à la souris, édition et import ICS local avec confirmation.
+
 **19/12/2026 — T-095 en cours** · Modèle de semaine modifiable.
 
 **19/12/2026 — T-094** · Durées ICS, récurrences bornées et résolution des zones Windows via Qt.

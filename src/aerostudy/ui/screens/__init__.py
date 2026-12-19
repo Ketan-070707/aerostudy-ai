@@ -24,6 +24,7 @@ from aerostudy.ui.screens.maths import MathsScreen
 from aerostudy.ui.screens.mechanics import MechanicsScreen
 from aerostudy.ui.screens.mock_exam import MockExam
 from aerostudy.ui.screens.overview import OverviewScreen
+from aerostudy.ui.screens.planning import Planning
 from aerostudy.ui.screens.settings import SettingsScreen
 from aerostudy.ui.screens.sheets import SheetsScreen
 
@@ -58,6 +59,7 @@ SCREENS: Final[tuple[ScreenSpec, ...]] = (
     ScreenSpec("sheets", "organize", "sheets.title", "file-text", SheetsScreen),
     ScreenSpec("exercises", "organize", "exo.title", "list", ExercisesScreen),
     ScreenSpec("mock_exam", "organize", "exam.title", "file-text", MockExam),
+    ScreenSpec("planning", "organize", "plan.title", "list", Planning),
     ScreenSpec("grades", "organize", "grades.title", "list", GradesScreen),
     ScreenSpec("settings", BOTTOM, "screen.settings", "settings", SettingsScreen),
 )

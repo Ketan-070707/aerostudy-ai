@@ -1,5 +1,7 @@
 # Rapport de tests
 
+19/12/2026 — T-095 · .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_ics.py tests/revision/test_slots.py tests/revision/test_priority.py tests/revision/test_replan.py tests/ui/test_calendar_zone.py tests/test_architecture.py tests/revision/test_week.py tests/ui/test_planning.py tests/ui/test_palette.py tests/core/test_i18n.py tests/ui/test_main_window.py · 89 réussites, 0 échec. Ruff, Pyright ciblés. scripts/screenshots.py --native --planning-only, quatre captures comparées à la maquette 6. Démarrage aerostudy.__main__ via runpy et .venv, assistant de première utilisation fermé par le test, clic barre latérale et ajout RDM validés en profil temporaire. Python du lanceur .bat non installé.
+
 19/12/2026 — T-095 · .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_ics.py tests/revision/test_slots.py tests/revision/test_priority.py tests/revision/test_replan.py tests/ui/test_calendar_zone.py tests/test_architecture.py tests/revision/test_week.py · 57 réussites, 0 échec. Conflits, déplacement, durée et sérialisation. Ruff et Pyright propres.
 
 19/12/2026 — T-094 · .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_ics.py tests/revision/test_slots.py tests/revision/test_priority.py tests/revision/test_replan.py tests/ui/test_calendar_zone.py tests/test_architecture.py · 55 réussites, 0 échec, transitions été et hiver de Paris sous Windows. Ruff et Pyright ciblés propres. Calendriers synthétiques uniquement.
