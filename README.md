@@ -1,9 +1,5 @@
 # AeroStudy AI
 
-In Sheets, Read aloud uses the local Windows voice for raw text including markup and formulas. Esc stops playback. This button does not use a microphone.
-
-With voice support installed, **Read with mic…** also lets you interrupt a sheet by speaking. Use headphones so playback does not trigger a stop. Confirm **Start microphone and read**. Speech detection processes 384 ms windows in memory without transcribing speech. Playback and listening end together on completion, speech detection, Esc or Ctrl+Alt+M. Background voices can also interrupt playback.
-
 > **Phase 7 of 7 in progress. Windows release checks are underway.** The Math, Aeronautics, Mechanics and Electronics labs are available.
 
 [Version française](README.fr.md)
@@ -13,6 +9,22 @@ AeroStudy AI is a Windows desktop app (Python + PySide6) meant to help an engine
 I am a second-year student at IPSA (a French aerospace engineering school), and I am building it first for my own revision.
 
 Principles: local-first and private by default (local AI through Ollama, no telemetry), numbers computed by deterministic engines and never by a language model alone, and nothing shown on screen that is not real.
+
+## Demo with a sample course
+
+[Getting started in French](docs/GUIDE.md) · [Roadmap](ROADMAP.md) · [Measured performance](docs/PERFORMANCE.md) · [Security](SECURITY.md)
+
+Import the [sample mechanics course](tests/fixtures/corpus/cm_mecanique_solide.pdf) into the library. In Sheets, select the document and generate a summary. Verify the page reference and edit the text before export. The generated sheet includes some repeated page footers. The demo shows how to review the text, remove those lines in the editor, save the sheet and open its mind map. All six steps were captured in the app with AI disabled.
+
+![From a mechanics PDF to a mind map in six steps](docs/screenshots/revision.gif)
+
+To practise without Ollama, open **Mock exams → Past papers → Custom paper**. Keep the default question about the moment of a force and select **Start**. Answer it, select **Submit exam** and confirm. In **Review → Spoken practice**, you can type your answer.
+
+| Sheet preview | Practice question |
+|---|---|
+| ![Mechanics sheet](docs/screenshots/sheets-preview-light-1280x800.png) | ![Practice question on moments](docs/screenshots/exam-spoken-dark-1920x1080.png) |
+
+These are French application screens using sample data. Voice support is a separate installation. [Noor](docs/integrations/noor.md) starts disabled. The [Windows folder build](installer/PACKAGE.md) still needs verification on a clean Windows account.
 
 ## What works today
 
@@ -212,21 +224,9 @@ Set daily and monthly USD limits in **Settings → Local AI → API spending**. 
 
 AeroStudy blocks requests whose reservation exceeds the remaining allowance. Estimated spending uses reported tokens and the standard text rates in [pricing.json](src/aerostudy/assets/pricing.json). Interrupted requests without reliable counts stay reserved. Unknown models use the highest rates in the table. Local accounting in `api-budget.json` cannot cover other applications or differences in provider billing. Keep this file when moving your data.
 
-## Demo with a sample course
-
-[Getting started in French](docs/GUIDE.md) · [Roadmap](ROADMAP.md) · [Measured performance](docs/PERFORMANCE.md) · [Security](SECURITY.md)
-
-Import the [sample mechanics course](tests/fixtures/corpus/cm_mecanique_solide.pdf) into the library. In Sheets, select the document and generate a summary. Verify the page reference and edit the text before export. For practice, create and submit a mock exam. In Review, select Spoken practice.
-
-| Sheet preview | Practice question |
-|---|---|
-| ![Mechanics sheet](docs/screenshots/sheets-preview-light-1280x800.png) | ![Practice question on moments](docs/screenshots/exam-spoken-dark-1920x1080.png) |
-
-These are French application screens using sample data. Voice support is a separate installation. [Noor](docs/integrations/noor.md) starts disabled. The [Windows folder build](installer/PACKAGE.md) still needs verification on a clean Windows account.
-
 ## Install it (Windows)
 
-Requires Windows 10/11 and [Python 3.13](https://www.python.org/downloads/windows/) with the `py` launcher. Clone or download this repository, then double-click `Installer_AeroStudy.bat`. Start the app from the shortcut, or `Demarrer_AeroStudy.bat`. `Diagnostic_AeroStudy.bat` writes a shareable report without secrets; `Desinstaller_AeroStudy.bat` keeps your data unless you choose to delete it. The app runs from the cloned folder: do not move it after installing. Ollama and Tesseract are only checked, never installed.
+Requires Windows 10/11 and [Python 3.13](https://www.python.org/downloads/windows/) with the `py` launcher. Clone or download this repository, then double-click `Installer_AeroStudy.bat`. The installer launches the app. Next time, use the shortcut or `Demarrer_AeroStudy.bat`. Review the report from `Diagnostic_AeroStudy.bat` before sharing it. It can contain personal paths and log excerpts. `Desinstaller_AeroStudy.bat` keeps your data unless you choose to delete it. The app runs from the cloned folder: do not move it after installing. Ollama and Tesseract are only checked, never installed.
 
 ## Run it in development
 
@@ -257,6 +257,10 @@ The shared rules are in [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md). T
 MIT — see [`LICENSE`](LICENSE). Third-party components (Inter font, Lucide icons, Python libraries): [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md).
 
 ## Local French dictation on Windows
+
+In Sheets, Read aloud uses the local Windows voice for raw text including markup and formulas. Esc stops playback. This button does not use a microphone.
+
+With voice support installed, **Read with mic…** also lets you interrupt a sheet by speaking. Use headphones so playback does not trigger a stop. Confirm **Start microphone and read**. Speech detection processes 384 ms windows in memory without transcribing speech. Playback and listening end together on completion, speech detection, Esc or Ctrl+Alt+M. Background voices can also interrupt playback.
 
 From the checkout in PowerShell with uv, install the voice extra and a model. Packages come from PyPI and Systran weights from Hugging Face. Model files stay under voice-models in the virtual environment. Allow about 78 MB for tiny or 148 MB for base in addition to packages. SHA-256 checks run before installation. Replace tiny with base to install the other size.
 

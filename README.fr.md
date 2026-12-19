@@ -1,9 +1,5 @@
 # AeroStudy AI
 
-Dans Fiches, « Lire à voix haute » lit le texte brut avec la voix Windows locale, balises et formules comprises. Échap arrête la lecture. Ce bouton n’utilise pas le micro.
-
-Avec l’option voix installée, **Lecture avec micro…** permet aussi d’interrompre la fiche en parlant. Mets un casque pour éviter que la synthèse soit elle-même détectée. Confirme **Activer le micro et lire** pour commencer. Le détecteur analyse des fenêtres de 384 ms en mémoire, sans transcrire tes paroles. La fin de lecture, une prise de parole détectée, Échap ou Ctrl+Alt+M coupe la lecture et le micro. Des voix en arrière-plan peuvent aussi l’interrompre.
-
 > **Phase 7 sur 7 en cours. La version Windows est en cours de vérification.** Les laboratoires Maths, Aéronautique, Mécanique et Électronique sont disponibles.
 
 [English version](README.md)
@@ -13,6 +9,22 @@ AeroStudy AI est une application de bureau Windows (Python + PySide6) pensée po
 Je suis étudiant en 2e année à l'IPSA et je la construis d'abord pour mes propres révisions.
 
 Principes : local et privé par défaut (IA locale via Ollama, aucune télémétrie), calculs faits par des moteurs déterministes et jamais par un modèle de langage seul, rien d'affiché à l'écran qui ne soit réel.
+
+## Démonstration avec un cours fictif
+
+[Guide de prise en main](docs/GUIDE.md) · [Feuille de route](ROADMAP.md) · [Performances mesurées](docs/PERFORMANCE.md) · [Sécurité](SECURITY.md)
+
+Dans la bibliothèque, importe [le cours de mécanique](tests/fixtures/corpus/cm_mecanique_solide.pdf). Ouvre Fiches, choisis le document et génère une synthèse. Vérifie la référence de page et modifie le texte avant export. Dans cet exemple, la synthèse reprend des pieds de page. La démonstration montre la relecture, la suppression de ces lignes dans l’éditeur, l’enregistrement puis la carte mentale. Les six étapes sont capturées dans l’application avec l’IA désactivée.
+
+![Du PDF de mécanique à la carte mentale en six étapes](docs/screenshots/revision.gif)
+
+Pour t’entraîner sans Ollama, ouvre **Partiels → Annales → Sujet libre**. Garde la question proposée sur le moment d’une force et clique sur **Commencer**. Réponds, puis choisis **Rendre la copie** et confirme. Dans **Correction → Khôlle orale**, tu peux saisir la réponse au clavier.
+
+| Fiche avec aperçu | Question de khôlle |
+|---|---|
+| ![Fiche de mécanique](docs/screenshots/sheets-preview-light-1280x800.png) | ![Khôlle sur les moments](docs/screenshots/exam-spoken-dark-1920x1080.png) |
+
+Ces vues proviennent de l’application avec des données d’essai. L’option voix s’installe séparément. [Noor](docs/integrations/noor.md) reste désactivé au démarrage. Le [paquet Windows](installer/PACKAGE.md) est en validation. Il reste à vérifier l’installation sur un compte Windows vierge.
 
 ## Ce qui marche aujourd'hui
 
@@ -220,21 +232,9 @@ Dans **Paramètres → IA locale → Dépenses API**, fixe deux plafonds en USD.
 
 AeroStudy refuse une demande si sa réservation dépasse le disponible. Le coût estimé utilise les jetons annoncés et les tarifs texte standard du fichier [pricing.json](src/aerostudy/assets/pricing.json). Une demande interrompue sans compte fiable reste réservée. Les modèles absents utilisent les tarifs maximaux de la table. Le suivi local dans `api-budget.json` ne couvre ni les autres applications ni les écarts de facturation du fournisseur. Conserve ce fichier en changeant de dossier de données.
 
-## Démonstration avec un cours fictif
-
-[Guide de prise en main](docs/GUIDE.md) · [Feuille de route](ROADMAP.md) · [Performances mesurées](docs/PERFORMANCE.md) · [Sécurité](SECURITY.md)
-
-Dans la bibliothèque, importe [le cours de mécanique](tests/fixtures/corpus/cm_mecanique_solide.pdf). Ouvre Fiches, choisis le document et génère une synthèse. Vérifie la référence de page et modifie le texte avant export. Pour t’entraîner, crée ensuite un sujet dans Partiels et rends ta copie. Dans Correction, choisis Khôlle orale.
-
-| Fiche avec aperçu | Question de khôlle |
-|---|---|
-| ![Fiche de mécanique](docs/screenshots/sheets-preview-light-1280x800.png) | ![Khôlle sur les moments](docs/screenshots/exam-spoken-dark-1920x1080.png) |
-
-Ces vues proviennent de l’application avec des données d’essai. L’option voix s’installe séparément. [Noor](docs/integrations/noor.md) reste désactivé au démarrage. Le [paquet Windows](installer/PACKAGE.md) est en validation. Il reste à vérifier l’installation sur un compte Windows vierge.
-
 ## L'installer (Windows)
 
-Nécessite Windows 10/11 et [Python 3.13](https://www.python.org/downloads/windows/) avec le lanceur `py`. Clone ou télécharge ce dépôt, puis double-clique sur `Installer_AeroStudy.bat`. Lance l'application par le raccourci ou `Demarrer_AeroStudy.bat`. `Diagnostic_AeroStudy.bat` écrit un rapport partageable sans secret ; `Desinstaller_AeroStudy.bat` garde tes données sauf si tu choisis de les supprimer. L'application tourne depuis le dossier cloné : ne le déplace pas après l'installation. Ollama et Tesseract sont seulement vérifiés, jamais installés.
+Nécessite Windows 10/11 et [Python 3.13](https://www.python.org/downloads/windows/) avec le lanceur `py`. Clone ou télécharge ce dépôt, puis double-clique sur `Installer_AeroStudy.bat`. L’installateur lance l’application. Pour les démarrages suivants, utilise le raccourci ou `Demarrer_AeroStudy.bat`. Relis le rapport de `Diagnostic_AeroStudy.bat` avant tout partage. Il peut contenir des chemins personnels et des extraits de journal. `Desinstaller_AeroStudy.bat` garde tes données sauf si tu choisis de les supprimer. L'application tourne depuis le dossier cloné : ne le déplace pas après l'installation. Ollama et Tesseract sont seulement vérifiés, jamais installés.
 
 ## Lancer en développement
 
@@ -265,6 +265,10 @@ Les règles communes sont dans [`CLAUDE.md`](CLAUDE.md) et [`AGENTS.md`](AGENTS.
 MIT — voir [`LICENSE`](LICENSE). Composants tiers (police Inter, icônes Lucide, bibliothèques Python) : [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md).
 
 ## Dictée française locale sous Windows
+
+Dans Fiches, « Lire à voix haute » lit le texte brut avec la voix Windows locale, balises et formules comprises. Échap arrête la lecture. Ce bouton n’utilise pas le micro.
+
+Avec l’option voix installée, **Lecture avec micro…** permet aussi d’interrompre la fiche en parlant. Mets un casque pour éviter que la synthèse soit elle-même détectée. Confirme **Activer le micro et lire** pour commencer. Le détecteur analyse des fenêtres de 384 ms en mémoire, sans transcrire tes paroles. La fin de lecture, une prise de parole détectée, Échap ou Ctrl+Alt+M coupe la lecture et le micro. Des voix en arrière-plan peuvent aussi l’interrompre.
 
 Depuis la racine du projet, dans PowerShell avec uv, installe l’option voix puis le modèle voulu. Les téléchargements se font depuis PyPI et Hugging Face. Les poids Systran restent dans le dossier voice-models de l’environnement virtuel. Compte environ 78 Mo pour tiny ou 148 Mo pour base, en plus des dépendances. Les empreintes SHA-256 sont vérifiées avant installation. Remplace tiny par base pour installer le second modèle.
 

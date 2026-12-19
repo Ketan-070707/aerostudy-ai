@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-107, finaliser la démonstration et la documentation. Vérifier la construction review2 avec les textes corrigés avant diffusion.
+Contrôler le paquet review2 et la dernière suite complète. Poursuivre la revue des composants natifs et des fichiers historiques avec Ketan. Aucune publication autorisée.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-107** · Démonstration de la révision sur le PDF fictif, du premier import à la carte mentale.
+
+README.md, README.fr.md, docs/GUIDE.md, docs/screenshots/revision.gif et scripts/record_demo.py. Démonstration avec un profil temporaire hors ligne. La phase de relecture modifie la fiche dans l’éditeur pour retirer les pieds de page de la synthèse, voir B-012. Installation et précautions de partage du diagnostic corrigées. Relire les deux guides avant publication.
 
 **19/12/2026 — T-119** · Bibliothèque au singulier et libellés de stockage local corrigés en français et anglais.
 

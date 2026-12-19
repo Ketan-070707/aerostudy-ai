@@ -2,14 +2,14 @@
 
 ## Installer et vérifier
 
-Sur Windows 10 ou 11, installe Python 3.13 avec le lanceur py. Lance `Installer_AeroStudy.bat` depuis un dossier décompressé, puis `Demarrer_AeroStudy.bat`. Choisis la langue et le thème. Si Ollama est absent, commence par la bibliothèque, les fiches et les laboratoires. Le diagnostic dans Paramètres indique les services détectés. La procédure développeur avec dictée se trouve dans le [README](../README.fr.md).
+Sur Windows 10 ou 11, installe Python 3.13 avec le lanceur py. Lance `Installer_AeroStudy.bat` depuis un dossier décompressé. L’application s’ouvre à la fin de l’installation. Utilise `Demarrer_AeroStudy.bat` pour les lancements suivants. Choisis la langue et le thème. Si Ollama est absent, commence par la bibliothèque, les fiches et les laboratoires. Le diagnostic dans Paramètres indique les services détectés. La procédure développeur avec dictée se trouve dans le [README](../README.fr.md).
 
 ## Passer du cours à une question
 
 1. Dans Bibliothèque, importe le [PDF d’essai](../tests/fixtures/corpus/cm_mecanique_solide.pdf). Attends la fin de l’import et recherche « moment ». Vérifie le passage dans son contexte. Pour des scans, installe Tesseract avec le français et vérifie le texte reconnu.
-2. Ouvre Fiches, choisis ce document et génère une synthèse. Compare les références avec le PDF et corrige le Markdown. Enregistre puis exporte en Markdown, PDF ou Word. La carte mentale reprend la structure des titres.
+2. Ouvre Fiches, choisis ce document et génère une synthèse. Compare les références avec le PDF et corrige le Markdown. Enregistre puis exporte en Markdown, PDF ou Word. La carte mentale reprend la structure des titres. Dans [la démonstration](screenshots/revision.gif), les titres sont raccourcis et les pieds de page supprimés dans l’éditeur avant l’enregistrement.
 3. Dans Exercices, choisis le moment d’une force. Indique la valeur et l’unité demandée. Relis le corrigé et reproduis le calcul dans le laboratoire. Les résultats scientifiques servent à apprendre. Ne les utilise pas pour dimensionner un appareil ou préparer un vol.
-4. Dans Partiels, prépare un sujet, lance l’épreuve puis rends la copie. Compare tes réponses ouvertes au corrigé et attribue les points. La khôlle orale reprend les questions séparément. Relis la transcription avant de valider, notamment les signes et les unités.
+4. Dans **Partiels → Annales → Sujet libre**, conserve la question de mécanique proposée. Clique sur **Commencer**, réponds, puis sélectionne **Rendre la copie** et confirme. Compare tes réponses ouvertes au corrigé et attribue les points. Dans **Correction → Khôlle orale**, reprends les questions une par une au clavier ou à la voix. Relis la transcription avant de valider, notamment les signes et les unités.
 5. Ajoute une séance au planning et lance le minuteur. Marque la séance terminée après le travail. Les rappels nécessitent une application ouverte. Le temps déclaré et la maîtrise par chapitre ne prédisent pas ta note.
 
 ## Choisir ce qui quitte le PC

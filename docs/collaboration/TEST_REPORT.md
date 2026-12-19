@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-107** · Démonstration de la révision sur le PDF fictif, du premier import à la carte mentale.
+
+`$env:QT_QPA_PLATFORM='offscreen:configfile=tests/ui/offscreen.json'; .venv/Scripts/python -X utf8 scripts/record_demo.py` · import du PDF, contrôle de la page 2 et de la sauvegarde, carte mentale. Six captures vérifiées visuellement puis décodage du GIF, 1 280 × 800, 14,2 secondes, 370 148 octets. Vérification des liens locaux de six documents, aucun lien manquant. Ruff du dépôt et Pyright de scripts/record_demo.py OK.
+
 **19/12/2026 — T-119** · Bibliothèque au singulier et libellés de stockage local corrigés en français et anglais.
 
 `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_library_screen.py tests/core/test_i18n.py tests/ui/test_sheets.py` · 37 réussis, 0 échec, 0 ignoré. Premier essai 36/37 car le changement de langue des réglages ne prend effet qu’au prochain lancement. Le test vérifie les deux catalogues sur son traducteur isolé. `scripts/screenshots.py --library-only --output screenshots/library-review` · huit vues contrôlées, clair et sombre, 1280×800 et 1920×1080, barre ouverte et repliée. Ruff, formatage et Pyright du projet et de scripts/screenshots.py OK.
