@@ -43,3 +43,54 @@ def test_free(line: str) -> None:
 def test_fail_closed(body: str) -> None:
     with pytest.raises(ValueError):
         busy_intervals(calendar(body), local=UTC)
+
+
+def test_weekly_exclusions_and_duration() -> None:
+    data = calendar(
+        "DTSTART:20261221T100000Z\nDURATION:PT1H30M\nRRULE:FREQ=WEEKLY;COUNT=4;BYDAY=MO,WE\nEXDATE:20261223T100000Z"
+    )
+    slots = busy_intervals(data, local=UTC)
+    assert [s.start.day for s in slots] == [21, 28, 30]
+    assert all(s.end - s.start == timedelta(minutes=90) for s in slots)
+
+
+def test_until_inclusive() -> None:
+    data = calendar(
+        "DTSTART;VALUE=DATE:20261220\nDURATION:P2D\nRRULE:FREQ=DAILY;INTERVAL=3;UNTIL=20261226"
+    )
+    slots = busy_intervals(data, local=UTC)
+    assert [s.start.day for s in slots] == [20, 23, 26]
+    assert slots[-1].end.day == 28
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "DURATION:PT0S",
+        "DURATION:-PT1H",
+        "DURATION:PT1H\nDTEND:20261221T120000Z",
+        "DURATION:PT1H\nRRULE:FREQ=DAILY;COUNT=1000000",
+        "DURATION:PT1H\nRRULE:FREQ=MONTHLY;COUNT=3",
+    ],
+)
+def test_unsupported(extra: str) -> None:
+    with pytest.raises(ValueError):
+        busy_intervals(calendar("DTSTART:20261221T100000Z\n" + extra), local=UTC)
+
+
+def test_ics_blocks_planner() -> None:
+    from aerostudy.revision.priority import Chapter, plan
+
+    events = busy_intervals(
+        calendar("DTSTART:20261221T100000Z\nDURATION:PT30M\nRRULE:FREQ=DAILY;COUNT=2"), local=UTC
+    )
+    start = datetime(2026, 12, 22, 10, tzinfo=UTC)
+    end = start + timedelta(hours=1)
+    result = plan(
+        [Chapter("A", "B", end, 1, 25, 10, 15)],
+        [Interval(start, end)],
+        events,
+        now=start,
+        minutes=30,
+    )
+    assert result.sessions[0].slot == Interval(events[1].end, end)

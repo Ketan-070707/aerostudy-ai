@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-094** · Durées ICS, récurrences bornées et résolution des zones Windows via Qt.
+
 **19/12/2026 — T-094 en cours** · Proposition déterministe de créneaux libres, sans calendrier connecté. T-093 livrée dans 2216b98, statut synchronisé.
 
 **19/12/2026 — T-092 terminée** · Notes et progrès, import avec aperçu, projections et note minimale, absences, historique graphique et édition du préréglage. Voir ADR-055.

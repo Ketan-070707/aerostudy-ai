@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-094 partielle. Prochaine étape sur demande · traiter les récurrences ICS et les durées, vérifier les fuseaux Windows puis raccorder les entrées au calendrier T-095. Le noyau suppose une liste complète des validations et des réservations futures encore valides. Arrêt préventif avant le seuil de quota.
+T-095 · Brancher le calendrier local sur les créneaux, puis les outils de concentration.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-094** · Durées ICS, récurrences bornées et résolution des zones Windows via Qt.
+
+revision/ics.py, ui/calendar_zone.py et tests associés. DAILY et WEEKLY avec COUNT ou UNTIL, INTERVAL, BYDAY et EXDATE. Limites de 4 096 occurrences et 3 660 jours par série. Séries sans borne, exceptions déplacées et règles mensuelles refusées. Tests avec heures françaises et planificateur.
 
 T-094 · revision/replan.py et test_replan.py. À partir des séances terminées observées, remplace les créneaux échus sans validation, conserve les autres, retourne déplacements et chapitres non replacés. Test de répétition et saturation. Pas de modification des notes.
 
@@ -48,7 +52,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-094 partielle. Prochaine étape sur demande · traiter les récurrences ICS et les durées, vérifier les fuseaux Windows puis raccorder les entrées au calendrier T-095. Le noyau suppose une liste complète des validations et des réservations futures encore valides. Arrêt préventif avant le seuil de quota.
+- T-095 · Brancher le calendrier local sur les créneaux, puis les outils de concentration.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
