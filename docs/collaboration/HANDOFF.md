@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/windows-package depuis 75fce8c. Travail local uniquement.
+19/12/2026 — Codex sur codex/release-docs depuis a925c7f. Travail local uniquement.
 
 ### Prochaine étape
 
-T-107 documents de diffusion puis T-108 audit et préparation locale de la publication.
+T-108 historique et licences puis préparation de la checklist de publication. Ne pas publier.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-107** · Documentation de validation en français et anglais.
+
+README, guide de prise en main, architecture, ROADMAP, CHANGELOG, CONTRIBUTING, SECURITY et deux captures synthétiques. Parcours étudiant existant conservé, relecture par Ketan restante.
 
 **19/12/2026 — T-106** · Paquet Windows de validation construit et démarré, installation indépendante à vérifier.
 

@@ -1,10 +1,10 @@
 # Architecture d'AeroStudy AI
 
-> État : **cible** définie en phase 0 (14/12/2026). Seul le squelette des paquets existe ; chaque module sera rempli dans la phase indiquée par `docs/SPEC.md` §11. Ce document sera tenu à jour à chaque phase.
+> État du 19 décembre 2026. La phase 7 vérifie le paquet Windows et prépare la publication.
 
 ## 1. Vue d'ensemble
 
-Application de bureau Windows, mono-processus Python 3.13 (compatible 3.12), interface PySide6 Widgets. Toutes les données restent dans `%APPDATA%\AeroStudy\` (ou `AEROSTUDY_DATA_DIR`). L'IA locale passe par Ollama (HTTP sur `localhost:11434`) ; les fournisseurs en ligne (phase 6) sont facultatifs et soumis à consentement.
+Application de bureau Windows, mono-processus Python 3.13 (compatible 3.12), interface PySide6 Widgets. Le stockage principal se trouve dans `%APPDATA%\AeroStudy\` (ou `AEROSTUDY_DATA_DIR`). L'IA locale passe par Ollama (HTTP sur `localhost:11434`) ; les fournisseurs en ligne (phase 6) sont facultatifs et soumis à consentement.
 
 ## 2. Couches et modules
 
@@ -140,3 +140,11 @@ Règle d'or : le LLM explique, le moteur calcule. Un résultat n'est marqué « 
 ## 6. IA locale et cohabitation avec Noor
 
 Voir `docs/collaboration/DECISIONS.md` ADR-008 : AeroStudy ne décharge jamais un modèle qu'il n'a pas chargé, ne raccourcit jamais un `keep_alive` en place, utilise les mêmes options que Noor (contexte 4 096, 4 threads) et limite le contexte RAG à 4 096 jetons.
+
+## 7. Intégrations et stockage
+
+- La base contient aussi les conversations, les fiches, les révisions FSRS, les tentatives et la progression. La migration 0013 ajoute les résultats d’entraînement. Les préférences, le planning et les budgets ont des fichiers locaux distincts.
+- Les clés payantes restent dans le gestionnaire d’identifiants Windows. Le client prépare le corps JSON avant la demande de consentement. Le résumé pédagogique reste réservé au traitement local vérifié.
+- Le serveur Noor vit pendant une activation explicite. Le thread HTTP transmet les actions d’interface par signal Qt. La recherche lexicale utilise l’index local. La création de fiche passe par le service de tâches. Voir [le contrat](integrations/noor.md).
+- Dictée et lecture utilisent les périphériques Windows sur demande. Le travail de reconnaissance est exécuté hors de la boucle Qt. La khôlle ne réécrit pas le résultat de la copie.
+- Les mesures du diagnostic sont agrégées en mémoire. Les écarts de battement Qt sont journalisés sans contenu de cours. Voir [la méthode](PERFORMANCE.md).

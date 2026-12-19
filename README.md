@@ -212,31 +212,21 @@ Set daily and monthly USD limits in **Settings → Local AI → API spending**. 
 
 AeroStudy blocks requests whose reservation exceeds the remaining allowance. Estimated spending uses reported tokens and the standard text rates in [pricing.json](src/aerostudy/assets/pricing.json). Interrupted requests without reliable counts stay reserved. Unknown models use the highest rates in the table. Local accounting in `api-budget.json` cannot cover other applications or differences in provider billing. Keep this file when moving your data.
 
-## Screenshots
+## Demo with a sample course
 
-| Overview (dark) | Settings (light) |
+[Getting started in French](docs/GUIDE.md) · [Roadmap](ROADMAP.md) · [Measured performance](docs/PERFORMANCE.md) · [Security](SECURITY.md)
+
+Import the [sample mechanics course](tests/fixtures/corpus/cm_mecanique_solide.pdf) into the library. In Sheets, select the document and generate a summary. Verify the page reference and edit the text before export. For practice, create and submit a mock exam. In Review, select Spoken practice.
+
+| Sheet preview | Practice question |
 |---|---|
-| ![Overview, dark theme](docs/screenshots/overview-dark-1280x800.png) | ![Settings, light theme](docs/screenshots/settings-light-1280x800.png) |
+| ![Mechanics sheet](docs/screenshots/sheets-preview-light-1280x800.png) | ![Practice question on moments](docs/screenshots/exam-spoken-dark-1920x1080.png) |
 
-![Command palette, dark theme](docs/screenshots/palette-dark.png)
-
-Captured with `scripts/screenshots.py` on a fresh, empty data folder.
-
-## Roadmap (planned, not done)
-
-| Phase | Planned content |
-|---|---|
-| 3 | Further math tools and labs for aeronautics, strength of materials and electronics |
-| 4 | FSRS flashcards, summary sheets and exports, exercises, mock exam mode |
-| 5 | Full profile and rescheduling in the calendar |
-| 6 | Optional extensions: OpenAI / Anthropic APIs, voice, oral exam practice |
-| 7 | Performance measurements, packaging, documentation, first public release |
-
-Full specification (French): [`docs/SPEC.md`](docs/SPEC.md) · architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · current state: [`docs/collaboration/PROJECT_STATE.md`](docs/collaboration/PROJECT_STATE.md).
+These are French application screens using sample data. Voice support is a separate installation. [Noor](docs/integrations/noor.md) starts disabled. The [Windows folder build](installer/PACKAGE.md) still needs verification on a clean Windows account.
 
 ## Install it (Windows)
 
-Requires Windows 10/11 and [Python 3.13](https://www.python.org/downloads/windows/) with the `py` launcher. Clone or download this repository, then double-click `Installer_AeroStudy.bat` (about 80 MB downloaded from PyPI the first time). Start the app from the shortcut, or `Demarrer_AeroStudy.bat`. `Diagnostic_AeroStudy.bat` writes a shareable report without secrets; `Desinstaller_AeroStudy.bat` keeps your data unless you choose to delete it. The app runs from the cloned folder: do not move it after installing. Ollama and Tesseract are only checked, never installed.
+Requires Windows 10/11 and [Python 3.13](https://www.python.org/downloads/windows/) with the `py` launcher. Clone or download this repository, then double-click `Installer_AeroStudy.bat`. Start the app from the shortcut, or `Demarrer_AeroStudy.bat`. `Diagnostic_AeroStudy.bat` writes a shareable report without secrets; `Desinstaller_AeroStudy.bat` keeps your data unless you choose to delete it. The app runs from the cloned folder: do not move it after installing. Ollama and Tesseract are only checked, never installed.
 
 ## Run it in development
 

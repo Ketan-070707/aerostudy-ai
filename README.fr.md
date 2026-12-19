@@ -220,31 +220,21 @@ Dans **Paramètres → IA locale → Dépenses API**, fixe deux plafonds en USD.
 
 AeroStudy refuse une demande si sa réservation dépasse le disponible. Le coût estimé utilise les jetons annoncés et les tarifs texte standard du fichier [pricing.json](src/aerostudy/assets/pricing.json). Une demande interrompue sans compte fiable reste réservée. Les modèles absents utilisent les tarifs maximaux de la table. Le suivi local dans `api-budget.json` ne couvre ni les autres applications ni les écarts de facturation du fournisseur. Conserve ce fichier en changeant de dossier de données.
 
-## Captures
+## Démonstration avec un cours fictif
 
-| Vue d'ensemble (sombre) | Paramètres (clair) |
+[Guide de prise en main](docs/GUIDE.md) · [Feuille de route](ROADMAP.md) · [Performances mesurées](docs/PERFORMANCE.md) · [Sécurité](SECURITY.md)
+
+Dans la bibliothèque, importe [le cours de mécanique](tests/fixtures/corpus/cm_mecanique_solide.pdf). Ouvre Fiches, choisis le document et génère une synthèse. Vérifie la référence de page et modifie le texte avant export. Pour t’entraîner, crée ensuite un sujet dans Partiels et rends ta copie. Dans Correction, choisis Khôlle orale.
+
+| Fiche avec aperçu | Question de khôlle |
 |---|---|
-| ![Vue d'ensemble, thème sombre](docs/screenshots/overview-dark-1280x800.png) | ![Paramètres, thème clair](docs/screenshots/settings-light-1280x800.png) |
+| ![Fiche de mécanique](docs/screenshots/sheets-preview-light-1280x800.png) | ![Khôlle sur les moments](docs/screenshots/exam-spoken-dark-1920x1080.png) |
 
-![Palette de commandes, thème sombre](docs/screenshots/palette-dark.png)
-
-Produites par `scripts/screenshots.py` sur un dossier de données neuf et vide.
-
-## Feuille de route (prévue, pas encore faite)
-
-| Phase | Contenu prévu |
-|---|---|
-| 3 | Suite des laboratoires de maths, aéronautique, RDM et électronique |
-| 4 | Flashcards FSRS, fiches et exports, exercices, mode partiel |
-| 5 | Profil complet et raccordement de la replanification au calendrier |
-| 6 | Extensions facultatives : API OpenAI / Anthropic, voix, khôlle orale |
-| 7 | Mesures de performance, packaging, documentation, première version publique |
-
-Cahier des charges complet : [`docs/SPEC.md`](docs/SPEC.md) · architecture : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · état actuel : [`docs/collaboration/PROJECT_STATE.md`](docs/collaboration/PROJECT_STATE.md).
+Ces vues proviennent de l’application avec des données d’essai. L’option voix s’installe séparément. [Noor](docs/integrations/noor.md) reste désactivé au démarrage. Le [paquet Windows](installer/PACKAGE.md) est en validation. Il reste à vérifier l’installation sur un compte Windows vierge.
 
 ## L'installer (Windows)
 
-Nécessite Windows 10/11 et [Python 3.13](https://www.python.org/downloads/windows/) avec le lanceur `py`. Clone ou télécharge ce dépôt, puis double-clique sur `Installer_AeroStudy.bat` (environ 80 Mo téléchargés depuis PyPI la première fois). Lance l'application par le raccourci ou `Demarrer_AeroStudy.bat`. `Diagnostic_AeroStudy.bat` écrit un rapport partageable sans secret ; `Desinstaller_AeroStudy.bat` garde tes données sauf si tu choisis de les supprimer. L'application tourne depuis le dossier cloné : ne le déplace pas après l'installation. Ollama et Tesseract sont seulement vérifiés, jamais installés.
+Nécessite Windows 10/11 et [Python 3.13](https://www.python.org/downloads/windows/) avec le lanceur `py`. Clone ou télécharge ce dépôt, puis double-clique sur `Installer_AeroStudy.bat`. Lance l'application par le raccourci ou `Demarrer_AeroStudy.bat`. `Diagnostic_AeroStudy.bat` écrit un rapport partageable sans secret ; `Desinstaller_AeroStudy.bat` garde tes données sauf si tu choisis de les supprimer. L'application tourne depuis le dossier cloné : ne le déplace pas après l'installation. Ollama et Tesseract sont seulement vérifiés, jamais installés.
 
 ## Lancer en développement
 

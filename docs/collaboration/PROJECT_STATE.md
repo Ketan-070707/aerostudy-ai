@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-107** · Documentation de validation en français et anglais.
+
 **19/12/2026 — T-106** · Paquet Windows de validation construit et démarré, installation indépendante à vérifier.
 
 **19/12/2026 — T-105** · Mesures de démarrage, indexation et assistant local.
