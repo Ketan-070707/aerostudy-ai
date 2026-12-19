@@ -171,9 +171,22 @@ Rends ta copie pour ouvrir la correction. Évalue tes réponses ouvertes avec le
 
 La Vue d’ensemble indique les chapitres à retravailler après une réponse incorrecte et permet de lancer un nouvel exercice ciblé. Le suivi combine exercices et questions de partiel du même modèle. Les réponses perdent la moitié de leur poids tous les 30 jours. À partir de six réponses, le taux de l’erreur la plus fréquente sur les cinq dernières réponses est comparé aux cinq précédentes disponibles. Les flashcards se consultent par paquet dans Historique.
 
-### Moyennes indicatives · moteur Python
+### Notes et progrès
 
-Le [préréglage IPSA Aéro 2 S1](src/aerostudy/grades/ipsa_s1.json) reprend la [source JavaScript](https://github.com/Ketan-070707/moyennes-auriga-ipsa/blob/e771ae7a18426f37de7b209e205b6c41f7929ffa/moyennes-auriga-ipsa.user.js). Les règles sont modifiables et échangeables en JSON. Les notes manquantes sont exclues des moyennes provisoires. Aucune règle de validation officielle n’est déduite. La saisie dans l’interface est prévue en T-092.
+Le [préréglage IPSA Aéro 2 S1](src/aerostudy/grades/ipsa_s1.json) reprend la [source JavaScript](https://github.com/Ketan-070707/moyennes-auriga-ipsa/blob/e771ae7a18426f37de7b209e205b6c41f7929ffa/moyennes-auriga-ipsa.user.js). Les règles sont modifiables et échangeables en JSON. Les notes manquantes sont exclues des moyennes provisoires. Aucune règle de validation officielle n’est déduite. Dans **Organiser → Notes et progrès**, saisis une note ou importe un relevé local. Double-clique sur une ligne pour rectifier son affectation. Le menu contextuel permet de modifier ou de supprimer une ligne.
+
+- **Mes notes** accepte un CSV UTF-8 (virgule, point-virgule ou tabulation), la première feuille d’un classeur XLSX en valeurs seules ou un JSON contenant une liste d’objets, directement ou dans le champ `notes`. Limites de 5 Mo par fichier, 64 colonnes et 5 000 lignes dans le carnet. Associe au minimum les colonnes du libellé et de la note. Vérifie l’aperçu avant de confirmer l’ajout. Importer deux fois le même fichier ajoute les lignes deux fois.
+- **Moyennes** distingue les résultats actuels et projetés. Les absences justifiées et injustifiées sont comptées séparément sans pénalité automatique. Les matières inconnues restent visibles et hors moyenne jusqu’à leur rattachement.
+- **Simulation** calcule au centième la note minimale sur une épreuve supplémentaire, en incluant les hypothèses saisies avec le statut Simulation. Choisis une matière, une UE ou la moyenne du semestre.
+- **Progression** trace la moyenne cumulée de la matière par ordre de date. **Règles** permet de modifier les poids, de charger un préréglage ou de l’exporter. Applique les changements pour recalculer les résultats.
+
+Exemple de fichier JSON fictif compatible avec le préréglage, sans connexion à Auriga.
+
+```json
+{"notes":[{"libelle":"Ma211","type":"Partiel","note":12,"date":"2026-10-12"},{"libelle":"Ma211","type":"DS","note":"15,0","date":"2026-11-03"}]}
+```
+
+Le carnet local `grades.json` et sa version précédente `grades.bak` se trouvent dans le dossier de données affiché sur la Vue d’ensemble. Ils sont distincts des sauvegardes SQLite. Pour transférer les notes, copie également ces fichiers, application fermée. L’export des règles ne contient aucune note.
 
 ## Captures
 

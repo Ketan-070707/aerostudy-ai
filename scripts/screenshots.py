@@ -53,6 +53,7 @@ def main() -> int:
         "--sheet-exports", type=Path, help="New output folder for the 10-formula fixture"
     )
     parser.add_argument("--quiz-model", help="Local model for one real quiz on the PDF fixture")
+    subset.add_argument("--grades-only", action="store_true", help="Capture grade book")
     subset.add_argument("--exam-only", action="store_true", help="Capture mock exams")
     args = parser.parse_args()
 
@@ -82,6 +83,7 @@ def main() -> int:
     from aerostudy.ui.screens.exam_review import ExamReviewPanel
     from aerostudy.ui.screens.exercises import ExercisesScreen
     from aerostudy.ui.screens.flashcards import FlashcardsScreen
+    from aerostudy.ui.screens.grades import GradesScreen
     from aerostudy.ui.screens.library import LibraryScreen
     from aerostudy.ui.screens.maths import MathsScreen
     from aerostudy.ui.screens.mechanics import MechanicsScreen
@@ -397,11 +399,68 @@ def main() -> int:
                         continue
                     if args.sheets_only and spec.screen_id != "sheets":
                         continue
+                    if args.grades_only and spec.screen_id != "grades":
+                        continue
                     if args.exam_only and spec.screen_id != "mock_exam":
                         continue
                     if args.exercises_only and spec.screen_id != "exercises":
                         continue
                     window.show_screen(spec.screen_id)
+                    if args.grades_only:
+                        from datetime import date
+
+                        from aerostudy.grades.book import Book, Entry
+
+                        grades = window.screens["grades"]
+                        assert isinstance(grades, GradesScreen)
+                        if not grades.book.entries:
+                            demo = [
+                                Entry(
+                                    "Calcul différentiel",
+                                    kind,
+                                    value,
+                                    date(2026, 10, i + 1),
+                                    "Ma211",
+                                    state,
+                                )
+                                for i, (kind, value, state) in enumerate(
+                                    (
+                                        ("TP", 10, "real"),
+                                        ("Partiel", 12, "real"),
+                                        ("Devoir sur table", 15, "real"),
+                                        ("TP", None, "excused"),
+                                        ("Colle", 17, "real"),
+                                        ("TP", 16, "future"),
+                                    )
+                                )
+                            ]
+                            assert grades.save(Book(grades.book.rules, demo))
+                        for index, key in enumerate(("entry", "means", "sim", "progress", "rules")):
+                            grades.tabs.setCurrentIndex(index)
+                            if index == 2:
+                                grades.compute.click()
+                            saved.append(grab(f"grades-{key}-{theme}-{width}x{height}"))
+                        from aerostudy.grades.imports import Sheet
+                        from aerostudy.ui.screens.grade_import import ImportDialog
+
+                        preview = ImportDialog(
+                            ctx,
+                            Sheet(
+                                ["Libellé", "Type", "Note"],
+                                [
+                                    ["Ma211", "Partiel", "12"],
+                                    ["Calcul différentiel", "DS", "15"],
+                                    ["Option libre", "TP", "11,5"],
+                                ],
+                            ),
+                            grades.book.rules,
+                        )
+                        preview.setStyleSheet(grades.tabs.styleSheet())
+                        preview.show()
+                        saved.append(grab(f"grades-preview-{theme}-{width}x{height}", preview))
+                        preview.reject()
+                        preview.deleteLater()
+                        continue
                     if args.exam_only:
                         exam = window.screens["mock_exam"]
                         assert isinstance(exam, MockExam)
@@ -751,6 +810,7 @@ def main() -> int:
                 or args.aero_only
                 or args.mechanics_only
                 or args.electronics_only
+                or args.grades_only
                 or args.exam_only
                 or args.exercises_only
                 or args.flash_only
@@ -763,6 +823,7 @@ def main() -> int:
             or args.aero_only
             or args.mechanics_only
             or args.electronics_only
+            or args.grades_only
             or args.exam_only
             or args.exercises_only
             or args.flash_only

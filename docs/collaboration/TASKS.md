@@ -137,7 +137,7 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 |---|---|---|---|---|---|---|---|
 | T-090 | 5 | NOTES | Fixtures JSON générées avec Node depuis `calculer` de `moyennes-auriga-ipsa` (lecture seule) | P1 | ChatGPT | terminé | 15 cas · tests/fixtures/auriga_s1.md |
 | T-091 | 5 | NOTES | Portage Python des règles (préréglage IPSA Aéro 2 S1, indicatif, source citée), mêmes résultats que le JS | P1 | ChatGPT | terminé | Ma211 = 13,20 · 15 scénarios JS vérifiés |
-| T-092 | 5 | NOTES | Saisie, import CSV / Excel / JSON, simulation, note nécessaire, absences, graphiques | P1 | Claude Code | à faire | Tests ; captures |
+| T-092 | 5 | NOTES | Saisie, import CSV / Excel / JSON, simulation, note nécessaire, absences, graphiques | P1 | ChatGPT | terminé | Tests ; captures |
 | T-093 | 5 | NOTES | Proposer à Ketan (sans rien écrire dans son dépôt) le bouton « Exporter pour AeroStudy » du script Tampermonkey | P3 | Claude Code | à faire | Proposition écrite dans `docs/integrations/` |
 | T-094 | 5 | PLAN | Algorithme de planification déterministe et explicable, import ICS, replanification | P1 | Claude Code | à faire | Tests de l'acceptation §8.15 |
 | T-095 | 5 | PLAN | Calendrier hebdomadaire modifiable, Pomodoro, mode concentration, rappels Windows | P1 | Claude Code | à faire | Captures comparées à la maquette 6 |

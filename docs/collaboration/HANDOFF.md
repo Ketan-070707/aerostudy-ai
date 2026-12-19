@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/grades depuis c86aa5a. Travail local uniquement.
+19/12/2026 — Codex sur codex/grades depuis 68cfd9b. Travail local uniquement.
 
 ### Prochaine étape
 
-T-092 sur codex/grades. Brancher la saisie et les imports, puis les simulations, absences et graphiques. Conserver les lignes non rattachées. Aucun accès automatique à Auriga. Les règles sont dans grades/ipsa_s1.json.
+T-093 sur codex/grades. Rédiger la proposition de bouton d’export Auriga dans docs/integrations/auriga.md uniquement. Aucune modification du dépôt externe. Le JSON accepté est illustré dans README.fr.md.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-092 terminée** · Notes et progrès, import avec aperçu, projections et note minimale, absences, historique graphique et édition du préréglage. Voir ADR-055.
+
+grades/book et imports, ui/screens/grades et grade_import, registre, i18n, tests grades, ui et palette, scripts/screenshots.py, README et docs/collaboration. Profil temporaire uniquement. Sauvegarder grades.json et grades.bak séparément de SQLite. Les imports ajoutent les lignes après aperçu, sans dédoublonnage. Pour T-094, lire le carnet via Store et isoler les hypothèses des résultats observés.
 
 **19/12/2026 — T-091 terminée** · Moteur Python des moyennes et préréglage indicatif IPSA Aéro 2 S1. Parité sur les 15 scénarios T-090, import et export JSON des règles. Voir ADR-054.
 
@@ -22,10 +26,6 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 **19/12/2026 — T-090 terminée** · 15 cas indicatifs de moyennes générés par Node depuis calculer au commit e771ae7 du dépôt de référence. Source et reproduction dans tests/fixtures/auriga_s1.md.
 
 scripts/make_grade_fixtures.mjs, tests/fixtures/auriga_s1.json et .md, tests/grades/test_reference.py et docs/collaboration. Le générateur lit le fichier Git épinglé, vérifie son empreinte et appelle la fonction exportée. La parité du futur moteur Python reste à établir. Pas de modification externe.
-
-**19/12/2026 — T-089 terminée** · Exercices et partiels alimentent la maîtrise, l’erreur dominante et son évolution dans la Vue d’ensemble. Relance ciblée et suivi FSRS par paquet. ADR-051 à 053.
-
-database/models et migration 0013, exams/papers et marking, revision/training, ui/main_window, écrans overview, training, exercises, course_quiz et exam_review, i18n, scripts/screenshots.py, tests exams, revision et ui, README et docs/collaboration. Les anciennes copies ne reçoivent pas de date fictive. Les comparaisons IA restent hors note. Pas de changement de core. À vérifier sur la durée avec un historique volumineux.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -42,7 +42,7 @@ database/models et migration 0013, exams/papers et marking, revision/training, u
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-092 sur codex/grades. Brancher la saisie et les imports, puis les simulations, absences et graphiques. Conserver les lignes non rattachées. Aucun accès automatique à Auriga. Les règles sont dans grades/ipsa_s1.json.
+- T-093 sur codex/grades. Rédiger la proposition de bouton d’export Auriga dans docs/integrations/auriga.md uniquement. Aucune modification du dépôt externe. Le JSON accepté est illustré dans README.fr.md.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -52,6 +52,7 @@ database/models et migration 0013, exams/papers et marking, revision/training, u
 
 ## Sessions précédentes (archive)
 
+- 19/12/2026 · T-089 · Suivi des tentatives et exercices ciblés (5082a3b).
 - 19/12/2026 · T-089 · Suivi des rappels FSRS (69cb07f).
 - 18/12/2026 · T-089 · Maîtrise par chapitre (c6d651f).
 - 18/12/2026 · T-088 · Correction et khôlle (91a9af6).

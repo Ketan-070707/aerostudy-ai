@@ -492,3 +492,11 @@ Une erreur à la dernière tentative place le modèle dans les exercices à retr
 Le fichier grades/ipsa_s1.json contient la maquette de la [révision e771ae7](https://github.com/Ketan-070707/moyennes-auriga-ipsa/blob/e771ae7a18426f37de7b209e205b6c41f7929ffa/moyennes-auriga-ipsa.user.js). Aucune dépendance aux tests ou à Node à l’exécution. Le schéma 1 transporte des données et sélectionne un mode de rattachement intégré, sans exécuter des expressions fournies dans le JSON. Le mode exact reconnaît les codes et les noms non ambigus. Le mode ipsa_s1 reproduit les priorités du script, notamment pour le projet Python et le rejet du second semestre.
 
 La pondération s’effectue par type, puis coefficient ECUE, puis ECTS des UE ayant une moyenne. Les moyennes restent non arrondies. Les coefficients nuls neutralisent une contribution. Les notes manquantes restent distinctes de zéro. Un type inconnu reçoit le poids 1 selon le script. Les calculs ne déterminent ni compensation, ni rattrapage, ni validation officielle.
+
+## ADR-055 — Carnet local et hypothèses (19/12/2026)
+
+Le service grades conserve dans le dossier du profil un carnet JSON versionné avec ses règles. Chaque modification validée écrit un fichier temporaire, synchronise et remplace le carnet. La version précédente est conservée dans grades.bak. Une modification externe détectée avant écriture bloque la sauvegarde. Ces deux fichiers sont distincts des sauvegardes de la base SQLite.
+
+La première feuille XLSX doit contenir des valeurs sans formules. Le CSV est en UTF-8. Le JSON accepte une liste d’objets ou un champ notes. Taille maximale de 5 Mo, 64 colonnes et 5 000 lignes dans le carnet. La lecture se déroule dans une tâche de fond. La validation ajoute tout le lot après aperçu. Une nouvelle association de colonnes invalide l’aperçu précédent.
+
+Les absences ne créent aucun zéro automatique. La projection ajoute les hypothèses aux notes réelles. La note nécessaire est le premier centième qui atteint la cible après une nouvelle épreuve, avec les coefficients actifs. La progression suit les évaluations réelles datées par matière et place les évaluations sans date en dernier. Aucune règle officielle de validation déduite.

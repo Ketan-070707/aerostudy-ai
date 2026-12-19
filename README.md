@@ -172,9 +172,13 @@ Submit the paper to see the review. Mark your own written answers against the re
 
 The overview shows chapters to revisit after an incorrect answer and offers targeted practice. Exercises and exam questions using the same template share a score. Answer weights halve every 30 days. From six answers onward, the most common error rate for the last five answers is compared with up to five preceding answers. Flashcard mastery is available per deck in History.
 
-### Indicative averages · Python engine
+### Grades and progress
 
-The [IPSA Aéro 2 S1 preset](src/aerostudy/grades/ipsa_s1.json) follows the [JavaScript reference](https://github.com/Ketan-070707/moyennes-auriga-ipsa/blob/e771ae7a18426f37de7b209e205b6c41f7929ffa/moyennes-auriga-ipsa.user.js). Rules can be edited and exchanged as JSON. Provisional averages exclude missing marks. The engine makes no official pass or fail decisions. Grade entry in the UI is planned for T-092.
+The [IPSA Aéro 2 S1 preset](src/aerostudy/grades/ipsa_s1.json) follows the [JavaScript reference](https://github.com/Ketan-070707/moyennes-auriga-ipsa/blob/e771ae7a18426f37de7b209e205b6c41f7929ffa/moyennes-auriga-ipsa.user.js). Rules can be edited and exchanged as JSON. Provisional averages exclude missing marks. The engine makes no official pass or fail decisions. Open **Grades and progress** to enter marks, edit rows or map columns in a local UTF-8 CSV, a values-only XLSX first sheet or a JSON array of records (also accepted under `notes`). Preview before appending. Repeated imports append duplicates. Limits are 5 MB per file, 64 columns and 5,000 rows per book. See the [example file format](README.fr.md#notes-et-progrès).
+
+Excused and unexcused absences are counted separately without automatic penalties. Unassigned entries stay visible. Simulated marks affect projections only. The target calculator includes those projections and finds the minimum mark to the next hundredth on one extra assessment. The chart tracks each subject’s cumulative weighted average by date.
+
+The app saves `grades.json` and its previous version `grades.bak` in the data directory shown on Overview. These files are separate from SQLite backups. Copy both files with the app closed when moving data. Rule exports do not contain marks.
 
 ## Screenshots
 

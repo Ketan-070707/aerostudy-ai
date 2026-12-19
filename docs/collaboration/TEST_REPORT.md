@@ -1,5 +1,11 @@
 # Rapport de tests
 
+## 19/12/2026 — T-092, notes et progrès
+
+- .venv/Scripts/python -m pytest -q --tb=short tests/grades tests/ui/test_grades.py tests/ui/test_palette.py tests/ui/test_main_window.py tests/core/test_i18n.py tests/test_architecture.py · 112 réussites en 23,73 s. Saisie et modification Qt, aperçu après changement de colonnes, CSV, XLSX, JSON, refus des formules, absences, hypothèses, note minimale, progression, sauvegarde concurrente détectée et échec d’écriture simulé.
+- QT_QPA_PLATFORM=offscreen avec uv run --offline pytest -q --tb=short · 1 260 réussites en 309,17 s, 0 échec et 0 ignoré. Traces du serveur HTTP local lors de déconnexions de test. Ruff check, format (330 fichiers), Pyright et git diff --check propres.
+- .venv/Scripts/python scripts/screenshots.py --native --grades-only · 24 captures sur profil synthétique en clair et sombre sous Windows à 1280×800 et 1920×1080. Vérification des cinq onglets et de l’aperçu. Colonne matière élargie après inspection. Aucune connexion à Auriga, aucun relevé personnel utilisé.
+
 ## 19/12/2026 — T-091, moyennes indicatives
 
 - .venv/Scripts/python -m pytest -q --tb=short tests/grades tests/core/test_i18n.py tests/test_architecture.py · 80 réussites en 3,11 s, 0 échec et 0 ignoré. Les 15 cas JS sont comparés aux résultats Python sans régénérer les données. Tolérance absolue 1e-12 pour les moyennes, égalité exacte pour les codes, valeurs absentes, ECTS et états de complétude. Ma211 = 13,20. Test de permutation Hypothesis, règles personnalisées, validation, poids extrêmes et aller-retour JSON.
