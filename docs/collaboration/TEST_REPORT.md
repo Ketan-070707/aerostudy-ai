@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-108** · Audit de prépublication et brouillon de diffusion locaux.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/documents/test_extract.py tests/rag/test_corpus.py` · 90 réussis, 0 échec, 0 ignoré. Inspection de 158 commits et 1 539 blobs au point 1e95356. Vérification du PPTX par comparaison des entrées ZIP, seul docProps/core.xml diffère. Dix documents sans lien local cassé. Ruff OK. Pyright du projet (src et tests) sans erreur. Vérification additionnelle hors périmètre sur scripts/make_corpus.py, 15 erreurs de typage sur la version antérieure et 15 après changement. À reprendre séparément.
+
 **19/12/2026 — T-107** · Documentation de validation en français et anglais.
 
 Contrôle local des liens dans huit documents et revue des deux images déjà produites sur les profils de test. Aucun lien local manquant. Aucune vérification HTTP des liens externes.

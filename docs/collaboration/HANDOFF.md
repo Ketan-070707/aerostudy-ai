@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-108 historique et licences puis préparation de la checklist de publication. Ne pas publier.
+Rester sur codex/release-docs. Avant toute publication, revoir docs/RELEASE_AUDIT.md avec Ketan. Tester le paquet sur compte Windows vierge et au casque, compléter la revue des licences binaires et de l’historique. Accord impératif avant publication. Aucun achat ni recharge.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-108** · Audit de prépublication et brouillon de diffusion locaux.
+
+docs/RELEASE_AUDIT.md, docs/RELEASE_DRAFT.md, capture de tableau de bord et corpus PPTX régénéré. Le chemin de profil et les métadonnées des versions historiques nécessitent une décision du mainteneur. Aucun secret opérationnel identifié par les motifs testés. Aucun push ni réécriture.
 
 **19/12/2026 — T-107** · Documentation de validation en français et anglais.
 

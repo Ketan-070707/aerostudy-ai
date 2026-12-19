@@ -752,6 +752,7 @@ def write_pptx(slides: list[tuple[str, list[str]]], target: Path) -> None:
     deck = Presentation()
     props = deck.core_properties
     props.author, props.title = AUTHOR, slides[0][0]
+    props.last_modified_by = AUTHOR
     props.created = props.modified = FIXED_DATE
     title_layout, content_layout = deck.slide_layouts[0], deck.slide_layouts[1]
     for index, (title, lines) in enumerate(slides):
