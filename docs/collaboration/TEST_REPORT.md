@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**19/12/2026 — T-107** · Démonstration actualisée avec la synthèse filtrée.
+
+`$env:QT_QPA_PLATFORM='offscreen:configfile=tests/ui/offscreen.json'; .venv/Scripts/python -X utf8 scripts/record_demo.py` · six pages citées, six captures contrôlées visuellement, GIF décodé en 1 280 × 800 et 14,2 secondes. Ruff et Pyright du script OK.
+
 **19/12/2026 — T-119** · B-012 corrigé pour la synthèse et le tableau, y compris via Noor.
 
 Avant correction, les deux tests d’interface renforcés échouent et le PDF de mécanique donne deux pieds de page en synthèse et deux en tableau. Après correction, zéro dans les deux modes et six en détail. `$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_sheets.py tests/ui/test_sheets.py tests/ui/test_noor.py tests/ui/test_sheet_export.py tests/documents/test_extract.py tests/rag/test_corpus.py` · 122 réussis, 0 échec, 0 ignoré. Une assertion intermédiaire a été adaptée à la segmentation des phrases abrégées. Ruff et Pyright ciblés OK. `Demarrer_AeroStudy.bat` instrumenté avec profil temporaire hors ligne, import, six pages citées, sauvegarde et relecture vérifiées. Quatre captures contrôlées en clair et sombre, 1 280 × 800 et 1 920 × 1 080.

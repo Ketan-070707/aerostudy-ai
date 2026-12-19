@@ -14,7 +14,7 @@ Principles: local-first and private by default (local AI through Ollama, no tele
 
 [Getting started in French](docs/GUIDE.md) · [Roadmap](ROADMAP.md) · [Measured performance](docs/PERFORMANCE.md) · [Security](SECURITY.md)
 
-Import the [sample mechanics course](tests/fixtures/corpus/cm_mecanique_solide.pdf) into the library. In Sheets, select the document and generate a summary. Verify the page reference and edit the text before export. The generated sheet includes some repeated page footers. The demo shows how to review the text, remove those lines in the editor, save the sheet and open its mind map. All six steps were captured in the app with AI disabled.
+Import the [sample mechanics course](tests/fixtures/corpus/cm_mecanique_solide.pdf) into the library. In Sheets, select the document and generate a summary. Verify the page reference and edit the text before export. Summaries and tables skip repeated numbered PDF footers. Check the extracts because isolated footer lines may remain. The demo shows how to review the text, edit the headings, save the sheet and open its mind map. All six steps were captured in the app with AI disabled.
 
 ![From a mechanics PDF to a mind map in six steps](docs/screenshots/revision.gif)
 

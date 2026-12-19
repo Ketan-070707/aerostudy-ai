@@ -14,7 +14,7 @@ Principes : local et privé par défaut (IA locale via Ollama, aucune télémét
 
 [Guide de prise en main](docs/GUIDE.md) · [Feuille de route](ROADMAP.md) · [Performances mesurées](docs/PERFORMANCE.md) · [Sécurité](SECURITY.md)
 
-Dans la bibliothèque, importe [le cours de mécanique](tests/fixtures/corpus/cm_mecanique_solide.pdf). Ouvre Fiches, choisis le document et génère une synthèse. Vérifie la référence de page et modifie le texte avant export. Dans cet exemple, la synthèse reprend des pieds de page. La démonstration montre la relecture, la suppression de ces lignes dans l’éditeur, l’enregistrement puis la carte mentale. Les six étapes sont capturées dans l’application avec l’IA désactivée.
+Dans la bibliothèque, importe [le cours de mécanique](tests/fixtures/corpus/cm_mecanique_solide.pdf). Ouvre Fiches, choisis le document et génère une synthèse. Vérifie la référence de page et modifie le texte avant export. La synthèse et le tableau écartent les pieds de page numérotés qui se répètent sur plusieurs pages du PDF. Vérifie les extraits, car une mention isolée peut rester. La démonstration montre la relecture, le changement des titres, l’enregistrement puis la carte mentale. Les six étapes sont capturées dans l’application avec l’IA désactivée.
 
 ![Du PDF de mécanique à la carte mentale en six étapes](docs/screenshots/revision.gif)
 

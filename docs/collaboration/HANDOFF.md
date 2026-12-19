@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Mettre à jour la démo T-107 puis les contrôles du paquet T-108. Ne pas publier.
+T-108, ajouter la notice CC0 de PyQtGraph et vérifier les binaires par chemin relatif. Aucune diffusion.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-107** · Démonstration actualisée avec la synthèse filtrée.
+
+README.md, README.fr.md, docs/GUIDE.md, scripts/record_demo.py et docs/screenshots/revision.gif. La démo vérifie l’absence du pied de page avant toute modification des titres par le scénario.
 
 **19/12/2026 — T-119** · B-012 corrigé pour la synthèse et le tableau, y compris via Noor.
 

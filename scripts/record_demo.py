@@ -73,14 +73,15 @@ def record(app: QApplication, output: Path) -> None:
             frame("choose", 1800)
             sheet.generate.click()
             wait(lambda: sheet.task is None)
-            assert "Page 2" in sheet.editor.toPlainText()
+            generated = sheet.editor.toPlainText()
+            assert "Document fictif rédigé" not in generated
+            assert all(f"Page {n}" in generated for n in range(1, 7))
             frame("preview", 2400)
             # Demonstrate reviewing this particular fixture in the editor before saving.
-            blocks = sheet.editor.toPlainText().split("\n\n")
+            blocks = generated.split("\n\n")
             blocks[0] = "# Mécanique du solide"
             blocks[1] = "## Prérequis"
-            reviewed = [b for b in blocks if not b.startswith("- Document fictif rédigé")]
-            sheet.editor.setPlainText("\n\n".join(reviewed))
+            sheet.editor.setPlainText("\n\n".join(blocks))
             assert "Page 2" in sheet.editor.toPlainText()
             frame("reviewed", 2900)
             sheet.save.click()
