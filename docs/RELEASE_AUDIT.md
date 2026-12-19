@@ -1,6 +1,6 @@
-# Audit de prépublication du 19 décembre 2026
+# Audit de prépublication du 20 décembre 2026
 
-**Décision proposée** — garder AeroStudy en validation locale. La revue de l’historique s’arrête au commit `1db438f`. Le paquet review5 précède les corrections d’interface B-015 à B-017 de `c81d723`. Il faudra les vérifier sur la prochaine construction.
+**Décision proposée** — garder AeroStudy en validation locale. La revue de l’historique s’arrête au commit `1db438f`. Le paquet review6 inclut les corrections d’interface B-015 à B-017 de `c81d723`. Les contrôles visuels portent sur les sources. Le démarrage et la reprise ont été vérifiés avec le binaire.
 
 ## Historique et données
 
@@ -28,11 +28,11 @@ La licence du dépôt est MIT selon ADR-005. Toutes les dépendances directes de
 
 ### Candidat local
 
-**[review5](../installer/PACKAGE.md)** contient 1 139 fichiers, soit 671 613 439 octets. Les 146 notices et les 243 fichiers natifs correspondent aux entrées contrôlées. L’inventaire relie 215 binaires à leurs distributions par RECORD, 27 à Python et un à PyInstaller. Les 47 distributions de review4 restent représentées. Les 23 fichiers natifs retirés comprennent les greffons Qt facultatifs de clavier virtuel, de profilage QML et de lecture FFmpeg. Les trois copies de VCRUNTIME140.dll présentent des empreintes distinctes.
+**[review6](../installer/PACKAGE.md)** contient 1 139 fichiers, soit 671 615 826 octets. Par rapport à review5, seules les empreintes de l’exécutable, de base_library.zip et de l’inventaire des notices ont changé. Les 146 notices et les 243 fichiers natifs correspondent aux entrées contrôlées. L’inventaire relie 215 binaires à leurs distributions par RECORD, 27 à Python et un à PyInstaller. Les 47 distributions de review4 restent représentées. Les 23 fichiers natifs retirés comprennent les greffons Qt facultatifs de clavier virtuel, de profilage QML et de lecture FFmpeg. Les trois copies de VCRUNTIME140.dll présentent des empreintes distinctes.
 
-Aucun .pyc autonome ni occurrence du profil de compilation dans la recherche UTF-8 et UTF-16LE avec séparateurs Windows, obliques ou antislashs doublés. Contrôle supplémentaire sur 14 entrées du conteneur PyInstaller, 3 525 modules PYZ et 154 membres ZIP décompressés. Les autres encodages, profils, contenus graphiques et formats de compression ne sont pas couverts.
+Aucun .pyc autonome ni occurrence du profil de compilation dans la recherche UTF-8 et UTF-16LE avec séparateurs Windows, obliques ou antislashs doublés. Contrôle supplémentaire sur 14 entrées du conteneur PyInstaller, 3 526 modules PYZ et 154 membres ZIP décompressés. Les autres encodages, profils, contenus graphiques et formats de compression ne sont pas couverts.
 
-Sur ce PC, le contrôle natif a réussi. Le script `Install-AeroStudy.ps1 -LocalOnly` a mis à jour review4 vers review5 dans un profil de test isolé. Empreinte de la base identique avant et après installation, ancienne version conservée, nouvelle cible du raccourci vérifiée. Après démarrage et fermeture normale du nouvel exécutable, vérification des deux fiches, du document, des réglages et de la sauvegarde 0012.
+Sur ce PC, le contrôle natif a réussi. Le script `Install-AeroStudy.ps1 -LocalOnly` a mis à jour review5 vers review6 dans un profil de test isolé. Empreinte de la base identique avant et après installation, ancienne version conservée, nouvelle cible du raccourci vérifiée. Après démarrage et fermeture normale du nouvel exécutable, vérification des deux fiches, du document, des réglages et de la sauvegarde 0012.
 
 Le [contrôle Windows](../installer/PACKAGE.md) vérifie le premier démarrage, les 14 écrans, la migration 0012 vers 0013 et sa sauvegarde, les fuseaux ICS, SymPy, SciPy, un tracé, les exports CSV et PNG ainsi que KaTeX dans WebEngine. La nouvelle vérification injecte un caractère accentué dans Qt, recherche un moteur de synthèse SAPI ou WinRT et vérifie la disponibilité du lecteur multimédia sans jouer de son ni ouvrir le micro. Ce contrôle ne teste ni la disposition physique du clavier ni la qualité vocale.
 
@@ -44,6 +44,7 @@ Le [contrôle Windows](../installer/PACKAGE.md) vérifie le premier démarrage, 
 | `review1` et `review2` | 3 924 fichiers par dossier, 142 notices et 47 distributions. Aucun cache ou chemin détecté par la recherche. Libellés de bibliothèque corrigés dans review2. |
 | `review3` | Correction B-012, 3 925 fichiers et 143 notices, dont le texte CC0 des palettes PyQtGraph. Parmi 517 binaires, 445 provenaient des roues et 72 avaient une autre origine. Les 44 DLL Windows collectées via le PATH d’un autre logiciel ont motivé B-013. |
 | `review4` | B-013 corrigé. PATH isolé et retrait des ressources QML inutilisées. 1 159 fichiers, 694 293 186 octets, 143 notices et 266 binaires dont 238 issus des roues, 27 de Python et un de PyInstaller. Des extensions Qt facultatives restaient présentes. |
+| `review5` | 1 139 fichiers, 671 613 439 octets. Mise à jour depuis review4 et réinstallation vérifiées. Version antérieure aux correctifs B-015 à B-017. |
 
 L’installation Python a réussi deux passages sans raccourci sous PowerShell 7 sur ce PC. Base fictive 0012 inchangée pendant la réinstallation, sauvegarde 0012 et fiche conservée sous 0013 via Demarrer_AeroStudy.bat. Pour le paquet autonome, installation de review3 et mise à jour vers review4 dans un profil de test. Ancienne version, deux fiches, fichier, profil et sauvegarde conservés. Sur review5, une copie de manifeste avec une empreinte erronée pour l’exécutable a été refusée sans changement de la base ni du raccourci de test. La réinstallation valide a conservé la cible et les données. Le workflow manuel n’a pas été exécuté sur GitHub.
 

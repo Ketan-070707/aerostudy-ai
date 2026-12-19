@@ -4,7 +4,7 @@ La construction produit un dossier PyInstaller pour Windows x64. Distribuer un e
 
 ## Installer ou mettre à jour le candidat local
 
-Utiliser le dossier complet de la construction vérifiée, avec `AeroStudy/`, `AeroStudy-files.json` et `Install-AeroStudy.ps1` côte à côte. Pour tester la version du 19 décembre sans toucher au menu Démarrer, ouvrir PowerShell 7 dans **dist/review5**, puis exécuter la commande suivante.
+Utiliser le dossier complet de la construction vérifiée, avec `AeroStudy/`, `AeroStudy-files.json` et `Install-AeroStudy.ps1` côte à côte. Pour tester la version validée le 20 décembre sans toucher au menu Démarrer, ouvrir PowerShell 7 dans **dist/review6**, puis exécuter la commande suivante.
 
 ```powershell
 .\Install-AeroStudy.ps1 -LocalOnly
@@ -27,7 +27,7 @@ uv pip install --only-binary :all: pyinstaller==6.22.3
 .\installer\check_windows.ps1
 ```
 
-Le script refuse de remplacer un dossier dist/AeroStudy existant. Pour comparer deux versions, passer le même paramètre, par exemple `-BuildId review5`, à la construction et au contrôle. Le nouveau dossier est alors dist/review5/AeroStudy. Garder les sorties de construction sous build/package pour examiner les dépendances embarquées.
+Le script refuse de remplacer un dossier dist/AeroStudy existant. Pour comparer deux versions, passer le même paramètre, par exemple `-BuildId review6`, à la construction et au contrôle. Le nouveau dossier est alors dist/review6/AeroStudy. Garder les sorties de construction sous build/package pour examiner les dépendances embarquées.
 
 Les migrations sont ajoutées par motif de source. Un cache Python peut inclure le chemin absolu du profil de compilation. Le contrôle refuse tout paquet contenant un fichier .pyc. Le dossier de validation initial du 19 décembre en contient et doit rester local.
 
@@ -40,15 +40,15 @@ Le workflow manuel **Check Windows folder build** reprend ces opérations et tes
 La construction ajoute NOTICES dans le dossier complet de l’application. Le contrôle utilise les tables de compilation et le même environnement Python pour comparer les fichiers à leurs originaux. Toute modification ou absence provoque un échec. Pour une construction déjà réalisée sans NOTICES, utiliser les deux commandes suivantes avec les chemins correspondant au même lot. La première refuse d’écraser un inventaire existant.
 
 ```powershell
-.venv/Scripts/python installer/package_notices.py build/package/review5/AeroStudy dist/review5/AeroStudy
-.venv/Scripts/python installer/package_notices.py build/package/review5/AeroStudy dist/review5/AeroStudy --verify
+.venv/Scripts/python installer/package_notices.py build/package/review6/AeroStudy dist/review6/AeroStudy
+.venv/Scripts/python installer/package_notices.py build/package/review6/AeroStudy dist/review6/AeroStudy --verify
 ```
 
 Le fichier `NOTICES/inventory.json` distingue les fichiers .dll, .pyd et .exe par leur chemin relatif, y compris les bibliothèques de même nom placées dans plusieurs dossiers. La section `native_sha256` répertorie leurs empreintes. La section `native_wheels` indique la distribution Python identifiée par le fichier RECORD. Les chemins sans correspondance figurent dans `native_outside_wheels`. Le contrôle compare chaque binaire à la source décrite dans COLLECT, puis à l’inventaire produit à la construction. Garder l’environnement et les entrées de compilation intacts jusqu’à cette vérification.
 
 Le paquet utilise la saisie native Windows, le moteur multimédia Windows et la synthèse SAPI ou WinRT. La construction refuse les composants exclus par les filtres de collecte, notamment le clavier virtuel Qt, les profileurs QML et les DLL FFmpeg séparées. Voir le [registre des licences](../docs/THIRD_PARTY_LICENSES.md).
 
-Les dossiers review1 à review4 ont été contrôlés avec des scripts antérieurs. Les inventaires et la sélection de composants diffèrent de review5. Conserver ces dossiers séparément et reconstruire sous un nouvel identifiant.
+Les dossiers review1 à review4 ont été contrôlés avec des scripts antérieurs. Les inventaires et la sélection de composants diffèrent de review6. Conserver ces dossiers séparément et reconstruire sous un nouvel identifiant.
 
 Le script check_windows.ps1 cherche aussi le chemin du profil de compilation dans les fichiers, les archives ZIP et les modules Python embarqués. Lancer ce contrôle sur la machine de construction avec le même compte. La recherche couvre les chaînes UTF-8 et UTF-16LE avec trois formes de séparateurs. Elle ne trouve pas tous les chemins possibles ni les informations présentes dans une image.
 

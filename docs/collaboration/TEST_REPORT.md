@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**20/12/2026 — T-106** · Mise à jour review5 vers review6 validée sur profil fictif.
+
+`dist/review6/Install-AeroStudy.ps1 -LocalOnly` avec LOCALAPPDATA, APPDATA et AEROSTUDY_DATA_DIR de recette. Empreintes des cibles avant et après comparées à review5 et review6. Ancienne version conservée, empreinte de la base identique. Démarrage natif de la nouvelle cible puis fermeture WM_CLOSE et sortie 0. Profil, document, deux fiches, schéma 0013 et sauvegarde 0012 vérifiés. Aucun essai visuel supplémentaire ni compte Windows neuf.
+
+`$env:QT_QPA_PLATFORM='offscreen'; .venv/Scripts/python -m pytest -q --tb=short tests/installer tests/ui/test_study_resume.py` · 54 réussis, 0 échec, 0 ignoré. `installer/check_windows.ps1 -BuildId review6` réussi. 146 notices et 243 binaires contrôlés. Recherche du profil dans 14 entrées, 3 526 modules PYZ et 154 membres ZIP sans occurrence. SHA-256 du binaire `00c352782fb361d03c279171062f9989f38e40a34b8316c96796665b1d502322`.
+
 **19/12/2026 — T-107** · Contrôle des 66 liens locaux et des médias de présentation des deux README.
 
 Vérification locale en Python des cibles Markdown et HTML par rapport au disque et à `git ls-files -z`. 66 cibles sur 66 accessibles dans 13 documents (deux README, CHANGELOG, ROADMAP, CONTRIBUTING, SECURITY, GUIDE, ARCHITECTURE, PERFORMANCE, RELEASE_DRAFT, RELEASE_AUDIT, THIRD_PARTY_LICENSES et PACKAGE). Liens externes et ancres exclus. Décodage complet avec Pillow de revision.gif, six images de 1 280 × 800 sur 14,2 s. Les deux PNG de présentation se chargent et ont été examinés visuellement en réduction. La fiche claire mesure 2 560 × 1 600 pixels et la boîte de khôlle sombre 1 520 × 1 100. Aucun microphone ni service externe. Les deux tests de reprise supplémentaires de T-119 sont distincts des 1 428 tests du passage global.

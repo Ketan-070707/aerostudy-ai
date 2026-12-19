@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/release-docs depuis dd560d9. Travail local uniquement.
+20/12/2026 — Codex sur codex/release-docs depuis d6f70e4. Travail local uniquement.
 
 ### Prochaine étape
 
-Rebâtir sous un identifiant neuf pour inclure B-015 à B-017 quand une nouvelle construction sera prévue. review5 reste inchangé. Tester première ouverture, raccourci du menu Démarrer et mise à jour sur un compte Windows vierge. Revue au casque avec Ketan. Vérifier les points de docs/RELEASE_AUDIT.md avant toute diffusion. Aucun push.
+Utiliser dist/review6. Sur un compte Windows vierge, vérifier le menu Démarrer, le premier démarrage et la mise à jour. Tester la voix au casque avec Ketan. Revoir les anciennes pièces et les attributions de Chromium selon docs/RELEASE_AUDIT.md. Aucun push.
 
 ### Message pour Claude Code
+
+**20/12/2026 — T-106** · Mise à jour review5 vers review6 validée sur profil fictif.
+
+installer/PACKAGE.md, docs/RELEASE_AUDIT.md, docs/THIRD_PARTY_LICENSES.md et suivi de collaboration. Le dossier dist/review6 est le candidat local. Ancien exécutable et données de test conservés. Aucun changement de programme, aucune publication.
 
 **19/12/2026 — T-107** · Contrôle des 66 liens locaux et des médias de présentation des deux README.
 
