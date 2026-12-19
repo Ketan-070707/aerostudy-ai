@@ -200,7 +200,7 @@ The preferred teaching mode applies to new conversations. Saved conversations an
 
 Open **Settings → Local AI → Online API keys** and select OpenAI or Anthropic. The masked field saves or replaces a key in Windows Credential Manager. AeroStudy checks the saved value without displaying it or contacting the provider. **Forget key** asks for confirmation and verifies removal.
 
-Keys belong to your Windows account on this PC and stay outside the data folder and its exports. Forget them separately before removing the folder. Saving a key keeps local processing active. Paid requests remain disabled in the app pending consent and explicit routing.
+Keys belong to your Windows account on this PC and stay outside the data folder and its exports. Forget them separately before removing the folder. Saving a key keeps local processing active. In Assistant, **Send** and Enter always use Ollama. For one question, choose **Paid API…**, select a provider and enter a model ID. Check the destination, full JSON body (instructions, retained history, passages and question) and estimated reservation. The key is used only for authentication. Check the box and choose **Send once**. Declining or closing preserves your draft. Each request requires fresh consent. Stopping a sent request cannot recall transmitted data.
 
 ### API spending
 

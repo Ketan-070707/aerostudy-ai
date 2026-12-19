@@ -434,6 +434,28 @@ def main() -> int:
                         expenses.show()
                         saved.append(grab(f"expenses-{theme}-{width}x{height}", expenses))
                         expenses.reject()
+                        from aerostudy.ai.providers.base import ChatMessage, ChatOptions
+                        from aerostudy.ai.providers.online import OpenAIProvider
+                        from aerostudy.ui.consent import ConsentDialog, RouteDialog
+
+                        route = RouteDialog(window, ctx)
+                        route.provider.setCurrentIndex(1)
+                        route.model.setText("modele-demo")
+                        route.show()
+                        saved.append(grab(f"route-{theme}-{width}x{height}", route))
+                        route.reject()
+                        sample_provider = OpenAIProvider()
+                        messages = (
+                            ChatMessage("system", "Cite les passages du cours."),
+                            ChatMessage("user", "[1] M = F * d. Comment calculer le moment ?"),
+                        )
+                        sample_preview = sample_provider.prepare(
+                            "modele-demo", messages, ChatOptions()
+                        )
+                        consent = ConsentDialog(window, ctx, sample_preview)
+                        consent.show()
+                        saved.append(grab(f"consent-{theme}-{width}x{height}", consent))
+                        consent.reject()
                         continue
                     if args.planning_only:
                         from datetime import date, timedelta

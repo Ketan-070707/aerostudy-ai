@@ -208,7 +208,7 @@ Le mode pédagogique choisi s’applique aux nouvelles conversations. Il préser
 
 Dans **Paramètres → IA locale → Clés des API en ligne**, sélectionne OpenAI ou Anthropic. Le champ masqué sert à enregistrer ou remplacer la clé dans le Gestionnaire d’identifiants Windows. L’application relit la valeur pour vérifier l’enregistrement sans afficher la clé ni tester sa validité auprès du fournisseur. **Oublier la clé** demande confirmation puis contrôle sa disparition.
 
-Les clés sont liées au compte Windows sur ce PC, en dehors du dossier de données et de son export. Oublie les clés avant de supprimer ce dossier si tu veux aussi les effacer. Enregistrer une clé laisse le traitement local actif. Les appels payants restent désactivés dans l’application en attendant le consentement et le routage explicite.
+Les clés sont liées au compte Windows sur ce PC, en dehors du dossier de données et de son export. Oublie les clés avant de supprimer ce dossier si tu veux aussi les effacer. Enregistrer une clé laisse le traitement local actif. Dans l’Assistant, **Envoyer** et Entrée utilisent toujours Ollama. Pour une seule question, choisis **API payante…**, sélectionne le fournisseur et saisis l’identifiant du modèle. Vérifie le destinataire, le corps JSON complet (consignes, historique retenu, extraits et question) et la réservation estimée. La clé sert uniquement à l’authentification. Coche la case puis clique sur **Envoyer une fois**. Refuser ou fermer conserve la question en brouillon. Une nouvelle demande exige un nouvel accord. Une interruption après envoi ne retire pas les données déjà transmises.
 
 ### Dépenses API
 

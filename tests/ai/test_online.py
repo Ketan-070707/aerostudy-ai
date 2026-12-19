@@ -14,7 +14,7 @@ from aerostudy.ai.providers.base import (
     Provider,
     ProviderError,
 )
-from aerostudy.ai.providers.online import AnthropicProvider, OpenAIProvider
+from aerostudy.ai.providers.online import AnthropicProvider, OpenAIProvider, Preview
 from aerostudy.core.errors import TaskCancelledError
 from aerostudy.security.credentials import Credentials
 from tests.security.test_credentials import Memory
@@ -73,7 +73,7 @@ def wire(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Wire:
     return result
 
 
-def allow(name: str, model: str, messages: tuple[ChatMessage, ...], options: ChatOptions) -> bool:
+def allow(preview: Preview) -> bool:
     return True
 
 
@@ -222,3 +222,42 @@ def test_budget_blocks_before_http_and_keeps_spending(wire: Wire) -> None:
     day = wire.budget.snapshot().today
     assert (day.held, day.used, day.inputs, day.outputs) == (0, 24800, 8, 2)
     assert b"question" not in wire.budget.path.read_bytes()
+
+
+@pytest.mark.parametrize("kind", [OpenAIProvider, AnthropicProvider])
+def test_each_exact_body_needs_consent(
+    kind: type[OpenAIProvider] | type[AnthropicProvider], wire: Wire
+) -> None:
+    vault = Memory()
+    keys = Credentials(lambda: vault)
+    keys.save(kind.name, "sensitive-marker")
+    previews: list[Preview] = []
+
+    def permit(preview: Preview) -> bool:
+        previews.append(preview)
+        return len(previews) == 2
+
+    provider = kind(credentials=keys, permit=permit, budget=wire.budget)
+    for i in range(3):
+        if i == 1:
+            wire.stream(
+                {"type": "message_stop"}
+                if kind is AnthropicProvider
+                else {"type": "response.completed", "response": {}}
+            )
+            provider.chat("demo", MESSAGES)
+            assert (
+                previews[i].body == wire.body
+                and previews[i].host == wire.host
+                and previews[i].path == wire.path
+            )
+            assert previews[i].cost == wire.budget.snapshot().today.held
+            wire.path = ""
+        else:
+            before = wire.budget.snapshot()
+            with pytest.raises(ProviderError):
+                provider.chat("demo", MESSAGES)
+            assert not wire.path and before == wire.budget.snapshot()
+    assert len(previews) == 3
+    assert b"sensitive-marker" not in previews[0].body
+    assert "question" not in repr(previews)

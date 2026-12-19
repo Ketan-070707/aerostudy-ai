@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-100 terminée** · Routage ponctuel, aperçu du corps JSON exact, accord à usage unique et badge payant. ADR-059.
+
 **19/12/2026 — T-099 terminée** · Plafonds quotidien et mensuel, réservations, dépenses et diagnostic. Appels payants désactivés. ADR-058.
 
 **19/12/2026 — T-098 terminée** · Fournisseurs OpenAI et Anthropic inactifs par défaut, clés Windows avec saisie masquée, vérification de l’écriture et de la suppression. ADR-057.

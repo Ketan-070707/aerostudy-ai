@@ -26,9 +26,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from aerostudy.ai.budget import Budget as Spending
 from aerostudy.ai.embeddings import Embedder
 from aerostudy.ai.providers.base import Cancellation, ChatOptions
 from aerostudy.ai.providers.ollama import chat_options
+from aerostudy.ai.providers.online import Preview
+from aerostudy.core.errors import TaskCancelledError
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskHandle, TaskState
 from aerostudy.documents.preview import Rect, select_text
 from aerostudy.rag.assistant import (
@@ -50,6 +53,7 @@ from aerostudy.ui.components import (
     set_tone,
     text_field,
 )
+from aerostudy.ui.consent import ConsentDialog, Decision, Route, RouteDialog
 from aerostudy.ui.math_view import (
     MathViewLike,
     calculation_candidates,
@@ -229,6 +233,8 @@ class MessageView(QFrame):
 
 
 class AssistantScreen(QWidget):
+    paid_active = Signal(bool)
+    review_requested = Signal(object)
     _partial = Signal(str)  # emitted by the worker thread, shown in the UI thread
 
     def __init__(self, ctx: UiContext) -> None:
@@ -353,6 +359,11 @@ class AssistantScreen(QWidget):
         self.stop_button.setToolTip(t("assistant.stop_tip"))
         self.stop_button.setVisible(False)
         ask_row.addWidget(self.question, 1)
+        self.paid_button = secondary_button(t("online.paid"), self.choose_online)
+        self.paid_button.setToolTip(t("online.chooseNote"))
+        self.online_draft = ""
+        self.review_requested.connect(self.review_online, Qt.ConnectionType.QueuedConnection)
+        ask_row.addWidget(self.paid_button)
         ask_row.addWidget(self.send_button)
         ask_row.addWidget(self.stop_button)
         right.body.addLayout(ask_row)
@@ -537,12 +548,51 @@ class AssistantScreen(QWidget):
             return True
         return False
 
-    def ask(self, question: str, selection: Selection | None = None) -> bool:
+    def choose_online(self) -> None:
+        text = self.question.text().strip()
+        if self.busy or not text:
+            self._say(self._ctx.t("online.needQuestion"), "warning")
+            return
+        dialog = RouteDialog(self, self._ctx)
+        try:
+            if (
+                dialog.exec()
+                and (route := dialog.route()) is not None
+                and self.ask(text, route=route)
+            ):
+                self.online_draft = text
+                self.question.clear()
+        finally:
+            dialog.deleteLater()
+
+    def review_online(self, decision: Decision) -> None:
+        try:
+            if decision.cancel is not self._cancel or decision.cancel.cancelled:
+                return
+            dialog = ConsentDialog(self, self._ctx, decision.preview)
+            try:
+                accepted = dialog.exec()
+                if (
+                    accepted
+                    and dialog.consent.isChecked()
+                    and dialog.consent.isEnabled()
+                    and not decision.cancel.cancelled
+                ):
+                    self.paid_active.emit(True)
+                    decision.approved = True
+            finally:
+                dialog.deleteLater()
+        finally:
+            decision.ready.set()
+
+    def ask(
+        self, question: str, selection: Selection | None = None, *, route: Route | None = None
+    ) -> bool:
         t = self._ctx.t
         if self.busy:
             return False
         ai = self._ctx.settings.settings.ai
-        if not ai.chat_model:
+        if route is None and not ai.chat_model:
             self._say(t("ai.error.no_model"), "warning")
             return False
         self._model = ai.chat_model
@@ -553,15 +603,33 @@ class AssistantScreen(QWidget):
                 scope=self.current_scope(), mode_key=str(self.mode.currentData())
             )
         conversation = self._conversation
-        profile = self.profile_summary()
+        profile = self.profile_summary() if route is None else ""
+        spending = Spending(self._ctx.services.paths.data_dir)
         cancel = Cancellation()
 
         def run(_task: TaskContext) -> Reply:
+            def permit(preview: Preview) -> bool:
+                _task.check_cancelled()
+                decision = Decision(preview, cancel)
+                self.review_requested.emit(decision)
+                while not decision.ready.wait(0.1):
+                    _task.check_cancelled()
+                    if cancel.cancelled:
+                        raise TaskCancelledError()
+                _task.check_cancelled()
+                if not decision.approved or cancel.cancelled:
+                    raise TaskCancelledError()
+                return True
+
+            online = None
+            if route is not None:
+                online = (route.provider(permit=permit, budget=spending), route.model)
             return self.assistant.ask(
                 conversation,
                 question,
                 selection=selection,
                 local_profile=profile,
+                online=online,
                 on_text=self._partial.emit,
                 cancel=cancel,
             )
@@ -573,6 +641,7 @@ class AssistantScreen(QWidget):
         self._pending.set_text(t("assistant.thinking"))
         self._say("")
         self._cancel = cancel
+        self.paid_button.hide()
         self.send_button.setVisible(False)
         self.stop_button.setVisible(True)
         self._task = self._ctx.services.tasks.submit(t("task.assistant"), run)
@@ -603,6 +672,15 @@ class AssistantScreen(QWidget):
         handle = self._task
         self._task = None
         self._cancel = None
+        self.paid_active.emit(False)
+        self.paid_button.show()
+        if (
+            self.online_draft
+            and event.state is not TaskState.SUCCEEDED
+            and not self.question.text()
+        ):
+            self.question.setText(self.online_draft)
+        self.online_draft = ""
         self.stop_button.setVisible(False)
         self.send_button.setVisible(True)
         if event.state is TaskState.SUCCEEDED:

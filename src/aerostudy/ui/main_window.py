@@ -101,6 +101,7 @@ class MainWindow(QMainWindow):
         library.documents_changed.connect(self._refresh_current_header)
         # The greeting uses the first name: refresh the header when the settings change.
         ctx.settings.changed.connect(self._refresh_header)
+        self._paid = False
         ctx.ai.status_changed.connect(self.show_ai_status)
 
         self.notifications = NotificationCenter(self)
@@ -120,6 +121,7 @@ class MainWindow(QMainWindow):
         )
         assistant = self.screens["assistant"]
         assert isinstance(assistant, AssistantScreen)
+        assistant.paid_active.connect(self.show_paid_status)
         assistant.profile_summary = lambda: local_summary(self.preferences, overview.training)
         assistant.set_preferred_mode(self.preferences.current.mode)
 
@@ -346,7 +348,15 @@ class MainWindow(QMainWindow):
         dialog.open()
         return dialog
 
+    def show_paid_status(self, active: bool) -> None:
+        self._paid = active
+        self.show_ai_status(self._ctx.ai.status)
+
     def show_ai_status(self, status: AiStatus) -> None:
+        if self._paid:
+            label = self._ctx.t("online.active")
+            self.header.set_ai_status(label, "warning", label)
+            return
         url = self._ctx.services.config.settings.ai.ollama_url
         self.header.set_ai_status(*ai_badge_text(self._ctx.services.translator, status, url))
 

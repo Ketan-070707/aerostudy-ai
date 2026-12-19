@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-100 · Consentement préalable avec aperçu exact, routage explicite et badge payant. Réutiliser Budget et Permit, exclure tout résumé pédagogique des fournisseurs externes. Aucun appel réel sans accord.
+T-101 · Lot B, voix locale sur branche dédiée. Mesurer deux tailles de faster-whisper sur Windows avant choix avec Ketan. Prévoir coupure immédiate, indicateur du micro et tests sans enregistrement.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-100 terminée** · Routage ponctuel, aperçu du corps JSON exact, accord à usage unique et badge payant. ADR-059.
+
+ai/providers/online.py, rag/assistant.py, ui/consent.py, ui/screens/assistant.py, ui/main_window.py, traductions, scripts/screenshots.py, tests ai/ui et README FR/EN. Entrée et Envoyer restent locaux. Aucun résumé de profil joint aux requêtes payantes. L’utilisateur peut examiner les extraits et l’historique inclus avant chaque accord. 132 tests ciblés réussis. Lanceur testé sur profil temporaire, annulation et brouillon vérifiés. Contrôle visuel des dialogues en clair et du consentement en sombre. Fournisseurs simulés uniquement. Vérifier les prix et les modèles avant tout usage réel. Aucun changement de core, database ou thème.
 
 **19/12/2026 — T-099 terminée** · Plafonds quotidien et mensuel, réservations, dépenses et diagnostic. Appels payants désactivés. ADR-058.
 

@@ -5,12 +5,14 @@ from __future__ import annotations
 import contextlib
 import http.client
 import json
+import re
 import socket
 import time
 from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass, field
 from typing import cast
 
-from aerostudy.ai.budget import Budget
+from aerostudy.ai.budget import Budget, pricing
 from aerostudy.ai.providers.base import (
     Cancellation,
     ChatMessage,
@@ -23,7 +25,25 @@ from aerostudy.ai.providers.base import (
 from aerostudy.core.errors import TaskCancelledError
 from aerostudy.security.credentials import CredentialError, Credentials
 
-Permit = Callable[[str, str, tuple[ChatMessage, ...], ChatOptions], bool]
+
+@dataclass(frozen=True)
+class Preview:
+    """One exact request before credentials are accessed. Never log the body."""
+
+    provider: str
+    host: str
+    path: str
+    model: str
+    body: bytes = field(repr=False)
+    inputs: int
+    outputs: int
+
+    @property
+    def cost(self) -> int:
+        return pricing().cost(self.provider, self.model, self.inputs, self.outputs)
+
+
+Permit = Callable[[Preview], bool]
 MAX_EVENT = 1_048_576
 MAX_BYTES = 16 * MAX_EVENT
 
@@ -92,11 +112,8 @@ class _Online:
     ) -> dict[str, object]:
         raise NotImplementedError
 
-    def _authorize(
-        self, model: str, messages: tuple[ChatMessage, ...], options: ChatOptions
-    ) -> dict[str, str]:
-        # No permit is supplied by the app until budget and consent routing exist.
-        if self.permit is None or self.permit(self.name, model, messages, options) is not True:
+    def _authorize(self, preview: Preview) -> dict[str, str]:
+        if self.permit is None or self.permit(preview) is not True:
             raise ProviderError(message_key="online.disabled")
         try:
             key = self.credentials.read(self.name)
@@ -116,10 +133,11 @@ class _Online:
         return response
 
     def models(self) -> list[ModelInfo]:
-        headers = self._authorize("", (), ChatOptions())
-        connection = http.client.HTTPSConnection(self.host, timeout=15)
+        preview = Preview(self.name, self.host, "/v1/models", "", b"", 0, 0)
+        headers = self._authorize(preview)
+        connection = http.client.HTTPSConnection(preview.host, timeout=15)
         try:
-            connection.request("GET", "/v1/models", headers=headers)
+            connection.request("GET", preview.path, headers=headers)
             raw = self._response(connection).read(MAX_EVENT + 1)
             if len(raw) > MAX_EVENT:
                 raise ValueError
@@ -137,6 +155,25 @@ class _Online:
         finally:
             connection.close()
         raise ProviderError(message_key="online.failed")
+
+    def prepare(self, model: str, items: tuple[ChatMessage, ...], opts: ChatOptions) -> Preview:
+        """Render the immutable request locally, before credential or network access."""
+        rendered = json.dumps(self._body(model, items, opts), ensure_ascii=False, indent=2)
+        # Keep bidirectional controls and Unicode line separators visible in the JSON preview.
+        request = re.sub(
+            r"[\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]",
+            lambda m: json.dumps(m[0])[1:-1],
+            rendered,
+        ).encode()
+        return Preview(
+            self.name,
+            self.host,
+            self.path,
+            model,
+            request,
+            len(request) + 256 + 32 * len(items),
+            opts.num_predict or 1024,
+        )
 
     def chat(
         self,
@@ -160,9 +197,9 @@ class _Online:
             raise ProviderError(message_key="online.invalidRequest")
         if self.budget is None:
             raise ProviderError(message_key="online.disabled")
-        headers = self._authorize(model, items, opts)
-        request = json.dumps(self._body(model, items, opts)).encode()
-        connection = http.client.HTTPSConnection(self.host, timeout=90)
+        preview = self.prepare(model, items, opts)
+        headers = self._authorize(preview)
+        connection = http.client.HTTPSConnection(preview.host, timeout=90)
         unregister = token.on_cancel(lambda: _stop(connection))
         started = time.monotonic()
         first: float | None = None
@@ -173,12 +210,12 @@ class _Online:
                 raise TaskCancelledError()
             # Text-only request: reserve one token per serialized byte plus framing.
             ticket = self.budget.reserve(
-                self.name, model, len(request) + 256 + 32 * len(items), opts.num_predict or 1024
+                preview.provider, preview.model, preview.inputs, preview.outputs
             )
             if token.cancelled:
                 self.budget.settle(ticket, Usage(exact=True))
                 raise TaskCancelledError()
-            connection.request("POST", self.path, body=request, headers=headers)
+            connection.request("POST", preview.path, body=preview.body, headers=headers)
             for event in _events(self._response(connection)):
                 if token.cancelled:
                     raise TaskCancelledError()

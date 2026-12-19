@@ -335,6 +335,7 @@ class Assistant:
         *,
         selection: Selection | None = None,
         local_profile: str = "",
+        online: tuple[Provider, str] | None = None,
         on_text: Callable[[str], None] | None = None,
         cancel: Cancellation | None = None,
     ) -> Reply:
@@ -352,7 +353,12 @@ class Assistant:
             for m in self.messages(conversation_id)
             if m.content and not m.no_passages
         ]
-        self._store(conversation_id, "user", question, title=question)
+
+        def remember_question() -> None:
+            self._store(conversation_id, "user", question, title=question)
+
+        if online is None:
+            remember_question()
         chosen = mode(info.mode)
         base = self._options()
         options = replace(base, num_predict=chosen.num_predict, temperature=chosen.temperature)
@@ -375,6 +381,8 @@ class Assistant:
             candidates = [chosen_text, *candidates]
         passages = fit_passages(candidates, budget.passages, self.max_passages)
         if not passages:
+            if online is not None:
+                remember_question()
             message = self._store(
                 conversation_id,
                 "assistant",
@@ -382,7 +390,7 @@ class Assistant:
                 flags={"no_passages": True, "out_of_courses": True},
             )
             return Reply(message, None, [], None)
-        provider = self._provider()
+        provider, model = online if online is not None else (self._provider(), self._model())
         kept = fit_history(history, budget.history)
         # Keep course passages and existing exchanges intact, even on an unverified server.
         spare = budget.history - sum(tokens(item.content) + 4 for item in kept)
@@ -399,7 +407,6 @@ class Assistant:
             chosen,
             lambda p: self._where(p.unit_kind, p.unit_ref),
         )
-        model = self._model()
 
         def show(text: str) -> None:
             if on_text is not None:
@@ -427,9 +434,13 @@ class Assistant:
                 )
         except TaskCancelledError:
             if partial[0]:
+                if online is not None:
+                    remember_question()
                 checked = check_answer(partial[0], passages)
                 self._store_answer(conversation_id, checked, model, None, stopped=True)
             raise
+        if online is not None:
+            remember_question()
         checked = check_answer(result.text, passages)
         if checked.removed:
             _log.warning("Citations removed (not among the passages sent): %s", checked.removed)
