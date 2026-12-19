@@ -1,5 +1,7 @@
 # Rapport de tests
 
+19/12/2026 · T-094 · pytest sur test_slots et test_priority, 8 réussites. Ruff et Pyright ciblés propres, données synthétiques.
+
 ## 19/12/2026 — T-094, créneaux
 
 - .venv/Scripts/python -m pytest -q --tb=short tests/revision/test_slots.py tests/test_architecture.py · 34 réussites en 1,19 s, aucun échec ou test ignoré. Ruff et Pyright ciblés propres.

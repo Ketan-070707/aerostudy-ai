@@ -11,9 +11,11 @@
 
 ### Prochaine étape
 
-Suite de T-094 sur codex/planning · définir les priorités explicables et l’espacement, intégrer les obligations ICS, puis détecter les séances manquées et résumer les changements. Garder les propositions séparées des observations.
+Suite T-094 · import ICS local puis replanification.
 
 ### Message pour Claude Code
+
+T-094 · revision/priority.py et test_priority.py. Urgence inverse des jours restants plafonnée à 1, coefficient, écart à la cible et chapitres admissibles restants. La note sert de repli sans maîtrise, puis la cible entière sans observation. Alternance si possible.
 
 **19/12/2026 — T-094 en cours** · Proposition déterministe de créneaux libres, sans calendrier connecté. T-093 livrée dans 2216b98, statut synchronisé.
 
@@ -42,7 +44,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- Suite de T-094 sur codex/planning · définir les priorités explicables et l’espacement, intégrer les obligations ICS, puis détecter les séances manquées et résumer les changements. Garder les propositions séparées des observations.
+- Suite T-094 · import ICS local puis replanification.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
