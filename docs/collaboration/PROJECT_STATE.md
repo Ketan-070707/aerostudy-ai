@@ -1,5 +1,7 @@
 # État du projet
 
+**19/12/2026 — T-096 en cours** · Temps déclaré des séances cochées et échues, par jour local.
+
 **19/12/2026 — T-095 terminée** · Rappels au début des séances, icône Windows et silence en concentration.
 
 **19/12/2026 — T-095 en cours** · Pomodoro réglable lié à la séance enregistrée et concentration plein écran. Les toasts restent dans le centre de notifications.

@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-096 · Historique des séances déclarées et tableau de bord explicable (§8.2).
+T-096 · Afficher la semaine, le programme, les notes et les motifs des suggestions.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-096 en cours** · Temps déclaré des séances cochées et échues, par jour local.
+
+revision/history.py et tests/revision/test_history.py. Découpage à minuit, durée prévue déclarée par la case terminée, sans déduire une activité du minuteur. Recalcul depuis planning.json après édition ou suppression.
 
 **19/12/2026 — T-095 terminée** · Rappels au début des séances, icône Windows et silence en concentration.
 
@@ -68,7 +72,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- T-096 · Historique des séances déclarées et tableau de bord explicable (§8.2).
+- T-096 · Afficher la semaine, le programme, les notes et les motifs des suggestions.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
