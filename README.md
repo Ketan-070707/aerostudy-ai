@@ -194,7 +194,7 @@ Enter a dated, ungraded Partiel in the grade book outside simulation for its cou
 
 Open **Learning profile** on Overview. The table groups declared minutes by subject for the current calendar week, the previous week and the entire retained schedule. Differences in case and spacing are ignored.
 
-The preferred teaching mode applies to new conversations. Saved conversations and existing drafts keep their modes. The preferred level and the selected chapter summary stay in the local preview. No profile summary is appended to model requests. Only mode and level are saved in `learning-preferences.json`, separately from SQLite. An invalid or externally changed file blocks saving.
+The preferred teaching mode applies to new conversations. Saved conversations and existing drafts keep their modes. The course assistant can use the saved level, mastery, answer counts and a recognized recurring error from the exercise selected on Overview. The summary excludes raw answers, filenames and schedules. It is reserved for loopback Ollama requests with an explicit `:local` source and verified GGUF metadata. If verification fails, the server lacks this syntax or context space runs out, the assistant omits the summary. Use a trusted local installation. Only mode and level are saved in `learning-preferences.json`, separately from SQLite. An invalid or externally changed file blocks saving.
 
 ## Screenshots
 

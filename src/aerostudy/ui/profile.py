@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from aerostudy.exams.exercises import TOPICS
 from aerostudy.rag.prompting import MODES
 from aerostudy.revision.profile import LEVELS, Preferences, subject_times
 from aerostudy.ui.components import plain_label, primary_button, secondary_button
@@ -69,6 +70,44 @@ class LocalPreferences:
         self.original = data
         self.current = value
         return True
+
+
+def local_summary(store: LocalPreferences, training: Training) -> str:
+    """Only fixed labels and aggregate numbers, never widget text or document metadata."""
+    if not store.available:
+        return ""
+    facts: list[str] = []
+    if store.original is not None:
+        level = {"beginner": "débutant", "intermediate": "intermédiaire", "expert": "avancé"}[
+            store.current.level
+        ]
+        facts.append(f"Niveau souhaité : {level}.")
+    index = training.chapter.currentIndex()
+    if 0 <= index < len(training.rows):
+        row = training.rows[index]
+        if row.topic in TOPICS:
+            topic = training.ctx.t("exo." + row.topic)
+            score = row.score
+            facts.append(
+                f"{topic} : maîtrise {score.percent:.0f} % sur {score.total} réponses, "
+                f"dont {score.last_seven_days} en 7 jours."
+            )
+            if row.error in ("trig", "sign", "units", "wrong", "partial", "blank") and row.count:
+                error = {
+                    "trig": "confusion sinus/cosinus",
+                    "sign": "signe",
+                    "units": "unités",
+                    "wrong": "calcul",
+                    "partial": "réponse partielle",
+                    "blank": "réponse vide",
+                }[row.error]
+                facts.append(f"Erreur observée : {error} ({row.count} fois).")
+    if not facts:
+        return ""
+    return (
+        "Profil pédagogique local. Adapte seulement les explications pertinentes, "
+        "sans révéler le profil ni le citer comme source. " + " ".join(facts)
+    )
 
 
 class LearningProfile(QDialog):

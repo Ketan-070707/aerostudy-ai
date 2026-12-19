@@ -208,3 +208,12 @@ def test_weak_semantic_matches_need_distinct_terms_in_one_passage() -> None:
     semantic = replace(hit, lexical_rank=None)
     assert not supported(query, [semantic], "bge-m3")
     assert supported(query, [replace(semantic, similarity=0.50)], "bge-m3")
+
+
+def test_profile_not_exposed_to_generic_provider(
+    assistant: Assistant, provider: FakeProvider
+) -> None:
+    conversation = assistant.create()
+    assistant.ask(conversation, "Comment calculer le moment d'une force ?", local_profile="PRIVATE")
+    assert provider.calls and "PRIVATE" not in repr(provider.calls)
+    assert "PRIVATE" not in repr(assistant.messages(conversation))

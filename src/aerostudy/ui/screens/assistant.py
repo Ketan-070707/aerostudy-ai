@@ -9,6 +9,7 @@ shown as LaTeX text for now (T-061).
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Final, cast
 
 from PySide6.QtCore import Qt, Signal
@@ -282,6 +283,7 @@ class AssistantScreen(QWidget):
         self.mode.setToolTip(t("assistant.mode"))
         for item in MODES:
             self.mode.addItem(t(f"assistant.mode.{item.key}"), item.key)
+        self.profile_summary: Callable[[], str] = str
         self.preferred_mode = "detailed"
         self.mode.setCurrentIndex(self.mode.findData(self.preferred_mode))
         self.mode.activated.connect(self._on_mode)
@@ -551,6 +553,7 @@ class AssistantScreen(QWidget):
                 scope=self.current_scope(), mode_key=str(self.mode.currentData())
             )
         conversation = self._conversation
+        profile = self.profile_summary()
         cancel = Cancellation()
 
         def run(_task: TaskContext) -> Reply:
@@ -558,6 +561,7 @@ class AssistantScreen(QWidget):
                 conversation,
                 question,
                 selection=selection,
+                local_profile=profile,
                 on_text=self._partial.emit,
                 cancel=cancel,
             )

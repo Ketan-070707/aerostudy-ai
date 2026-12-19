@@ -297,3 +297,74 @@ def test_stop_all_stops_answers_in_progress(fake_ollama_server: FakeOllama) -> N
     thread.join(2)
     assert not thread.is_alive()
     assert len(errors) == 1 and isinstance(errors[0], TaskCancelledError)
+
+
+LOCAL_META: dict[str, object] = {
+    "details": {"format": "gguf"},
+    "model_info": {"general.architecture": "qwen"},
+}
+
+
+@pytest.mark.parametrize(
+    "metadata",
+    [
+        {},
+        {**LOCAL_META, "remote_host": "https://example.invalid"},
+        {**LOCAL_META, "remote_model": "other"},
+        {"details": {"format": "gguf"}},
+        {"model_info": {"general.architecture": "local"}},
+    ],
+)
+def test_unconfirmed_model_never_receives_profile(
+    fake_ollama_server: FakeOllama, metadata: dict[str, object]
+) -> None:
+    server = fake_ollama_server
+    server.state.metadata = metadata
+    provider_for(server).chat(
+        "qwen3.5:4b", [ChatMessage("system", "base"), *QUESTION], local_profile="PRIVATE"
+    )
+    assert server.state.bodies("/api/chat")[0]["model"] == "qwen3.5:4b"
+    assert "PRIVATE" not in repr(server.state.requests)
+
+
+def test_cloud_tag_has_no_profile(fake_ollama_server: FakeOllama) -> None:
+    server = fake_ollama_server
+    server.state.installed["demo:cloud"] = 1
+    server.state.metadata = LOCAL_META.copy()
+    provider_for(server).chat(
+        "demo:cloud", [ChatMessage("system", "base"), *QUESTION], local_profile="PRIVATE"
+    )
+    assert "PRIVATE" not in repr(server.state.requests)
+
+
+def test_only_verified_local_endpoint_gets_profile(fake_ollama_server: FakeOllama) -> None:
+    server = fake_ollama_server
+    server.state.installed["qwen3.5:4b:local"] = 1
+    server.state.metadata = LOCAL_META.copy()
+
+    def url() -> str:
+        if any(b["model"] == "qwen3.5:4b:local" for b in server.state.bodies("/api/show")):
+            return "https://example.invalid"
+        return server.url
+
+    provider = OllamaProvider(url)
+    messages = [ChatMessage("system", "base"), *QUESTION]
+    provider.chat("qwen3.5:4b", messages, local_profile=" PRIVATE")
+    chat = server.state.bodies("/api/chat")[0]
+    assert chat["model"] == "qwen3.5:4b:local"
+    assert chat["messages"] == [
+        {"role": "system", "content": "base PRIVATE"},
+        {"role": "user", "content": QUESTION[0].content},
+    ]
+    assert "PRIVATE" not in repr(server.state.bodies("/api/show"))
+    assert messages[0].content == "base"
+
+
+def test_remote_url_refuses_profile_before_connecting() -> None:
+    provider = OllamaProvider(lambda: "https://example.invalid")
+    with pytest.raises(ProviderError) as err:
+        provider.chat(
+            "qwen3.5:4b", [ChatMessage("system", "base"), *QUESTION], local_profile="PRIVATE"
+        )
+    assert err.value.message_key == "ai.error.not_local"
+    assert "PRIVATE" not in str(err.value)

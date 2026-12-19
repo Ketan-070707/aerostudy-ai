@@ -26,6 +26,7 @@ class FakeState:
     loaded: dict[str, str] = field(default_factory=dict[str, str])  # name -> expires_at
     thinking: set[str] = field(default_factory=lambda: {"qwen3.5:4b"})
     chunks: list[str] = field(default_factory=lambda: ["Le moment ", "vaut ", "M = F.d."])
+    metadata: dict[str, object] = field(default_factory=dict[str, object])
     delay_s: float = 0.0  # between chunks
     drop_after: int | None = None  # close the connection after this many chunks
     chat_error: tuple[int, str] | None = None  # HTTP status and message
@@ -92,7 +93,7 @@ class _Handler(BaseHTTPRequestHandler):
         model = str(body.get("model", ""))
         if self.path == "/api/show":
             caps = ["completion"] + (["thinking"] if model in self.state.thinking else [])
-            self._json({"capabilities": caps})
+            self._json({"capabilities": caps, **self.state.metadata})
         elif self.path == "/api/generate":
             if body.get("keep_alive") == 0:
                 self.state.loaded.pop(model, None)

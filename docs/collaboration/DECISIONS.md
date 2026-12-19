@@ -500,3 +500,9 @@ Le service grades conserve dans le dossier du profil un carnet JSON versionné a
 La première feuille XLSX doit contenir des valeurs sans formules. Le CSV est en UTF-8. Le JSON accepte une liste d’objets ou un champ notes. Taille maximale de 5 Mo, 64 colonnes et 5 000 lignes dans le carnet. La lecture se déroule dans une tâche de fond. La validation ajoute tout le lot après aperçu. Une nouvelle association de colonnes invalide l’aperçu précédent.
 
 Les absences ne créent aucun zéro automatique. La projection ajoute les hypothèses aux notes réelles. La note nécessaire est le premier centième qui atteint la cible après une nouvelle épreuve, avec les coefficients actifs. La progression suit les évaluations réelles datées par matière et place les évaluations sans date en dernier. Aucune règle officielle de validation déduite.
+
+## ADR-056 — Résumé pédagogique réservé à Ollama local (19/12/2026)
+
+Le §8.16 prévoit un résumé court dans le contexte de l’assistant de cours. Le construire avec des libellés contrôlés et des agrégats, sans champ libre. Utiliser uniquement la place restante après les passages et l’historique, avec une limite de 480 caractères. Garder le texte hors de la recherche, des messages persistés et de l’interface générique des fournisseurs.
+
+Une adresse de boucle locale seule ne suffit pas. Pour chaque question éligible, vérifier la référence explicite `:local` sur `/api/show` avec une adresse de boucle numérique fixe. Exiger un format GGUF et une architecture renseignée, refuser les modèles cloud ou les marqueurs distants. Utiliser la même adresse et la même référence pour `/api/chat`. Si le contrôle échoue, omettre le résumé. Ne jamais le rejouer sur une autre cible. Voir le [routage Ollama](https://github.com/ollama/ollama/blob/main/server/routes.go). Cette décision suppose un serveur Ollama local de confiance. Les fournisseurs de la phase 6 restent exclus.

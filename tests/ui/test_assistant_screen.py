@@ -237,3 +237,47 @@ def test_solver_not_streaming(ui: Ui, qtbot: QtBot) -> None:
     message.verifier.button.click()
     message.set_text("1+2=9")
     assert message.verifier.isHidden()
+
+
+def test_profile_reaches_only_local_system_message(ui: Ui, qtbot: QtBot) -> None:
+    from datetime import UTC, datetime
+
+    from aerostudy.ai.providers.ollama import OllamaProvider
+    from aerostudy.revision.profile import Preferences
+    from aerostudy.revision.training import record
+    from aerostudy.ui.screens.overview import OverviewScreen
+    from tests.ai.fake_ollama import serve
+
+    server_gen = serve()
+    server = next(server_gen)
+    try:
+        server.state.installed["qwen3.5:4b:local"] = 1
+        server.state.metadata = {
+            "details": {"format": "gguf"},
+            "model_info": {"general.architecture": "qwen"},
+        }
+        ui.services.ollama = OllamaProvider(lambda: server.url)
+        assert ui.ctx.settings.update_section("ai", chat_model="qwen3.5:4b")
+        assert ui.window.preferences.save(Preferences("teacher", "expert"))
+        record(ui.services.database.db, "rotation", "trig", datetime.now(UTC))
+        overview = ui.window.screens["overview"]
+        assert isinstance(overview, OverviewScreen)
+        overview.training.refresh()
+        screen = ready(ui, qtbot)
+        ask_and_wait(screen, qtbot, "Comment calculer le moment d'une force ?")
+        request = server.state.bodies("/api/chat")[0]
+        assert request["model"] == "qwen3.5:4b:local"
+        assert "Niveau souhaité : avancé" in str(request["messages"])
+        assert "confusion sinus/cosinus" in str(request["messages"])
+        assert "Profil pédagogique local" not in repr(server.state.bodies("/api/show"))
+        server.state.metadata["remote_host"] = "https://example.invalid"
+        ask_and_wait(screen, qtbot, "Comment calculer le moment d'une force ?")
+        second = server.state.bodies("/api/chat")[1]
+        assert second["model"] == "qwen3.5:4b"
+        assert "Profil pédagogique local" not in str(second["messages"])
+        assert "confusion sinus/cosinus" not in str(second["messages"])
+        assert "Profil pédagogique local" not in repr(
+            screen.assistant.messages(screen.history.itemData(1))
+        )
+    finally:
+        next(server_gen, None)

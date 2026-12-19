@@ -425,7 +425,7 @@
   "plan.level.intermediate": "Intermédiaire",
   "plan.level.expert": "Avancé",
   "plan.summary": "Aperçu local · Mode {mode} · Niveau {level}",
-  "plan.localOnly": "Le mode s’applique aux nouvelles conversations. Le niveau et le bilan restent ici. Aucun résumé n’est envoyé au modèle.",
+  "plan.localOnly": "Le mode s’applique aux nouvelles conversations. Le niveau enregistré et les statistiques de l’exercice sélectionné peuvent guider un modèle Ollama local vérifié. Aucun résumé n’est fourni aux autres modèles.",
   "plan.profileError": "Préférences illisibles ou modifiées. Vérifie learning-preferences.json et rouvre l’application.",
   "grades.title": "Notes et progrès",
   "grades.sub": "Moyennes indicatives · aucune décision de validation",

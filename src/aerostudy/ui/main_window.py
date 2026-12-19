@@ -26,7 +26,7 @@ from aerostudy.ui.notifications import (
     ToastHost,
 )
 from aerostudy.ui.palette import Command, CommandPalette, ShortcutHelp
-from aerostudy.ui.profile import LearningProfile, LocalPreferences
+from aerostudy.ui.profile import LearningProfile, LocalPreferences, local_summary
 from aerostudy.ui.reminders import Reminders
 from aerostudy.ui.screens import NAVIGATION, SCREENS, Screen
 from aerostudy.ui.screens.assistant import AssistantScreen
@@ -120,6 +120,7 @@ class MainWindow(QMainWindow):
         )
         assistant = self.screens["assistant"]
         assert isinstance(assistant, AssistantScreen)
+        assistant.profile_summary = lambda: local_summary(self.preferences, overview.training)
         assistant.set_preferred_mode(self.preferences.current.mode)
 
         def edit_profile() -> None:

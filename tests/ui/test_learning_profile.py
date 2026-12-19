@@ -63,6 +63,14 @@ def test_existing_conversation_keeps_mode(ui: Ui) -> None:
     assert assistant.mode.currentData() == "teacher"
 
 
+def test_no_profile_invented_for_new_or_invalid_setup(ui: Ui) -> None:
+    assistant = ui.window.screens["assistant"]
+    assert isinstance(assistant, AssistantScreen)
+    assert assistant.profile_summary() == ""
+    ui.window.preferences.available = False
+    assert assistant.profile_summary() == ""
+
+
 def test_invalid_or_stale(tmp_path: Path) -> None:
     p = tmp_path / "prefs.json"
     store = LocalPreferences(p)

@@ -24,6 +24,7 @@ from sqlalchemy import delete, select, update
 
 from aerostudy.ai.embeddings import Embedder
 from aerostudy.ai.providers.base import Cancellation, ChatMessage, ChatOptions, Provider, Usage
+from aerostudy.ai.providers.ollama import OllamaProvider
 from aerostudy.core.errors import TaskCancelledError
 from aerostudy.database.engine import Database
 from aerostudy.database.models import Conversation, ConversationMessage, Document
@@ -333,6 +334,7 @@ class Assistant:
         question: str,
         *,
         selection: Selection | None = None,
+        local_profile: str = "",
         on_text: Callable[[str], None] | None = None,
         cancel: Cancellation | None = None,
     ) -> Reply:
@@ -380,10 +382,20 @@ class Assistant:
                 flags={"no_passages": True, "out_of_courses": True},
             )
             return Reply(message, None, [], None)
+        provider = self._provider()
+        kept = fit_history(history, budget.history)
+        # Keep course passages and existing exchanges intact, even on an unverified server.
+        spare = budget.history - sum(tokens(item.content) + 4 for item in kept)
+        extra = ""
+        if type(provider) is OllamaProvider and local_profile and len(local_profile) <= 480:
+            candidate = "\n\n" + local_profile
+            cost = tokens(candidate)
+            if cost <= spare:
+                extra = candidate
         messages = build_messages(
             question,
             passages,
-            fit_history(history, budget.history),
+            kept,
             chosen,
             lambda p: self._where(p.unit_kind, p.unit_ref),
         )
@@ -400,9 +412,19 @@ class Assistant:
             show(text)
 
         try:
-            result = self._provider().chat(
-                model, messages, options=options, on_text=keep, cancel=cancel
-            )
+            if type(provider) is OllamaProvider and extra:
+                result = provider.chat(
+                    model,
+                    messages,
+                    options=options,
+                    on_text=keep,
+                    cancel=cancel,
+                    local_profile=extra,
+                )
+            else:
+                result = provider.chat(
+                    model, messages, options=options, on_text=keep, cancel=cancel
+                )
         except TaskCancelledError:
             if partial[0]:
                 checked = check_answer(partial[0], passages)

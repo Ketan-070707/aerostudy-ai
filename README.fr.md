@@ -202,7 +202,7 @@ Dans le carnet, saisis un partiel daté sans note, hors simulation, pour affiche
 
 Dans la vue d’ensemble, ouvre **Profil pédagogique**. Le tableau regroupe les durées déclarées par matière pour la semaine en cours, la semaine précédente et l’ensemble du planning conservé. La casse et les espaces ne créent pas de matières distinctes.
 
-Le mode pédagogique choisi s’applique aux nouvelles conversations. Il préserve le mode des conversations enregistrées et des brouillons en cours. Le niveau et le bilan du chapitre sélectionné restent dans l’aperçu local. Aucun résumé n’est ajouté aux requêtes du modèle. Seuls les choix de mode et de niveau sont enregistrés dans `learning-preferences.json`, séparément de SQLite. Un fichier invalide ou modifié en dehors de l’application bloque l’écriture.
+Le mode pédagogique choisi s’applique aux nouvelles conversations. Il préserve le mode des conversations enregistrées et des brouillons en cours. Le niveau enregistré et les statistiques de l’exercice sélectionné sur l’accueil peuvent guider les réponses de l’assistant de cours. Le résumé utilise le taux de maîtrise, les effectifs et une erreur fréquente reconnue. Il exclut les réponses brutes, les noms de documents et le planning. L’assistant le réserve aux requêtes Ollama sur la machine, avec une source explicite `:local` et un modèle GGUF vérifié. Si la vérification échoue, si le serveur ne reconnaît pas cette syntaxe ou si le contexte manque de place, la question part sans résumé. Utilise une installation locale de confiance. Seuls les choix de mode et de niveau sont enregistrés dans `learning-preferences.json`, séparément de SQLite. Un fichier invalide ou modifié en dehors de l’application bloque l’écriture.
 
 ## Captures
 

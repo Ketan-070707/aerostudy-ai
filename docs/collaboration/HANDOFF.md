@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-T-097 · Reste à étudier le résumé dans le prompt avec une garantie de traitement local. Ne pas transmettre au fournisseur externe ou à un endpoint distant configurable. Vérifier le contexte et les tests avec faux fournisseur avant intégration.
+T-098 · Phase 6, fournisseurs optionnels avec doubles de test uniquement. Préserver la séparation du profil local (ADR-056).
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-097 terminée** · Résumé pédagogique dans le seul message système des requêtes Ollama locales vérifiées. ADR-056. 116 tests ciblés réussis.
+
+Modifications dans ui/profile, ui/main_window, ui/screens/assistant, rag/assistant, ai/providers/ollama, traductions, tests ai/rag/ui et README. Aucun changement de core ou database. L’interface transmet des statistiques agrégées du thème sélectionné et le niveau enregistré. Aucun résumé dans les messages persistés. Vérification à chaque question, endpoint fixé et source :local, omission si incertitude ou contexte insuffisant. Scénario Qt sur PDF fictifs avec serveur simulé, y compris après passage à un modèle distant. Captures vérifiées. Compatibilité avec un vrai serveur local non testée ici.
 
 **19/12/2026 — T-097 partielle** · Profil local depuis la vue d’ensemble, temps par matière, préférences et aperçu du chapitre. Aucune transmission du profil.
 

@@ -158,8 +158,10 @@ class OllamaProvider:
 
     # ----------------------------------------------------------------- connection
 
-    def _connection(self, timeout: float) -> http.client.HTTPConnection:
-        url = self._base_url()
+    def _connection(
+        self, timeout: float, endpoint: str | None = None
+    ) -> http.client.HTTPConnection:
+        url = self._base_url() if endpoint is None else endpoint
         if not is_local_url(url):
             raise ProviderError(f"Ollama URL is not local: {url}", message_key="ai.error.not_local")
         parts = urlsplit(url)
@@ -170,9 +172,11 @@ class OllamaProvider:
             raise ProviderError(f"bad Ollama URL: {url}", message_key="ai.error.not_local")
         return http.client.HTTPConnection(host, parts.port or 80, timeout=timeout)
 
-    def _call(self, method: str, path: str, body: object = None) -> object:
+    def _call(
+        self, method: str, path: str, body: object = None, *, endpoint: str | None = None
+    ) -> object:
         """A short request; its JSON answer."""
-        connection = self._connection(QUICK_TIMEOUT_S)
+        connection = self._connection(QUICK_TIMEOUT_S, endpoint)
         try:
             data = None if body is None else json.dumps(body).encode("utf-8")
             headers = {"Content-Type": "application/json"} if data is not None else {}
@@ -190,10 +194,16 @@ class OllamaProvider:
             connection.close()
 
     def _stream(
-        self, path: str, body: object, cancel: Cancellation, timeout: float
+        self,
+        path: str,
+        body: object,
+        cancel: Cancellation,
+        timeout: float,
+        *,
+        endpoint: str | None = None,
     ) -> Iterator[dict[str, object]]:
         """Lines of a streamed answer. Raises ``TaskCancelledError`` once cancelled."""
-        connection = self._connection(timeout)
+        connection = self._connection(timeout, endpoint)
         unregister = cancel.on_cancel(lambda: _abort(connection))
         with self._lock:
             self._active.add(cancel)
@@ -358,12 +368,47 @@ class OllamaProvider:
 
     # ----------------------------------------------------------------- answers
 
+    def _profile_target(self, model: str) -> tuple[str, str] | None:
+        """Pin the numeric loopback endpoint and require Ollama's explicit local source."""
+        if not valid_model_name(model) or "cloud" in model.lower():
+            return None
+        url = self._base_url()
+        parts = urlsplit(url)
+        if not is_local_url(url) or parts.username is not None or parts.password is not None:
+            return None
+        if parts.hostname == "localhost":
+            if parts.scheme != "http":
+                return None
+            url = f"http://127.0.0.1:{parts.port or 80}"
+        # A double suffix cannot be mistaken for an ordinary tag by older servers.
+        target = (model if ":" in model else model + ":latest") + ":local"
+        try:
+            raw = self._call("POST", "/api/show", {"model": target}, endpoint=url)
+        except ProviderError:
+            return None
+        if not isinstance(raw, dict):
+            return None
+        data = cast("dict[str,object]", raw)
+        if any(key.startswith("remote") for key in data):
+            return None
+        details = data.get("details")
+        info = data.get("model_info")
+        if not isinstance(details, dict) or not isinstance(info, dict):
+            return None
+        if cast("dict[str,object]", details).get("format") != "gguf":
+            return None
+        architecture = cast("dict[str,object]", info).get("general.architecture")
+        if not isinstance(architecture, str) or not architecture.strip():
+            return None
+        return url, target
+
     def chat(
         self,
         model: str,
         messages: Sequence[ChatMessage],
         *,
         options: ChatOptions | None = None,
+        local_profile: str = "",
         on_text: Callable[[str], None] | None = None,
         cancel: Cancellation | None = None,
     ) -> ChatResult:
@@ -389,6 +434,15 @@ class OllamaProvider:
         }
         if self.supports_thinking(model):
             body["think"] = options.think
+        endpoint = None
+        if local_profile and messages and messages[0].role == "system":
+            target = self._profile_target(model)
+            if target:
+                endpoint, body["model"] = target
+                body["messages"] = [
+                    {"role": m.role, "content": m.content + (local_profile if i == 0 else "")}
+                    for i, m in enumerate(messages)
+                ]
         started = time.perf_counter()
         raw = ""
         shown = ""
@@ -396,7 +450,9 @@ class OllamaProvider:
         final: dict[str, object] | None = None
         received = False
         try:
-            for data in self._stream("/api/chat", body, cancel, ANSWER_TIMEOUT_S):
+            for data in self._stream(
+                "/api/chat", body, cancel, ANSWER_TIMEOUT_S, endpoint=endpoint
+            ):
                 received = True
                 error = data.get("error")
                 if error:
