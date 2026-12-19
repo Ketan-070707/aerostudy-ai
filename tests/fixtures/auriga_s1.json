@@ -1,0 +1,1378 @@
+{
+  "schema": 1,
+  "source": {
+    "repository": "https://github.com/Ketan-070707/moyennes-auriga-ipsa",
+    "commit": "e771ae7a18426f37de7b209e205b6c41f7929ffa",
+    "file": "moyennes-auriga-ipsa.user.js",
+    "sha256": "3fc91b21d8860644b9aac638b6a7b7b2f058e8febd3f17e1ef62408f7481f25c"
+  },
+  "indicative": true,
+  "preset": "IPSA Aéro 2 – S1 – 2026-2027",
+  "defaultWeights": {
+    "Partiel": 3,
+    "Devoir sur table": 2,
+    "TP": 1,
+    "Contrôle continu": 1,
+    "Projet": 1,
+    "Colle": 1,
+    "Autre": 1
+  },
+  "units": [
+    {
+      "code": "PSF 21",
+      "nom": "Sciences fondamentales",
+      "ects": 7,
+      "subjects": [
+        {
+          "code": "Ma211",
+          "nom": "Analyse : calcul différentiel",
+          "poids": 54
+        },
+        {
+          "code": "Ma212",
+          "nom": "Analyse : intégrales multiples et curvilignes",
+          "poids": 46
+        }
+      ]
+    },
+    {
+      "code": "PSI 21",
+      "nom": "Sciences de l'ingénieur 1",
+      "ects": 6,
+      "subjects": [
+        {
+          "code": "Phv211",
+          "nom": "Thermodynamique 1",
+          "poids": 28
+        },
+        {
+          "code": "Mé213",
+          "nom": "Résistance des matériaux 1",
+          "poids": 33
+        },
+        {
+          "code": "Mé212",
+          "nom": "Mécanique du solide 1",
+          "poids": 30
+        },
+        {
+          "code": "Mé211",
+          "nom": "CAO 1",
+          "poids": 9
+        }
+      ]
+    },
+    {
+      "code": "PSI 22",
+      "nom": "Sciences de l'ingénieur 2",
+      "ects": 7,
+      "subjects": [
+        {
+          "code": "Phs213",
+          "nom": "Électromagnétisme 1",
+          "poids": 26
+        },
+        {
+          "code": "Phv212",
+          "nom": "Physique des ondes 1",
+          "poids": 32
+        },
+        {
+          "code": "El211",
+          "nom": "Électronique 1",
+          "poids": 26
+        },
+        {
+          "code": "In211",
+          "nom": "Programmation Python 1",
+          "poids": 16
+        }
+      ]
+    },
+    {
+      "code": "PAS 21",
+      "nom": "Aéronautique et spatial",
+      "ects": 7,
+      "subjects": [
+        {
+          "code": "Aé211",
+          "nom": "Aéronautique 1",
+          "poids": 23
+        },
+        {
+          "code": "Gp211",
+          "nom": "Grand projet programmation",
+          "poids": 20
+        },
+        {
+          "code": "PHV213",
+          "nom": "Physique de l'Univers",
+          "poids": 24
+        },
+        {
+          "code": "Gp212",
+          "nom": "Projet ROVER",
+          "poids": 33
+        }
+      ]
+    },
+    {
+      "code": "PSHL 21",
+      "nom": "Sciences humaines et langues",
+      "ects": 3,
+      "subjects": [
+        {
+          "code": "Sh211",
+          "nom": "Éthique de l'ingénieur / Badges TEDS",
+          "poids": 30
+        },
+        {
+          "code": "Mi211",
+          "nom": "Gestion de projet",
+          "poids": 10
+        },
+        {
+          "code": "Sh212",
+          "nom": "Enseignement Voltaire",
+          "poids": 0
+        },
+        {
+          "code": "La211",
+          "nom": "Business English (TOEIC)",
+          "poids": 60
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "empty",
+      "notes": [],
+      "overrides": {},
+      "expected": {
+        "assignments": [],
+        "subjects": {
+          "Ma211": null,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": null,
+        "ectsPris": 0
+      }
+    },
+    {
+      "id": "ma211",
+      "notes": [
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Partiel",
+          "note": 12
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Devoir sur table",
+          "note": 15
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma211"
+        ],
+        "subjects": {
+          "Ma211": 13.2,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 13.2,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": 13.2,
+        "ectsPris": 7
+      }
+    },
+    {
+      "id": "three_weights",
+      "notes": [
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Partiel",
+          "note": 15
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Devoir sur table",
+          "note": 13
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "TP",
+          "note": 16
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma211",
+          "Ma211"
+        ],
+        "subjects": {
+          "Ma211": 14.5,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 14.5,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": 14.5,
+        "ectsPris": 7
+      }
+    },
+    {
+      "id": "permuted",
+      "notes": [
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "TP",
+          "note": 16
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Devoir sur table",
+          "note": 13
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Partiel",
+          "note": 15
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma211",
+          "Ma211"
+        ],
+        "subjects": {
+          "Ma211": 14.5,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 14.5,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": 14.5,
+        "ectsPris": 7
+      }
+    },
+    {
+      "id": "custom",
+      "notes": [
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Partiel",
+          "note": 12
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Devoir sur table",
+          "note": 15
+        }
+      ],
+      "overrides": {
+        "Partiel": 0.5,
+        "Devoir sur table": 1
+      },
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma211"
+        ],
+        "subjects": {
+          "Ma211": 14,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 14,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": 14,
+        "ectsPris": 7
+      }
+    },
+    {
+      "id": "fallback",
+      "notes": [
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Partiel",
+          "note": 8
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Oral libre",
+          "note": 12
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma211"
+        ],
+        "subjects": {
+          "Ma211": 9,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 9,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": 9,
+        "ectsPris": 7
+      }
+    },
+    {
+      "id": "zero_type",
+      "notes": [
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Partiel",
+          "note": 17
+        }
+      ],
+      "overrides": {
+        "Partiel": 0
+      },
+      "expected": {
+        "assignments": [
+          "Ma211"
+        ],
+        "subjects": {
+          "Ma211": null,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": null,
+        "ectsPris": 0
+      }
+    },
+    {
+      "id": "zero_subject",
+      "notes": [
+        {
+          "libelle": "Enseignement Voltaire",
+          "type": "TP",
+          "note": 20
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Sh212"
+        ],
+        "subjects": {
+          "Ma211": null,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": 20,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": null,
+        "ectsPris": 0
+      }
+    },
+    {
+      "id": "unmatched",
+      "notes": [
+        {
+          "libelle": "Cours inconnu",
+          "type": "Partiel",
+          "note": 10
+        },
+        {
+          "libelle": "CAO 2",
+          "type": "Partiel",
+          "note": 10
+        },
+        {
+          "libelle": "Thermodynamique II",
+          "type": "Partiel",
+          "note": 10
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          null,
+          null,
+          null
+        ],
+        "subjects": {
+          "Ma211": null,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": null,
+        "ectsPris": 0
+      }
+    },
+    {
+      "id": "limits",
+      "notes": [
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "TP",
+          "note": 0
+        },
+        {
+          "libelle": "TOEIC",
+          "type": "Partiel",
+          "note": 20
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "La211"
+        ],
+        "subjects": {
+          "Ma211": 0,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": 20
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 0,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": 20,
+            "complete": false
+          }
+        },
+        "generale": 6,
+        "ectsPris": 10
+      }
+    },
+    {
+      "id": "decimals",
+      "notes": [
+        {
+          "libelle": " CALCUL   DIFFERENTIEL ",
+          "type": "TP",
+          "note": 13.75
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "TP",
+          "note": 7.25
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Partiel",
+          "note": 15.125
+        },
+        {
+          "libelle": "Intégrales multiples",
+          "type": "Devoir sur table",
+          "note": 10.1
+        },
+        {
+          "libelle": "RDM",
+          "type": "Colle",
+          "note": 11.25
+        },
+        {
+          "libelle": "Stage",
+          "type": "Autre",
+          "note": 17
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma211",
+          "Ma211",
+          "Ma212",
+          "Mé213",
+          null
+        ],
+        "subjects": {
+          "Ma211": 13.275,
+          "Ma212": 10.1,
+          "Phv211": null,
+          "Mé213": 11.25,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 11.8145,
+            "complete": true
+          },
+          "PSI 21": {
+            "mean": 11.25,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": 11.55396153846154,
+        "ectsPris": 13
+      }
+    },
+    {
+      "id": "all_types",
+      "notes": [
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Partiel",
+          "note": 2
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Devoir sur table",
+          "note": 4
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "TP",
+          "note": 6
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Contrôle continu",
+          "note": 8
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Projet",
+          "note": 10
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Colle",
+          "note": 12
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Autre",
+          "note": 14
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma211",
+          "Ma211",
+          "Ma211",
+          "Ma211",
+          "Ma211",
+          "Ma211"
+        ],
+        "subjects": {
+          "Ma211": 6.4,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 6.4,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": 6.4,
+        "ectsPris": 7
+      }
+    },
+    {
+      "id": "disabled_partial",
+      "notes": [
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Partiel",
+          "note": 12
+        },
+        {
+          "libelle": "Analyse : calcul différentiel",
+          "type": "Devoir sur table",
+          "note": 15
+        }
+      ],
+      "overrides": {
+        "Partiel": 0
+      },
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma211"
+        ],
+        "subjects": {
+          "Ma211": 15,
+          "Ma212": null,
+          "Phv211": null,
+          "Mé213": null,
+          "Mé212": null,
+          "Mé211": null,
+          "Phs213": null,
+          "Phv212": null,
+          "El211": null,
+          "In211": null,
+          "Aé211": null,
+          "Gp211": null,
+          "PHV213": null,
+          "Gp212": null,
+          "Sh211": null,
+          "Mi211": null,
+          "Sh212": null,
+          "La211": null
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 15,
+            "complete": false
+          },
+          "PSI 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSI 22": {
+            "mean": null,
+            "complete": false
+          },
+          "PAS 21": {
+            "mean": null,
+            "complete": false
+          },
+          "PSHL 21": {
+            "mean": null,
+            "complete": false
+          }
+        },
+        "generale": 15,
+        "ectsPris": 7
+      }
+    },
+    {
+      "id": "semester",
+      "notes": [
+        {
+          "libelle": "Calcul différentiel",
+          "type": "Partiel",
+          "note": 3
+        },
+        {
+          "libelle": "Intégrales multiples",
+          "type": "Devoir sur table",
+          "note": 10
+        },
+        {
+          "libelle": "Thermodynamique",
+          "type": "TP",
+          "note": 17
+        },
+        {
+          "libelle": "RDM",
+          "type": "Contrôle continu",
+          "note": 5
+        },
+        {
+          "libelle": "Mécanique du solide",
+          "type": "Projet",
+          "note": 12
+        },
+        {
+          "libelle": "CAO",
+          "type": "Colle",
+          "note": 0
+        },
+        {
+          "libelle": "Électromagnétisme",
+          "type": "Autre",
+          "note": 7
+        },
+        {
+          "libelle": "Physique des ondes",
+          "type": "Partiel",
+          "note": 14
+        },
+        {
+          "libelle": "Électronique",
+          "type": "Devoir sur table",
+          "note": 2
+        },
+        {
+          "libelle": "Python",
+          "type": "TP",
+          "note": 9
+        },
+        {
+          "libelle": "Aéronautique",
+          "type": "Contrôle continu",
+          "note": 16
+        },
+        {
+          "libelle": "Grand projet programmation",
+          "type": "Projet",
+          "note": 4
+        },
+        {
+          "libelle": "Physique de l'Univers",
+          "type": "Colle",
+          "note": 11
+        },
+        {
+          "libelle": "Projet ROVER",
+          "type": "Autre",
+          "note": 18
+        },
+        {
+          "libelle": "Éthique",
+          "type": "Partiel",
+          "note": 6
+        },
+        {
+          "libelle": "Gestion de projet",
+          "type": "Devoir sur table",
+          "note": 13
+        },
+        {
+          "libelle": "Enseignement Voltaire",
+          "type": "TP",
+          "note": 1
+        },
+        {
+          "libelle": "Business English",
+          "type": "Contrôle continu",
+          "note": 8
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma212",
+          "Phv211",
+          "Mé213",
+          "Mé212",
+          "Mé211",
+          "Phs213",
+          "Phv212",
+          "El211",
+          "In211",
+          "Aé211",
+          "Gp211",
+          "PHV213",
+          "Gp212",
+          "Sh211",
+          "Mi211",
+          "Sh212",
+          "La211"
+        ],
+        "subjects": {
+          "Ma211": 3,
+          "Ma212": 10,
+          "Phv211": 17,
+          "Mé213": 5,
+          "Mé212": 12,
+          "Mé211": 0,
+          "Phs213": 7,
+          "Phv212": 14,
+          "El211": 2,
+          "In211": 9,
+          "Aé211": 16,
+          "Gp211": 4,
+          "PHV213": 11,
+          "Gp212": 18,
+          "Sh211": 6,
+          "Mi211": 13,
+          "Sh212": 1,
+          "La211": 8
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 6.22,
+            "complete": true
+          },
+          "PSI 21": {
+            "mean": 10.01,
+            "complete": true
+          },
+          "PSI 22": {
+            "mean": 8.26,
+            "complete": true
+          },
+          "PAS 21": {
+            "mean": 13.06,
+            "complete": true
+          },
+          "PSHL 21": {
+            "mean": 7.9,
+            "complete": true
+          }
+        },
+        "generale": 9.217999999999998,
+        "ectsPris": 30
+      }
+    },
+    {
+      "id": "without_voltaire",
+      "notes": [
+        {
+          "libelle": "Calcul différentiel",
+          "type": "Partiel",
+          "note": 3
+        },
+        {
+          "libelle": "Intégrales multiples",
+          "type": "Devoir sur table",
+          "note": 10
+        },
+        {
+          "libelle": "Thermodynamique",
+          "type": "TP",
+          "note": 17
+        },
+        {
+          "libelle": "RDM",
+          "type": "Contrôle continu",
+          "note": 5
+        },
+        {
+          "libelle": "Mécanique du solide",
+          "type": "Projet",
+          "note": 12
+        },
+        {
+          "libelle": "CAO",
+          "type": "Colle",
+          "note": 0
+        },
+        {
+          "libelle": "Électromagnétisme",
+          "type": "Autre",
+          "note": 7
+        },
+        {
+          "libelle": "Physique des ondes",
+          "type": "Partiel",
+          "note": 14
+        },
+        {
+          "libelle": "Électronique",
+          "type": "Devoir sur table",
+          "note": 2
+        },
+        {
+          "libelle": "Python",
+          "type": "TP",
+          "note": 9
+        },
+        {
+          "libelle": "Aéronautique",
+          "type": "Contrôle continu",
+          "note": 16
+        },
+        {
+          "libelle": "Grand projet programmation",
+          "type": "Projet",
+          "note": 4
+        },
+        {
+          "libelle": "Physique de l'Univers",
+          "type": "Colle",
+          "note": 11
+        },
+        {
+          "libelle": "Projet ROVER",
+          "type": "Autre",
+          "note": 18
+        },
+        {
+          "libelle": "Éthique",
+          "type": "Partiel",
+          "note": 6
+        },
+        {
+          "libelle": "Gestion de projet",
+          "type": "Devoir sur table",
+          "note": 13
+        },
+        {
+          "libelle": "Business English",
+          "type": "Contrôle continu",
+          "note": 8
+        }
+      ],
+      "overrides": {},
+      "expected": {
+        "assignments": [
+          "Ma211",
+          "Ma212",
+          "Phv211",
+          "Mé213",
+          "Mé212",
+          "Mé211",
+          "Phs213",
+          "Phv212",
+          "El211",
+          "In211",
+          "Aé211",
+          "Gp211",
+          "PHV213",
+          "Gp212",
+          "Sh211",
+          "Mi211",
+          "La211"
+        ],
+        "subjects": {
+          "Ma211": 3,
+          "Ma212": 10,
+          "Phv211": 17,
+          "Mé213": 5,
+          "Mé212": 12,
+          "Mé211": 0,
+          "Phs213": 7,
+          "Phv212": 14,
+          "El211": 2,
+          "In211": 9,
+          "Aé211": 16,
+          "Gp211": 4,
+          "PHV213": 11,
+          "Gp212": 18,
+          "Sh211": 6,
+          "Mi211": 13,
+          "Sh212": null,
+          "La211": 8
+        },
+        "units": {
+          "PSF 21": {
+            "mean": 6.22,
+            "complete": true
+          },
+          "PSI 21": {
+            "mean": 10.01,
+            "complete": true
+          },
+          "PSI 22": {
+            "mean": 8.26,
+            "complete": true
+          },
+          "PAS 21": {
+            "mean": 13.06,
+            "complete": true
+          },
+          "PSHL 21": {
+            "mean": 7.9,
+            "complete": true
+          }
+        },
+        "generale": 9.217999999999998,
+        "ectsPris": 30
+      }
+    }
+  ]
+}

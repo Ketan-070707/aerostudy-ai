@@ -7,13 +7,17 @@
 
 ## Dernière session
 
-19/12/2026 — Codex sur codex/learning-profile depuis 69cb07f. Travail local uniquement.
+19/12/2026 — Codex sur codex/grades depuis 5082a3b, travail local.
 
 ### Prochaine étape
 
-Phase 5, T-090 à planifier avec Ketan. Aucune intervention sur IPSA Companion. Profil complet prévu en T-097.
+T-091 sur codex/grades. Porter les règles en Python et comparer chaque résultat aux 15 cas. Ne pas régénérer les valeurs attendues depuis Python. Aucun accès à Auriga ou à IPSA Companion requis.
 
 ### Message pour Claude Code
+
+**19/12/2026 — T-090 terminée** · 15 cas indicatifs de moyennes générés par Node depuis calculer au commit e771ae7 du dépôt de référence. Source et reproduction dans tests/fixtures/auriga_s1.md.
+
+scripts/make_grade_fixtures.mjs, tests/fixtures/auriga_s1.json et .md, tests/grades/test_reference.py et docs/collaboration. Le générateur lit le fichier Git épinglé, vérifie son empreinte et appelle la fonction exportée. La parité du futur moteur Python reste à établir. Pas de modification externe.
 
 **19/12/2026 — T-089 terminée** · Exercices et partiels alimentent la maîtrise, l’erreur dominante et son évolution dans la Vue d’ensemble. Relance ciblée et suivi FSRS par paquet. ADR-051 à 053.
 
@@ -22,10 +26,6 @@ database/models et migration 0013, exams/papers et marking, revision/training, u
 **19/12/2026 — T-089 en cours** · Maîtrise par paquet dans Flashcards, Historique. Tous les rappels après la première présentation alimentent le calcul. Voir ADR-052.
 
 revision/recall, ui/screens/flashcards, i18n, tests revision et ui, scripts/screenshots.py et docs/collaboration. Lecture seule des notes existantes, aucun changement de database ou core. Identité locale du paquet à relier explicitement aux autres sources.
-
-**18/12/2026 — T-089 en cours** · Calcul pur de maîtrise par chapitre et compteurs explicatifs, testé sur données synthétiques. Voir ADR-051.
-
-src/aerostudy/revision/mastery.py, tests/revision/test_mastery.py et documents de collaboration. Aucun branchement, aucune migration, aucune interface. Définir les identifiants de chapitre et la conversion des évaluations FSRS avant intégration.
 
 - B-004 : accord de Ketan reçu pour database/backups.py et tests de régression.
 - Les remplacements contenant des antislashs passés par un script Python dans le shell Bash s'abîment : utiliser l'outil d'édition.
@@ -42,7 +42,7 @@ src/aerostudy/revision/mastery.py, tests/revision/test_mastery.py et documents d
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- Phase 5, T-090 à planifier avec Ketan. Aucune intervention sur IPSA Companion. Profil complet prévu en T-097.
+- T-091 sur codex/grades. Porter les règles en Python et comparer chaque résultat aux 15 cas. Ne pas régénérer les valeurs attendues depuis Python. Aucun accès à Auriga ou à IPSA Companion requis.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
@@ -52,6 +52,7 @@ src/aerostudy/revision/mastery.py, tests/revision/test_mastery.py et documents d
 
 ## Sessions précédentes (archive)
 
+- 18/12/2026 · T-089 · Maîtrise par chapitre (c6d651f).
 - 18/12/2026 · T-088 · Correction et khôlle (91a9af6).
 - 18/12/2026 · T-087 · Examens blancs avec reprise (11f89c2).
 - 17/12/2026 · T-086 · Chronomètre et quiz sourcés (b6d0846).

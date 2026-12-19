@@ -1,5 +1,11 @@
 # Rapport de tests
 
+## 19/12/2026 — T-090, référence des moyennes
+
+- Node 26.15.0, node scripts/make_grade_fixtures.mjs $ref puis même commande avec --check. 15 cas reproduits sur le clone temporaire du dépôt moyennes-auriga-ipsa, commit e771ae7a18426f37de7b209e205b6c41f7929ffa. Arbre source propre après lecture.
+- .venv/Scripts/python -m pytest -q tests/grades --tb=short · 3 réussites en 0,96 s, aucun échec ou test ignoré. Ma211 à 13,20, pondération à 14,50, 5 UE et 30 ECTS, poids nuls, matières non rattachées, permutation et décimales. Ruff et Pyright ciblés propres.
+- Contrôles sur données synthétiques sans interface. La comparaison au moteur Python est prévue en T-091.
+
 ## 19/12/2026 — T-089, parcours exercices et partiels
 
 - .venv/Scripts/python -m pytest -q --tb=short tests/revision tests/exams tests/ui/test_exercises.py tests/ui/test_exam_review.py tests/ui/test_mock_exam.py tests/ui/test_main_window.py tests/core/test_i18n.py tests/database tests/test_architecture.py tests/ui/test_course_quiz.py tests/ui/test_flashcards.py tests/ui/test_palette.py · 157 réussites en 80,01 s, aucun échec ou test ignoré. Une première sélection en bac à sable a échoué à l’ouverture du fichier de sauvegarde temporaire après 105 réussites. Test isolé puis sélection étendue réussis hors bac à sable, profils synthétiques uniquement.
