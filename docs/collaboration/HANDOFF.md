@@ -11,9 +11,11 @@
 
 ### Prochaine étape
 
-Suite T-094 · replanification des séances manquées puis extension du support ICS.
+T-094 partielle. Prochaine étape sur demande · traiter les récurrences ICS et les durées, vérifier les fuseaux Windows puis raccorder les entrées au calendrier T-095. Le noyau suppose une liste complète des validations et des réservations futures encore valides. Arrêt préventif avant le seuil de quota.
 
 ### Message pour Claude Code
+
+T-094 · revision/replan.py et test_replan.py. À partir des séances terminées observées, remplace les créneaux échus sans validation, conserve les autres, retourne déplacements et chapitres non replacés. Test de répétition et saturation. Pas de modification des notes.
 
 T-094 · revision/ics.py et test_ics.py. Import local UTF-8 par octets, VEVENT simples avec DTEND ou journées entières. Pas de titres conservés. Les récurrences, DURATION et fuseaux inconnus sont refusés. Fournir les zones si la machine manque de données IANA. Pas encore d’interface.
 
@@ -46,7 +48,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 
 ### Message pour ChatGPT
 - 19/12/2026 · Accord explicite de Ketan pour database sur T-089. Migration additive 0013 et modèle des tentatives, sans changement de core. Tests sur bases temporaires.
-- Suite T-094 · replanification des séances manquées puis extension du support ICS.
+- T-094 partielle. Prochaine étape sur demande · traiter les récurrences ICS et les durées, vérifier les fuseaux Windows puis raccorder les entrées au calendrier T-095. Le noyau suppose une liste complète des validations et des réservations futures encore valides. Arrêt préventif avant le seuil de quota.
 - La mesure initiale du lot F, T-112, KaTeX, Moodle et T-113 sont faits. Suite dans docs/prompts/PHASE_3_moteurs_scientifiques.md.
 
 ### À vérifier par Ketan
