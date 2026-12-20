@@ -24,3 +24,7 @@ Gravité : `bloquant` (perte de données, plantage, résultat scientifique faux)
 | B-016 | mineur | Navigation | Profil tronqué à 1 024 × 640 | Ouvrir la barre latérale dépliée | corrigé dans les sources, T-119 | Sous 760 px de haut, les titres de groupes disparaissent et les entrées restent visibles. test_short_window_preserves_navigation_and_profile. |
 | B-017 | majeur | Fiches et assistant | Libellés de lecture et export tronqués, sélecteurs en chevauchement en français à 1 024 × 640 | Ouvrir Fiches et Assistant | corrigé dans les sources, T-119 | Les actions de fiche passent sur deux rangées si nécessaire. Largeur minimale du sélecteur de cours réduite. test_actions_fit_short_window et test_toolbar_does_not_overlap_at_minimum_width. |
 | B-018 | mineur | Bibliothèque | Le message de prévisualisation ne nommait pas l’OCR sans Tesseract | Importer scan_electronique.png sans moteur | corrigé dans les sources, T-119 | Libellés français et anglais précisés. test_scan_without_ocr_engine force cette situation même avec Tesseract installé. |
+
+## T-106 — 21 décembre 2026
+
+Le contrôle 50693243720 a signalé les chemins amont de NumPy, SciPy et cryptography. Seuls les fichiers identiques vérifiés sont admis pour le profil du runner.
