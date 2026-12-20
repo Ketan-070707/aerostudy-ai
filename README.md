@@ -178,9 +178,7 @@ The [IPSA Aéro 2 S1 preset](src/aerostudy/grades/ipsa_s1.json) follows the [Jav
 
 ## Screenshots
 
-| Overview (dark) | Settings (light) |
-|---|---|
-| ![Overview, dark theme](docs/screenshots/overview-dark-1280x800.png) | ![Settings, light theme](docs/screenshots/settings-light-1280x800.png) |
+![Settings, light theme](docs/screenshots/settings-light-1280x800.png)
 
 ![Command palette, dark theme](docs/screenshots/palette-dark.png)
 

@@ -1209,7 +1209,7 @@
   "library.preview.page": "Page {page} of {pages}",
   "library.preview.no_text": "No text was found in this document.",
   "library.preview.failed": "The preview of this document could not be shown. Details are in the log.",
-  "library.preview.needs_ocr": "This document is a picture or a scan: its text could not be read yet (Tesseract missing or failed).",
+  "library.preview.needs_ocr": "Text recognition (OCR) could not read this image or scan. Tesseract is missing or encountered an error.",
   "library.preview.office": "Preview of the extracted text, section by section; the layout is not reproduced.",
   "library.preview.ocr": "Text recognised by OCR, average confidence {confidence} out of 100.",
   "library.preview.ocr_low": "Text recognised by OCR, average confidence {confidence} out of 100: approximate, check it against the picture.",
