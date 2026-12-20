@@ -27,9 +27,7 @@ Phase 1 is complete; phase 2 (course library and assistant) comes next.
 
 ## Screenshots
 
-| Overview (dark) | Settings (light) |
-|---|---|
-| ![Overview, dark theme](docs/screenshots/overview-dark-1280x800.png) | ![Settings, light theme](docs/screenshots/settings-light-1280x800.png) |
+![Settings, light theme](docs/screenshots/settings-light-1280x800.png)
 
 ![Command palette, dark theme](docs/screenshots/palette-dark.png)
 
