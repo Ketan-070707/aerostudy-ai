@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Priorité à la décision de Ketan sur les deux fichiers encore présents sur les branches distantes. Revalider les révisions avant toute application. Garder review6 en validation locale. Sur un compte Windows vierge, tester le premier démarrage, le raccourci et la mise à jour. Effectuer la recette vocale au casque avec Ketan. Vérifier les sources et attributions de la roue WebEngine, arbitrer les deux fichiers historiques avec Ketan et contrôler la CI distante avant diffusion. Ne rien pousser sans accord.
+Contrôler la CI des deux PR de confidentialité. Ne pas fusionner. Construire un nouveau paquet local pour B-018. Les essais sur compte Windows vierge et au casque, la revue Chromium et la décision sur les anciennes versions restent ouverts.
 
 ### Message pour Claude Code
+
+**20/12/2026 — T-119 et T-108** · B-018 reproduit et corrigé. Correctifs de confidentialité envoyés en PR #1 et #2.
+
+src/aerostudy/i18n/{fr,en}.json, tests/ui/test_library_screen.py et suivi. Deux PR en brouillon, aucun changement de main ni de preview/aerostudy-revision. Après accord complémentaire, seuls les deux libellés OCR ont été envoyés à la suite sur codex/privacy-preview. La branche locale conserve également le test de non-régression.
 
 **20/12/2026 — T-108** · Deux correctifs de confidentialité validés localement pour les révisions distantes.
 

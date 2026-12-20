@@ -1,5 +1,9 @@
 # Rapport de tests
 
+**20/12/2026 — T-119 et T-108** · B-018 reproduit et corrigé. Correctifs de confidentialité envoyés en PR #1 et #2.
+
+Reproduction du test_previews en échec sur 4113a2b en simulant Tesseract absent, puis réussite après correction. Le premier test ajouté simulait trop tard la détection. Simulation du moteur à la source dans la bibliothèque, test sans Tesseract réussi. Avec QT_QPA_PLATFORM=offscreen, .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_library_screen.py tests/core/test_i18n.py tests/documents/test_ocr.py tests/documents/test_enrichment.py donne 71 réussis, 0 échec et 0 ignoré. Ruff et Pyright sans erreur. Vérification visuelle du texte sur deux lignes en français sombre et anglais clair à 1 024 × 640. Les deux correctifs Git ont chacun passé 45 tests du corpus. Les deux tests OCR ignorés sur les machines Windows Actions ont réussi localement sur chacune des deux branches pour Python 3.12 et 3.13.
+
 **20/12/2026 — T-108** · Deux correctifs de confidentialité validés localement pour les révisions distantes.
 
 `git ls-remote --heads origin main preview/aerostudy-revision` et `git ls-tree` ont confirmé les anciennes versions sur les deux branches. GitHub Actions signale un succès sur le push de main à 7c3d1b1. Deux archives ZIP locales avec manifeste contrôlé et lecture intégrale. Essais sur deux copies créées depuis les archives Git de 7c3d1b1 et 68cfd9b, avec les quatre remplacements et la capture omise. Vérification des images référencées, des six diapositives et du champ last_modified_by sur un PowerPoint régénéré par chaque script.

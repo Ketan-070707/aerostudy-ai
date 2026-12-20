@@ -17,9 +17,14 @@ Les métadonnées des sept PNG, deux GIF et une icône ICO de l’historique ont
 
 Le 20 décembre, `git ls-remote --heads origin main preview/aerostudy-revision` a confirmé les révisions `7c3d1b1` et `68cfd9b`. Sur les deux branches, `git ls-tree` donne les mêmes objets que lors de l’introduction des deux fichiers ci-dessous. La correction locale n’est donc pas encore visible sur ces branches. Le succès de la CI sur `7c3d1b1` concerne uniquement cette révision.
 
-Deux correctifs de travail locaux sous `dist/privacy-c356925/` ciblent chacun une seule de ces révisions. Pour chaque branche, le manifeste indique les empreintes des quatre remplacements et de la capture à retirer après accord. Les deux README conservent les illustrations restantes. Le PowerPoint conserve ses six diapositives et seul le membre docProps/core.xml change. Le générateur renseigne aussi le dernier auteur. Les archives ne contiennent ni la capture signalée ni l’ancien PowerPoint. Les extraire seules ne retire pas la capture du dépôt.
+Après accord de Ketan, deux branches dédiées ont été poussées sans modifier les branches cibles. Les demandes de fusion sont en brouillon.
 
-Avant toute intervention distante, revalider les révisions et faire approuver séparément le changement des branches et le traitement des anciennes versions. Un commit de correction laisse les versions précédentes accessibles.
+| Cible | Correctif | Contrôles Windows |
+|---|---|---|
+| `main` à `7c3d1b1` | [PR #1](https://github.com/Ketan-070707/aerostudy-ai/pull/1) · `67df9f0` | [CI #1](https://github.com/Ketan-070707/aerostudy-ai/actions/runs/50614991607) |
+| `preview/aerostudy-revision` à `68cfd9b` | [PR #2](https://github.com/Ketan-070707/aerostudy-ai/pull/2) · `4113a2b` puis `52451a6` | [CI #2](https://github.com/Ketan-070707/aerostudy-ai/actions/runs/50615812177) |
+
+Chaque correctif retire la capture signalée et ses références dans les deux README, conserve les six diapositives du fichier de test et fixe le dernier auteur dans le générateur. Après l’échec du test de prévisualisation sans Tesseract sur preview, Ketan a également autorisé les deux libellés OCR français et anglais sur la PR #2. Aucune fusion, réécriture, ni publication de la version complète. Après la revue de Ketan, contrôler à nouveau les deux branches cibles et traiter séparément les versions historiques.
 
 | Fichier | Introduction | Correction | Exposition résiduelle |
 |---|---|---|---|

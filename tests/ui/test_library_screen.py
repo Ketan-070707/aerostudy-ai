@@ -188,6 +188,16 @@ def test_metadata_proposal_then_validation(ui: Ui, qtbot: QtBot, tmp_path: Path)
     assert screen.chapter_filter.findData("Équilibre") > 0
 
 
+def test_scan_without_ocr_engine(ui: Ui, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ui.services.library, "_ocr_finder", lambda: None)
+    screen = screen_of(ui)
+    import_and_wait(screen, qtbot, [CORPUS / "scan_electronique.png"])
+    screen.select_document(screen.model.rows[0].id)
+    assert screen.preview.stack.currentWidget() is screen.preview.image_scroll
+    assert screen.preview.note.text() == ui.ctx.t("library.preview.needs_ocr")
+    assert "OCR" in screen.preview.note.text()
+
+
 def test_previews(ui: Ui, qtbot: QtBot) -> None:
     screen = screen_of(ui)
     names = ["cm_mecanique_solide.pdf", "notes_vecteurs.md", "fiche_thermo.txt"]
