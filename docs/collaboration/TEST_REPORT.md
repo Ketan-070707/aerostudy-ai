@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**20/12/2026 — T-106 et T-108** · review7 validé localement, quatre contrôles GitHub réussis.
+
+Actions Windows 3.12 et 3.13. PR #1 à 67df9f0, 491 réussis et 2 ignorés par version. PR #2 à 4113a2b, 1 243 réussis, 1 échec test_previews et 2 ignorés par version. Après correction des libellés à 52451a6, 1 244 réussis et 2 ignorés par version. Tests ignorés faute de Tesseract, vérifiés en local sur les deux versions de Python et les deux copies initiales.
+
+`installer/build_windows.ps1 -BuildId review7` puis `installer/check_windows.ps1 -BuildId review7` réussis. 146 notices et 1 139 fichiers vérifiés. Empreinte SHA-256 de AeroStudy.exe 1a0f43bb146bad831c57bd59c11b471abb4b7ddd0ed73b50c5c07fbc4389c170. `dist/review7/Install-AeroStudy.ps1 -LocalOnly` sur profil fictif. Ancienne version conservée, cible du raccourci identique au binaire attendu et base inchangée. Pas de vérification visuelle supplémentaire du binaire.
+
 **20/12/2026 — T-119 et T-108** · B-018 reproduit et corrigé. Correctifs de confidentialité envoyés en PR #1 et #2.
 
 Reproduction du test_previews en échec sur 4113a2b en simulant Tesseract absent, puis réussite après correction. Le premier test ajouté simulait trop tard la détection. Simulation du moteur à la source dans la bibliothèque, test sans Tesseract réussi. Avec QT_QPA_PLATFORM=offscreen, .venv/Scripts/python -m pytest -q --tb=short tests/ui/test_library_screen.py tests/core/test_i18n.py tests/documents/test_ocr.py tests/documents/test_enrichment.py donne 71 réussis, 0 échec et 0 ignoré. Ruff et Pyright sans erreur. Vérification visuelle du texte sur deux lignes en français sombre et anglais clair à 1 024 × 640. Les deux correctifs Git ont chacun passé 45 tests du corpus. Les deux tests OCR ignorés sur les machines Windows Actions ont réussi localement sur chacune des deux branches pour Python 3.12 et 3.13.

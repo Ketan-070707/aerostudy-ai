@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Contrôler la CI des deux PR de confidentialité. Ne pas fusionner. Construire un nouveau paquet local pour B-018. Les essais sur compte Windows vierge et au casque, la revue Chromium et la décision sur les anciennes versions restent ouverts.
+Utiliser dist/review7. Les demandes de fusion #1 et #2 sont réservées à la revue de Ketan. Ne pas fusionner ni réécrire l’historique. Avant publication complète, terminer les essais sur compte Windows vierge et au casque, la vérification des attributions Chromium et la revue de la version complète.
 
 ### Message pour Claude Code
+
+**20/12/2026 — T-106 et T-108** · review7 validé localement, quatre contrôles GitHub réussis.
+
+installer/PACKAGE.md, docs/RELEASE_AUDIT.md et suivi. Seuls les correctifs approuvés ont été poussés sur codex/privacy-main et codex/privacy-preview. Les PR #1 et #2 restent ouvertes en brouillon. Aucun envoi de codex/release-docs.
 
 **20/12/2026 — T-119 et T-108** · B-018 reproduit et corrigé. Correctifs de confidentialité envoyés en PR #1 et #2.
 

@@ -1,5 +1,7 @@
 # État du projet
 
+**20/12/2026 — T-106 et T-108** · review7 validé localement, quatre contrôles GitHub réussis.
+
 **20/12/2026 — T-119 et T-108** · B-018 reproduit et corrigé. Correctifs de confidentialité envoyés en PR #1 et #2.
 
 **20/12/2026 — T-108** · Deux correctifs de confidentialité validés localement pour les révisions distantes.

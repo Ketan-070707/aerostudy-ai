@@ -1,6 +1,6 @@
 # Audit de prépublication du 20 décembre 2026
 
-**Décision proposée** — garder AeroStudy en validation locale. La revue de l’historique s’arrête au commit `c4f2827`. Le paquet review6 inclut les corrections d’interface B-015 à B-017 de `c81d723`. Les contrôles visuels portent sur les sources. Le démarrage et la reprise ont été vérifiés avec le binaire.
+**Décision proposée** — garder AeroStudy en validation locale. La revue de l’historique s’arrête au commit `c4f2827`. Le paquet review7 inclut B-018 de `4ce56d4` ainsi que les corrections d’interface B-015 à B-017 de `c81d723`. Les contrôles visuels portent sur les sources. Le démarrage et la reprise ont été vérifiés avec le binaire.
 
 ## Historique et données
 
@@ -24,6 +24,8 @@ Après accord de Ketan, deux branches dédiées ont été poussées sans modifie
 | `main` à `7c3d1b1` | [PR #1](https://github.com/Ketan-070707/aerostudy-ai/pull/1) · `67df9f0` | [CI #1](https://github.com/Ketan-070707/aerostudy-ai/actions/runs/50614991607) |
 | `preview/aerostudy-revision` à `68cfd9b` | [PR #2](https://github.com/Ketan-070707/aerostudy-ai/pull/2) · `4113a2b` puis `52451a6` | [CI #2](https://github.com/Ketan-070707/aerostudy-ai/actions/runs/50615812177) |
 
+Les deux CI ont réussi sur Python 3.12 et 3.13 sous Windows. Par version, 491 tests réussis sur la PR #1 et 1 244 sur la PR #2. Deux tests OCR ignorés par exécution faute de Tesseract ont réussi sur le poste local. Ces résultats concernent les correctifs, pas la branche complète de livraison.
+
 Chaque correctif retire la capture signalée et ses références dans les deux README, conserve les six diapositives du fichier de test et fixe le dernier auteur dans le générateur. Après l’échec du test de prévisualisation sans Tesseract sur preview, Ketan a également autorisé les deux libellés OCR français et anglais sur la PR #2. Aucune fusion, réécriture, ni publication de la version complète. Après la revue de Ketan, contrôler à nouveau les deux branches cibles et traiter séparément les versions historiques.
 
 | Fichier | Introduction | Correction | Exposition résiduelle |
@@ -38,6 +40,10 @@ Décider avec le mainteneur du traitement des anciennes versions. L’historique
 La licence du dépôt est MIT selon ADR-005. Toutes les dépendances directes de pyproject.toml sont nommées dans [le registre des licences](THIRD_PARTY_LICENSES.md). Les notices Inter, Lucide et KaTeX sont présentes. Les modèles Whisper sont exclus de Git et du paquet.
 
 ### Candidat local
+
+**[review7](../installer/PACKAGE.md)** contient 1 139 fichiers, soit 671 615 845 octets. Vérification SHA-256 intégrale et contrôle de démarrage réussis. Les deux traductions sont identiques aux sources de `4ce56d4`. Par rapport à review6, cinq empreintes changent, celles des deux traductions, de l’exécutable, de base_library.zip et de l’inventaire des notices. La bibliothèque WebEngine est inchangée. Sur le profil de test, la mise à jour conserve review6 et laisse la base intacte. Le raccourci pointe vers le nouveau binaire vérifié.
+
+### Référence de comparaison
 
 **[review6](../installer/PACKAGE.md)** contient 1 139 fichiers, soit 671 615 826 octets. Par rapport à review5, seules les empreintes de l’exécutable, de base_library.zip et de l’inventaire des notices ont changé. Les 146 notices et les 243 fichiers natifs correspondent aux entrées contrôlées. L’inventaire relie 215 binaires à leurs distributions par RECORD, 27 à Python et un à PyInstaller. Les 47 distributions de review4 restent représentées. Les 23 fichiers natifs retirés comprennent les greffons Qt facultatifs de clavier virtuel, de profilage QML et de lecture FFmpeg. Les trois copies de VCRUNTIME140.dll présentent des empreintes distinctes.
 
