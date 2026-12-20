@@ -15,7 +15,13 @@ Les métadonnées des roues PySide6 et Shiboken déclarent une option LGPL-3.0-o
 
 - Les conditions publiées par Qt pour [Virtual Keyboard](https://doc.qt.io/qt-6/qtvirtualkeyboard-index.html) et [Quick 3D](https://doc.qt.io/qt-6/qtquick3d-index.html) indiquent une licence commerciale ou GPLv3. Le paquet écarte le greffon de clavier virtuel et les outils de profilage QML qui entraînaient la collecte des deux DLL supplémentaires. La présence d’un fichier de support tel que Quick3DUtils ne suffit pas à établir son régime individuel.
 - Pour [Qt Multimedia](https://doc.qt.io/qt-6/qtmultimedia-index.html), le paquet utilise le moteur Windows. Le contrôle refuse le greffon FFmpeg et les DLL autonomes recensées sur review4. Il ne couvre pas les codecs compilés dans d’autres bibliothèques.
-- La roue PySide6-WebEngine 6.12.1.140 de cette construction déclare à l’exécution Qt WebEngine 6.140.0 et Chromium 140.0.7339.264. La [liste publiée par Qt pour WebEngine](https://doc.qt.io/qt-6/qtwebengine-licensing.html) distingue les composants de Qt et les licences tierces de Chromium. La page interne `chrome://credits/` n’a pas chargé lors de l’essai local. Recouper les attributions et les sources de la version embarquée avant toute redistribution.
+- La roue PySide6-WebEngine 6.12.1.140 de cette construction déclare à l’exécution Qt WebEngine 6.140.0 et Chromium 140.0.7339.264. La [liste publiée par Qt pour WebEngine](https://doc.qt.io/qt-6/qtwebengine-licensing.html) distingue les composants de Qt et les licences tierces de Chromium. La page interne `chrome://credits/` n’a pas chargé lors de l’essai local. Le contrôle du 20 décembre 2026 a identifié le même numéro de version 6.140.0 sur la page Qt. Le tableau comporte 126 entrées tierces, dont FFmpeg, WebKit et trois entrées à licence spécifique. Ce nombre inclut des composants de sources et de plateformes différentes. Il ne détermine pas quels composants sont compilés dans le binaire Windows.
+
+#### Vérification de la redistribution de review6
+
+Le fichier `_internal/PySide6/Qt6WebEngineCore.dll` porte l’empreinte SHA-256 `c85ad4183f1bbca3bd8da16e89a156c4e47e1ed1485b4a4ef755dde0917a61c9`. L’inventaire contient les trois fichiers ajoutés sous `Qt/` et les quatre références commerciales des roues. Aucune entrée dédiée à Chromium ou FFmpeg n’y a été trouvée par nom. Le retrait des DLL multimédias autonomes ne suffit donc pas à clôturer la revue de WebEngine.
+
+Avant de distribuer le dossier Windows, obtenir les paramètres de compilation et les sources correspondant à la roue 6.12.1.140, rapprocher les composants effectivement intégrés du [registre de Qt WebEngine](https://doc.qt.io/qt-6/qtwebengine-licensing.html), puis joindre les attributions applicables et contrôler les conditions d’accès aux sources. La simple concordance du numéro de version ne garantit pas une correspondance exacte des correctifs Chromium.
 
 ## Dépendances Python
 

@@ -1,10 +1,10 @@
 # Audit de prépublication du 20 décembre 2026
 
-**Décision proposée** — garder AeroStudy en validation locale. La revue de l’historique s’arrête au commit `1db438f`. Le paquet review6 inclut les corrections d’interface B-015 à B-017 de `c81d723`. Les contrôles visuels portent sur les sources. Le démarrage et la reprise ont été vérifiés avec le binaire.
+**Décision proposée** — garder AeroStudy en validation locale. La revue de l’historique s’arrête au commit `c4f2827`. Le paquet review6 inclut les corrections d’interface B-015 à B-017 de `c81d723`. Les contrôles visuels portent sur les sources. Le démarrage et la reprise ont été vérifiés avec le binaire.
 
 ## Historique et données
 
-L’inventaire par `git rev-list --objects --all` puis `git cat-file --batch` couvre les 173 commits, 1 377 arbres et 1 690 blobs accessibles via les références locales. Les contrôles de contenu portent sur les commits et les blobs. Ils excluent les références distantes absentes, les objets inaccessibles et les archives de services externes.
+L’inventaire par `git rev-list --objects --all` puis `git cat-file --batch` couvre les 176 commits, 1 387 arbres et 1 706 blobs accessibles via les références locales. Les contrôles de contenu portent sur les commits et les blobs. Ils excluent les références distantes absentes, les objets inaccessibles et les archives de services externes.
 
 - Les recherches de préfixes de clés, clés privées, affectations de secrets, adresses électroniques et chemins utilisateur Windows n’ont identifié aucun secret opérationnel. Les valeurs d’exemple des tests de journalisation et du faux Moodle, les chemins fictifs des tests de classement et de contrôle du paquet Windows et l’URL négative du test Moodle expliquent les alertes examinées. Les adresses trouvées dans les commits sont des adresses de non-réponse.
 - Aucun nom repéré pour une base, un certificat privé, un journal, un fichier .env, settings.json ou noor_api.json. Les dossiers dist et les profils de test sont exclus de Git.
@@ -48,10 +48,23 @@ Le [contrôle Windows](../installer/PACKAGE.md) vérifie le premier démarrage, 
 
 L’installation Python a réussi deux passages sans raccourci sous PowerShell 7 sur ce PC. Base fictive 0012 inchangée pendant la réinstallation, sauvegarde 0012 et fiche conservée sous 0013 via Demarrer_AeroStudy.bat. Pour le paquet autonome, installation de review3 et mise à jour vers review4 dans un profil de test. Ancienne version, deux fiches, fichier, profil et sauvegarde conservés. Sur review5, une copie de manifeste avec une empreinte erronée pour l’exécutable a été refusée sans changement de la base ni du raccourci de test. La réinstallation valide a conservé la cible et les données. Le workflow manuel n’a pas été exécuté sur GitHub.
 
+### Contrôle de la livraison du 20 décembre
+
+Les 1 139 chemins et empreintes SHA-256 de `AeroStudy-files.json` correspondent aux fichiers de review6. Le contrôle porte sur l’intégrité du dossier par rapport au manifeste local. La [revue des attributions Qt WebEngine](THIRD_PARTY_LICENSES.md#vérification-de-la-redistribution-de-review6) reste ouverte. Aucune diffusion du paquet Windows à ce stade.
+
+### Vérification locale des sources exportées
+
+Deux extractions de `git archive --format=zip c4f2827` contiennent les 527 fichiers suivis, sans historique Git. Chaque environnement Windows a été préparé séparément avec `uv sync --locked`. Les rapports XML contiennent les mêmes 1 430 identifiants de test. Ruff, le formatage de 409 fichiers et Pyright ont réussi dans les deux copies. Le lancement sur GitHub Actions et le test du paquet sur un compte Windows vierge restent à faire.
+
+| Python | Réussis | Échecs | Erreurs | Ignorés |
+|---|---:|---:|---:|---:|
+| 3.12.15 | 1 430 | 0 | 0 | 0 |
+| 3.13.17 | 1 430 | 0 | 0 | 0 |
+
 ## Conditions restantes
 
 - [ ] Arbitrer les deux fichiers historiques avec Ketan et vérifier le dernier état Git avant diffusion.
 - [ ] Confirmer les droits des ressources, les notices et les sources correspondantes, y compris les composants natifs de Qt WebEngine, Chromium et les bibliothèques liées.
 - [ ] Relire les guides, terminer la recette manuelle des écrans et tester la voix au casque.
-- [ ] Essayer l’installation et la mise à jour sur un compte Windows vierge, puis vérifier la CI sur les deux versions de Python.
+- [ ] Essayer l’installation et la mise à jour sur un compte Windows vierge, puis vérifier la CI distante sur les deux versions de Python.
 - [ ] Obtenir l’accord explicite de Ketan pour la publication.

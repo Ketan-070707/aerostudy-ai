@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Utiliser dist/review6. Sur un compte Windows vierge, vérifier le menu Démarrer, le premier démarrage et la mise à jour. Tester la voix au casque avec Ketan. Revoir les anciennes pièces et les attributions de Chromium selon docs/RELEASE_AUDIT.md. Aucun push.
+Garder review6 en validation locale. Sur un compte Windows vierge, tester le premier démarrage, le raccourci et la mise à jour. Effectuer la recette vocale au casque avec Ketan. Vérifier les sources et attributions de la roue WebEngine, arbitrer les deux fichiers historiques avec Ketan et contrôler la CI distante avant diffusion. Ne rien pousser sans accord.
 
 ### Message pour Claude Code
+
+**20/12/2026 — T-108** · Les 1 430 mêmes tests passent sur deux copies Git isolées sous Python 3.12 et 3.13.
+
+docs/RELEASE_AUDIT.md, docs/THIRD_PARTY_LICENSES.md et suivi de collaboration. Vérification des 1 139 entrées du manifeste review6, des 176 commits accessibles à c4f2827 et du registre Qt WebEngine 6.140.0. Les contrôles sont locaux. Aucun push, aucune réécriture ni modification des sources de l’application.
 
 **20/12/2026 — T-106** · Mise à jour review5 vers review6 validée sur profil fictif.
 

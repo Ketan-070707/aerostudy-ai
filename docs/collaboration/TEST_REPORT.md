@@ -1,5 +1,13 @@
 # Rapport de tests
 
+**20/12/2026 — T-108** · Les 1 430 mêmes tests passent sur deux copies Git isolées sous Python 3.12 et 3.13.
+
+Deux extractions sous build/rc-c4f2827 de `git archive --format=zip HEAD` à c4f2827, 527 chemins comparés à `git ls-files -z`. Python 3.12.15 installé dans ce dossier avec uv, sans inscription au registre ni ajout au PATH. Python 3.13.17 déjà disponible. Environnements indépendants avec `uv sync --locked --no-python-downloads --python 3.12` et équivalent 3.13. Les imports pointent vers les sources extraites. Dans chaque environnement, `ruff check .`, `ruff format --check .` (409 fichiers) et `pyright --pythonpath` avec le chemin de son interpréteur ont réussi. Pyright a signalé le répertoire .venv absent pour 3.13, dont l’environnement est dans v313 avec interpréteur explicite.
+
+Avec QT_QPA_PLATFORM=offscreen et PYTHONUTF8=1, `python -m pytest -q --tb=short --junitxml=../rc312.xml` sous Python 3.12.15 donne 1 430 réussites en 887,42 s. Même commande avec rc313.xml sous Python 3.13.17, 1 430 réussites en 948,55 s. Zéro échec, erreur ou test ignoré. Identifiants identiques dans les deux XML. Une ConnectionResetError dans le journal du serveur de test 3.13. Aucune nouvelle inspection visuelle. Les résultats décrivent ces environnements locaux, sans exécution de GitHub Actions.
+
+Les 1 139 chemins et empreintes SHA-256 du paquet correspondent au manifeste. Recherche historique sans nouvelle alerte. Le registre officiel Qt WebEngine 6.140.0 liste 126 entrées tierces, dont FFmpeg. Les composants effectivement liés dans la roue restent à confirmer.
+
 **20/12/2026 — T-106** · Mise à jour review5 vers review6 validée sur profil fictif.
 
 `dist/review6/Install-AeroStudy.ps1 -LocalOnly` avec LOCALAPPDATA, APPDATA et AEROSTUDY_DATA_DIR de recette. Empreintes des cibles avant et après comparées à review5 et review6. Ancienne version conservée, empreinte de la base identique. Démarrage natif de la nouvelle cible puis fermeture WM_CLOSE et sortie 0. Profil, document, deux fiches, schéma 0013 et sauvegarde 0012 vérifiés. Aucun essai visuel supplémentaire ni compte Windows neuf.
