@@ -56,7 +56,10 @@ def test_other_paths_are_not_rejected(tmp_path: Path, monkeypatch: pytest.Monkey
 def test_runner_requires_exact_wheel_member(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(check_profile_paths, "_embedded", lambda _: iter(()))
+    def empty(_: Path) -> Iterator[tuple[str, bytes]]:
+        return iter(())
+
+    monkeypatch.setattr(check_profile_paths, "_embedded", empty)
     runner = Path("C:/Users/runneradmin")
     package = tmp_path / "dist"
     member = package / "_internal" / "example.pyd"
@@ -87,9 +90,11 @@ def test_runner_rejects_modified_embedded_config(
     (tmp_path / "runner_wheel_files.json").write_text(
         json.dumps({"PYZ:numpy.__config__": hashlib.sha256(data).hexdigest()}), encoding="utf-8"
     )
-    monkeypatch.setattr(
-        check_profile_paths, "_embedded", lambda _: iter([("numpy.__config__", data)])
-    )
+
+    def config(_: Path) -> Iterator[tuple[str, bytes]]:
+        yield "numpy.__config__", data
+
+    monkeypatch.setattr(check_profile_paths, "_embedded", config)
     check_profile_paths.verify(tmp_path, Path("C:/Users/runneradmin"))
     data += b"modified"
     with pytest.raises(ValueError, match="Local profile"):
