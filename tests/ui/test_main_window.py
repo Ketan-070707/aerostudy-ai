@@ -12,9 +12,27 @@ from aerostudy.ui.sidebar import COLLAPSED_WIDTH, EXPANDED_WIDTH
 from tests.ui.conftest import Ui
 
 
+def test_short_window_preserves_navigation_and_profile(ui: Ui, qtbot: QtBot) -> None:
+    window = ui.window
+    sidebar = window.sidebar
+    window.resize(1024, 640)
+    window.show()
+    qtbot.waitExposed(window)
+    for collapsed in (False, True, False):
+        sidebar.set_collapsed(collapsed, animate=False)
+        QApplication.processEvents()
+        assert all(button.isVisible() for button in sidebar.buttons.values())
+        assert sidebar.profile.height() >= sidebar.profile.minimumSizeHint().height()
+        assert sidebar.profile.geometry().bottom() < sidebar.height()
+        assert sidebar.profile_name.isVisible() != collapsed
+        assert not any(label.isVisible() for label in sidebar.section_labels)
+    window.resize(1280, 800)
+    qtbot.waitUntil(lambda: all(label.isVisible() for label in sidebar.section_labels))
+
+
 def test_only_existing_screens_are_listed(ui: Ui) -> None:
     assert set(ui.window.sidebar.buttons) == {s.screen_id for s in SCREENS}
-    assert [g for g, _ in screens_by_group()] == ["review"]  # empty groups are hidden
+    assert [g for g, _ in screens_by_group()] == ["review", "labs", "organize"]
     assert all(b.isEnabled() for b in ui.window.sidebar.buttons.values())
 
 

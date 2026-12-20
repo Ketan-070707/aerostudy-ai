@@ -58,6 +58,7 @@ def files_to_export(paths: AppPaths) -> list[Path]:
     """Every file of the data folder, except the live database (snapshot added instead)
     and the folder of earlier exports."""
     skipped = {p.resolve() for p in _live_database_files(paths)}
+    skipped.add((paths.data_dir / "noor_api.json").resolve())
     exports = paths.exports_dir
     found: list[Path] = []
     for root, _dirs, names in os.walk(paths.data_dir):

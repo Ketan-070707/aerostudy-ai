@@ -23,10 +23,12 @@ import sys
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final
+
+if TYPE_CHECKING:
+    from PySide6.QtGui import QFont, QPainter
 
 ROOT: Final = Path(__file__).resolve().parent.parent
-QPainterLike = object  # PySide6.QtGui.QPainter, imported lazily
 CORPUS: Final = ROOT / "tests" / "fixtures" / "corpus"
 EDGE: Final = ROOT / "tests" / "fixtures" / "corpus_edge"
 FONT: Final = ROOT / "src" / "aerostudy" / "assets" / "fonts" / "InterVariable.ttf"
@@ -76,7 +78,9 @@ WRENCH_ANGLE = 30.0  # degrees
 WRENCH_M_ANGLE = WRENCH_R * WRENCH_F * math.sin(math.radians(WRENCH_ANGLE))
 TRANSPORT_R = (0.0, 0.0, 100.0)  # N
 TRANSPORT_AB = (0.5, 0.0, 0.0)  # m
-TRANSPORT_MB = cross(tuple(-x for x in TRANSPORT_AB), TRANSPORT_R)  # M_B = BA ^ R (M_A = 0)
+TRANSPORT_MB = cross(
+    (-TRANSPORT_AB[0], -TRANSPORT_AB[1], -TRANSPORT_AB[2]), TRANSPORT_R
+)  # M_B = BA ^ R (M_A = 0)
 
 # Exercise sheet (statics)
 BEAM_L, BEAM_P, BEAM_A = 3.0, 600.0, 1.0  # m, N, m
@@ -138,7 +142,7 @@ class PdfDoc:
 class Section:
     heading: str
     level: int
-    paragraphs: list[str] = field(default_factory=list)
+    paragraphs: list[str] = field(default_factory=list[str])
     table: list[list[str]] | None = None
 
 
@@ -639,7 +643,7 @@ def _qt() -> object:
     return app
 
 
-def _font(point_size: float) -> object:
+def _font(point_size: float) -> QFont:
     from PySide6.QtGui import QFont
 
     font = QFont("Inter Variable", -1)
@@ -653,27 +657,27 @@ PAGE_WIDTH: Final = 595.0 - 2 * 56  # A4 in points, minus the margins
 PAGE_HEIGHT: Final = 842.0 - 2 * 56
 
 
-def paint_page(painter: QPainterLike, doc: PdfDoc, number: int) -> None:
+def paint_page(painter: QPainter, doc: PdfDoc, number: int) -> None:
     """Draw one page (shared by the PDF and the preview sheet, so both look the same)."""
     from PySide6.QtCore import QRectF
     from PySide6.QtGui import QTextDocument
 
     text = QTextDocument()
-    text.setDefaultFont(_font(11))  # pyright: ignore[reportArgumentType]
+    text.setDefaultFont(_font(11))
     text.setDocumentMargin(0)
     text.setTextWidth(PAGE_WIDTH)
     text.setHtml(doc.pages[number - 1].replace("∧", WEDGE))
     if text.size().height() > PAGE_HEIGHT - 30:
         raise ValueError(f"{doc.name}: page {number} does not fit on one page")
-    text.drawContents(painter, QRectF(0, 0, PAGE_WIDTH, PAGE_HEIGHT))  # pyright: ignore[reportArgumentType]
+    text.drawContents(painter, QRectF(0, 0, PAGE_WIDTH, PAGE_HEIGHT))
     footer = QTextDocument()
-    footer.setDefaultFont(_font(8))  # pyright: ignore[reportArgumentType]
+    footer.setDefaultFont(_font(8))
     footer.setDocumentMargin(0)
     footer.setTextWidth(PAGE_WIDTH)
     footer.setPlainText(f"{FOOTER} — page {number} / {len(doc.pages)}")
     painter.save()
     painter.translate(0, PAGE_HEIGHT - footer.size().height())
-    footer.drawContents(painter)  # pyright: ignore[reportArgumentType]
+    footer.drawContents(painter)
     painter.restore()
 
 
@@ -722,7 +726,8 @@ def preview_sheet(docs: list[PdfDoc], target: Path) -> None:
             paint_page(painter, doc, number)
             painter.restore()
     painter.end()
-    image.save(str(target), "PNG")
+    if not image.save(str(target)):
+        raise OSError(f"Could not write {target}")
 
 
 def write_docx(sections: list[Section], target: Path) -> None:
@@ -748,16 +753,22 @@ def write_docx(sections: list[Section], target: Path) -> None:
 
 def write_pptx(slides: list[tuple[str, list[str]]], target: Path) -> None:
     from pptx import Presentation
+    from pptx.shapes.autoshape import Shape
 
     deck = Presentation()
     props = deck.core_properties
     props.author, props.title = AUTHOR, slides[0][0]
+    props.last_modified_by = AUTHOR
     props.created = props.modified = FIXED_DATE
     title_layout, content_layout = deck.slide_layouts[0], deck.slide_layouts[1]
     for index, (title, lines) in enumerate(slides):
         slide = deck.slides.add_slide(title_layout if index == 0 else content_layout)
-        slide.shapes.title.text = title  # pyright: ignore[reportOptionalMemberAccess]
-        body = slide.placeholders[1].text_frame  # pyright: ignore[reportAttributeAccessIssue]
+        heading = slide.shapes.title
+        content = slide.placeholders[1]
+        if heading is None or not isinstance(content, Shape):
+            raise ValueError("The presentation template lacks a title or a text placeholder")
+        heading.text = title
+        body = content.text_frame
         body.text = lines[0]
         for line in lines[1:]:
             body.add_paragraph().text = line
@@ -801,7 +812,7 @@ def scan_image(lines: list[str], target_png: Path, target_pdf: Path) -> None:
     painter.setPen(QColor(30, 30, 35))
     y = 160.0
     for index, line in enumerate(lines):
-        painter.setFont(_font(20 if index == 0 else 15))  # pyright: ignore[reportArgumentType]
+        painter.setFont(_font(20 if index == 0 else 15))
         painter.drawText(QPointF(130, y), line)
         y += 70 if index == 0 else 48
     painter.resetTransform()
@@ -811,7 +822,8 @@ def scan_image(lines: list[str], target_png: Path, target_pdf: Path) -> None:
         painter.setPen(QColor(shade, shade, shade))
         painter.drawPoint(rng.randint(0, 1239), rng.randint(0, 1753))
     painter.end()
-    page.save(str(target_png), "PNG")
+    if not page.save(str(target_png)):
+        raise OSError(f"Could not write {target_png}")
 
     writer = QPdfWriter(str(target_pdf))
     writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))

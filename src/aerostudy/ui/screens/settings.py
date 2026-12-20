@@ -38,7 +38,12 @@ from aerostudy.core.errors import AeroStudyError
 from aerostudy.core.shortcuts import ACTIONS
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskState
 from aerostudy.database.backups import BackupInfo
+from aerostudy.security.credentials import Credentials
+from aerostudy.ui.api_keys import ApiKeys
 from aerostudy.ui.components import Card, form_row, secondary_button, set_tone
+from aerostudy.ui.expenses import Expenses
+from aerostudy.ui.model_panel import ModelPanel
+from aerostudy.ui.noor import NoorPanel
 from aerostudy.ui.screens.diagnostics import DiagnosticsPanel
 from aerostudy.ui.screens.privacy import PrivacyPanel
 
@@ -254,8 +259,26 @@ class SettingsScreen(QWidget):
         form.addRow("", self.think)
         card.body.addLayout(form)
         card.body.addWidget(_caption(t("settings.ai_note")))
+        card.body.addSpacing(12)
+        self.model_panel = ModelPanel(self._ctx)
+        card.body.addWidget(self.model_panel)
+        self.api_keys = secondary_button(t("online.title"), self.manage_keys)
+        self.expenses = secondary_button(t("online.expenses"), self.manage_expenses)
+        card.body.addLayout(_left(self.api_keys, self.expenses))
+
+    def manage_expenses(self) -> None:
+        dialog = Expenses(self, self._ctx)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def manage_keys(self) -> None:
+        dialog = ApiKeys(self, self._ctx, Credentials(), self.confirm)
+        dialog.exec()
+        dialog.deleteLater()
 
     def _build_privacy(self, card: Card) -> None:
+        self.noor = NoorPanel(self._ctx)
+        card.body.addWidget(self.noor)
         self.privacy = PrivacyPanel(self._ctx)
         card.body.addWidget(self.privacy)
 
@@ -283,10 +306,18 @@ class SettingsScreen(QWidget):
         self.backups_to_keep.editingFinished.connect(
             lambda: self._save("data", backups_to_keep=self.backups_to_keep.value())
         )
+        self.import_max = QSpinBox()
+        self.import_max.setRange(1, 2048)
+        self.import_max.setSuffix(t("settings.mb_suffix"))
+        self.import_max.setToolTip(t("settings.import_max_tip"))
+        self.import_max.editingFinished.connect(
+            lambda: self._save("data", import_max_mb=self.import_max.value())
+        )
         form_row(form, t("settings.data_folder"), folder)
         form.addRow("", _left(self.open_folder_button))
         form_row(form, t("settings.backup_interval"), self.backup_interval)
         form_row(form, t("settings.backups_to_keep"), self.backups_to_keep)
+        form_row(form, t("settings.import_max"), self.import_max)
         card.body.addLayout(form)
         card.body.addSpacing(12)
         title = QLabel(t("settings.backups"))
@@ -380,6 +411,7 @@ class SettingsScreen(QWidget):
             self.think.setChecked(ai.think)
             self.backup_interval.setValue(data.backup_interval_hours)
             self.backups_to_keep.setValue(data.backups_to_keep)
+            self.import_max.setValue(data.import_max_mb)
             self._fill_models(self._ctx.ai.status)
             self._load_shortcuts()
             self.restart_note.setVisible(self._ctx.settings.restart_needed)

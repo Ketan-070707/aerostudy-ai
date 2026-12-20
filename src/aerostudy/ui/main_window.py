@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLay
 
 from aerostudy.ai.status import AiStatus
 from aerostudy.core.shortcuts import ACTIONS
+from aerostudy.rag.index import SearchHit
 from aerostudy.ui.components import ScreenHeader, ai_badge_text
 from aerostudy.ui.notifications import (
     NotificationButton,
@@ -25,9 +26,17 @@ from aerostudy.ui.notifications import (
     ToastHost,
 )
 from aerostudy.ui.palette import Command, CommandPalette, ShortcutHelp
+from aerostudy.ui.profile import LearningProfile, LocalPreferences, local_summary
+from aerostudy.ui.reminders import Reminders
 from aerostudy.ui.screens import NAVIGATION, SCREENS, Screen
+from aerostudy.ui.screens.assistant import AssistantScreen
+from aerostudy.ui.screens.exercises import ExercisesScreen
+from aerostudy.ui.screens.grades import GradesScreen
+from aerostudy.ui.screens.library import LibraryScreen
 from aerostudy.ui.screens.overview import OverviewScreen
+from aerostudy.ui.screens.planning import Planning
 from aerostudy.ui.screens.settings import SECTIONS, SettingsScreen
+from aerostudy.ui.screens.sheets import SheetsScreen
 from aerostudy.ui.sidebar import Sidebar
 
 if TYPE_CHECKING:
@@ -80,17 +89,56 @@ class MainWindow(QMainWindow):
         self.sidebar.screen_selected.connect(self.show_screen)
         overview = self.screens["overview"]
         assert isinstance(overview, OverviewScreen)
+        overview.open_flashcards.connect(partial(self.show_screen, "flashcards"))
+        overview.training.requested.connect(self.targeted_practice)
         overview.open_settings.connect(self.open_settings)
         overview.open_palette.connect(self.open_palette)
+        library = self.screens["library"]
+        assert isinstance(library, LibraryScreen)
+        overview.open_document.connect(self.open_document)
+        overview.open_library.connect(partial(self.show_screen, "library"))
+        library.documents_changed.connect(overview.refresh_recent)
+        library.documents_changed.connect(self._refresh_current_header)
         # The greeting uses the first name: refresh the header when the settings change.
         ctx.settings.changed.connect(self._refresh_header)
+        self._paid = False
         ctx.ai.status_changed.connect(self.show_ai_status)
 
         self.notifications = NotificationCenter(self)
+        settings_screen = self.screens["settings"]
+        assert isinstance(settings_screen, SettingsScreen)
+        self.noor = settings_screen.noor
+        self.noor.host = self
+        self.noor.active_changed.connect(settings_screen.diagnostics.show_noor)
         self.notification_sources = NotificationSources(ctx, self.notifications)
         self.toast_host = ToastHost(ctx, self.notifications, self)
         self.notification_button = NotificationButton(ctx, self.notifications)
         self.header.add_trailing(self.notification_button)
+        planner = self.screens["planning"]
+        assert isinstance(planner, Planning)
+        grades = self.screens["grades"]
+        assert isinstance(grades, GradesScreen)
+        overview.dashboard.planner = planner
+        overview.dashboard.grades = grades
+        overview.dashboard.requested.connect(self.show_screen)
+        self.preferences = LocalPreferences(
+            ctx.services.paths.data_dir / "learning-preferences.json"
+        )
+        assistant = self.screens["assistant"]
+        assert isinstance(assistant, AssistantScreen)
+        assistant.answer_measured.connect(settings_screen.diagnostics.heartbeat.metrics.answer)
+        assistant.paid_active.connect(self.show_paid_status)
+        assistant.profile_summary = lambda: local_summary(self.preferences, overview.training)
+        assistant.set_preferred_mode(self.preferences.current.mode)
+
+        def edit_profile() -> None:
+            profile = LearningProfile(self, ctx, self.preferences, planner, overview.training)
+            if profile.exec():
+                assistant.set_preferred_mode(self.preferences.current.mode)
+            profile.deleteLater()
+
+        overview.dashboard.open_profile.connect(edit_profile)
+        self.reminders = Reminders(self, planner, self.notifications, self.open_planning)
 
         self.shortcuts: dict[str, QShortcut] = {}
         self.bind_shortcuts()
@@ -111,6 +159,12 @@ class MainWindow(QMainWindow):
         current = self.stack.currentWidget()
         return next(sid for sid, widget in self.screens.items() if widget is current)
 
+    def targeted_practice(self, topic: str) -> None:
+        screen = self.screens["exercises"]
+        assert isinstance(screen, ExercisesScreen)
+        if screen.target(topic):
+            self.show_screen("exercises")
+
     def show_screen(self, screen_id: str) -> None:
         if screen_id not in self.screens:
             _log.warning("Unknown screen %r, showing the overview", screen_id)
@@ -120,6 +174,31 @@ class MainWindow(QMainWindow):
         self.sidebar.select(screen_id)
         screen: Screen = widget  # type: ignore[assignment] - every registered screen has it
         self.header.set_texts(*screen.header_texts())
+
+    def open_document(self, document_id: int) -> None:
+        """Show a document in the library (from the overview, later from citations)."""
+        self.show_screen("library")
+        library = self.screens["library"]
+        assert isinstance(library, LibraryScreen)
+        library.select_document(document_id)
+
+    def open_passage(self, hit: SearchHit) -> None:
+        """Show a passage found by the search at its page, in the library."""
+        self.show_screen("library")
+        library = self.screens["library"]
+        assert isinstance(library, LibraryScreen)
+        library.open_passage(hit)
+
+    def cancel_generation(self) -> bool:
+        """Esc stops the visible reader before cancelling an assistant reply."""
+        sheets = self.screens.get("sheets")
+        if isinstance(sheets, SheetsScreen) and sheets.stop_reading():
+            return True
+        assistant = self.screens.get("assistant")
+        return isinstance(assistant, AssistantScreen) and assistant.stop()
+
+    def _refresh_current_header(self) -> None:
+        self._refresh_header(None, None)
 
     def _refresh_header(self, _old: object, _new: object) -> None:
         screen: Screen = self.stack.currentWidget()  # type: ignore[assignment]
@@ -132,6 +211,7 @@ class MainWindow(QMainWindow):
             "toggle_sidebar": self.sidebar.toggle,
             "help": self.show_shortcut_help,
             "settings": partial(self.show_screen, "settings"),
+            "cancel_generation": self.cancel_generation,
         }
         for number, spec in enumerate(NAVIGATION[:9], start=1):
             handlers[f"screen_{number}"] = partial(self.show_screen, spec.screen_id)
@@ -265,7 +345,9 @@ class MainWindow(QMainWindow):
         if self.command_palette is not None:
             self.command_palette.close()
             self.command_palette.deleteLater()
-        self.command_palette = CommandPalette(self._ctx, self.commands(), self)
+        self.command_palette = CommandPalette(
+            self._ctx, self.commands(), self, open_passage=self.open_passage
+        )
         self.command_palette.open_centered()
         return self.command_palette
 
@@ -275,7 +357,15 @@ class MainWindow(QMainWindow):
         dialog.open()
         return dialog
 
+    def show_paid_status(self, active: bool) -> None:
+        self._paid = active
+        self.show_ai_status(self._ctx.ai.status)
+
     def show_ai_status(self, status: AiStatus) -> None:
+        if self._paid:
+            label = self._ctx.t("online.active")
+            self.header.set_ai_status(label, "warning", label)
+            return
         url = self._ctx.services.config.settings.ai.ollama_url
         self.header.set_ai_status(*ai_badge_text(self._ctx.services.translator, status, url))
 
@@ -296,7 +386,21 @@ class MainWindow(QMainWindow):
         self._state.setValue("window/screen", self.current_screen)
         self._state.sync()
 
+    def open_planning(self) -> None:
+        if self.isMinimized():
+            self.showNormal()
+        self.raise_()
+        self.activateWindow()
+        self.show_screen("planning")
+
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt override
         if not self._ctx.settings.delete_requested:  # nothing may be written any more
+            sheets = self.screens["sheets"]
+            if isinstance(sheets, SheetsScreen) and not sheets.preserve():
+                event.ignore()
+                return
             self.save_state()
         super().closeEvent(event)
+        if event.isAccepted():
+            self.noor.stop()
+            self.reminders.stop()

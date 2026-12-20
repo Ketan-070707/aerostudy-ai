@@ -10,7 +10,6 @@ import logging
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
-from urllib.parse import urlsplit
 
 from PySide6.QtCore import QStandardPaths, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -26,6 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from aerostudy.ai.local import is_local_url
 from aerostudy.core.config import Settings
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskState
 from aerostudy.security.data_control import ExportResult, default_archive_name, export_data
@@ -36,12 +36,7 @@ if TYPE_CHECKING:
 
 _log = logging.getLogger(__name__)
 
-LOCAL_HOSTS: Final = frozenset({"localhost", "127.0.0.1", "::1"})
 STORED: Final = ("settings", "database", "backups", "logs", "window", "shortcuts")
-
-
-def is_local_url(url: str) -> bool:
-    return (urlsplit(url).hostname or "").lower() in LOCAL_HOSTS
 
 
 def _title(text: str) -> QLabel:

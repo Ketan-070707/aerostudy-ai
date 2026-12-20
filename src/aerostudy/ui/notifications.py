@@ -214,6 +214,8 @@ class ToastHost(QObject):
         window.installEventFilter(self)
 
     def show_toast(self, item: Notification) -> None:
+        if self._window.property("focusMode"):
+            return
         toast = Toast(self._ctx, item, self._window)
         toast.closed.connect(self._remove)
         self.toasts.append(toast)

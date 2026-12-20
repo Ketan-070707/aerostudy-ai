@@ -1,0 +1,45 @@
+name: Check Windows folder build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+      - name: Prepare isolated build environment
+        run: |
+          uv sync --locked
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          uv pip install --only-binary :all: pyinstaller==6.22.3
+      - name: Build Windows folder
+        run: .\installer\build_windows.ps1
+      - name: Start executable with a temporary profile
+        run: .\installer\check_windows.ps1
+      - name: Install and verify the same release in an isolated profile
+        shell: pwsh
+        run: |
+          $base = Join-Path $PWD 'build/setup'
+          $env:LOCALAPPDATA = Join-Path $base 'local'
+          $env:APPDATA = Join-Path $base 'roaming'
+          $env:AEROSTUDY_DATA_DIR = Join-Path $base 'profile'
+          $root = Join-Path $env:LOCALAPPDATA 'Programs/AeroStudy AI'
+          $link = Join-Path $root 'AeroStudy AI (Windows).lnk'
+          .\dist\Install-AeroStudy.ps1 -LocalOnly
+          .\dist\Install-AeroStudy.ps1 -LocalOnly
+          $exe = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Broken shortcut' }
+          if (Test-Path -LiteralPath $env:AEROSTUDY_DATA_DIR) { throw 'Profile modified' }
+      - name: Verify the previous schema and backup
+        run: .venv\Scripts\python -m pytest -q tests/installer/test_upgrade.py

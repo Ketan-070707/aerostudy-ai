@@ -69,6 +69,21 @@ class AppPaths:
         return self.data_dir / "exports"
 
     @property
+    def secrets_dir(self) -> Path:
+        """Secrets encrypted by Windows for this user (``security.secrets``)."""
+        return self.data_dir / "secrets"
+
+    @property
+    def moodle_state_file(self) -> Path:
+        """Moodle site, chosen courses and files already brought in (no secret)."""
+        return self.data_dir / "moodle.json"
+
+    @property
+    def moodle_download_dir(self) -> Path:
+        """Temporary downloads from Moodle, emptied after each synchronisation."""
+        return self.data_dir / "moodle-download"
+
+    @property
     def config_file(self) -> Path:
         return self.data_dir / "settings.json"
 

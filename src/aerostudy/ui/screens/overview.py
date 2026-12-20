@@ -1,14 +1,13 @@
-"""Overview (minimal, phase 1): greeting, date, real state of the services, actions that
-really exist now, current scope.
-
-No figure is displayed until real data exists (golden rule 1).
-"""
+"""Student overview with local study, grade and training evidence."""
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+from functools import partial
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QDate, QDateTime, QLocale, QTime, Signal
+from PySide6.QtCore import QDate, QDateTime, QLocale, Qt, QTime, QTimer, Signal
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
@@ -21,7 +20,16 @@ from PySide6.QtWidgets import (
 
 from aerostudy.ai.status import AiState, AiStatus
 from aerostudy.core.config import Settings
-from aerostudy.ui.components import Card, ai_badge_text, secondary_button, set_tone
+from aerostudy.flashcards.service import Flashcards
+from aerostudy.ui.components import (
+    Card,
+    ai_badge_text,
+    plain_tip,
+    secondary_button,
+    set_tone,
+)
+from aerostudy.ui.screens.dashboard import Dashboard
+from aerostudy.ui.screens.training import Training
 
 if TYPE_CHECKING:
     from aerostudy.ui.context import UiContext
@@ -36,8 +44,11 @@ def long_date(language: str, date: QDate) -> str:
 
 
 class OverviewScreen(QWidget):
+    open_flashcards = Signal()
     open_settings = Signal(str)  # section to show
     open_palette = Signal()
+    open_document = Signal(int)  # document id, shown in the library
+    open_library = Signal()
 
     def __init__(self, ctx: UiContext) -> None:
         super().__init__()
@@ -81,6 +92,11 @@ class OverviewScreen(QWidget):
         scope_text.setWordWrap(True)
         scope_text.setObjectName("Secondary")
         scope.body.addWidget(scope_text)
+        self.flash_due = secondary_button("", self.open_flashcards.emit)
+
+        self.due_timer = QTimer(self)
+        self.due_timer.timeout.connect(self.refresh_due)
+        self.due_timer.start(30000)
 
         actions = Card(ctx.t("overview.actions.title"))
         self.action_row = QHBoxLayout()
@@ -106,6 +122,26 @@ class OverviewScreen(QWidget):
         self.action_row.addStretch(1)
         actions.body.addLayout(self.action_row)
 
+        self.recent = Card(ctx.t("overview.recent.title"))
+        self.recent_list = QVBoxLayout()
+        self.recent_list.setSpacing(4)
+        self.recent.body.addLayout(self.recent_list)
+        self.recent_empty = QLabel(ctx.t("overview.recent.empty"))
+        self.recent_empty.setObjectName("Secondary")
+        self.recent_empty.setWordWrap(True)
+        self.recent_library = secondary_button(
+            ctx.t("overview.recent.open_library"), self.open_library.emit
+        )
+        self.recent.body.addWidget(self.recent_empty)
+        self.recent.body.addWidget(self.recent_library, 0, Qt.AlignmentFlag.AlignLeft)
+        self.recent_buttons: list[QPushButton] = []
+
+        self.training = Training(ctx)
+        self.dashboard = Dashboard(ctx, self.training)
+        self.dashboard.due.body.addWidget(self.flash_due)
+        layout.addWidget(self.dashboard)
+        layout.addWidget(self.training)
+        layout.addWidget(self.recent)
         layout.addWidget(services)
         layout.addWidget(actions)
         layout.addWidget(scope)
@@ -113,12 +149,24 @@ class OverviewScreen(QWidget):
 
         self._ai_status = ctx.ai.status
         self.refresh_database()
+        self.refresh_recent()
         self.show_ai_status(ctx.ai.status)
         ctx.ai.status_changed.connect(self.show_ai_status)
         ctx.settings.changed.connect(self._on_settings_changed)
         ctx.settings.shortcuts_changed.connect(self._refresh_actions)
         # The start-up backup runs in the background: show it as soon as it is done.
         ctx.events.task_finished.connect(self._on_task_finished)
+
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802
+        super().showEvent(event)
+        self.training.refresh()
+        self.refresh_due()
+
+    def refresh_due(self) -> None:
+        if self.isVisible():
+            self.dashboard.refresh()
+            count = Flashcards(self._ctx.services.database.db).stats(datetime.now(UTC)).due
+            self.flash_due.setText(self._ctx.t("flash.due", count=count))
 
     def header_texts(self) -> tuple[str, str]:
         general = self._ctx.services.config.settings.general
@@ -160,6 +208,30 @@ class OverviewScreen(QWidget):
 
     def _on_task_finished(self, _event: object) -> None:
         self.refresh_database()
+        self.refresh_recent()
+        if self.isVisible():
+            self.training.refresh()
+
+    def refresh_recent(self) -> None:
+        """The last imported documents (real ones only; an invitation when there is none)."""
+        for button in self.recent_buttons:
+            self.recent_list.removeWidget(button)
+            button.deleteLater()
+        self.recent_buttons = []
+        documents = self._ctx.services.library.recent(5)
+        for document in documents:
+            label = document.title
+            if document.subject:
+                label += f" — {document.subject}"
+            button = QPushButton(label)
+            button.setObjectName("RecentDocument")
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setToolTip(plain_tip(document.original_name))
+            button.clicked.connect(partial(self.open_document.emit, document.id))
+            self.recent_list.addWidget(button)
+            self.recent_buttons.append(button)
+        self.recent_empty.setVisible(not documents)
+        self.recent_library.setVisible(not documents)
 
     def refresh_database(self) -> None:
         latest = self._ctx.services.database.backups.latest()

@@ -14,7 +14,9 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 import aerostudy
-from aerostudy.core.config import ConfigStore
+from aerostudy.ai.providers.base import LocalProvider
+from aerostudy.ai.providers.ollama import OllamaProvider
+from aerostudy.core.config import ConfigStore, Settings
 from aerostudy.core.events import EventBus
 from aerostudy.core.i18n import Translator
 from aerostudy.core.logs import LoggingSession, setup_logging
@@ -23,10 +25,18 @@ from aerostudy.core.shortcuts import ShortcutRegistry
 from aerostudy.core.tasks import TaskHandle, TaskManager
 from aerostudy.database.backups import BackupInfo
 from aerostudy.database.service import DatabaseService
+from aerostudy.documents.checks import MIB, Limits
 from aerostudy.documents.library import ImportReport, Library
 from aerostudy.documents.ocr import find_engine
+from aerostudy.rag.index import SearchIndex
 
 _log = logging.getLogger(__name__)
+
+
+def import_limits(settings: Settings) -> Limits:
+    """Import bounds from the settings (the other bounds keep their safe defaults)."""
+    return Limits(max_file_bytes=settings.data.import_max_mb * MIB)
+
 
 SHUTDOWN_TIMEOUT_S = 5.0
 
@@ -42,6 +52,8 @@ class Services:
     database: DatabaseService
     shortcuts: ShortcutRegistry
     library: Library
+    search: SearchIndex
+    ollama: LocalProvider
     notices: list[str] = field(default_factory=list[str])
     startup_backup: TaskHandle[BackupInfo | None] | None = None
     resumed_import: tuple[TaskHandle[ImportReport], ImportReport] | None = None
@@ -55,7 +67,11 @@ class Services:
             return True
         self._stopped = True
         self.library.close()  # files still queued are imported at the next start
+        self.ollama.stop_all()  # an answer or a download in progress stops at once
         clean = self.tasks.shutdown(wait=True, timeout=timeout)
+        freed = self.ollama.release()  # models AeroStudy loaded itself (ADR-008)
+        if freed:
+            _log.info("Freed the memory of %s", ", ".join(freed))
         self.database.close()
         if clean:
             _log.info("AeroStudy stopped cleanly")
@@ -98,7 +114,12 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
         shortcuts.load()
         events = EventBus()
         tasks = TaskManager(events, max_workers=max_workers)
-        library = Library(database.db, paths.documents_dir, ocr=find_engine)
+        library = Library(
+            database.db,
+            paths.documents_dir,
+            limits=import_limits(config.settings),
+            ocr=find_engine,
+        )
     except BaseException:
         _log.exception("AeroStudy failed to start")
         if database is not None:
@@ -106,7 +127,18 @@ def start(paths: AppPaths | None = None, max_workers: int = 2) -> Services:
         log_session.close()
         raise
     services = Services(
-        paths, log_session, config, translator, events, tasks, database, shortcuts, library, notices
+        paths,
+        log_session,
+        config,
+        translator,
+        events,
+        tasks,
+        database,
+        shortcuts,
+        library,
+        SearchIndex(database.db),
+        OllamaProvider(lambda: config.settings.ai.ollama_url),
+        notices,
     )
     interval = timedelta(hours=settings.data.backup_interval_hours)
     services.startup_backup = tasks.submit(

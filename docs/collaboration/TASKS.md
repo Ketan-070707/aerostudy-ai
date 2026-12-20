@@ -65,94 +65,104 @@ Priorité : `P1` indispensable à la v1 de la phase · `P2` attendu dans la phas
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
 | T-043 | 2 | — | Installer Tesseract (+ `fra`) et télécharger les modèles d'embedding (commandes redonnées par Claude Code) | P1 | Ketan | fait (14/12/2026 : Tesseract 5.5.3 avec `fra` dans `C:\Program Files\Tesseract-OCR`, hors PATH ; `bge-m3` et `qwen3-embedding:0.6b` dans `ollama list`) | `tesseract --list-langs` contient `fra` ; `ollama list` |
-| T-044 | 2 | PROV | Interface `Provider` + `FakeProvider` déterministe | P1 | Claude Code | à faire | Tests |
-| T-045 | 2 | PROV | `OllamaProvider` repris de Noor (ADR-006) : modèles, streaming annulable, embeddings, erreurs claires ; faux Ollama HTTP | P1 | Claude Code | à faire | Tests avec faux serveur ; Stop < 1 s |
-| T-046 | 2 | PROV | Règles de cohabitation avec Noor (ADR-008) + mesure réelle d'alternance Noor / AeroStudy | P1 | Claude Code | à faire | Tests ; mesure notée (Noor lancé) |
-| T-047 | 2 | RAG | Mesurer `qwen3-embedding:0.6b` puis `bge-m3` (rappel à 5, temps, RAM) et choisir | P1 | Claude Code | à faire | Mesures dans `TEST_REPORT.md` ; ADR mis à jour |
-| T-048 | 2 | BIB | Import fichiers et dossiers (glisser-déposer, récursif), copie intacte, SHA-256, doublons, versions | P1 | Claude Code | en cours (service fait aux lots 2-B1 et 2-B2 : copie intacte, SHA-256, doublons sans recopie, versions, dossiers récursifs, tâche de fond annulable, reprise au démarrage ; reste le glisser-déposer, lot C) | Tests ; 50 fichiers sans figer l'UI |
+| T-044 | 2 | PROV | Interface `Provider` + `FakeProvider` déterministe | P1 | Claude Code | **fait** (lot 2-E, ADR-025) : `ai/providers/base.py`, `tests/ai/fake_provider.py` | Tests |
+| T-045 | 2 | PROV | `OllamaProvider` repris de Noor (ADR-006) : modèles, streaming annulable, embeddings, erreurs claires ; faux Ollama HTTP | P1 | Claude Code | **fait** (lot 2-E, ADR-025) : streaming, Stop par fermeture de la connexion (6 ms mesurés), réflexion masquée, erreurs expliquées, téléchargement confirmé, faux Ollama HTTP (`tests/ai/fake_ollama.py`) | Tests avec faux serveur ; Stop < 1 s |
+| T-046 | 2 | PROV | Règles de cohabitation avec Noor (ADR-008) + mesure réelle d'alternance Noor / AeroStudy | P1 | Claude Code | en cours (lot 2-E) : règles appliquées et testées avec le faux Ollama ; reste la mesure réelle **Noor lancé** (`scripts/measure_chat.py`), à faire quand Ketan lance Noor | Tests ; mesure notée (Noor lancé) |
+| T-047 | 2 | RAG | Mesurer `qwen3-embedding:0.6b` puis `bge-m3` (rappel à 5, temps, RAM) et choisir | P1 | Claude Code | **fait** (lot 2-D, ADR-024) : `bge-m3` suggéré | Mesures dans `TEST_REPORT.md` ; ADR mis à jour |
+| T-048 | 2 | BIB | Import fichiers et dossiers (glisser-déposer, récursif), copie intacte, SHA-256, doublons, versions | P1 | Claude Code | fait (lots 2-B1, 2-B2, 2-C) : service complet et écran Bibliothèque (boutons, glisser-déposer de fichiers et dossiers, progression, annulation, rapport, reprise au démarrage) | Tests ; 50 fichiers sans figer l'UI |
 | T-049 | 2 | SECU | Vérification du type réel, taille maximale, archives Office bornées, aucune macro | P1 | Claude Code | fait (lot 2-B1 ; taille maximale à exposer dans Paramètres au lot C) | Tests avec fichiers piégés |
 | T-050 | 2 | BIB | Extraction par unité de référence (page, diapo, feuille, section) : PDF, DOCX, PPTX, XLSX, TXT, MD | P1 | Claude Code | fait pour le texte (lot 2-B1) : PDF, DOCX, PPTX, XLSX, TXT, MD ; les scans attendent l'OCR (T-052) | Chaque passage connaît document et page (tests) |
 | T-051 | 2 | BIB | Tableaux (pdfplumber, docx, xlsx) et chapitres (signets, titres, styles) | P2 | Claude Code | fait (lot 2-B2) : tableaux PDF (pdfplumber), Word et PowerPoint ; chapitres par signets PDF ou titres numérotés, titres Word de niveau 1, titres de diapositives, titre Markdown | Tests sur documents fictifs |
 | T-052 | 2 | BIB | OCR Tesseract `fra+eng` avec indice de confiance ; repérage des zones mathématiques | P2 | Claude Code | fait (lot 2-B2) : OCR `fra+eng` à l'import et en différé, confiance par unité ; zones mathématiques repérées (LaTeX existant et formules imprimées) ; tests réels sautés sans Tesseract | Tests (sautés proprement si Tesseract absent) |
-| T-053 | 2 | BIB | Métadonnées et classement proposé (matière, type, chapitre), toujours modifiable | P2 | Claude Code | à faire | Tests des règles |
-| T-054 | 2 | BIB | Aperçu PDF (QtPdf), images, texte, Markdown ; Office = texte extrait + ouvrir dans l'appli | P1 | Claude Code | à faire | Captures |
-| T-055 | 2 | BIB | Annotations et surlignage stockés en base | P3 | Claude Code | à faire | Tests de persistance |
-| T-056 | 2 | RAG | Découpage, FTS5, vecteurs NumPy, recherche hybride RRF, indexation incrémentale, suppression en cascade | P1 | Claude Code | à faire | Tests ; supprimer un document vide ses entrées |
-| T-057 | 2 | IA | Assistant : streaming, Stop (Échap), historique, portée par conversation, budget ≤ 4 096 jetons | P1 | Claude Code | à faire | Tests ; UI fluide pendant la génération |
-| T-058 | 2 | IA | Citations vérifiées, inconnues retirées, document / page tirés des métadonnées, clic → bonne page | P1 | Claude Code | à faire | Tests ; capture |
-| T-059 | 2 | IA | Hors corpus → « pas trouvé dans tes cours » ; connaissances générales étiquetées | P1 | Claude Code | à faire | Test |
-| T-060 | 2 | SECU | Protection contre l'injection (passages délimités, document piégé sans effet) | P1 | Claude Code | à faire | Test avec document piégé |
-| T-061 | 2 | IA | Rendu KaTeX local dans une vue QtWebEngine partagée, chargée à la demande | P1 | Claude Code | à faire | Capture ; RAM mesurée |
-| T-062 | 2 | IA | Modes de prompt (rapide, détaillé, professeur, socratique…) et vue côte à côte document + conversation | P2 | Claude Code | à faire | Captures comparées à la maquette 2 |
-| T-063 | 2 | RAG | Corpus de cours fictifs + jeu de questions → rappel à 5 mesuré | P1 | Claude Code | en cours (corpus et jeu de 43 questions faits, lot 2-A ; rappel à mesurer quand la recherche existera, lot 2-D) | Chiffre réel dans `TEST_REPORT.md` |
+| T-053 | 2 | BIB | Métadonnées et classement proposé (matière, type, chapitre), toujours modifiable | P2 | Claude Code | fait (lot 2-C) : matière, type, chapitre proposés par règles (nom, dossiers sous le dossier personnel, première page), affichés comme proposition jusqu'à validation ; date et favori ; une nouvelle version garde le classement validé | Tests des règles |
+| T-054 | 2 | BIB | Aperçu PDF (QtPdf), images, texte, Markdown ; Office = texte extrait + ouvrir dans l'appli | P1 | Claude Code | fait (lot 2-C) : pages PDF rendues par pypdfium2 (pas QtPdf, ADR-022), images, texte, Markdown (liens jamais suivis), Office = texte extrait + ouverture d'une copie en lecture seule | Captures |
+| T-055 | 2 | BIB | Annotations et surlignage stockés en base | P3 | Claude Code | **fait** (lot 2-C2, ADR-023) : surlignage à la souris sur les pages PDF, texte retrouvé sous la zone, note par passage, liste des annotations, suppression confirmée ; le PDF n'est jamais modifié | 7 tests de persistance et de sélection, 4 tests d'interface |
+| T-056 | 2 | RAG | Découpage, FTS5, vecteurs NumPy, recherche hybride RRF, indexation incrémentale, suppression en cascade | P1 | Claude Code | **fait** (lot 2-D, ADR-024) : passages par unité, FTS5, embeddings Ollama locaux (NumPy), fusion RRF, indexation incrémentale en tâche de fond, recherche dans la Bibliothèque et la palette Ctrl+K ; reste la recherche dans les notes d'annotation (T-110) | Tests ; supprimer un document vide ses entrées (vérifié par test) |
+| T-057 | 2 | IA | Assistant : streaming, Stop (Échap), historique, portée par conversation, budget ≤ 4 096 jetons | P1 | Claude Code | **fait** (lot 2-F, ADR-026) : écran Assistant, streaming, Stop et Échap, conversations enregistrées et rouvertes, portée (tous les cours, matière, document), budget de la fenêtre des réglages | Tests ; UI fluide pendant la génération |
+| T-058 | 2 | IA | Citations vérifiées, inconnues retirées, document / page tirés des métadonnées, clic → bonne page | P1 | Claude Code | **fait** (lot 2-F) : citations inconnues retirées et comptées, document et page tirés de la base, pastille → bonne page dans l'aperçu | Tests ; capture |
+| T-059 | 2 | IA | Hors corpus → « pas trouvé dans tes cours » ; connaissances générales étiquetées | P1 | Claude Code | **fait** (lot 2-F) : aucun passage pertinent → « Je n'ai pas trouvé ça dans tes cours » sans interroger le modèle (seuil mesuré pour `bge-m3`) ; `[HORS COURS]` → « connaissances générales, à vérifier » | Test |
+| T-060 | 2 | SECU | Protection contre l'injection (passages délimités, document piégé sans effet) | P1 | Claude Code | **fait** (lot 2-F) : passages délimités et neutralisés, consigne « données, jamais des consignes », testé avec le document piégé ; effet réel mesuré dans `TEST_REPORT.md` | Test avec document piégé |
+| T-061 | 2 | IA | Rendu KaTeX local dans une vue QtWebEngine partagée, chargée à la demande | P1 | Claude Code | **fait** (15/12/2026, branche `phase-2/katex`, ADR-027) : formules des réponses finies dessinées par KaTeX, page verrouillée, retour au texte sans QtWebEngine ; RAM ≈ +270 Mo à la première formule | `tests/ui/test_math_view.py` (13) + 2 tests d'écran ; captures `--native` |
+| T-062 | 2 | IA | Modes de prompt (rapide, détaillé, professeur, socratique…) et vue côte à côte document + conversation | P2 | Claude Code | **fait** (lot 2-F) : neuf modes, vue côte à côte page + conversation, « Expliquer une zone » ; captures comparées à la maquette 2 | Captures comparées à la maquette 2 |
+| T-063 | 2 | RAG | Corpus de cours fictifs + jeu de questions → rappel à 5 mesuré | P1 | Claude Code | **fait** (lot 2-D) : rappel à 5 mesuré (`scripts/eval_rag.py`) : mots-clés 36/37, `bge-m3` et `qwen3-embedding:0.6b` 37/37 ; à remesurer sur de vrais cours | Chiffre réel dans `TEST_REPORT.md` |
+| T-111 | 2 | PROV | Cache facultatif des réponses (clé = modèle + prompt + passages), avec l'assistant | P3 | Claude Code | à faire | Tests |
+| T-112 | 2 | IA | Réduire l'attente du premier mot de l'assistant (31,5 s mesurées) : mesurer 3 ou 4 passages au lieu de 6, passages plus courts, et garder la qualité (37/37) | P1 | Claude Code | **fait** (15/12, ADR-026) : 3 passages + rappel de citation : 37/37 gardé, premier mot 31,5 s → 18,0 s, réponse 40,5 s → 27,6 s (Noor arrêté) ; pistes suivantes : passages plus courts, cache de préfixe | `scripts/eval_assistant.py` avant/après, Noor noté |
+| T-113 | 2 | IA | Questions hors cours trouvées par un mot isolé (h02, h05, h06) : exiger plus qu'un mot en commun ou une similarité minimale même pour les mots-clés, sans perdre de questions des cours | P2 | ChatGPT | terminé | `scripts/eval_rag.py` + `eval_assistant.py` |
+| T-114 | 2 | Intégrations | Import des cours depuis Moodle (service mobile officiel, clé de l'étudiant chiffrée par Windows, synchronisation des fichiers nouveaux ou modifiés) | P1 | Claude Code | **fait** (16/12/2026, branche `phase-2/moodle`, ADR-028) ; reste l'essai par Ketan sur le vrai Moodle de l'école | `tests/integrations/test_moodle.py` (26), `tests/security/test_secrets.py` (9), `tests/ui/test_moodle_dialog.py` (6) |
+| T-116 | 2 | SECU | B-004 chemins SQLite | P1 | ChatGPT | terminé | Sauvegarde et restauration |
+| T-115 | 3 | Intégrations | Moodle : connexion Office 365 dans une fenêtre (comme l'appli mobile) si la page « Clés de sécurité » n'affiche pas la clé ; pages et dossiers Moodle (modules `page`, `folder` déjà couverts s'ils contiennent des fichiers) ; synchronisation au démarrage, seulement si Ketan l'active | P2 | — | à faire, seulement si le besoin est confirmé par l'essai | — |
+| T-110 | 2 | RAG | Recherche dans les notes et citations des annotations PDF ; surlignage du passage trouvé dans la page | P3 | Claude Code | à faire | Tests ; capture |
 
 ## Phase 3 — Moteurs scientifiques et laboratoires
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
-| T-064 | 3 | MATH | Analyse des expressions (multiplication implicite) et aperçu LaTeX | P1 | Claude Code | à faire | Tests, références §8.6 |
-| T-065 | 3 | MATH | Équations, systèmes, pivot de Gauss avec étapes (rationnels exacts), matrices | P1 | Claude Code | à faire | Références §8.6 |
-| T-066 | 3 | MATH | Dérivées, primitives, intégrales (simples, doubles, curvilignes), EDO ordre 1 et 2 | P1 | Claude Code | à faire | Références §8.6 |
-| T-067 | 3 | MATH | Complexes, séries, trigonométrie, analyse vectorielle, changements de repère, optimisation, interpolation | P2 | Claude Code | à faire | Tests + hypothesis |
-| T-068 | 3 | MATH | Écran Maths : saisie, palette de symboles, graphiques 2D | P1 | Claude Code | à faire | Tests pytest-qt ; captures |
-| T-069 | 3 | AERO | ISA 0-20 km, Sutherland, pression dynamique, portance, traînée, Mach, Reynolds | P1 | Claude Code | à faire | Références §8.7 |
-| T-070 | 3 | AERO | Polaire, vol en palier, montée, virage, équilibre longitudinal | P1 | Claude Code | à faire | Références §8.7 |
-| T-071 | 3 | AERO | Laboratoire aéro : graphiques interactifs, export PNG / CSV, avions fictifs et réels sourcés, bandeau « non certifié » | P1 | Claude Code | à faire | Captures comparées à la maquette 3 |
-| T-072 | 3 | MECA | Torseurs (somme, transport, comoment, automoment) et PFS | P1 | Claude Code | à faire | Tests |
-| T-073 | 3 | MECA | Poutres isostatiques 2D : réactions, N, T, M, maxima ; hyperstatisme et mécanismes refusés | P1 | Claude Code | à faire | Références §8.8 |
-| T-074 | 3 | MECA | Sections et contraintes (traction, cisaillement, flexion, torsion) | P1 | Claude Code | à faire | Références §8.8 |
-| T-075 | 3 | MECA | Éditeur graphique de poutre (annuler / rétablir, saisie au clavier) | P1 | Claude Code | à faire | Captures comparées à la maquette 4 |
-| T-076 | 3 | ELEC | Solveur MNA continu, Thévenin / Norton, vérifications de circuits invalides | P1 | Claude Code | à faire | Références §8.9 |
-| T-077 | 3 | ELEC | Phaseurs, Bode, transitoires RC / RL / RLC, diodes et Zener | P2 | Claude Code | à faire | Références §8.9 |
-| T-078 | 3 | ELEC | Éditeur de circuit sur grille | P1 | Claude Code | à faire | Tests pytest-qt ; captures |
-| T-079 | 3 | IA | Bouton « Vérifier avec le solveur » ; badge « Vérifié » seulement si recalculé | P2 | Claude Code | à faire | Tests |
-| T-080 | 3 | — | Second avis indépendant sur les formules et valeurs de référence | P2 | ChatGPT | à faire | Remarques notées dans `HANDOFF.md` |
+| T-117 | 3 | Lot 0 | Conversions SI, graphique interactif, saisie LaTeX avec aperçu | P1 | ChatGPT | terminé | Tests et captures |
+| T-064 | 3 | MATH | Analyse des expressions (multiplication implicite) et aperçu LaTeX | P1 | ChatGPT | terminé | Tests, références §8.6 |
+| T-065 | 3 | MATH | Équations, systèmes, pivot de Gauss avec étapes (rationnels exacts), matrices | P1 | ChatGPT | terminé | Références §8.6 |
+| T-066 | 3 | MATH | Dérivées, primitives, intégrales (simples, doubles, curvilignes), EDO ordre 1 et 2 | P1 | ChatGPT | terminé | Références §8.6 |
+| T-067 | 3 | MATH | Complexes, séries, trigonométrie, analyse vectorielle, changements de repère, optimisation, interpolation | P2 | ChatGPT | terminé | Tests + hypothesis |
+| T-118 | 3 | MATH | Suite de T-067 : étendre la résolution trigonométrique aux arguments affines et l’optimisation aux fonctions non polynomiales en distinguant optimum local et global | P3 | — | à faire | Domaines affichés, cas à extrema multiples et contrôle indépendant |
+| T-068 | 3 | MATH | Écran Maths : saisie, palette de symboles, graphiques 2D | P1 | ChatGPT | terminé | Tests pytest-qt ; captures |
+| T-069 | 3 | AERO | ISA 0-20 km, Sutherland, pression dynamique, portance, traînée, Mach, Reynolds | P1 | ChatGPT | terminé | Références §8.7 |
+| T-070 | 3 | AERO | Polaire, vol en palier, montée, virage, équilibre longitudinal | P1 | ChatGPT | terminé | Références §8.7 |
+| T-071 | 3 | AERO | Laboratoire aéro : graphiques interactifs, export PNG / CSV, avions fictifs et réels sourcés, bandeau « non certifié » | P1 | ChatGPT | terminé | Captures comparées à la maquette 3 |
+| T-072 | 3 | MECA | Torseurs (somme, transport, comoment, automoment) et PFS | P1 | ChatGPT | terminé | Tests |
+| T-073 | 3 | MECA | Poutres isostatiques 2D : réactions, N, T, M, maxima ; hyperstatisme et mécanismes refusés | P1 | ChatGPT | terminé | Références §8.8 |
+| T-074 | 3 | MECA | Sections et contraintes (traction, cisaillement, flexion, torsion) | P1 | ChatGPT | terminé | Références §8.8 |
+| T-075 | 3 | MECA | Éditeur graphique de poutre (annuler / rétablir, saisie au clavier) | P1 | ChatGPT | terminé | Captures comparées à la maquette 4 |
+| T-076 | 3 | ELEC | Solveur MNA continu, Thévenin / Norton, vérifications de circuits invalides | P1 | ChatGPT | terminé | Références §8.9 |
+| T-077 | 3 | ELEC | Phaseurs, Bode, transitoires RC / RL / RLC, diodes et Zener | P2 | ChatGPT | terminé | Références §8.9 |
+| T-078 | 3 | ELEC | Éditeur de circuit sur grille | P1 | ChatGPT | terminé | Tests pytest-qt ; captures |
+| T-079 | 3 | IA | Bouton « Vérifier avec le solveur » ; badge « Vérifié » seulement si recalculé | P2 | ChatGPT | terminé | Tests |
+| T-080 | 3 | — | Second avis indépendant sur les formules et valeurs de référence | P2 | ChatGPT | terminé | Remarques notées dans `HANDOFF.md` |
 
 ## Phase 4 — Apprentissage
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
-| T-081 | 4 | FLASH | Paquets, types de cartes, révision FSRS (Espace, 1-4), statistiques | P1 | Claude Code | à faire | Ordonnancement identique à entrées égales (test) ; maquette 5 |
-| T-082 | 4 | FLASH | Génération de cartes depuis un document (proposées, validées, sourcées) ; import / export CSV-TSV Anki | P2 | Claude Code | à faire | Tests |
-| T-083 | 4 | FICHE | Génération de fiches sourcées, éditeur Markdown + LaTeX, carte mentale v1 | P1 | Claude Code | à faire | Tests ; captures |
-| T-084 | 4 | FICHE | Export PDF (QtWebEngine), Word, Markdown | P1 | Claude Code | à faire | Fiche de 10 formules exportée, pages vérifiées à l'œil |
-| T-085 | 4 | EXO | Modèles d'exercices paramétrés avec corrigés calculés par les moteurs, barème, erreurs classiques | P1 | Claude Code | à faire | Le corrigé repasse le correcteur ; réponses fausses refusées |
-| T-086 | 4 | EXO | Correcteur : tolérance, unités, équivalence SymPy ; QCM et questions de cours générés et étiquetés | P1 | Claude Code | à faire | Tests |
-| T-087 | 4 | EXAM | Analyse assistée des annales (« sur N annales »), examen blanc, chronomètre, reprise après plantage | P1 | Claude Code | à faire | Tests de reprise |
-| T-088 | 4 | EXAM | Correction finale, note sur 20, révisions ciblées ; khôlle texte | P2 | Claude Code | à faire | Tests |
-| T-089 | 4 | PROFIL | Maîtrise par chapitre avec oubli progressif, étiquettes d'erreurs, explication affichée | P1 | Claude Code | à faire | Tests |
+| T-081 | 4 | FLASH | Paquets, types de cartes, révision FSRS (Espace, 1-4), statistiques | P1 | ChatGPT | terminé | Ordonnancement identique à entrées égales (test) ; maquette 5 |
+| T-082 | 4 | FLASH | Génération de cartes depuis un document (proposées, validées, sourcées) ; import / export CSV-TSV Anki | P2 | ChatGPT | terminé | Tests |
+| T-083 | 4 | FICHE | Génération de fiches sourcées, éditeur Markdown + LaTeX, carte mentale v1 | P1 | ChatGPT | terminé | Tests ; captures |
+| T-084 | 4 | FICHE | Export PDF (QtWebEngine), Word, Markdown | P1 | ChatGPT | terminé | Fiche de 10 formules exportée, pages vérifiées à l'œil |
+| T-085 | 4 | EXO | Modèles d'exercices paramétrés avec corrigés calculés par les moteurs, barème, erreurs classiques | P1 | ChatGPT | terminé | Le corrigé repasse le correcteur ; réponses fausses refusées |
+| T-086 | 4 | EXO | Correcteur : tolérance, unités, équivalence SymPy ; QCM et questions de cours générés et étiquetés | P1 | ChatGPT | terminé | Tests |
+| T-087 | 4 | EXAM | Analyse assistée des annales (« sur N annales »), examen blanc, chronomètre, reprise après plantage | P1 | ChatGPT | terminé | Tests de reprise |
+| T-088 | 4 | EXAM | Correction finale, note sur 20, révisions ciblées ; khôlle texte | P2 | ChatGPT | terminé | Tests |
+| T-089 | 4 | PROFIL | Maîtrise par chapitre avec oubli progressif, étiquettes d'erreurs, explication affichée | P1 | ChatGPT | terminé | Tests · maîtrise, erreurs, ciblage et affichage |
 
 ## Phase 5 — Organisation
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
-| T-090 | 5 | NOTES | Fixtures JSON générées avec Node depuis `calculer` de `moyennes-auriga-ipsa` (lecture seule) | P1 | Claude Code | à faire | Fixtures versionnées avec leur commande de génération |
-| T-091 | 5 | NOTES | Portage Python des règles (préréglage IPSA Aéro 2 S1, indicatif, source citée), mêmes résultats que le JS | P1 | Claude Code | à faire | Ma211 = 13,20 ; non-régression sur les fixtures |
-| T-092 | 5 | NOTES | Saisie, import CSV / Excel / JSON, simulation, note nécessaire, absences, graphiques | P1 | Claude Code | à faire | Tests ; captures |
-| T-093 | 5 | NOTES | Proposer à Ketan (sans rien écrire dans son dépôt) le bouton « Exporter pour AeroStudy » du script Tampermonkey | P3 | Claude Code | à faire | Proposition écrite dans `docs/integrations/` |
-| T-094 | 5 | PLAN | Algorithme de planification déterministe et explicable, import ICS, replanification | P1 | Claude Code | à faire | Tests de l'acceptation §8.15 |
-| T-095 | 5 | PLAN | Calendrier hebdomadaire modifiable, Pomodoro, mode concentration, rappels Windows | P1 | Claude Code | à faire | Captures comparées à la maquette 6 |
-| T-096 | 5 | DASH | Tableau de bord complet, chaque recommandation avec son « pourquoi » | P1 | Claude Code | à faire | Captures comparées à la maquette 1 |
-| T-097 | 5 | PROFIL | Profil complet : temps par matière, préférences, résumé local ajouté au prompt | P2 | Claude Code | à faire | Tests |
+| T-090 | 5 | NOTES | Fixtures JSON générées avec Node depuis `calculer` de `moyennes-auriga-ipsa` (lecture seule) | P1 | ChatGPT | terminé | 15 cas · tests/fixtures/auriga_s1.md |
+| T-091 | 5 | NOTES | Portage Python des règles (préréglage IPSA Aéro 2 S1, indicatif, source citée), mêmes résultats que le JS | P1 | ChatGPT | terminé | Ma211 = 13,20 · 15 scénarios JS vérifiés |
+| T-092 | 5 | NOTES | Saisie, import CSV / Excel / JSON, simulation, note nécessaire, absences, graphiques | P1 | ChatGPT | terminé | Tests ; captures |
+| T-093 | 5 | NOTES | Proposer à Ketan (sans rien écrire dans son dépôt) le bouton « Exporter pour AeroStudy » du script Tampermonkey | P3 | ChatGPT | terminé | Proposition écrite dans `docs/integrations/` |
+| T-094 | 5 | PLAN | Algorithme de planification déterministe et explicable, import ICS, replanification | P1 | ChatGPT | terminé | Tests de l'acceptation §8.15 |
+| T-095 | 5 | PLAN | Calendrier hebdomadaire modifiable, Pomodoro, mode concentration, rappels Windows | P1 | ChatGPT | terminée | Calendrier, Pomodoro et rappels locaux. Maquette 6 comparée. Bannière Windows à confirmer manuellement. |
+| T-096 | 5 | DASH | Tableau de bord complet, chaque recommandation avec son « pourquoi » | P1 | ChatGPT | terminé | §8.2, comparaison maquette 1, données synthétiques, parcours Windows et suite complète |
+| T-097 | 5 | PROFIL | Profil complet : temps par matière, préférences, résumé local ajouté au prompt | P2 | ChatGPT | terminé | §8.16 · Profil, temps, préférences et résumé réservé à Ollama local. ADR-056, 116 tests ciblés. |
 
 ## Phase 6 — Extensions
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
-| T-098 | 6 | PROV | `OpenAIProvider`, `AnthropicProvider`, clés dans le Gestionnaire d'identifiants (repris de Noor) | P1 | Claude Code | à faire | Tests avec faux fournisseurs, aucune vraie API |
-| T-099 | 6 | PROV | Budgets quotidien et mensuel bloquants, table de prix datée, modèle inconnu au tarif le plus cher | P1 | Claude Code | à faire | Tests |
-| T-100 | 6 | SECU | Fenêtre de consentement montrant exactement ce qui part ; routage explicite | P1 | Claude Code | à faire | Test : aucun envoi sans consentement |
-| T-101 | 6 | VOIX | Reconnaissance faster-whisper (taille choisie après mesure), voix Windows, interruption (bargein) | P2 | Claude Code | à faire | Mesures ; tests de la logique |
-| T-102 | 6 | VOIX | Khôlle orale | P3 | Claude Code | à faire | Essai réel noté |
-| T-103 | 6 | NOOR | API locale pour Noor (127.0.0.1, jeton aléatoire, désactivée par défaut) + `docs/integrations/noor.md` | P2 | Claude Code | à faire | Tests ; aucun changement dans le dépôt Noor |
+| T-098 | 6 | PROV | `OpenAIProvider`, `AnthropicProvider`, clés dans le Gestionnaire d'identifiants (repris de Noor) | P1 | ChatGPT | terminé | ADR-057, 159 tests ciblés. Appels en ligne non activés. |
+| T-099 | 6 | PROV | Budgets quotidien et mensuel bloquants, table de prix datée, modèle inconnu au tarif le plus cher | P1 | ChatGPT | terminé | ADR-058, 88 tests ciblés, dépenses et diagnostic, fournisseurs simulés. |
+| T-100 | 6 | SECU | Fenêtre de consentement montrant exactement ce qui part ; routage explicite | P1 | ChatGPT | terminé | ADR-059, 132 tests ciblés, refus et envoi ponctuel sur HTTPS simulé |
+| T-101 | 6 | VOIX | Reconnaissance faster-whisper (taille choisie après mesure), voix Windows, interruption (bargein) | P2 | ChatGPT | en revue | ADR-060, dictée, lecture et interruption vocale, mesures tiny/base. Reste essai micro et sortie sonore avec Ketan |
+| T-102 | 6 | VOIX | Khôlle orale | P3 | ChatGPT | en revue | Essai noté via lanceur sur entrée synthétique. Essai humain restant |
+| T-103 | 6 | NOOR | API locale pour Noor (127.0.0.1, jeton aléatoire, désactivée par défaut) + `docs/integrations/noor.md` | P2 | ChatGPT | terminé | 84 tests ciblés, six fonctions testées en HTTP local. Noor non modifié |
 
 ## Phase 7 — Publication
 
 | ID | Phase | Module | Tâche | Priorité | Assigné | État | Critère de fin |
 |---|---|---|---|---|---|---|---|
-| T-104 | 7 | PERF | Détecteur de blocage du thread UI > 100 ms, tableau de diagnostic complet | P1 | Claude Code | à faire | Tests ; capture |
-| T-105 | 7 | PERF | `docs/PERFORMANCE.md` : mesures datées (configuration, Noor lancé ou non) | P1 | Claude Code | à faire | Aucun chiffre sans mesure |
-| T-106 | 7 | INST | Paquet PyInstaller (mode dossier) et installateur Windows si stable | P2 | Claude Code | à faire | Installation et lancement réels |
-| T-107 | 7 | — | README anglais et français, captures réelles, démonstration, guide utilisateur, ROADMAP, CHANGELOG, CONTRIBUTING, SECURITY | P1 | Claude Code | à faire | Relu par Ketan |
-| T-108 | 7 | — | Audit final : licences, secrets, données personnelles, fichiers protégés | P1 | Claude Code | à faire | Rapport d'audit |
-| T-109 | 7 | — | Publication du dépôt sur GitHub. 14/12/2026 : première version « en cours de développement » préparée sur `main` (README.md, README.fr.md, captures dans `docs/screenshots/`, contrôle de l'historique)  ; publiée le 14/12/2026 sur https://github.com/Ketan-070707/aerostudy-ai (push forcé décidé par Ketan pour remplacer un ancien prototype) ; CI verte sur 3.12 et 3.13. Reste : version publique finale en phase 7 | P1 | Ketan | en cours | Dépôt public, CI verte |
+| T-119 | 7 | Audit de vérité | Contrôler les parcours et les libellés selon le lot A | P1 | ChatGPT | en revue | B-018 corrigé, libellé OCR sur les deux langues. 71 tests locaux réussis. Vérifications matérielles restantes. |
+| T-104 | 7 | PERF | Détecteur de blocage du thread UI > 100 ms, tableau de diagnostic complet | P1 | ChatGPT | terminé | 55 tests ciblés, diagnostic contrôlé en clair et sombre |
+| T-105 | 7 | PERF | `docs/PERFORMANCE.md` : mesures datées (configuration, Noor lancé ou non) | P1 | ChatGPT | terminé | docs/PERFORMANCE.md, quatre essais bureau et trois questions locales |
+| T-106 | 7 | INST | Paquet PyInstaller (mode dossier) et installateur Windows si stable | P2 | ChatGPT | en revue | review7 contrôlé et installé sur review6, base fictive inchangée. Compte Windows vierge à vérifier. |
+| T-107 | 7 | — | README anglais et français, captures réelles, démonstration, guide utilisateur, ROADMAP, CHANGELOG, CONTRIBUTING, SECURITY | P1 | ChatGPT | en revue | 66 liens locaux vérifiés dans 13 documents. Démonstration GIF décodée et captures des deux README examinées. Relecture de Ketan restante. |
+| T-108 | 7 | — | Audit final : licences, secrets, données personnelles, fichiers protégés | P1 | ChatGPT | en revue | PR #1 et #2 en brouillon. Quatre contrôles Windows verts. Pas de fusion. Historique et revue Chromium en attente. |
+| T-109 | 7 | — | Publication du dépôt sur GitHub. 14/12/2026 : première version « en cours de développement » préparée sur `main` (README.md, README.fr.md, captures dans `docs/screenshots/`, contrôle de l'historique)  ; publiée le 14/12/2026 sur https://github.com/Ketan-070707/aerostudy-ai (push forcé décidé par Ketan pour remplacer un ancien prototype) ; CI verte sur 3.12 et 3.13. Brouillon local docs/RELEASE_DRAFT.md. Version publique finale à approuver | P1 | Ketan | en cours | Dépôt public, CI verte |

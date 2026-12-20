@@ -11,11 +11,15 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 import PySide6
-from PySide6.QtCore import QLocale, QTimer, qVersion
+from PySide6.QtCore import QLocale, Qt, QTimer, qVersion
 from PySide6.QtGui import QGuiApplication, QHideEvent, QShowEvent
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from sqlalchemy import func, select
 
-from aerostudy.ai.status import AiStatus
+from aerostudy.ai.budget import Budget, usd
+from aerostudy.ai.local import is_local_url
+from aerostudy.ai.providers.base import LoadedModel, ProviderError
+from aerostudy.ai.status import AiState, AiStatus
 from aerostudy.core.diagnostics import (
     SIZE_GROUPS,
     CpuMeter,
@@ -28,8 +32,10 @@ from aerostudy.core.diagnostics import (
 from aerostudy.core.logs import redact, safe_url
 from aerostudy.core.tasks import TaskContext, TaskFinished, TaskState
 from aerostudy.database import migrate
+from aerostudy.database.models import SearchChunk
 from aerostudy.documents.tesseract import find_tesseract
 from aerostudy.ui.components import ai_badge_text, secondary_button
+from aerostudy.ui.performance import Heartbeat
 
 if TYPE_CHECKING:
     from aerostudy.ui.context import UiContext
@@ -61,6 +67,7 @@ class _Rows:
             name = QLabel(label)
             name.setObjectName("Secondary")
             shown = QLabel()
+            shown.setTextFormat(Qt.TextFormat.PlainText)
             shown.setWordWrap(True)
             self.grid.addWidget(name, row, 0)
             self.grid.addWidget(shown, row, 1)
@@ -92,10 +99,7 @@ class DiagnosticsPanel(QWidget):
         layout.addSpacing(10)
         self.version_rows = _Rows(layout, t("diag.versions"))
         layout.addSpacing(10)
-        later = QLabel(t("diag.later"))
-        later.setObjectName("Caption")
-        later.setWordWrap(True)
-        layout.addWidget(later)
+        self.heartbeat = Heartbeat(self)
         buttons = QHBoxLayout()
         buttons.setSpacing(8)
         self.refresh_button = secondary_button(t("diag.refresh"), self.refresh)
@@ -120,8 +124,9 @@ class DiagnosticsPanel(QWidget):
         self.sample_process()
         for key in ("total", *SIZE_GROUPS, "free"):
             self.data_rows.set(key, t(f"diag.size.{key}"), t("diag.measuring"))
+        self.show_noor(False)
         self.show_ai(ctx.ai.status)
-        self.show_static()
+        # Read versions, OCR paths and database metadata only when diagnostics are opened.
 
     # ----- life cycle -----
     def showEvent(self, event: QShowEvent) -> None:  # noqa: N802 - Qt override
@@ -144,6 +149,22 @@ class DiagnosticsPanel(QWidget):
 
     def sample_process(self) -> None:
         t = self._ctx.t
+        metrics = self.heartbeat.metrics
+        self.app_rows.set(
+            "stalls",
+            t("diag.stalls"),
+            t("diag.gaps", count=metrics.stalls, peak=round(metrics.peak_ms)),
+        )
+        for key, total, count in (
+            ("ttft", metrics.first_sum, metrics.first_count),
+            ("answer", metrics.total_sum, metrics.total_count),
+        ):
+            value = (
+                t("diag.mean", seconds=f"{total / count:.2f}", count=count)
+                if count
+                else t("diag.unavailable")
+            )
+            self.app_rows.set(key, t("diag." + key), value)
         memory = process_memory()
         self.app_rows.set(
             "ram",
@@ -166,8 +187,27 @@ class DiagnosticsPanel(QWidget):
             return
         paths = self._ctx.services.paths
 
-        def run(_task: TaskContext) -> tuple[dict[str, int], int | None]:
-            return data_sizes(paths), disk_free(paths.data_dir)
+        services = self._ctx.services
+        ai = self._ctx.settings.settings.ai
+        query = self._ai_status.state == AiState.ACTIVE and is_local_url(ai.ollama_url)
+        self.service_rows.set("loaded", self._ctx.t("diag.loaded"), self._ctx.t("diag.measuring"))
+        self.service_rows.set("index", self._ctx.t("diag.index"), self._ctx.t("diag.measuring"))
+
+        def run(
+            _task: TaskContext,
+        ) -> tuple[dict[str, int], int | None, int, int, list[LoadedModel] | None]:
+            with services.database.db.session() as session:
+                documents = (
+                    session.scalar(select(func.count(SearchChunk.document_id.distinct()))) or 0
+                )
+            stats = services.search.stats(ai.embedding_model)
+            loaded = None
+            if query:
+                try:
+                    loaded = services.ollama.loaded()
+                except ProviderError:
+                    _log.warning("Cannot sample loaded models")
+            return data_sizes(paths), disk_free(paths.data_dir), documents, stats.passages, loaded
 
         handle = self._ctx.services.tasks.submit(self._ctx.t("task.diag_sizes"), run)
         self._sizes_task = handle.task_id
@@ -179,10 +219,21 @@ class DiagnosticsPanel(QWidget):
         self._sizes_task = None
         t = self._ctx.t
         if event.state is not TaskState.SUCCEEDED:
+            for name in ("loaded", "index"):
+                self.service_rows.set(name, t("diag." + name), t("diag.unavailable"))
             for key in ("total", *SIZE_GROUPS, "free"):
                 self.data_rows.set(key, t(f"diag.size.{key}"), t("diag.unavailable"))
             return
-        sizes, free = self._sizes_handle.result()
+        sizes, free, docs, passages, loaded = self._sizes_handle.result()
+        self.service_rows.set(
+            "index", t("diag.index"), t("diag.indexCount", docs=docs, passages=passages)
+        )
+        info = t("diag.unavailable")
+        if loaded is not None:
+            info = ", ".join(f"{m.name} · {self._size(m.size_bytes or None)}" for m in loaded) or t(
+                "diag.unloaded"
+            )
+        self.service_rows.set("loaded", t("diag.loaded"), info)
         self.data_rows.set("total", t("diag.size.total"), self._size(sum(sizes.values())))
         for group in SIZE_GROUPS:
             self.data_rows.set(group, t(f"diag.size.{group}"), self._size(sizes[group]))
@@ -190,6 +241,10 @@ class DiagnosticsPanel(QWidget):
 
     def _on_settings_changed(self, _old: object, _new: object) -> None:
         self.show_ai(self._ai_status)
+
+    def show_noor(self, active: bool) -> None:
+        t = self._ctx.t
+        self.service_rows.set("noor", "Noor", t("diag.enabled" if active else "noor.off"))
 
     def show_ai(self, status: AiStatus) -> None:
         self._ai_status = status
@@ -206,6 +261,16 @@ class DiagnosticsPanel(QWidget):
 
     def show_static(self) -> None:
         t = self._ctx.t
+        try:
+            snapshot = Budget(self._ctx.services.paths.data_dir).snapshot()
+            value = t(
+                "online.diag",
+                day=usd(snapshot.today.committed),
+                month=usd(snapshot.month.committed),
+            )
+        except ProviderError:
+            value = t("online.budgetError")
+        self.service_rows.set("spending", t("online.expenses"), value)
         tesseract = find_tesseract()
         self.service_rows.set(
             "tesseract",

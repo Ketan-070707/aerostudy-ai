@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Final
 
 from PySide6.QtCore import QEasingCurve, QSize, Qt, QVariantAnimation, Signal
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QButtonGroup,
     QHBoxLayout,
@@ -59,7 +60,7 @@ class Sidebar(QWidget):
         self._animation.valueChanged.connect(self._set_width)
         self._animation.finished.connect(self._after_animation)
 
-        layout = QVBoxLayout(self)
+        self._column = layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 16, 12, 12)
         layout.setSpacing(4)
 
@@ -208,8 +209,7 @@ class Sidebar(QWidget):
         compact = self._collapsed
         self.brand.setVisible(not compact)
         self.logo.setVisible(not compact)  # 64 px: only the expand button fits
-        for label in self.section_labels:
-            label.setVisible(not compact)
+        self._fit_height()
         for button in self.buttons.values():
             button.set_compact(compact)
         self.profile_name.setVisible(not compact)
@@ -218,6 +218,18 @@ class Sidebar(QWidget):
         self.toggle_button.setToolTip(self._ctx.t(key))
         self.toggle_button.setAccessibleName(self._ctx.t(key))
         self._refresh_toggle_icon()
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        if event.oldSize().height() != event.size().height():
+            self._fit_height()
+
+    def _fit_height(self) -> None:
+        # Keep all destinations and the profile visible on short displays.
+        short = self.height() < 760
+        self._column.setSpacing(2 if short else 4)
+        for label in self.section_labels:
+            label.setVisible(not self._collapsed and not short)
 
     def _refresh_toggle_icon(self) -> None:
         name = "panel-left-open" if self._collapsed else "panel-left-close"

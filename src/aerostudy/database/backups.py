@@ -74,7 +74,7 @@ def check_backup(path: Path) -> None:
     if not path.is_file():
         raise InvalidBackupError(f"{path} does not exist")
     try:
-        with closing(sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)) as conn:
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
             result = conn.execute("PRAGMA integrity_check").fetchone()
             if result is None or result[0] != "ok":
                 raise InvalidBackupError(f"{path} failed integrity check: {result}")
