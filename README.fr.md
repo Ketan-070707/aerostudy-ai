@@ -177,9 +177,7 @@ Le [préréglage IPSA Aéro 2 S1](src/aerostudy/grades/ipsa_s1.json) reprend la 
 
 ## Captures
 
-| Vue d'ensemble (sombre) | Paramètres (clair) |
-|---|---|
-| ![Vue d'ensemble, thème sombre](docs/screenshots/overview-dark-1280x800.png) | ![Paramètres, thème clair](docs/screenshots/settings-light-1280x800.png) |
+![Paramètres, thème clair](docs/screenshots/settings-light-1280x800.png)
 
 ![Palette de commandes, thème sombre](docs/screenshots/palette-dark.png)
 
