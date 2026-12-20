@@ -814,3 +814,7 @@ Environnement : Windows 11 Famille build 26300, Python 3.13.17 (`.venv` créé p
 - `calculer` de `moyennes-auriga-ipsa` avec Node 26 : Ma211 (Partiel 12, DS 15) → 13,2.
 
 **Remarques** : tests ajoutés : `tests/test_package.py` (version cohérente avec `pyproject.toml`, 18 sous-paquets importables et documentés, arborescence de tests en miroir, isolation du dossier de données).
+
+## T-106 — 21 décembre 2026
+
+Suite installateur 53/53 hors bac à sable puis contrôle ciblé 7/7 après ajout du cas PYZ. review7 vérifié localement avec le chemin du runner. Ruff OK sur les fichiers modifiés.

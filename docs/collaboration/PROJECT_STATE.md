@@ -262,3 +262,7 @@ Phase 2, lot F (fusionné dans `main`, non poussé) : écran **Assistant** (grou
 - 15/12/2026 (soir) — question de la phase « Explique-moi comment calculer le moment d'une force » (mode détaillé) : formule LaTeX, méthode, exemple numérique, citations page 2 et page 4 exactes ; premier mot 44,0 s (chargement du modèle compris), réponse 132,7 s, modèle 3,15 Go. **Noor arrêté.**
 
 Chaque mesure est datée, précise si Noor tournait, et est décrite dans `TEST_REPORT.md` ou `docs/PERFORMANCE.md`.
+
+## T-106 — 21 décembre 2026
+
+Le contrôle Windows distingue les fichiers précompilés du compte runneradmin. Installation sur poste vierge interactif à confirmer.

@@ -296,3 +296,7 @@ grades/engine.py, rules.py, ipsa_s1.json, i18n, tests/grades/test_engine.py, REA
 - 14/12/2026 — Claude Code — phase 1, lot A2 : base SQLite WAL, migrations Alembic, sauvegardes et restauration, fusionné dans `main`.
 - 14/12/2026 — Claude Code — phase 1, lot A1 : noyau (chemins, réglages, journaux, i18n, tâches, événements, démarrage, test d'architecture), fusionné dans `main`.
 - 14/12/2026 — Claude Code — phase 0 : inspection, décisions ADR-001 à ADR-012, squelette, CI, backlog (sur `main`).
+
+## T-106 — 21 décembre 2026
+
+Message pour Claude Code — installer/check_profile_paths.py, runner_wheel_files.json et tests/installer/test_profile_paths.py. À chaque changement de roue ou de Python, vérifier les SHA-256 des archives dans uv.lock, comparer les 36 membres et recompiler les deux __config__.py avec leurs chemins relatifs avant de renouveler les empreintes PYZ. Aucun renouvellement automatique.
