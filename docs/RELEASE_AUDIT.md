@@ -13,11 +13,17 @@ L’inventaire par `git rev-list --objects --all` puis `git cat-file --batch` co
 
 Les métadonnées des sept PNG, deux GIF et une icône ICO de l’historique ont été examinées avec Pillow. Pas de champ EXIF d’auteur, GPS, commentaire utilisateur, propriétaire ou numéro de série détecté, ni de chemin de profil Windows ou courriel dans les champs textuels examinés. Cette vérification exclut les pixels, notamment le chemin visible sur l’ancienne capture. Aucun nouveau blob binaire ni chemin du profil de compilation détecté dans les objets ajoutés depuis `71846a0`.
 
-### Deux fichiers à arbitrer avant publication
+### Deux fichiers encore présents sur les branches distantes
+
+Le 20 décembre, `git ls-remote --heads origin main preview/aerostudy-revision` a confirmé les révisions `7c3d1b1` et `68cfd9b`. Sur les deux branches, `git ls-tree` donne les mêmes objets que lors de l’introduction des deux fichiers ci-dessous. La correction locale n’est donc pas encore visible sur ces branches. Le succès de la CI sur `7c3d1b1` concerne uniquement cette révision.
+
+Deux correctifs de travail locaux sous `dist/privacy-c356925/` ciblent chacun une seule de ces révisions. Pour chaque branche, le manifeste indique les empreintes des quatre remplacements et de la capture à retirer après accord. Les deux README conservent les illustrations restantes. Le PowerPoint conserve ses six diapositives et seul le membre docProps/core.xml change. Le générateur renseigne aussi le dernier auteur. Les archives ne contiennent ni la capture signalée ni l’ancien PowerPoint. Les extraire seules ne retire pas la capture du dépôt.
+
+Avant toute intervention distante, revalider les révisions et faire approuver séparément le changement des branches et le traitement des anciennes versions. Un commit de correction laisse les versions précédentes accessibles.
 
 | Fichier | Introduction | Correction | Exposition résiduelle |
 |---|---|---|---|
-| `docs/screenshots/overview-dark-1280x800.png` | `27b3718` | `b2a2930` | Un ancien écran montre un chemin de profil Windows. La capture actuelle utilise un tableau de bord fictif. |
+| `docs/screenshots/overview-dark-1280x800.png` | `27b3718` | `b2a2930` | Un ancien écran montre un chemin de profil Windows. La capture de la branche locale utilise un tableau de bord fictif. |
 | `tests/fixtures/corpus/diaporama_rdm_traction.pptx` | `f08f4de` | `b2a2930` | Le champ lastModifiedBy du modèle apparaît dans 118 commits locaux. Le générateur et le fichier courant utilisent l’auteur générique du corpus. |
 
 Décider avec le mainteneur du traitement des anciennes versions. L’historique est conservé. Revoir visuellement les pièces binaires, confirmer les droits des maquettes et des documents et refaire l’inventaire sur la référence retenue pour diffusion.

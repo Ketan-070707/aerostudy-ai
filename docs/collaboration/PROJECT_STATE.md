@@ -1,5 +1,7 @@
 # État du projet
 
+**20/12/2026 — T-108** · Deux correctifs de confidentialité validés localement pour les révisions distantes.
+
 **20/12/2026 — T-108** · Les 1 430 mêmes tests passent sur deux copies Git isolées sous Python 3.12 et 3.13.
 
 **20/12/2026 — T-106** · Mise à jour review5 vers review6 validée sur profil fictif.

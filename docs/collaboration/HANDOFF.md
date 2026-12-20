@@ -11,9 +11,13 @@
 
 ### Prochaine étape
 
-Garder review6 en validation locale. Sur un compte Windows vierge, tester le premier démarrage, le raccourci et la mise à jour. Effectuer la recette vocale au casque avec Ketan. Vérifier les sources et attributions de la roue WebEngine, arbitrer les deux fichiers historiques avec Ketan et contrôler la CI distante avant diffusion. Ne rien pousser sans accord.
+Priorité à la décision de Ketan sur les deux fichiers encore présents sur les branches distantes. Revalider les révisions avant toute application. Garder review6 en validation locale. Sur un compte Windows vierge, tester le premier démarrage, le raccourci et la mise à jour. Effectuer la recette vocale au casque avec Ketan. Vérifier les sources et attributions de la roue WebEngine, arbitrer les deux fichiers historiques avec Ketan et contrôler la CI distante avant diffusion. Ne rien pousser sans accord.
 
 ### Message pour Claude Code
+
+**20/12/2026 — T-108** · Deux correctifs de confidentialité validés localement pour les révisions distantes.
+
+docs/RELEASE_AUDIT.md et suivi de collaboration. Les correctifs ignorés par Git sont dans dist/privacy-c356925/main.zip et preview.zip. Chacun vise sa seule révision. Aucun push, aucune réécriture. Voir le rapport de tests pour les trois contrôles du corpus.
 
 **20/12/2026 — T-108** · Les 1 430 mêmes tests passent sur deux copies Git isolées sous Python 3.12 et 3.13.
 

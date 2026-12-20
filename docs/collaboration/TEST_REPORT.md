@@ -1,5 +1,11 @@
 # Rapport de tests
 
+**20/12/2026 — T-108** · Deux correctifs de confidentialité validés localement pour les révisions distantes.
+
+`git ls-remote --heads origin main preview/aerostudy-revision` et `git ls-tree` ont confirmé les anciennes versions sur les deux branches. GitHub Actions signale un succès sur le push de main à 7c3d1b1. Deux archives ZIP locales avec manifeste contrôlé et lecture intégrale. Essais sur deux copies créées depuis les archives Git de 7c3d1b1 et 68cfd9b, avec les quatre remplacements et la capture omise. Vérification des images référencées, des six diapositives et du champ last_modified_by sur un PowerPoint régénéré par chaque script.
+
+`.venv/Scripts/python -m pytest -q --tb=short tests/rag/test_corpus.py` depuis la branche locale et via le même interpréteur avec PYTHONPATH dirigé vers le src de chaque copie. 45 réussis, 0 échec et 0 ignoré pour chacun des trois passages. Ruff check, format --check (409 fichiers) et Pyright réussis sur la branche locale. Aucun changement de programme, aucune vérification visuelle supplémentaire, aucune écriture distante.
+
 **20/12/2026 — T-108** · Les 1 430 mêmes tests passent sur deux copies Git isolées sous Python 3.12 et 3.13.
 
 Deux extractions sous build/rc-c4f2827 de `git archive --format=zip HEAD` à c4f2827, 527 chemins comparés à `git ls-files -z`. Python 3.12.15 installé dans ce dossier avec uv, sans inscription au registre ni ajout au PATH. Python 3.13.17 déjà disponible. Environnements indépendants avec `uv sync --locked --no-python-downloads --python 3.12` et équivalent 3.13. Les imports pointent vers les sources extraites. Dans chaque environnement, `ruff check .`, `ruff format --check .` (409 fichiers) et `pyright --pythonpath` avec le chemin de son interpréteur ont réussi. Pyright a signalé le répertoire .venv absent pour 3.13, dont l’environnement est dans v313 avec interpréteur explicite.
